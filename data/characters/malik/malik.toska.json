@@ -1484,7 +1484,7 @@
         "frameH": 391,
         "originX": 163,
         "originY": 389,
-        "scale": 0.5,
+        "scale": 0.45,
         "holds": [
           3,
           6,
@@ -1670,7 +1670,7 @@
         "frameH": 322,
         "originX": 250,
         "originY": 320,
-        "scale": 0.5,
+        "scale": 0.45,
         "holds": [
           1,
           2,
@@ -1715,7 +1715,7 @@
         "frameH": 293,
         "originX": 200,
         "originY": 291,
-        "scale": 0.5,
+        "scale": 0.55,
         "holds": [
           2,
           2,
@@ -1767,7 +1767,7 @@
         "frameH": 270,
         "originX": 208,
         "originY": 268,
-        "scale": 0.5,
+        "scale": 0.55,
         "holds": [
           3,
           3,
@@ -2507,7 +2507,7 @@
         "frameH": 554,
         "originX": 148,
         "originY": 526,
-        "scale": 0.5,
+        "scale": 0.45,
         "holds": [
           2,
           2,
@@ -2579,7 +2579,7 @@
         "frameH": 554,
         "originX": 148,
         "originY": 526,
-        "scale": 0.5,
+        "scale": 0.45,
         "holds": [
           3,
           3,
@@ -2636,7 +2636,7 @@
         "frameH": 554,
         "originX": 148,
         "originY": 526,
-        "scale": 0.5,
+        "scale": 0.45,
         "holds": [
           4,
           4,
@@ -2729,7 +2729,7 @@
           "frameH": 442,
           "originX": 321,
           "originY": 440,
-          "scale": 0.5,
+          "scale": 0.425,
           "holds": [
             4,
             3,
@@ -2754,7 +2754,7 @@
         "frameH": 442,
         "originX": 321,
         "originY": 440,
-        "scale": 0.5,
+        "scale": 0.425,
         "holds": [
           4,
           2,
@@ -2849,7 +2849,7 @@
           "frameH": 442,
           "originX": 321,
           "originY": 440,
-          "scale": 0.5,
+          "scale": 0.425,
           "holds": [
             4,
             3,
@@ -2874,7 +2874,7 @@
         "frameH": 442,
         "originX": 321,
         "originY": 440,
-        "scale": 0.5,
+        "scale": 0.425,
         "holds": [
           4,
           3,
@@ -2975,7 +2975,7 @@
           "frameH": 442,
           "originX": 321,
           "originY": 440,
-          "scale": 0.5,
+          "scale": 0.425,
           "holds": [
             4,
             3,
@@ -3000,7 +3000,7 @@
         "frameH": 442,
         "originX": 321,
         "originY": 440,
-        "scale": 0.5,
+        "scale": 0.425,
         "holds": [
           4,
           4,
@@ -3054,7 +3054,7 @@
         "frameH": 313,
         "originX": 199,
         "originY": 311,
-        "scale": 0.5,
+        "scale": 0.55,
         "holds": [
           2,
           1
@@ -3115,7 +3115,7 @@
         "frameH": 272,
         "originX": 280,
         "originY": 312,
-        "scale": 0.5,
+        "scale": 0.575,
         "holds": [
           2,
           3,
@@ -3632,7 +3632,7 @@
         "frameH": 399,
         "originX": 187,
         "originY": 336,
-        "scale": 0.5,
+        "scale": 0.56,
         "holds": [
           5,
           9,
@@ -3654,7 +3654,7 @@
         "frameH": 399,
         "originX": 187,
         "originY": 336,
-        "scale": 0.5,
+        "scale": 0.56,
         "holds": [
           5,
           9,
@@ -3676,7 +3676,7 @@
         "frameH": 399,
         "originX": 187,
         "originY": 336,
-        "scale": 0.5,
+        "scale": 0.56,
         "holds": [
           5,
           9,
@@ -3806,7 +3806,7 @@
         "frameH": 485,
         "originX": 162,
         "originY": 483,
-        "scale": 0.5,
+        "scale": 0.425,
         "holds": [
           3,
           4,
@@ -4007,7 +4007,7 @@
         "frameH": 425,
         "originX": 166,
         "originY": 423,
-        "scale": 0.5,
+        "scale": 0.45,
         "holds": [
           3,
           3,
@@ -4048,7 +4048,7 @@
         "frameH": 425,
         "originX": 166,
         "originY": 423,
-        "scale": 0.5,
+        "scale": 0.45,
         "holds": [
           5,
           4,
@@ -4089,7 +4089,7 @@
         "frameH": 425,
         "originX": 166,
         "originY": 423,
-        "scale": 0.5,
+        "scale": 0.45,
         "holds": [
           5,
           5,
@@ -4255,7 +4255,7 @@
         "frameH": 332,
         "originX": 228,
         "originY": 330,
-        "scale": 0.5,
+        "scale": 0.46,
         "holds": [
           5,
           5,
