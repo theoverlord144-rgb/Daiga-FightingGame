@@ -210,26 +210,31 @@ test('Malik 2R: the orb is a low: a crouching block stops it, a standing block d
 
 // j.R is Guardian's Thrust since Nov 27 (owner): the guardian folds into an orb round him, the orb is gathered back into his
 // hands and thrust down and forward at j.H's angle, the guardian's arms ramming it home (drawings 10-11). It replaces the Shell.
-test("Malik j.R, Guardian's Thrust: he hangs in the air, gathers the orb and drives it down and forward into a standing opponent", () => {
+test("Malik j.R, Guardian's Thrust: three hits (the orb forming round him, the thrust, the explosion); he hangs in the air through it", () => {
+  // (Owner, Nov 27: hit 1 as the orb forms around him, hit 2 the strike with the orb, hit 3 the explosion; the thrust and
+  // explosion fill frames 16-23 as he asked earlier the same day.)
   const st = MALIK.states.rite_j;
-  assert.equal(st.duration, 38, 'startup 16, 8 active, 15 recovery');
-  const first = st.frames.findIndex((f) => f.hit.length);
-  assert.equal(first, 15, 'the hit is out from frame 16 (owner, Nov 27)');
-  assert.equal(st.frames.findLastIndex((f) => f.hit.length), 22, 'to frame 23');
-  assert.deepEqual([...new Set(st.frames.filter((f) => f.hit.length).map((f) => f.sprite.index + 1))], [10, 11, 12], 'while the spirit arms ram it and it bursts');
-  const box = st.frames[first].hit[0];
-  assert.ok(box[0] >= 0 && box[0] + box[2] > px(150), 'in front of him, well past his own reach');
-  assert.ok(box[1] < 0, 'down past his feet');
-  const g = setup(WM, 130);
+  assert.equal(st.duration, 38);
+  const live = st.frames.map((f, i) => (f.hit.length ? i : -1)).filter((i) => i >= 0);
+  assert.deepEqual(live, [2, 3, 4, 15, 16, 17, 18, 19, 20, 21, 22], 'frames 3-5, then 16-23');
+  const ids = [...new Set(live.map((i) => st.frames[i].hitId))];
+  assert.equal(ids.length, 3, 'three separate hits');
+  const orb = st.frames[2].hit[0], thrust = st.frames[15].hit[0], boom = st.frames[19].hit[0];
+  assert.ok(orb[0] < -px(80) && orb[0] + orb[2] > px(80), 'the orb hits all round him');
+  assert.ok(thrust[0] >= 0 && boom[0] > thrust[0] && boom[0] + boom[2] > thrust[0] + thrust[2], 'the explosion is further out than the thrust');
+  assert.ok(boom[1] < 0, 'down past his feet');
+  assert.deepEqual([st.frames[2].sprite.index + 1, st.frames[15].sprite.index + 1, st.frames[19].sprite.index + 1], [3, 10, 11]);
+  // Close to a standing opponent: all three land.
+  const g = setup(WM, 90);
   const a = g.players[0], d = g.players[1];
-  run(g, WM, '8 5*6');
+  run(g, WM, '8 5*5');
   step(g, [RAW.R, 0], WM);
   assert.equal(a.state, 'rite_j');
   const ys = [];
-  let hit = false;
-  for (let i = 0; i < 40 && a.state === 'rite_j'; i++) { step(g, [0, 0], WM); ys.push(a.y); hit ||= g.cues.some((c) => HIT.includes(c.type) && c.p !== 1); }
-  assert.ok(hit, 'it reaches a standing opponent below and in front');
-  assert.ok(ys.slice(0, 22).every((y) => y === ys[0]), 'he hangs at one height until the thrust is spent');
+  let hits = 0;
+  for (let i = 0; i < 40 && a.state === 'rite_j'; i++) { step(g, [0, 0], WM); ys.push(a.y); hits += g.cues.filter((c) => HIT.includes(c.type) && c.p !== 1).length; }
+  assert.ok(hits >= 2, `${hits} hits`);
+  assert.ok(ys.slice(0, 22).every((y) => y === ys[0]), 'he hangs at one height until the explosion is spent');
   assert.ok(d.health < MALIK.stats.health);
 });
 

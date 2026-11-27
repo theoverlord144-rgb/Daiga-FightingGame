@@ -2071,23 +2071,12 @@
         "columns": 10,
         "rows": 1,
         "count": 10,
-        "frameW": 527,
-        "frameH": 458,
-        "originX": 250,
-        "originY": 409,
+        "frameW": 738,
+        "frameH": 662,
+        "originX": 283,
+        "originY": 512,
         "scale": 0.5,
-        "holds": [
-          1,
-          1,
-          2,
-          2,
-          1,
-          1,
-          4,
-          6,
-          6,
-          6
-        ]
+        "holds": [1, 1, 2, 1, 1, 2, 4, 5, 6, 7]
       }
     },
     {
@@ -2186,24 +2175,15 @@
       ],
       "sprite": {
         "image": "sheets/fireball.png",
-        "columns": 8,
+        "columns": 12,
         "rows": 1,
-        "count": 8,
-        "frameW": 507,
-        "frameH": 332,
-        "originX": 251,
-        "originY": 330,
+        "count": 12,
+        "frameW": 511,
+        "frameH": 328,
+        "originX": 256,
+        "originY": 326,
         "scale": 0.5,
-        "holds": [
-          4,
-          4,
-          3,
-          3,
-          5,
-          5,
-          6,
-          6
-        ]
+        "holds": [1, 2, 2, 2, 1, 2, 1, 3, 4, 5, 6, 7]
       },
       "airReaction": "softKD",
       "untech": 40
@@ -3339,7 +3319,7 @@
     },
     {
       "id": "rite_2",
-      "sprite": { "image": "sheets/rite-2.png", "columns": 8, "rows": 1, "count": 8, "frameW": 479, "frameH": 489, "originX": 230, "originY": 487, "scale": 0.5, "holds": [2, 2, 3, 3, 3, 7, 8, 8] },
+      "sprite": { "image": "sheets/rite-2.png", "columns": 12, "rows": 1, "count": 12, "frameW": 626, "frameH": 470, "originX": 295, "originY": 468, "scale": 0.5, "holds": [1, 1, 2, 2, 2, 2, 1, 2, 4, 5, 6, 8] },
       "name": "Ancestor's Seal",
       "input": "2R",
       "startup": 13,
@@ -3360,7 +3340,7 @@
       ],
       "jumpCancel": true
     },
-    { "id": "rite_j", "name": "Guardian's Thrust", "input": "j.R", "perJump": "rite", "startup": 16, "active": 8, "recovery": 15, "damage": 900, "hitstun": 22, "untech": 30, "blockstun": 16, "hitstop": 12, "pushbackHit": 20, "pushbackBlock": 24, "guard": "high", "reach": 220, "airHit": { "x": 3, "y": 6 }, "hitboxes": [[20, -20, 175, 130]], "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "from": 1, "to": 5, "armor": 1 }, { "at": 23, "gravity": true }], "sprite": { "image": "sheets/rite-j.png", "columns": 16, "rows": 1, "count": 16, "frameW": 587, "frameH": 356, "originX": 267, "originY": 349, "scale": 0.5, "holds": [1, 1, 2, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 5] } },
+    { "id": "rite_j", "name": "Guardian's Thrust", "input": "j.R", "perJump": "rite", "startup": 3, "active": 21, "recovery": 15, "damage": 250, "hitstun": 26, "untech": 30, "blockstun": 20, "hitstop": 6, "pushbackHit": 4, "pushbackBlock": 6, "guard": "high", "reach": 200, "airHit": { "x": 1, "y": 3 }, "hitboxes": [[-100, 0, 200, 195]], "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "from": 1, "to": 5, "armor": 1 }, { "at": 5, "hit": [] }, { "at": 15, "hit": [[20, -10, 110, 130]], "hitProps": { "damage": 600, "hitstun": 22, "untech": 26, "blockstun": 16, "hitstop": 8, "pushbackHit": 4, "pushbackBlock": 6 } }, { "at": 19, "hit": [[60, -30, 140, 140]], "hitProps": { "damage": 500, "hitstun": 24, "untech": 32, "blockstun": 18, "hitstop": 12, "pushbackHit": 60, "pushbackBlock": 50 } }, { "at": 23, "gravity": true }], "sprite": { "image": "sheets/rite-j.png", "columns": 16, "rows": 1, "count": 16, "frameW": 704, "frameH": 432, "originX": 320, "originY": 389, "scale": 0.5, "holds": [1, 1, 2, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 5] } },
     {
       "id": "vow_start",
       "name": "Vow: the guard coming up",

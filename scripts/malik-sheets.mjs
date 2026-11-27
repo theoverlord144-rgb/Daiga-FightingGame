@@ -80,12 +80,15 @@ export const SHEETS = [
   // on drawing 1 (tucked, arms crossed) like the air normals' tuck. 2L is not evened: its white paper reads as less body than
   // there is, so it is sized by its crouch's height and then by eye against the crouch sheet's head (fix 0.96).
   { ref: [6, 142], fix: 0.96, name: '2L', bb: true, file: 'clean/Malik_Crouch_Light.png', n: 6, anchor: 'upper', holds: [2, 1, 2, 2, 3, 3] },
-  { ref: [1, AIR], name: 'rite-j', bb: true, file: 'clean/Malik_Air_Rite.png', n: 16, rows: 4, mode: 'air', holds: [1, 1, 2, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 5] },
-  { ref: [1, AIR], bb: true, file: 'clean/malik_air_S.png', n: 12, rows: 3, parts: [{ name: 'jS', frames: [1, 2, 3, 4, 5, 6, 7, 10, 11, 12], mode: 'air', holds: [1, 1, 2, 2, 1, 1, 4, 6, 6, 6] }] },
+  { ref: [1, AIR], name: 'rite-j', bb: true, file: 'clean/Malik_Air_Rite.png', n: 16, rows: 4, mode: 'air', holds: [1, 1, 2, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 5], scales: [1.05, 1.15, 1.25, 1.25, 1.2, 1.15, 1.15, 1.15, 1.2, 1.2, 1.2, 1.2, 1.2, 1.15, 1.1, 1.05] },
+  // j.S redrawn Nov 27 (owner): ten drawings on white; he gathers the orb, his spirit arms stretch out extra far and drive it
+  // down, and it bursts on drawing 7 (the hit).
+  { ref: [1, AIR], name: 'jS', bb: true, file: 'clean/Malik_Air_S.png', n: 10, rows: 2, mode: 'air', holds: [1, 1, 2, 1, 1, 2, 4, 5, 6, 7], scales: [1.15, 1.15, 1.12, 1, 1.18, 1.2, 1.2, 1.15, 1.12, 1.12] },
   // ---- Spirit Orb: a sheet for each button. L: the palm strikes on drawing 4 and the orb leaves with it. M: he punches the
   // floor (3-5) and a spout comes up in front of him (6-7, painted in; the game's spout is drawn over it). H: the orb forms
   // between his spirit hands (2-4), is pushed out on 5, and the game's orb takes over on 6. ----
-  { ref: [8, STANCE], name: 'fireball', bb: true, file: 'clean/Malik_specialmove_spiritorb.png', n: 8, rows: 2, anchor: 'upper', holds: [4, 4, 3, 3, 5, 5, 6, 6] },
+  // L redrawn Nov 27 (owner): twelve drawings; the palm strike on 8, the orb leaves on 9.
+  { ref: [12, STANCE], name: 'fireball', bb: true, file: 'clean/Malik_specialmove_spiritorb.png', n: 12, rows: 3, anchor: 'upper', holds: [1, 2, 2, 2, 1, 2, 1, 3, 4, 5, 6, 7] },
   { ref: [8, STANCE], name: 'fireball-M', bb: true, file: 'clean/Malik_specialmove_spiritorbM.png', n: 8, rows: 2, anchor: 'upper', holds: [4, 5, 4, 2, 3, 7, 7, 8] },
   { ref: [8, STANCE], name: 'fireball-H', bb: true, grid: true, cuts: [[672, 1344, 2016], [773, 1380, 2063]], file: 'clean/Malik_ specialmove_spiritorbH.png', n: 8, rows: 2, anchor: 'upper', holds: [5, 5, 6, 4, 3, 7, 7, 8] },
   // ---- Throws (owner, late Nov 26). Forward: 1 the reach (the grab), 2-4 he has them (a jab, then drawing back), 5 the spirit
@@ -107,7 +110,9 @@ export const SHEETS = [
   // palm-5. 2R Ancestor's Seal: it forms (2-3), raises its arms (4), swings (5) and slams the floor on 6; the seal is palm-2.
   // As 4R: he is drawn smaller under the guardian (drawings 2-7) and a little small in 1 and 8; scales bring him back.
   { ref: [8, STANCE], name: 'rite-5', bb: true, file: 'clean/malik_rite_neutral.png', n: 8, rows: 2, anchor: 'upper', holds: [2, 2, 3, 3, 2, 6, 7, 8], scales: [1.15, 1.28, 1.28, 1.28, 1.28, 1.28, 1.28, 1.1] },
-  { ref: [8, STANCE], name: 'rite-2', bb: true, file: 'clean/malik_rite_down.png', n: 8, rows: 2, anchor: 'upper', holds: [2, 2, 3, 3, 3, 7, 8, 8] },
+  // 2R redrawn Nov 27 (owner): twelve drawings on magenta; the guardian's slam on 9, the frame the seal rises. j.S, j.R and 2R
+  // draw him smaller wherever the guardian, the orb or the long spirit arms are: scales (set by eye against 5L / j.L) undo it.
+  { ref: [1, STANCE], name: 'rite-2', bb: true, file: 'clean/Malik_Rite_Down.png', n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 2, 2, 2, 2, 1, 2, 4, 5, 6, 8], scales: [1, 1, 1, 1.1, 1.15, 1.15, 1.15, 1.15, 1.15, 1.15, 1.15, 1] },
   // 4R Colossus Clap (Nov 27): the guardian swells to giant size behind him and claps overhead on drawing 8.
   // The sheet draws him smaller wherever the giant guardian is (drawings 3-11); scales bring him back to his own size (owner:
   // "the size of Avner"), the guardian growing with him. Set by eye against 5L.
@@ -155,9 +160,9 @@ const EVEN_OF = {
   idle: s, 'clean/Malik_walk.png': s, crouch: [s, c, c, c, c, c], 'clean/Malik_forward_dash.png': s, 'clean/malik_back_dash.png': s,
   'clean/malik_jump.png': [c, a, a, a, a, a, a, a, c], 'clean/Malik_forward_air_dash.png': a, 'airdash-back': a, 'air-tech': a,
   'clean/malik_block.png': [s, s, c, c, a, a], 'clean/Malik_hitreaction_Standing_crouching_air.png': [s, s, c, c, a, a, a, a],
-  crumple: s, '5L': s, '5M': s, '5H': s, '2M': c, '2H': c, '5S': s, '4H': s, jL: a, jM: a, jH: a, 'clean/malik_air_S.png': a,
+  crumple: s, '5L': s, '5M': s, '5H': s, '2M': c, '2H': c, '5S': s, '4H': s, jL: a, jM: a, jH: a, jS: [a, a, a, a, _, _, _, _, a, a],
   'rite-j': [a, _, _, _, _, _, _, _, _, _, _, _, _, _, _, a], fireball: s, 'fireball-M': s, 'fireball-H': [s, _, _, _, s, s, s, s],
-  'clean/malik_forwardthrow.png': s, 'clean/malik_backthrow.png': s, 'rite-5': [s, _, _, _, _, _, _, s], 'rite-2': [s, _, _, _, _, _, _, s],
+  'clean/malik_forwardthrow.png': s, 'clean/malik_backthrow.png': s, 'rite-5': [s, _, _, _, _, _, _, s], 'rite-2': [s, s, s, _, _, _, _, _, _, _, _, s],
   spear: s, 'spear-H': [s, c, _, _, _, _, _, _, _, c, c, s], 'rite-4': [s, s, _, _, _, _, _, _, _, _, s, s],
 };
 for (const sh of SHEETS) { const e = EVEN_OF[sh.name ?? sh.file]; if (e !== undefined) sh.even = e; }

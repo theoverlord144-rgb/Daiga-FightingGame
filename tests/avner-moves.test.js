@@ -281,7 +281,7 @@ test('Malik: every attack hits on the drawing its sheet shows the strike on, and
   const c = loadChar('data/characters/malik/malik.toska.json');
   // move -> the drawing (counted from 1) its hit lands on
   // (The redesign, Nov 26: every redrawn attack lands on its drawing 4, the spirit limb at full reach. 2L and the stomp keep their earlier sheets.)
-  const want = { '2L': 3, '2M': 4, '2H': 4, 'j.L': 4, 'j.M': 4, 'j.H': 4, backHeavy: 4, spiritOrb: 4, stomp: 3 };
+  const want = { '2L': 3, '2M': 4, '2H': 4, 'j.L': 4, 'j.M': 4, 'j.H': 4, backHeavy: 4, spiritOrb: 8, stomp: 3 }; // (Spirit Orb L redrawn Nov 27: twelve drawings, the palm strike on 8)
   for (const [move, drawing] of Object.entries(want)) {
     const st = c.states[move];
     const hits = st.frames.filter((fr) => fr.hit.length);
@@ -458,7 +458,7 @@ test('Malik: Spirit Orb M and H start slower; M is a spout that stands where it 
   assert.equal(L.back, 0); assert.equal(M.back, 0);
   assert.ok(H.back >= px(20) && H.back <= px(45), 'H slides back a little');
   // Each button has its own sheet (the redesign, Nov 26): the strike is on drawing 4 (L), 5 (M) or 5 (H) and the orb or spout appears on the next.
-  for (const [id, drawing] of [['spiritOrb', 4], ['spiritOrbM', 5], ['spiritOrbH', 5]]) {
+  for (const [id, drawing] of [['spiritOrb', 8], ['spiritOrbM', 5], ['spiritOrbH', 5]]) {
     const hits = c.states[id].frames.filter((fr) => fr.hit.length);
     assert.deepEqual([...new Set(hits.map((fr) => fr.sprite.index + 1))], [drawing], id);
     const spawnAt = c.states[id].onEnter.findIndex((evs) => evs?.some((e) => e.spawn !== undefined));
