@@ -212,10 +212,11 @@ test('Malik 2R: the orb is a low: a crouching block stops it, a standing block d
 // hands and thrust down and forward at j.H's angle, the guardian's arms ramming it home (drawings 10-11). It replaces the Shell.
 test("Malik j.R, Guardian's Thrust: he hangs in the air, gathers the orb and drives it down and forward into a standing opponent", () => {
   const st = MALIK.states.rite_j;
-  assert.equal(st.duration, 38, 'startup 15, 6 active, 18 recovery');
+  assert.equal(st.duration, 38, 'startup 16, 8 active, 15 recovery');
   const first = st.frames.findIndex((f) => f.hit.length);
-  assert.equal(first, 14);
-  assert.deepEqual([...new Set(st.frames.filter((f) => f.hit.length).map((f) => f.sprite.index + 1))], [10, 11], 'the spirit arms ram it on drawings 10 and 11');
+  assert.equal(first, 15, 'the hit is out from frame 16 (owner, Nov 27)');
+  assert.equal(st.frames.findLastIndex((f) => f.hit.length), 22, 'to frame 23');
+  assert.deepEqual([...new Set(st.frames.filter((f) => f.hit.length).map((f) => f.sprite.index + 1))], [10, 11, 12], 'while the spirit arms ram it and it bursts');
   const box = st.frames[first].hit[0];
   assert.ok(box[0] >= 0 && box[0] + box[2] > px(150), 'in front of him, well past his own reach');
   assert.ok(box[1] < 0, 'down past his feet');
@@ -228,7 +229,7 @@ test("Malik j.R, Guardian's Thrust: he hangs in the air, gathers the orb and dri
   let hit = false;
   for (let i = 0; i < 40 && a.state === 'rite_j'; i++) { step(g, [0, 0], WM); ys.push(a.y); hit ||= g.cues.some((c) => HIT.includes(c.type) && c.p !== 1); }
   assert.ok(hit, 'it reaches a standing opponent below and in front');
-  assert.ok(ys.slice(0, 18).every((y) => y === ys[0]), 'he hangs at one height until the thrust is spent');
+  assert.ok(ys.slice(0, 22).every((y) => y === ys[0]), 'he hangs at one height until the thrust is spent');
   assert.ok(d.health < MALIK.stats.health);
 });
 

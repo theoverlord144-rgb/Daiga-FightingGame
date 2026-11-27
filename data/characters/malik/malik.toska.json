@@ -3321,10 +3321,10 @@
         ]
       }
     },
-    { "id": "rite_4", "name": "Colossus Clap", "input": "4R", "startup": 9, "active": 4, "recovery": 28, "damage": 1000, "hitstun": 30, "untech": 40, "blockstun": 18, "hitstop": 14, "pushbackHit": 0, "pushbackBlock": 30, "guard": "mid", "reach": 120, "launch": "hard", "hitboxes": [[-50, 120, 170, 130]], "timeline": [{ "from": 0, "to": 8, "invuln": { "strike": true, "throw": false } }], "sprite": { "image": "sheets/rite-4.png", "columns": 12, "rows": 1, "count": 12, "frameW": 654, "frameH": 455, "originX": 327, "originY": 453, "scale": 0.5, "holds": [1, 1, 1, 1, 1, 1, 2, 4, 5, 6, 8, 9] } },
+    { "id": "rite_4", "name": "Colossus Clap", "input": "4R", "startup": 9, "active": 4, "recovery": 28, "damage": 1000, "hitstun": 30, "untech": 40, "blockstun": 18, "hitstop": 14, "pushbackHit": 0, "pushbackBlock": 30, "guard": "mid", "reach": 120, "launch": "hard", "hitboxes": [[-80, 150, 200, 150]], "timeline": [{ "from": 0, "to": 8, "invuln": { "strike": true, "throw": false } }], "sprite": { "image": "sheets/rite-4.png", "columns": 12, "rows": 1, "count": 12, "frameW": 849, "frameH": 590, "originX": 424, "originY": 588, "scale": 0.5, "holds": [1, 1, 1, 1, 1, 1, 2, 4, 5, 6, 8, 9] } },
     {
       "id": "rite_5",
-      "sprite": { "image": "sheets/rite-5.png", "columns": 8, "rows": 1, "count": 8, "frameW": 411, "frameH": 457, "originX": 198, "originY": 380, "scale": 0.5, "holds": [2, 2, 3, 3, 2, 6, 7, 8] },
+      "sprite": { "image": "sheets/rite-5.png", "columns": 8, "rows": 1, "count": 8, "frameW": 524, "frameH": 583, "originX": 253, "originY": 485, "scale": 0.5, "holds": [2, 2, 3, 3, 2, 6, 7, 8] },
       "name": "Guardian Palm",
       "input": "5R",
       "startup": 12,
@@ -3360,7 +3360,7 @@
       ],
       "jumpCancel": true
     },
-    { "id": "rite_j", "name": "Guardian's Thrust", "input": "j.R", "perJump": "rite", "startup": 15, "active": 6, "recovery": 18, "damage": 900, "hitstun": 22, "untech": 30, "blockstun": 16, "hitstop": 12, "pushbackHit": 20, "pushbackBlock": 24, "guard": "high", "reach": 220, "airHit": { "x": 3, "y": 6 }, "hitboxes": [[20, -20, 175, 130]], "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "from": 1, "to": 5, "armor": 1 }, { "at": 20, "gravity": true }], "sprite": { "image": "sheets/rite-j.png", "columns": 16, "rows": 1, "count": 16, "frameW": 587, "frameH": 356, "originX": 267, "originY": 349, "scale": 0.5, "holds": [1, 1, 2, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 5] } },
+    { "id": "rite_j", "name": "Guardian's Thrust", "input": "j.R", "perJump": "rite", "startup": 16, "active": 8, "recovery": 15, "damage": 900, "hitstun": 22, "untech": 30, "blockstun": 16, "hitstop": 12, "pushbackHit": 20, "pushbackBlock": 24, "guard": "high", "reach": 220, "airHit": { "x": 3, "y": 6 }, "hitboxes": [[20, -20, 175, 130]], "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "from": 1, "to": 5, "armor": 1 }, { "at": 23, "gravity": true }], "sprite": { "image": "sheets/rite-j.png", "columns": 16, "rows": 1, "count": 16, "frameW": 587, "frameH": 356, "originX": 267, "originY": 349, "scale": 0.5, "holds": [1, 1, 2, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 5] } },
     {
       "id": "vow_start",
       "name": "Vow: the guard coming up",

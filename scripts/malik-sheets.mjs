@@ -105,10 +105,13 @@ export const SHEETS = [
   ] },
   // ---- Rites. 5R Guardian Palm: the guardian forms behind him (2-5) and its palm strikes on 6; the ring that flies is
   // palm-5. 2R Ancestor's Seal: it forms (2-3), raises its arms (4), swings (5) and slams the floor on 6; the seal is palm-2.
-  { ref: [8, STANCE], name: 'rite-5', bb: true, file: 'clean/malik_rite_neutral.png', n: 8, rows: 2, anchor: 'upper', holds: [2, 2, 3, 3, 2, 6, 7, 8] },
+  // As 4R: he is drawn smaller under the guardian (drawings 2-7) and a little small in 1 and 8; scales bring him back.
+  { ref: [8, STANCE], name: 'rite-5', bb: true, file: 'clean/malik_rite_neutral.png', n: 8, rows: 2, anchor: 'upper', holds: [2, 2, 3, 3, 2, 6, 7, 8], scales: [1.15, 1.28, 1.28, 1.28, 1.28, 1.28, 1.28, 1.1] },
   { ref: [8, STANCE], name: 'rite-2', bb: true, file: 'clean/malik_rite_down.png', n: 8, rows: 2, anchor: 'upper', holds: [2, 2, 3, 3, 3, 7, 8, 8] },
   // 4R Colossus Clap (Nov 27): the guardian swells to giant size behind him and claps overhead on drawing 8.
-  { ref: [1, STANCE], name: 'rite-4', bb: true, file: 'clean/Malik_Rite_Back.png', n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 2, 4, 5, 6, 8, 9] },
+  // The sheet draws him smaller wherever the giant guardian is (drawings 3-11); scales bring him back to his own size (owner:
+  // "the size of Avner"), the guardian growing with him. Set by eye against 5L.
+  { ref: [1, STANCE], name: 'rite-4', bb: true, file: 'clean/Malik_Rite_Back.png', n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 2, 4, 5, 6, 8, 9], scales: [1, 1.05, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.2, 1] },
   // The palm's ring: 1 the flash, 2-4 flying (looped), 5-7 dying away. The seal: 1-2 forming, 3-6 the orb (looped), 7-8 it charges, 9-11 it bursts.
   { name: 'palm-5', file: 'malik_rite_neutral_effect.png', n: 7, mode: 'fx', anchor: 'centre', size: 190, holds: [2, 2, 2, 2, 3, 3, 4] },
   { name: 'palm-2', file: 'malik_rite_down_effect.png', n: 11, rows: 3, perRow: [4, 4, 3], mode: 'fx', anchor: 'centre', size: 120, holds: [2, 2, 3, 3, 3, 3, 2, 2, 3, 3, 4] },
