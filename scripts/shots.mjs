@@ -332,6 +332,10 @@ try {
   mk('rite4', 100, 36, (s) => s.go('KR', '', 1));
   mk('riteJ', 150, 34, (s) => { s.go('U', '', 1); s.go('', '', 16); s.go('R', '', 1); });
   mk('install', 400, 44, (s) => { s.go('D', '', 1); s.go('', '', 1); s.go('DHS', '', 1); });
+  // Ancestral Specter (Nov 27): the transformation, then a trap the opponent walks into; and the Air Spirit Orb.
+  mk('specter', 300, 110, (s) => { for (const d of ['D', 'DF', 'F', 'D', 'DF']) s.go(d, '', 1); s.go('FS', '', 1); });
+  mk('specter-trap', 700, 70, (s) => { s.game.players[0].vars.specter = 600; s.game.players[0].state = 'specterIdle'; s.go('R', '', 1); s.go('', '', 24); s.game.players[1].x = s.game.players[0].x + 29000; });
+  mk('air-orb', 500, 40, (s) => { s.go('U', '', 1); s.go('', '', 8); s.go('D', '', 1); s.go('DF', '', 1); s.go('FL', '', 1); });
   mk('install-move', 500, 60, (s) => { s.game.players[0].vars.install = 600; s.go('', '', 12); s.go('F', '', 10); s.go('U', '', 1); });
   mk('install-attack', 130, 26, (s) => { s.game.players[0].vars.install = 600; s.go('', '', 6); s.go('H', '', 1); });
   mk('throw', 60, 60, (s) => s.go('FH', '', 1));

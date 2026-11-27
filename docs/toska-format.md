@@ -349,7 +349,7 @@ Heights are pixels above the ground line.
   `moves` lists ids of moves in the character's own `moves` whose input uses R (`5R`, `2R`, `6R`, `j.R`); they count
   as specials unless they set `kind`. With a `gauge`, each use spends a charge; charges refill one at a time, each
   taking `rechargeFrames`; `unlimitedWhile` names a mechanic var, and while it is above 0 nothing is spent.
-  `null` gauge = no limit. Projectiles take `speedY` (pixels per frame, up is positive) beside `speed`. `track` (pixels per frame) makes one slide along x toward the opponent, at most that far a frame, until it has touched something (Malik's 2R seal).
+  `null` gauge = no limit. Projectiles take `speedY` (pixels per frame, up is positive) beside `speed`. `wake: { range, reachY, pull, delay, active, limit, endVar }` makes a trap: it waits with no hitbox until the opponent is that near, pulls them in at `pull` px a frame, hits `delay` frames after waking for `active` frames, then is gone; at most `limit` out (a new one ends the oldest); every waiting one wakes when the owner's var `endVar` runs out. A mechanic var's `mode: { states: { state: other }, noJump, pushbackPct, keepFooting }` changes the rules while the var is above 0. `track` (pixels per frame) makes one slide along x toward the opponent, at most that far a frame, until it has touched something (Malik's 2R seal).
 - **Absolve, Repel, Draw** (`absolve`, `repel`, `draw` in `data/system/systems.json`; the Absolve move itself is in
   `data/system/burst.json`, whose notes explain it). Move field `onBlockState`: when the move is blocked the attacker
   switches to that state. State field `blocking: true`: the state counts as a block state. Like Vow, a character can

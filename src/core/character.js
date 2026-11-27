@@ -291,6 +291,12 @@ function compileProjectiles(src, meter) {
       // locked until then). Its hitboxes are its `phases`, by age; give it `persist` so a hit does not remove it.
       lob: p.lob ? { rise: Math.max(1, p.lob.rise | 0), hang: Math.max(0, p.lob.hang | 0), drop: Math.max(1, p.lob.drop | 0), land: px(p.lob.land ?? 0), apex: px(p.lob.apex ?? 0),
         track: px(p.lob.track ?? 0), impact: Math.max(0, p.lob.impact | 0), back: Math.max(0, p.lob.back | 0), margin: px(p.lob.margin ?? 40) } : null,
+      // wake: a trap. It waits with no hitbox until the opponent comes within range (x) / reachY of it; then it pulls them
+      // toward its centre at `pull` px a frame and its box is out from `delay` frames after waking, for `active` frames,
+      // then it is gone. limit = at most that many out at once (a new one ends the oldest); endVar = when the owner's var
+      // runs out, every waiting one wakes at once.
+      wake: p.wake ? { range: px(p.wake.range ?? 0), reachY: px(p.wake.reachY ?? 9999), pull: px(p.wake.pull ?? 0), delay: Math.max(0, p.wake.delay | 0),
+        active: Math.max(1, p.wake.active ?? 1), limit: p.wake.limit | 0, endVar: p.wake.endVar ?? null } : null,
       lobArt: p.lobArt ?? null, // drawing only: a lobbed projectile's layers
       endFx: p.endFx ?? null, // drawing only: { why: effect name } played where it ended (why = hit, block, ground, edge...)
       lifetime: p.lifetime ?? (p.lob ? Math.max(1, p.lob.rise | 0) + Math.max(0, p.lob.hang | 0) + Math.max(1, p.lob.drop | 0) + Math.max(0, p.lob.impact | 0) + Math.max(0, p.lob.back | 0) : 600),
@@ -325,7 +331,12 @@ function compileMechanic(src) {
       mark: v.mark ?? null, // drawing only: a colour; while the var is above 0 the opponent glows with it (a brand)
       // Drawing only, while the var is above 0 (an install): `aura` = [{ effect, behind }], named effects looping on the
       // fighter; `art` = { state: otherState }, that state is drawn with the other state's drawings.
-      aura: v.aura ?? null, art: v.art ?? null };
+      aura: v.aura ?? null, art: v.art ?? null,
+      // mode (rules, not drawing): while the var is above 0 the fighter plays by other rules. states: { state: other }
+      // = that state is replaced by the other wherever it would start (a slow walk, a glide for a dash); noJump; pushbackPct
+      // = the share of pushback he takes; keepFooting = hits on him on the ground never launch or knock down (supers and
+      // throws still do).
+      mode: v.mode ? { states: v.mode.states ?? {}, noJump: !!v.mode.noJump, pushbackPct: Math.round((v.mode.pushbackPct ?? 100) * 100), keepFooting: !!v.mode.keepFooting } : null };
   }
   const modifiers = (src.modifiers || []).map((x) => ({ when: x.when || {}, damagePct: x.damagePct ?? 10000 }));
   return { name: src.name ?? null, gauge, vars, modifiers };

@@ -128,7 +128,16 @@ export const SHEETS = [
   // (the middle row is all in the air), so they are given as lines. The strike is on drawing 8.
   { ref: [12, STANCE], name: 'spear-H', bb: true, file: 'clean/malik_specialmove_spiritspear_heavy.png', n: 12, rows: 3, lines: [370, 738, 1101], anchor: 'upper', holds: [2, 3, 3, 3, 2, 2, 3, 3, 3, 4, 5, 7] },
   // The light orb: 1-2 forming, 3-4 flying (looped), 5-7 bursting.
-  { name: 'orb', file: 'Malik_specialmove_spiritorb_effect.png', n: 7, mode: 'fx', anchor: 'centre', size: 100, holds: [3, 3, 3, 3, 3, 4, 5] },
+  // The light orb redrawn Nov 27 (owner): twelve drawings with two twisting rings: 1-3 forming, 4-8 flying (looped), 9-12 bursting.
+  { name: 'orb', file: 'Malik_specialmove_spiritorb_effect.png', n: 12, rows: 3, mode: 'fx', anchor: 'centre', size: 150, holds: [1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 4] },
+  // Ancestral Specter's trap orb (Nov 27): 1-3 forming, 4-8 the vortex (looped while it waits and pulls), 9-12 implode and burst.
+  { name: 'specter-orb', file: 'Malik_Specter_Trap_Effect.png', n: 12, rows: 3, mode: 'fx', anchor: 'centre', size: 160, holds: [1, 2, 2, 3, 3, 3, 3, 3, 2, 2, 3, 4] },
+  // Air Spirit Orb (j.236L, Nov 27): twelve air drawings, the thrust on 8, the orb leaves on 9.
+  { ref: [1, AIR], name: 'air-orb', bb: true, file: 'Malik_Air_SpecialMove_SpiritOrb_Light.png', n: 12, rows: 3, mode: 'air', holds: [1, 1, 2, 2, 1, 2, 2, 3, 4, 5, 6, 5] },
+  // Ancestral Specter (level 3, Nov 27): the transformation (18 drawings; the sheet's frame numbers erased into
+  // Malik_Specter_Transform.png; clean/ copies have the pale floor shadow whitened) and the finished form, one drawing, as his idle in the mode.
+  { ref: [1, STANCE], name: 'specter-transform', bb: true, file: 'clean/Malik_Specter_Transform.png', n: 18, rows: 3, anchor: 'upper', holds: [2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 3, 3, 3, 3, 3, 4, 4, 5], scales: [1, 1, 1, 1, 1, 1.04, 1.12, 1.1, 1.03, 1.03, 1.03, 1.05, 1.06, 1.06, 1.06, 1.06, 1.06, 1.06] },
+  { ref: [1, STANCE], fix: 1.08, name: 'specter-idle', bb: true, file: 'clean/Malik_Specter_Idle.png', n: 1, anchor: 'upper', holds: [8] },
   // The medium one is a spout from the floor: 1-3 the ring forming (not used: his hand paints it), 4-6 the spout, 7-8 dying away.
   { name: 'orb-M', file: 'Malik_specialmove_spiritorbM_effect.png', n: 8, rows: 2, mode: 'fx', anchor: 'ground', size: 230, use: [4, 8], holds: [3, 3, 3, 4, 5] },
   // The heavy orb: 1-3 forming (not used: it forms in his hands), 4-6 flying (looped), 7-9 bursting.
@@ -163,6 +172,6 @@ const EVEN_OF = {
   crumple: s, '5L': s, '5M': s, '5H': s, '2M': c, '2H': c, '5S': s, '4H': s, jL: a, jM: a, jH: a, jS: [a, a, a, a, _, _, _, _, a, a],
   'rite-j': [a, _, _, _, _, _, _, _, _, _, _, _, _, _, _, a], fireball: s, 'fireball-M': s, 'fireball-H': [s, _, _, _, s, s, s, s],
   'clean/malik_forwardthrow.png': s, 'clean/malik_backthrow.png': s, 'rite-5': [s, _, _, _, _, _, _, s], 'rite-2': [s, s, s, _, _, _, _, _, _, _, _, s],
-  spear: s, 'spear-H': [s, c, _, _, _, _, _, _, _, c, c, s], 'rite-4': [s, s, _, _, _, _, _, _, _, _, s, s],
+  spear: s, 'spear-H': [s, c, _, _, _, _, _, _, _, c, c, s], 'air-orb': [a, a, a, a, _, _, _, _, _, _, a, a], 'rite-4': [s, s, _, _, _, _, _, _, _, _, s, s],
 };
 for (const sh of SHEETS) { const e = EVEN_OF[sh.name ?? sh.file]; if (e !== undefined) sh.even = e; }

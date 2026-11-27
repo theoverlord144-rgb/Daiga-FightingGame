@@ -119,6 +119,9 @@ test('timing: startup, active and recovery change the length and everything time
   for (const m of raw.moves) {
     const before = compile(raw).states[m.id];
     if (!before?.move || m.startup === undefined || !m.sprite?.holds) continue;
+    // (A one-drawing sheet, a stand-in until its art comes, is first and last drawing at once: the startup and the
+    // recovery both land on it, so "the last drawing holds the extra recovery" does not apply.)
+    if (m.sprite.holds.length < 2) continue;
     const start = clone(m);
     const t = settingsTarget(raw, SYSTEM, m.id);
     if (t.kind !== 'move' || t.layers.length > 1) continue;
