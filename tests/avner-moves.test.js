@@ -220,7 +220,7 @@ test('Malik: loads, stands and walks with his own art, and can be put in a match
     assert.deepEqual([...new Set(c.states[name].frames.map((f) => f.sprite.index))], Array.from({ length: count }, (_, i) => i), `${name}: all ${count} drawings`);
     assert.ok(fs.existsSync('data/characters/malik/' + c.sheets[name].image));
   }
-  assert.deepEqual(c.commands.map((x) => x.move).sort(), ['2H', '2L', '2M', '4H', '5H', '5L', '5M', '5S', '6H', 'backHeavy', 'install', 'j.H', 'j.L', 'j.M', 'j.S', 'lariatH', 'lariatH_ex', 'lariatL', 'lariatL_ex', 'lariatM', 'lariatM_ex', 'pillarH', 'pillarL', 'pillarM', 'rite_2', 'rite_4', 'rite_5', 'rite_j', 'spearH', 'spearL', 'spirit5H', 'spirit5L', 'spirit5M', 'spiritOrb', 'spiritOrbH', 'spiritOrbM', 'stomp', 'vow_start']); // vow_start: the universal Vow (M+H), every character has it
+  assert.deepEqual(c.commands.map((x) => x.move).sort(), ['2H', '2L', '2M', '4H', '5H', '5L', '5M', '5S', '6H', 'backHeavy', 'install', 'j.H', 'j.L', 'j.M', 'j.S', 'pillarH', 'pillarL', 'pillarM', 'rite_2', 'rite_4', 'rite_5', 'rite_j', 'spearH', 'spearL', 'spearM', 'spirit5H', 'spirit5L', 'spirit5M', 'spiritOrb', 'spiritOrbH', 'spiritOrbM', 'stomp', 'vow_start']); // vow_start: the universal Vow (M+H), every character has it
   // Twenty frames holding forward against Avner: he walks, nothing breaks.
   const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
   const game = createGame(world);
@@ -454,7 +454,7 @@ test('Malik: Spirit Orb M and H start slower; M is a spout that stands where it 
   const L = run('2 3 6+L 5*50'), M = run('2 3 6+M 5*50'), H = run('2 3 6+H 5*50');
   assert.ok(L.spawn < M.spawn && M.spawn < H.spawn, 'L throws first, H last');
   assert.ok(L.speed > H.speed && H.speed > 0, 'the L orb is faster than the H orb');
-  assert.equal(M.speed, 0, 'the M spout does not travel (the redesign, Nov 26: he strikes the floor and it rises in front of him)');
+  assert.equal(M.speed, 0, 'the M spout does not travel (he strikes the floor and it rises; since Nov 27 under the opponent)');
   assert.equal(L.back, 0); assert.equal(M.back, 0);
   assert.ok(H.back >= px(20) && H.back <= px(45), 'H slides back a little');
   // Each button has its own sheet (the redesign, Nov 26): the strike is on drawing 4 (L), 5 (M) or 5 (H) and the orb or spout appears on the next.

@@ -208,60 +208,40 @@ test('Malik 2R: the orb is a low: a crouching block stops it, a standing block d
   assert.equal(mine(g).length, 0, 'and the orb is spent');
 });
 
-/** Malik jumps and claps; P2 does p2 (a script) from the frame of the R press. Returns what happened. */
-function judgment({ gap = 500, p2 = '5', frames = 40 } = {}) {
-  const g = setup(WM, gap);
+/** Malik jumps and calls the Shell (j.R); P2 is put `side` px from him (negative = behind) once it starts. Returns what happened. */
+function shell({ side = 60, frames = 45 } = {}) {
+  const g = setup(WM, 300);
   const a = g.players[0], d = g.players[1];
-  run(g, WM, '8 5*10');
-  const b = script(p2);
-  step(g, [RAW.R, b[0] ?? 0], WM);
-  const r = { g, state: a.state, born: null, bornX: null, victimX: null, hit: null, type: null };
-  for (let i = 1; i < frames && r.hit === null; i++) {
-    const before = d.x;
-    step(g, [0, b[i] ?? 0], WM);
-    const q = mine(g)[0];
-    if (q && r.born === null) { r.born = i; r.bornX = q.x; r.victimX = before; }
-    const c = g.cues.find((c) => [...HIT, 'block'].includes(c.type));
-    if (c) { r.hit = i; r.type = c.type; }
+  run(g, WM, '8 5*6');
+  step(g, [RAW.R, 0], WM);
+  const r = { g, state: a.state, hits: 0, ys: [], firstHit: null };
+  d.x = a.x + px(side); d.y = 0;
+  for (let i = 0; i < frames; i++) {
+    step(g, [0, 0], WM);
+    if (a.state === 'rite_j') r.ys.push(a.y);
+    for (const c of g.cues) if (HIT.includes(c.type) && c.p !== 1) { r.hits++; if (r.firstHit === null) r.firstHit = i; }
   }
   return r;
 }
 
-test("Malik j.R, Guardian's Judgment: it opens where the opponent stands on the clap, whatever the distance, and strikes 11 frames later", () => {
-  const P = MALIK.projectiles.palmJ;
-  assert.equal(P.speed, 0);
-  assert.equal(MALIK.states.rite_j.frames.every((f) => f.hit.length === 0), true, 'Malik himself has no hitbox in it');
-  for (const gap of [150, 500, 900]) {
-    const r = judgment({ gap });
+// j.R is Guardian's Shell since Nov 27 (owner: the guardian folds into an orb round him that spins; it replaces Judgment).
+test("Malik j.R, Guardian's Shell: he hangs in the air inside the orb and it strikes up to four times, in front of him and behind", () => {
+  const st = MALIK.states.rite_j;
+  assert.equal(st.duration, 39, 'startup 10, 16 active, 14 recovery');
+  assert.equal(st.frames.findIndex((f) => f.hit.length), 9, 'the spin starts on frame 10');
+  assert.equal(st.frames[9].sprite.index, 4, 'on the first spinning drawing');
+  for (const side of [60, -60]) {
+    const r = shell({ side });
     assert.equal(r.state, 'rite_j');
-    assert.equal(r.born, 11, 'on the clap');
-    assert.equal(r.bornX, r.g.players[1].x, `gap ${gap}: on the opponent, not a fixed step from Malik`);
-    assert.equal(r.type, 'hit');
-    assert.equal(r.hit - r.born, 11, 'the beams meet 11 frames after the clap');
+    assert.ok(r.hits >= 2 && r.hits <= 4, `${side > 0 ? 'in front' : 'behind'}: ${r.hits} hits`);
+    assert.ok(r.ys.slice(0, 29).every((y) => y === r.ys[0]), 'he hangs at one height while the orb spins');
   }
+  assert.equal(shell({ side: 260 }).hits, 0, 'out of the orb, nothing');
 });
 
-test('Malik j.R: it locks on the clap; an opponent who gets away before the beams meet is missed', () => {
-  // A backdash begun as the portals open.
-  const r = judgment({ gap: 500, p2: '5*10 6 5 6 5*40' });
-  assert.ok(r.born !== null);
-  assert.equal(r.hit, null, 'missed');
-  assert.ok(Math.abs(r.g.players[1].x - r.bornX) > px(60), 'they are no longer between the portals');
-  assert.equal(mine(r.g).length, 0, 'and it is over');
-});
-
-test('Malik j.R: must be blocked standing; a hit launches upward (a hard launch while the combo has one, else a soft one); once per jump', () => {
-  const P = MALIK.projectiles.palmJ;
-  assert.equal(P.move.guard, 'high');
-  assert.equal(P.move.launchType, 'hard');
-  assert.equal(judgment({ p2: '3*40' }).type, 'hit', 'a crouching block does not stop it');
-  const r = judgment();
-  const d = r.g.players[1];
-  let peak = 0;
-  for (let k = 0; k < 40; k++) { step(r.g, [0, 0], WM); peak = Math.max(peak, d.y); }
-  assert.ok(peak > px(80), `sent up (${peak})`);
-  assert.equal(d.health, MALIK.stats.health - P.move.damage);
-  // Once per jump.
+test("Malik j.R: the shell takes one hit while it closes; once per jump, one charge", () => {
+  const st = MALIK.states.rite_j;
+  st.frames.forEach((f, i) => assert.equal(f.armor, i >= 1 && i <= 8 ? 1 : 0, `frame ${i + 1}`));
   assert.equal(MALIK.commands.find((c) => c.move === 'rite_j').perJump, 'rite');
   const g = setup(WM, 900);
   const a = g.players[0];
@@ -269,15 +249,12 @@ test('Malik j.R: must be blocked standing; a hit launches upward (a hard launch 
   if (a.state !== 'rite_j') { g.players[0].x = -px(450); run(g, WM, '5*80 8 5*3 5+R'); }
   assert.equal(a.state, 'rite_j');
   assert.equal(a.rite, 2);
-  let tried = false;
   for (let i = 0; i < 80 && a.y > 0; i++) {
     const free = a.state !== 'rite_j';
     step(g, [free && i % 2 ? RAW.R : 0, 0], WM);
-    if (free && a.y > 0) { tried = true; assert.notEqual(a.state, 'rite_j', 'no second one in the same jump'); }
+    if (free && a.y > 0) assert.notEqual(a.state, 'rite_j', 'no second one in the same jump');
   }
   assert.equal(a.rite, 2, 'and no second charge spent');
-  assert.ok(a.airUsed.includes('rite') || a.y === 0);
-  void tried;
 });
 
 test("Malik 4R, Guardian's Wrath: strike- and projectile-invincible from the first frame until the burst on frame 12; not against throws", () => {
@@ -499,4 +476,16 @@ test('Rite moves and the gauge survive rollback: 4000 frames of Malik against Ma
   }, { frames: 4000, distance: 8 });
   assert.ok(r.ok, `desync at frame ${r.failFrame}: ${r.diff}`);
   assert.ok(palms > 10, `contact happened (${palms})`);
+});
+
+test('Malik 236M: the spout erupts under the opponent wherever they stand (owner, Nov 27: the tracking special)', () => {
+  for (const gap of [250, 600, 900]) {
+    const g = setup(WM, gap);
+    const d = g.players[1];
+    run(g, WM, '2 3 6+M');
+    let spout = null;
+    for (let i = 0; i < 30 && !spout; i++) { step(g, [0, 0], WM); spout = mine(g).find((q) => q.kind === 'spiritOrbM'); }
+    assert.ok(spout, `gap ${gap}: the spout came up`);
+    assert.equal(spout.x, d.x, `gap ${gap}: right under them, not a fixed step in front of Malik`);
+  }
 });

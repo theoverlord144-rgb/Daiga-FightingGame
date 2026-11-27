@@ -65,8 +65,8 @@ export const SHEETS = [
   { ref: [8, STANCE], name: '5L', bb: true, file: 'clean/malik_light.png', n: 8, rows: 2, anchor: 'upper', holds: [1, 1, 1, 2, 2, 2, 2, 1] },
   { ref: [8, STANCE], name: '5M', bb: true, file: 'clean/malik_medium.png', n: 8, rows: 2, anchor: 'upper', holds: [2, 3, 2, 3, 3, 3, 3, 3] },
   { ref: [8, STANCE], name: '5H', bb: true, file: 'clean/Malik_heavy.png', n: 8, rows: 2, anchor: 'upper', holds: [3, 3, 2, 3, 4, 5, 5, 4] },
-  { ref: [8, CROUCH], name: '2M', bb: true, file: 'clean/malik_crouching_medium.png', n: 8, rows: 2, anchor: 'upper', holds: [2, 2, 2, 3, 3, 4, 3, 3] },
-  { ref: [8, CROUCH], fix: 0.93, name: '2H', bb: true, file: 'clean/malik_crouching_heavy.png', n: 8, rows: 2, anchor: 'upper', holds: [3, 3, 2, 3, 4, 6, 6, 6] },
+  { ref: [8, CROUCH], fix: 1.1, name: '2M', bb: true, file: 'clean/malik_crouching_medium.png', n: 8, rows: 2, anchor: 'upper', holds: [2, 2, 2, 3, 3, 4, 3, 3] },
+  { ref: [8, CROUCH], fix: 1.02, name: '2H', bb: true, file: 'clean/malik_crouching_heavy.png', n: 8, rows: 2, anchor: 'upper', holds: [3, 3, 2, 3, 4, 6, 6, 6] },
   { ref: [8, STANCE], name: '5S', bb: true, file: 'clean/malik_Slauncher.png', n: 8, rows: 2, anchor: 'upper', holds: [3, 3, 2, 3, 6, 6, 6, 6] },
   { ref: [8, STANCE], name: '4H', bb: true, file: 'clean/malik_back_heavy.png', n: 8, rows: 2, anchor: 'upper', holds: [3, 4, 3, 4, 5, 6, 5, 5] },
   // Air normals: eight drawings, the hit on drawing 4 (j.L, j.M, j.H). j.S: twelve; 1-6 gathering the orb overhead, 7 the
@@ -74,6 +74,12 @@ export const SHEETS = [
   { ref: [8, AIR], name: 'jL', bb: true, file: 'clean/malik_air_light.png', n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 4, 2, 2, 2, 2] },
   { ref: [8, AIR], name: 'jM', bb: true, file: 'clean/malik_air_medium.png', n: 8, rows: 2, mode: 'air', holds: [2, 2, 1, 4, 3, 3, 3, 3] },
   { ref: [8, AIR], name: 'jH', bb: true, file: 'clean/malik_air_heavy.png', n: 8, rows: 2, mode: 'air', holds: [3, 3, 3, 3, 3, 2, 2, 2] },
+  // Owner, Nov 27 (uploaded in chat, on white): 2L, a crouching low snap kick, hit on drawing 3; sized on its last drawing
+  // (the crouch) to the crouch sheet's own crouch (142 px). j.R Guardian's Shell, twelve drawings in three rows, sized
+  // on drawing 1 (tucked, arms crossed) like the air normals' tuck. 2L is not evened: its white paper reads as less body than
+  // there is, so it is sized by its crouch's height and then by eye against the crouch sheet's head (fix 0.96).
+  { ref: [6, 142], fix: 0.96, name: '2L', bb: true, file: 'clean/Malik_Crouch_Light.png', n: 6, anchor: 'upper', holds: [2, 1, 2, 2, 3, 3] },
+  { ref: [1, AIR], name: 'rite-j', bb: true, file: 'clean/Malik_Air_Rite.png', n: 12, rows: 3, mode: 'air', holds: [2, 2, 3, 2, 3, 3, 3, 3, 4, 4, 5, 5] },
   { ref: [1, AIR], bb: true, file: 'clean/malik_air_S.png', n: 12, rows: 3, parts: [{ name: 'jS', frames: [1, 2, 3, 4, 5, 6, 7, 10, 11, 12], mode: 'air', holds: [1, 1, 2, 2, 1, 1, 4, 6, 6, 6] }] },
   // ---- Spirit Orb: a sheet for each button. L: the palm strikes on drawing 4 and the orb leaves with it. M: he punches the
   // floor (3-5) and a spout comes up in front of him (6-7, painted in; the game's spout is drawn over it). H: the orb forms
@@ -117,3 +123,35 @@ export const SHEETS = [
   // The heavy orb: 1-3 forming (not used: it forms in his hands), 4-6 flying (looped), 7-9 bursting.
   { name: 'orb-H', file: 'Malik_ specialmove_spiritorbH_effect.png', n: 9, rows: 3, mode: 'fx', anchor: 'centre', size: 170, use: [4, 9], holds: [3, 3, 3, 3, 4, 5] },
 ];
+
+// ---- One size from drawing to drawing (owner, Nov 27: "he's not changing sizes from move to move"). Every body drawing's
+// area (painted spirit light and the flapping sash left out) is held to its stance's target below, so a drawing that came
+// out bigger or smaller than the rest is brought back (see even in avner-prep.mjs). Targets are in sheet px, the square
+// root of the area, measured from his stance, crouch and air tuck in the sheets that set them (5L's last drawing, the
+// crouch's last, j.L's first). Drawings where the guardian covers his body are left out (null): there is too little of
+// him to measure.
+const s = 'stand', c = 'crouch', a = 'air', _ = null;
+export const EVEN = {
+  // EVEN_DEBUG=1 node scripts/avner-prep.mjs --char malik --analyze prints each drawing's measure. Stance drawings measured
+  // 223-239 (5L 232, Spirit Orb 231, the spear 231), the crouch 240, j.L's tuck 198-203. A drawing more than 5% under or
+  // 3% over its target is brought back to that edge, never by more than 10% down or 6% up.
+  stand: 231, crouch: 240, air: 200, band: [0.95, 1.03], cap: [0.9, 1.06],
+  skip: (r, g, b) => {
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    if (mn > 205) return true; // white light, sparks
+    if (b > r + 25 && mx > 140) return true; // pale blue and mint spirit light
+    if (r > 120 && b > 160 && g < 140) return true; // violet light
+    if (g > r + 25 && b > r + 25 && mx < 200) return true; // the teal sash (it flaps)
+    return false;
+  },
+};
+const EVEN_OF = {
+  idle: s, 'clean/Malik_walk.png': s, crouch: [s, c, c, c, c, c], 'clean/Malik_forward_dash.png': s, 'clean/malik_back_dash.png': s,
+  'clean/malik_jump.png': [c, a, a, a, a, a, a, a, c], 'clean/Malik_forward_air_dash.png': a, 'airdash-back': a, 'air-tech': a,
+  'clean/malik_block.png': [s, s, c, c, a, a], 'clean/Malik_hitreaction_Standing_crouching_air.png': [s, s, c, c, a, a, a, a],
+  crumple: s, '5L': s, '5M': s, '5H': s, '2M': c, '2H': c, '5S': s, '4H': s, jL: a, jM: a, jH: a, 'clean/malik_air_S.png': a,
+  'rite-j': [a, _, _, _, _, _, _, _, _, _, _, a], fireball: s, 'fireball-M': s, 'fireball-H': [s, _, _, _, s, s, s, s],
+  'clean/malik_forwardthrow.png': s, 'clean/malik_backthrow.png': s, 'rite-5': [s, _, _, _, _, _, _, s], 'rite-2': [s, _, _, _, _, _, _, s],
+  spear: s, 'clean/malik_specialmove_spiritspear_heavy.png': [s, a, a, a, a, s, s, s],
+};
+for (const sh of SHEETS) { const e = EVEN_OF[sh.name ?? sh.file]; if (e !== undefined) sh.even = e; }

@@ -23,7 +23,7 @@
 //
 // Effect sheets are light on black, drawn additive. Whatever is outside the effect (white, or see-through with a
 // black blob around each drawing) becomes pure black first; brightness then becomes opacity.
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { decodePng, encodePng } from './png.mjs';
 
@@ -247,7 +247,16 @@ const ONLY = optv('only')?.split(',') ?? null;
 const ANALYZE = flag('analyze');
 
 /** A drawn sheet as pixels. A JPEG (whatever its file name says) is converted by ffmpeg first. */
+/** The file at `path`, or the one in the same folder whose name differs only in capitals (the owner's sheets are named on a
+ * computer that ignores case; the table may spell a name differently). */
+function findCase(path) {
+  if (existsSync(path)) return path;
+  const dir = path.slice(0, path.lastIndexOf('/') + 1), base = path.slice(dir.length).toLowerCase();
+  const hit = existsSync(dir) && readdirSync(dir).find((f) => f.toLowerCase() === base);
+  return hit ? dir + hit : path;
+}
 function readSheet(path) {
+  path = findCase(path);
   const raw = readFileSync(path);
   if (raw[0] === 0x89 && raw[1] === 0x50) return decodePng(raw);
   return decodePng(execFileSync('ffmpeg', ['-loglevel', 'error', '-i', path, '-f', 'image2pipe', '-vcodec', 'png', '-pix_fmt', 'rgba', '-'], { maxBuffer: 1 << 28 }));
@@ -690,18 +699,28 @@ function setScale(spec, ms) {
 // corrected, back to the band's edge (a lunge really does show more body than a stance).
 const isSash = (r, g, b) => r > 140 && g < 85 && b < 95 && r > 2.2 * g;
 function evenScales(spec, K, D, ms, k) {
-  const E = OTHER?.EVEN, T = E?.[spec.even];
-  if (!T) return ms.map(() => k);
+  const E = OTHER?.EVEN;
+  // even: one stance for the sheet, or a list with one per drawing (a sheet that holds a jump squat and a jump, or a
+  // standing, crouching and air block); a drawing whose stance has no target is left alone.
+  const st = (i) => (Array.isArray(spec.even) ? spec.even[i] : spec.even);
+  if (!E || !ms.some((_, i) => E[st(i)])) return ms.map(() => k);
+  const skip = E.skip ?? isSash; // a table's own rule for what is not body (painted light, a flapping sash)
   const q = ms.map((m, i) => {
+    const T = E[st(i)];
+    if (!T) return null;
     let n = 0;
     for (let y = m.box.y0; y <= m.box.y1; y++) for (let x = m.box.x0; x <= m.box.x1; x++) {
       const p = y * K.W + x;
-      if (K.a[p] > 0.5 && D.owner[D.label[p]] === i && !isSash(K.rgb[p * 3], K.rgb[p * 3 + 1], K.rgb[p * 3 + 2])) n++;
+      if (K.a[p] > 0.5 && D.owner[D.label[p]] === i && !skip(K.rgb[p * 3], K.rgb[p * 3 + 1], K.rgb[p * 3 + 2])) n++;
     }
     return (Math.sqrt(n) * k) / T;
   });
-  return q.map((_, i) => {
-    const v = median([q[Math.max(0, i - 1)], q[i], q[Math.min(q.length - 1, i + 1)]]);
+  if (process.env.EVEN_DEBUG) console.log(`  even ${spec.name ?? spec.file} raw ${q.map((v, i) => (v === null ? '-' : Math.round(v * E[st(i)]))).join(' ')}`);
+  return q.map((v0, i) => {
+    if (v0 === null) return k;
+    // smoothed over neighbours of the same stance, so a run of drawings moves together
+    const near = [i - 1, i, i + 1].filter((j) => j >= 0 && j < q.length && q[j] !== null && st(j) === st(i)).map((j) => q[j]);
+    const v = median(near);
     const c = Math.min(E.band[1], Math.max(E.band[0], v)) / v;
     return k * Math.min(E.cap?.[1] ?? 9, Math.max(E.cap?.[0] ?? 0, c));
   });
@@ -922,7 +941,7 @@ for (const spec of SHEETS) {
   const names = spec.parts ? spec.parts.map((p) => p.name) : [spec.name];
   const wanted = !ONLY || names.some((n) => ONLY.includes(n));
   if (!wanted && !spec.scaleRef) continue;
-  if (!existsSync(DIR + spec.file)) { console.log(`${names.join(', ')}: ${spec.file} is not there (skipped)`); continue; }
+  if (!existsSync(findCase(DIR + spec.file))) { console.log(`${names.join(', ')}: ${spec.file} is not there (skipped)`); continue; }
   if (spec.measureOnly) { processBodyQuiet(spec); continue; } // an older sheet kept only because it sets its family's size
   if (spec.mode === 'fx') processEffect(spec, manifest);
   else if (!wanted) { const was = ANALYZE; processBodyQuiet(spec); void was; } else processBody(spec, manifest);

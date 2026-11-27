@@ -754,57 +754,10 @@
       "spirit5H": "default",
       "spiritOrbH": "default",
       "pillarH": "default",
-      "lariatH": "default",
-      "lariatL_ex": "default",
-      "lariatM_ex": "default",
-      "lariatH_ex": "default",
       "6H": "big",
       "4H": "big"
     },
-    "motion": {
-      "lariatL": {
-        "play": "dashDustF",
-        "at": "feet",
-        "from": 3,
-        "every": 6,
-        "until": 13
-      },
-      "lariatM": {
-        "play": "dashDustF",
-        "at": "feet",
-        "from": 3,
-        "every": 6,
-        "until": 13
-      },
-      "lariatH": {
-        "play": "dashDustF",
-        "at": "feet",
-        "from": 3,
-        "every": 6,
-        "until": 13
-      },
-      "lariatL_ex": {
-        "play": "dashDustF",
-        "at": "feet",
-        "from": 3,
-        "every": 6,
-        "until": 13
-      },
-      "lariatM_ex": {
-        "play": "dashDustF",
-        "at": "feet",
-        "from": 3,
-        "every": 6,
-        "until": 13
-      },
-      "lariatH_ex": {
-        "play": "dashDustF",
-        "at": "feet",
-        "from": 3,
-        "every": 6,
-        "until": 13
-      }
-    },
+    "motion": {},
     "throws": {
       "4H": {
         "throwHold": { "holds": [8, 6], "sprite": { "image": "sheets/throw-back-hold.png", "columns": 2, "rows": 1, "count": 2, "frameW": 390, "frameH": 378, "originX": 201, "originY": 376, "scale": 0.5 } },
@@ -1617,10 +1570,10 @@
         "columns": 8,
         "rows": 1,
         "count": 8,
-        "frameW": 584,
-        "frameH": 358,
-        "originX": 317,
-        "originY": 356,
+        "frameW": 561,
+        "frameH": 350,
+        "originX": 305,
+        "originY": 348,
         "scale": 0.5,
         "holds": [
           3,
@@ -1651,34 +1604,20 @@
       "pushbackBlock": 22,
       "selfPushback": 14,
       "guard": "low",
-      "reach": 70,
+      "reach": 135,
       "starterProration": 8000,
-      "hitboxes": [
-        [
-          35,
-          0,
-          71,
-          73
-        ]
-      ],
+      "hitboxes": [[40, 0, 95, 45]],
       "sprite": {
         "image": "sheets/2L.png",
         "columns": 6,
         "rows": 1,
         "count": 6,
-        "frameW": 446,
-        "frameH": 322,
-        "originX": 250,
-        "originY": 320,
-        "scale": 0.45,
-        "holds": [
-          1,
-          2,
-          2,
-          3,
-          3,
-          2
-        ]
+        "frameW": 419,
+        "frameH": 281,
+        "originX": 112,
+        "originY": 279,
+        "scale": 0.5,
+        "holds": [2, 1, 2, 2, 3, 3]
       }
     },
     {
@@ -1711,11 +1650,11 @@
         "columns": 8,
         "rows": 1,
         "count": 8,
-        "frameW": 686,
-        "frameH": 293,
-        "originX": 200,
-        "originY": 291,
-        "scale": 0.55,
+        "frameW": 754,
+        "frameH": 322,
+        "originX": 220,
+        "originY": 320,
+        "scale": 0.5,
         "holds": [
           2,
           2,
@@ -1763,11 +1702,11 @@
         "columns": 8,
         "rows": 1,
         "count": 8,
-        "frameW": 511,
-        "frameH": 270,
-        "originX": 208,
-        "originY": 268,
-        "scale": 0.55,
+        "frameW": 593,
+        "frameH": 306,
+        "originX": 241,
+        "originY": 304,
+        "scale": 0.5,
         "holds": [
           3,
           3,
@@ -1892,10 +1831,10 @@
         "columns": 8,
         "rows": 1,
         "count": 8,
-        "frameW": 591,
-        "frameH": 390,
-        "originX": 314,
-        "originY": 388,
+        "frameW": 572,
+        "frameH": 367,
+        "originX": 290,
+        "originY": 365,
         "scale": 0.5,
         "holds": [
           3,
@@ -2100,10 +2039,10 @@
         "columns": 8,
         "rows": 1,
         "count": 8,
-        "frameW": 417,
-        "frameH": 445,
-        "originX": 221,
-        "originY": 395,
+        "frameW": 434,
+        "frameH": 467,
+        "originX": 229,
+        "originY": 406,
         "scale": 0.5,
         "holds": [
           3,
@@ -2155,10 +2094,10 @@
         "columns": 10,
         "rows": 1,
         "count": 10,
-        "frameW": 498,
-        "frameH": 432,
-        "originX": 236,
-        "originY": 396,
+        "frameW": 527,
+        "frameH": 458,
+        "originX": 250,
+        "originY": 409,
         "scale": 0.5,
         "holds": [
           1,
@@ -2224,10 +2163,10 @@
         "columns": 8,
         "rows": 1,
         "count": 8,
-        "frameW": 553,
-        "frameH": 522,
-        "originX": 318,
-        "originY": 488,
+        "frameW": 561,
+        "frameH": 534,
+        "originX": 322,
+        "originY": 499,
         "scale": 0.5,
         "holds": [
           3,
@@ -2356,7 +2295,7 @@
       "timeline": [
         {
           "at": 18,
-          "spawn": "spiritOrbM"
+          "spawn": { "name": "spiritOrbM", "under": "opponent" }
         }
       ],
       "sprite": {
@@ -2364,9 +2303,9 @@
         "columns": 8,
         "rows": 1,
         "count": 8,
-        "frameW": 461,
-        "frameH": 407,
-        "originX": 188,
+        "frameW": 484,
+        "frameH": 408,
+        "originX": 195,
         "originY": 394,
         "scale": 0.5,
         "holds": [
@@ -2648,377 +2587,7 @@
         ]
       }
     },
-    {
-      "id": "lariatL",
-      "name": "Running Lariat (L)",
-      "input": "214L",
-      "startup": 14,
-      "active": 4,
-      "recovery": 24,
-      "damage": 900,
-      "hitstun": 24,
-      "untech": 30,
-      "blockstun": 24,
-      "hitstop": 12,
-      "pushbackHit": 20,
-      "pushbackBlock": 30,
-      "selfPushback": 20,
-      "guard": "mid",
-      "reach": 130,
-      "specialCancel": false,
-      "hitboxes": [
-        [
-          20,
-          70,
-          110,
-          80
-        ]
-      ],
-      "timeline": [
-        {
-          "at": 7,
-          "fx": "lariatTrailL"
-        },
-        {
-          "at": 3,
-          "vel": {
-            "x": 12
-          }
-        },
-        {
-          "at": 13,
-          "vel": {
-            "x": 0
-          }
-        }
-      ],
-      "ex": {
-        "name": "Running Lariat (EX)",
-        "startup": 18,
-        "active": 4,
-        "recovery": 24,
-        "timeline": [
-          {
-            "at": 8,
-            "fx": "lariatTrailEx"
-          },
-          {
-            "from": 0,
-            "to": 20,
-            "armor": 1
-          },
-          {
-            "at": 3,
-            "vel": {
-              "x": 23
-            }
-          },
-          {
-            "at": 17,
-            "vel": {
-              "x": 0
-            }
-          }
-        ],
-        "sprite": {
-          "image": "sheets/lariat.png",
-          "columns": 9,
-          "rows": 1,
-          "count": 9,
-          "frameW": 577,
-          "frameH": 442,
-          "originX": 321,
-          "originY": 440,
-          "scale": 0.425,
-          "holds": [
-            4,
-            3,
-            4,
-            3,
-            3,
-            4,
-            9,
-            8,
-            7
-          ]
-        },
-        "damage": 1300,
-        "blockstun": 17
-      },
-      "sprite": {
-        "image": "sheets/lariat.png",
-        "columns": 9,
-        "rows": 1,
-        "count": 9,
-        "frameW": 577,
-        "frameH": 442,
-        "originX": 321,
-        "originY": 440,
-        "scale": 0.425,
-        "holds": [
-          4,
-          2,
-          3,
-          2,
-          2,
-          4,
-          9,
-          8,
-          7
-        ]
-      }
-    },
-    {
-      "id": "lariatM",
-      "name": "Running Lariat (M)",
-      "input": "214M",
-      "startup": 18,
-      "active": 4,
-      "recovery": 24,
-      "damage": 1000,
-      "hitstun": 34,
-      "untech": 30,
-      "blockstun": 20,
-      "hitstop": 12,
-      "pushbackHit": 20,
-      "pushbackBlock": 30,
-      "selfPushback": 20,
-      "guard": "mid",
-      "reach": 130,
-      "specialCancel": false,
-      "hitboxes": [
-        [
-          20,
-          70,
-          110,
-          76
-        ]
-      ],
-      "timeline": [
-        {
-          "at": 8,
-          "fx": "lariatTrailM"
-        },
-        {
-          "at": 3,
-          "vel": {
-            "x": 16
-          }
-        },
-        {
-          "at": 17,
-          "vel": {
-            "x": 0
-          }
-        }
-      ],
-      "ex": {
-        "name": "Running Lariat (EX)",
-        "startup": 18,
-        "active": 4,
-        "recovery": 24,
-        "timeline": [
-          {
-            "at": 8,
-            "fx": "lariatTrailEx"
-          },
-          {
-            "from": 0,
-            "to": 20,
-            "armor": 1
-          },
-          {
-            "at": 3,
-            "vel": {
-              "x": 23
-            }
-          },
-          {
-            "at": 17,
-            "vel": {
-              "x": 0
-            }
-          }
-        ],
-        "sprite": {
-          "image": "sheets/lariat.png",
-          "columns": 9,
-          "rows": 1,
-          "count": 9,
-          "frameW": 577,
-          "frameH": 442,
-          "originX": 321,
-          "originY": 440,
-          "scale": 0.425,
-          "holds": [
-            4,
-            3,
-            4,
-            3,
-            3,
-            4,
-            9,
-            8,
-            7
-          ]
-        },
-        "damage": 1300,
-        "blockstun": 17
-      },
-      "sprite": {
-        "image": "sheets/lariat.png",
-        "columns": 9,
-        "rows": 1,
-        "count": 9,
-        "frameW": 577,
-        "frameH": 442,
-        "originX": 321,
-        "originY": 440,
-        "scale": 0.425,
-        "holds": [
-          4,
-          3,
-          4,
-          3,
-          3,
-          4,
-          9,
-          8,
-          7
-        ]
-      },
-      "airHit": {
-        "x": 3,
-        "y": -2
-      },
-      "airReaction": "hardKD"
-    },
-    {
-      "id": "lariatH",
-      "name": "Running Lariat (H)",
-      "input": "214H",
-      "hitReaction": "crumple",
-      "startup": 22,
-      "active": 4,
-      "recovery": 26,
-      "damage": 1100,
-      "hitstun": 30,
-      "untech": 30,
-      "blockstun": 19,
-      "hitstop": 12,
-      "pushbackHit": 20,
-      "pushbackBlock": 30,
-      "selfPushback": 20,
-      "guard": "mid",
-      "reach": 130,
-      "specialCancel": false,
-      "hitboxes": [
-        [
-          20,
-          70,
-          110,
-          78
-        ]
-      ],
-      "timeline": [
-        {
-          "at": 9,
-          "fx": "lariatTrailH"
-        },
-        {
-          "at": 3,
-          "vel": {
-            "x": 18
-          }
-        },
-        {
-          "at": 21,
-          "vel": {
-            "x": 0
-          }
-        }
-      ],
-      "ex": {
-        "name": "Running Lariat (EX)",
-        "startup": 18,
-        "active": 4,
-        "recovery": 24,
-        "timeline": [
-          {
-            "at": 8,
-            "fx": "lariatTrailEx"
-          },
-          {
-            "from": 0,
-            "to": 20,
-            "armor": 1
-          },
-          {
-            "at": 3,
-            "vel": {
-              "x": 23
-            }
-          },
-          {
-            "at": 17,
-            "vel": {
-              "x": 0
-            }
-          }
-        ],
-        "sprite": {
-          "image": "sheets/lariat.png",
-          "columns": 9,
-          "rows": 1,
-          "count": 9,
-          "frameW": 577,
-          "frameH": 442,
-          "originX": 321,
-          "originY": 440,
-          "scale": 0.425,
-          "holds": [
-            4,
-            3,
-            4,
-            3,
-            3,
-            4,
-            9,
-            8,
-            7
-          ]
-        },
-        "damage": 1300,
-        "blockstun": 17
-      },
-      "sprite": {
-        "image": "sheets/lariat.png",
-        "columns": 9,
-        "rows": 1,
-        "count": 9,
-        "frameW": 577,
-        "frameH": 442,
-        "originX": 321,
-        "originY": 440,
-        "scale": 0.425,
-        "holds": [
-          4,
-          4,
-          5,
-          5,
-          3,
-          4,
-          10,
-          9,
-          7
-        ]
-      },
-      "airReaction": "hardKD",
-      "airHit": {
-        "x": 9,
-        "y": -17
-      }
-    },
+    { "id": "spearM", "name": "Spirit Spear (M)", "input": "214M", "startup": 14, "active": 6, "recovery": 18, "damage": 800, "hitstun": 22, "untech": 26, "blockstun": 16, "hitstop": 11, "pushbackHit": 30, "pushbackBlock": 34, "selfPushback": 10, "guard": "mid", "reach": 250, "specialCancel": false, "hitboxes": [[60, 78, 190, 34]], "sprite": { "image": "sheets/spear.png", "columns": 8, "rows": 1, "count": 8, "frameW": 794, "frameH": 351, "originX": 358, "originY": 349, "scale": 0.5, "holds": [4, 4, 5, 3, 3, 6, 6, 6] } },
     {
       "id": "dashF",
       "name": "Dash (system state art)",
@@ -3027,10 +2596,10 @@
         "columns": 6,
         "rows": 1,
         "count": 6,
-        "frameW": 565,
-        "frameH": 287,
-        "originX": 286,
-        "originY": 285,
+        "frameW": 598,
+        "frameH": 304,
+        "originX": 303,
+        "originY": 302,
         "scale": 0.5,
         "holds": [
           2,
@@ -3050,11 +2619,11 @@
         "columns": 2,
         "rows": 1,
         "count": 2,
-        "frameW": 424,
-        "frameH": 313,
-        "originX": 199,
-        "originY": 311,
-        "scale": 0.55,
+        "frameW": 438,
+        "frameH": 323,
+        "originX": 205,
+        "originY": 321,
+        "scale": 0.5,
         "holds": [
           2,
           1
@@ -3069,10 +2638,10 @@
         "columns": 5,
         "rows": 1,
         "count": 5,
-        "frameW": 559,
-        "frameH": 339,
-        "originX": 210,
-        "originY": 337,
+        "frameW": 593,
+        "frameH": 353,
+        "originX": 223,
+        "originY": 351,
         "scale": 0.5,
         "holds": [
           2,
@@ -3111,11 +2680,11 @@
         "columns": 5,
         "rows": 1,
         "count": 5,
-        "frameW": 622,
-        "frameH": 272,
-        "originX": 280,
-        "originY": 312,
-        "scale": 0.575,
+        "frameW": 659,
+        "frameH": 289,
+        "originX": 296,
+        "originY": 320,
+        "scale": 0.5,
         "holds": [
           2,
           3,
@@ -3133,10 +2702,10 @@
         "columns": 6,
         "rows": 1,
         "count": 6,
-        "frameW": 340,
-        "frameH": 400,
-        "originX": 133,
-        "originY": 372,
+        "frameW": 343,
+        "frameH": 405,
+        "originX": 136,
+        "originY": 366,
         "scale": 0.5,
         "holds": [
           2,
@@ -3156,9 +2725,9 @@
         "columns": 3,
         "rows": 1,
         "count": 3,
-        "frameW": 279,
-        "frameH": 358,
-        "originX": 158,
+        "frameW": 284,
+        "frameH": 364,
+        "originX": 163,
         "originY": 342,
         "scale": 0.5,
         "holds": [
@@ -3176,10 +2745,10 @@
         "columns": 2,
         "rows": 1,
         "count": 2,
-        "frameW": 295,
-        "frameH": 332,
-        "originX": 147,
-        "originY": 330,
+        "frameW": 312,
+        "frameH": 352,
+        "originX": 156,
+        "originY": 350,
         "scale": 0.5,
         "holds": [
           4,
@@ -3195,10 +2764,10 @@
         "columns": 2,
         "rows": 1,
         "count": 2,
-        "frameW": 267,
-        "frameH": 266,
-        "originX": 122,
-        "originY": 264,
+        "frameW": 283,
+        "frameH": 282,
+        "originX": 130,
+        "originY": 280,
         "scale": 0.5,
         "holds": [
           4,
@@ -3214,10 +2783,10 @@
         "columns": 2,
         "rows": 1,
         "count": 2,
-        "frameW": 244,
-        "frameH": 304,
-        "originX": 125,
-        "originY": 327,
+        "frameW": 252,
+        "frameH": 315,
+        "originX": 129,
+        "originY": 332,
         "scale": 0.5,
         "holds": [
           4,
@@ -3233,10 +2802,10 @@
         "columns": 2,
         "rows": 1,
         "count": 2,
-        "frameW": 317,
-        "frameH": 295,
-        "originX": 141,
-        "originY": 293,
+        "frameW": 328,
+        "frameH": 306,
+        "originX": 146,
+        "originY": 304,
         "scale": 0.5,
         "holds": [
           6,
@@ -3252,10 +2821,10 @@
         "columns": 2,
         "rows": 1,
         "count": 2,
-        "frameW": 324,
-        "frameH": 245,
-        "originX": 136,
-        "originY": 243,
+        "frameW": 343,
+        "frameH": 259,
+        "originX": 144,
+        "originY": 257,
         "scale": 0.5,
         "holds": [
           6,
@@ -3271,9 +2840,9 @@
         "columns": 2,
         "rows": 1,
         "count": 2,
-        "frameW": 325,
-        "frameH": 311,
-        "originX": 130,
+        "frameW": 320,
+        "frameH": 306,
+        "originX": 125,
         "originY": 335,
         "scale": 0.5,
         "holds": [
@@ -3290,10 +2859,10 @@
         "columns": 6,
         "rows": 1,
         "count": 6,
-        "frameW": 350,
-        "frameH": 330,
-        "originX": 158,
-        "originY": 342,
+        "frameW": 363,
+        "frameH": 350,
+        "originX": 159,
+        "originY": 352,
         "scale": 0.5,
         "holds": [
           2,
@@ -3351,9 +2920,9 @@
         "columns": 2,
         "rows": 1,
         "count": 2,
-        "frameW": 325,
-        "frameH": 311,
-        "originX": 130,
+        "frameW": 320,
+        "frameH": 306,
+        "originX": 125,
         "originY": 335,
         "scale": 0.5,
         "holds": [
@@ -3471,10 +3040,10 @@
         "columns": 2,
         "rows": 1,
         "count": 2,
-        "frameW": 317,
-        "frameH": 295,
-        "originX": 141,
-        "originY": 293,
+        "frameW": 328,
+        "frameH": 306,
+        "originX": 146,
+        "originY": 304,
         "scale": 0.5,
         "holds": [
           1
@@ -3484,12 +3053,12 @@
     {
       "id": "throwHold",
       "name": "Holding a thrown opponent (system state art: forward throw drawings 1-3)",
-      "sprite": { "image": "sheets/throw-hold.png", "columns": 3, "rows": 1, "count": 3, "frameW": 392, "frameH": 333, "originX": 194, "originY": 331, "scale": 0.5, "holds": [4, 4, 6] }
+      "sprite": { "image": "sheets/throw-hold.png", "columns": 3, "rows": 1, "count": 3, "frameW": 392, "frameH": 335, "originX": 194, "originY": 333, "scale": 0.5, "holds": [4, 4, 6] }
     },
     {
       "id": "throwFinish",
       "name": "After the throw lands (system state art: forward throw drawings 4-7, the double palm)",
-      "sprite": { "image": "sheets/throw-finish.png", "columns": 4, "rows": 1, "count": 4, "frameW": 420, "frameH": 332, "originX": 190, "originY": 330, "scale": 0.5, "holds": [6, 8, 8, 8] }
+      "sprite": { "image": "sheets/throw-finish.png", "columns": 4, "rows": 1, "count": 4, "frameW": 424, "frameH": 335, "originX": 192, "originY": 333, "scale": 0.5, "holds": [6, 8, 8, 8] }
     },
     {
       "id": "throwTech",
@@ -3598,10 +3167,10 @@
         "columns": 1,
         "rows": 1,
         "count": 1,
-        "frameW": 364,
-        "frameH": 267,
-        "originX": 175,
-        "originY": 265,
+        "frameW": 385,
+        "frameH": 283,
+        "originX": 185,
+        "originY": 281,
         "scale": 0.5
       }
     },
@@ -3613,10 +3182,10 @@
         "columns": 1,
         "rows": 1,
         "count": 1,
-        "frameW": 364,
-        "frameH": 267,
-        "originX": 175,
-        "originY": 265,
+        "frameW": 385,
+        "frameH": 283,
+        "originX": 185,
+        "originY": 281,
         "scale": 0.5
       }
     },
@@ -3628,11 +3197,11 @@
         "columns": 5,
         "rows": 1,
         "count": 5,
-        "frameW": 360,
-        "frameH": 399,
-        "originX": 187,
-        "originY": 336,
-        "scale": 0.56,
+        "frameW": 356,
+        "frameH": 402,
+        "originX": 186,
+        "originY": 337,
+        "scale": 0.5,
         "holds": [
           5,
           9,
@@ -3650,11 +3219,11 @@
         "columns": 5,
         "rows": 1,
         "count": 5,
-        "frameW": 360,
-        "frameH": 399,
-        "originX": 187,
-        "originY": 336,
-        "scale": 0.56,
+        "frameW": 356,
+        "frameH": 402,
+        "originX": 186,
+        "originY": 337,
+        "scale": 0.5,
         "holds": [
           5,
           9,
@@ -3672,11 +3241,11 @@
         "columns": 5,
         "rows": 1,
         "count": 5,
-        "frameW": 360,
-        "frameH": 399,
-        "originX": 187,
-        "originY": 336,
-        "scale": 0.56,
+        "frameW": 356,
+        "frameH": 402,
+        "originX": 186,
+        "originY": 337,
+        "scale": 0.5,
         "holds": [
           5,
           9,
@@ -3694,10 +3263,10 @@
         "columns": 2,
         "rows": 1,
         "count": 2,
-        "frameW": 370,
-        "frameH": 340,
-        "originX": 190,
-        "originY": 341,
+        "frameW": 346,
+        "frameH": 320,
+        "originX": 178,
+        "originY": 331,
         "scale": 0.5,
         "holds": [
           8,
@@ -3713,10 +3282,10 @@
         "columns": 1,
         "rows": 1,
         "count": 1,
-        "frameW": 388,
-        "frameH": 274,
-        "originX": 182,
-        "originY": 272,
+        "frameW": 405,
+        "frameH": 286,
+        "originX": 190,
+        "originY": 284,
         "scale": 0.5
       }
     },
@@ -3728,10 +3297,10 @@
         "columns": 8,
         "rows": 1,
         "count": 8,
-        "frameW": 310,
-        "frameH": 379,
-        "originX": 141,
-        "originY": 377,
+        "frameW": 322,
+        "frameH": 396,
+        "originX": 146,
+        "originY": 394,
         "scale": 0.5,
         "holds": [
           8,
@@ -3753,10 +3322,10 @@
         "columns": 8,
         "rows": 1,
         "count": 8,
-        "frameW": 304,
-        "frameH": 383,
-        "originX": 137,
-        "originY": 381,
+        "frameW": 314,
+        "frameH": 406,
+        "originX": 144,
+        "originY": 404,
         "scale": 0.5,
         "holds": [
           6,
@@ -3778,10 +3347,10 @@
         "columns": 8,
         "rows": 1,
         "count": 8,
-        "frameW": 304,
-        "frameH": 383,
-        "originX": 137,
-        "originY": 381,
+        "frameW": 314,
+        "frameH": 406,
+        "originX": 144,
+        "originY": 404,
         "scale": 0.5,
         "holds": [
           6,
@@ -3875,46 +3444,7 @@
       ],
       "jumpCancel": true
     },
-    {
-      "id": "rite_j",
-      "sprite": {
-        "image": "sheets/rite-j.png",
-        "columns": 5,
-        "rows": 1,
-        "count": 5,
-        "frameW": 297,
-        "frameH": 455,
-        "originX": 149,
-        "originY": 387,
-        "scale": 0.5,
-        "holds": [
-          5,
-          6,
-          4,
-          7,
-          6
-        ]
-      },
-      "name": "Guardian's Judgment",
-      "input": "j.R",
-      "perJump": "rite",
-      "startup": 11,
-      "active": 0,
-      "recovery": 18,
-      "timeline": [
-        {
-          "at": 1,
-          "fx": "riteClap"
-        },
-        {
-          "at": 11,
-          "spawn": {
-            "name": "palmJ",
-            "under": "opponent"
-          }
-        }
-      ]
-    },
+    { "id": "rite_j", "name": "Guardian's Shell", "input": "j.R", "perJump": "rite", "startup": 10, "active": 16, "recovery": 14, "damage": 280, "hitstun": 18, "untech": 24, "blockstun": 12, "hitstop": 6, "pushbackHit": 8, "pushbackBlock": 12, "guard": "mid", "hitboxes": [[-100, 5, 200, 180]], "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "from": 1, "to": 8, "armor": 1 }, { "at": 13, "hit": [[-100, 5, 200, 180]] }, { "at": 17, "hit": [[-100, 5, 200, 180]] }, { "at": 21, "hit": [[-100, 5, 200, 180]], "hitProps": { "damage": 450, "hitstop": 10, "untech": 30, "pushbackHit": 60, "pushbackBlock": 50 } }, { "at": 29, "gravity": true }], "sprite": { "image": "sheets/rite-j.png", "columns": 12, "rows": 1, "count": 12, "frameW": 451, "frameH": 387, "originX": 235, "originY": 365, "scale": 0.5, "holds": [2, 2, 3, 2, 3, 3, 3, 3, 4, 4, 5, 5] } },
     {
       "id": "vow_start",
       "name": "Vow: the guard coming up",
@@ -4251,11 +3781,11 @@
         "columns": 6,
         "rows": 1,
         "count": 6,
-        "frameW": 442,
+        "frameW": 443,
         "frameH": 332,
-        "originX": 228,
+        "originX": 229,
         "originY": 330,
-        "scale": 0.46,
+        "scale": 0.5,
         "holds": [
           5,
           5,
@@ -4265,6 +3795,6 @@
           1
         ]
       }
-    }, { "id": "spearL", "name": "Spirit Spear (L)", "input": "421L", "startup": 14, "active": 6, "recovery": 18, "damage": 800, "hitstun": 22, "untech": 26, "blockstun": 16, "hitstop": 11, "pushbackHit": 30, "pushbackBlock": 34, "selfPushback": 10, "guard": "mid", "reach": 250, "specialCancel": false, "hitboxes": [[60, 78, 190, 34]], "sprite": { "image": "sheets/spear.png", "columns": 8, "rows": 1, "count": 8, "frameW": 816, "frameH": 361, "originX": 368, "originY": 359, "scale": 0.5, "holds": [4, 4, 5, 3, 3, 6, 6, 6] } }, { "id": "spearH", "name": "Spirit Spear (H)", "input": "421H", "startup": 19, "active": 6, "recovery": 16, "damage": 1100, "hitstun": 24, "untech": 30, "blockstun": 18, "hitstop": 13, "pushbackHit": 24, "pushbackBlock": 30, "selfPushback": 10, "guard": "high", "reach": 230, "specialCancel": false, "hitReaction": "softKD", "hitboxes": [[55, 0, 120, 120]], "timeline": [{ "at": 3, "vel": { "x": 6 } }, { "at": 18, "vel": { "x": 0 } }], "sprite": { "image": "sheets/spear-H.png", "columns": 8, "rows": 1, "count": 8, "frameW": 549, "frameH": 462, "originX": 180, "originY": 460, "scale": 0.5, "holds": [3, 5, 5, 5, 3, 3, 8, 8] } }
+    }, { "id": "spearL", "name": "Spirit Spear (L)", "input": "214L", "startup": 14, "active": 6, "recovery": 18, "damage": 800, "hitstun": 22, "untech": 26, "blockstun": 16, "hitstop": 11, "pushbackHit": 30, "pushbackBlock": 34, "selfPushback": 10, "guard": "mid", "reach": 250, "specialCancel": false, "hitboxes": [[60, 78, 190, 34]], "sprite": { "image": "sheets/spear.png", "columns": 8, "rows": 1, "count": 8, "frameW": 794, "frameH": 351, "originX": 358, "originY": 349, "scale": 0.5, "holds": [4, 4, 5, 3, 3, 6, 6, 6] } }, { "id": "spearH", "name": "Spirit Spear (H)", "input": "214H", "startup": 19, "active": 6, "recovery": 16, "damage": 1100, "hitstun": 24, "untech": 30, "blockstun": 18, "hitstop": 13, "pushbackHit": 24, "pushbackBlock": 30, "selfPushback": 10, "guard": "high", "reach": 230, "specialCancel": false, "hitReaction": "softKD", "hitboxes": [[55, 0, 120, 120]], "timeline": [{ "at": 3, "vel": { "x": 6 } }, { "at": 18, "vel": { "x": 0 } }], "sprite": { "image": "sheets/spear-H.png", "columns": 8, "rows": 1, "count": 8, "frameW": 549, "frameH": 445, "originX": 180, "originY": 443, "scale": 0.5, "holds": [3, 5, 5, 5, 3, 3, 8, 8] } }
   ]
 }

@@ -15,8 +15,11 @@ import { compileDevotion } from '../core/devotion.js';
 /** The Devotion rules in game units (data/system/systems.json "devotion"). */
 const meter = compileDevotion(systems.devotion);
 
+import { editJSON } from '../../scripts/json-edit.mjs';
 const STAGE_FILES = import.meta.glob('../../data/stages/*.json', { eager: true, import: 'default' });
 const CHAR_FILES = import.meta.glob('../../data/characters/*/*.toska.json', { eager: true, import: 'default' });
+// The same files as text, so the box editor can hand back an edited copy laid out like the original (web version).
+const CHAR_TEXTS = import.meta.glob('../../data/characters/*/*.toska.json', { eager: true, query: '?raw', import: 'default' });
 
 export const W = 960;
 export const H = 540;
@@ -49,13 +52,32 @@ export const MATCH = match;
 /** Every stage under data/stages, by id. */
 export const STAGES = Object.fromEntries(Object.values(STAGE_FILES).map((s) => [s.id, s]));
 
-/** Every character file as written (the raw Toska JSON) and where it lives, by id: the box editor edits these. */
-export const CHAR_SOURCES = Object.fromEntries(Object.entries(CHAR_FILES).map(([key, file]) => [file.character.id, { file, path: key.slice(key.indexOf('data/')) }]));
+// Web version: the box editor's saves are kept in this browser as the list of edits made (`toska.edits.v1.<id>`) and laid
+// over the shipped file on every load, so they stick through reloads and survive a newer build of the game. An edit
+// that no longer fits the newer file is dropped. The dev server writes real files instead and never reads these.
+export const EDITS_KEY = (id) => `toska.edits.v1.${id}`;
+function savedEdits(id) {
+  if (import.meta.env.DEV) return [];
+  try { const v = JSON.parse(localStorage.getItem(EDITS_KEY(id)) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
+}
+function withEdits(id, text, file) {
+  const ops = savedEdits(id);
+  if (!ops.length) return { file, text };
+  const kept = [];
+  for (const op of ops) { try { const t = editJSON(text, [op]); JSON.parse(t); text = t; kept.push(op); } catch { /* no longer fits */ } }
+  return { file: JSON.parse(text), text, edits: kept.length };
+}
+
+/** Every character file as written (the raw Toska JSON, with this browser's saved box edits) and where it lives, by id: the box editor edits these. */
+export const CHAR_SOURCES = Object.fromEntries(Object.entries(CHAR_FILES).map(([key, file]) => {
+  const id = file.character.id;
+  return [id, { ...withEdits(id, CHAR_TEXTS[key], file), path: key.slice(key.indexOf('data/')) }];
+}));
 
 /** Every character file found under data/characters, compiled, by id. */
 export function loadCharacters() {
   const out = {};
-  for (const file of Object.values(CHAR_FILES)) {
+  for (const file of Object.values(CHAR_SOURCES).map((s) => s.file)) {
     const def = compileCharacter(file, SYSTEM);
     out[def.id] = def;
   }
