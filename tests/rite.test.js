@@ -136,7 +136,7 @@ function seal(g) {
   return born;
 }
 
-test("Malik 2R, Ancestor's Seal: the orb always rises under the opponent, wherever they are, and stays there for 3 seconds; one at a time", () => {
+test("Malik 2R, Ancestor's Seal: the orb always rises under the opponent, wherever they are, then follows them for 3 seconds; one at a time", () => {
   const P = MALIK.projectiles.palm2;
   assert.equal(P.speed, 0, 'it does not travel');
   assert.equal(P.lifetime, 180, '3 seconds');
@@ -147,19 +147,24 @@ test("Malik 2R, Ancestor's Seal: the orb always rises under the opponent, wherev
     assert.ok(born.under.includes(born.x), `gap ${gap}: under the opponent, not a fixed step from Malik`);
     assert.ok(born.y > 0 && born.y < px(50), 'at shin height');
   }
-  // Nobody touches it: it hovers where it rose for 180 frames, then it is gone.
+  // Nobody touches it: it follows them along the floor (owner, Nov 27: "make his 2R opponent tracking"), 3 px a frame,
+  // at its own height, for 180 frames, then it is gone.
+  assert.equal(P.track, px(3), 'it tracks at 3 px a frame (slower than any walk back)');
   const g = setup(WM, 400);
   const a = g.players[0], d = g.players[1];
   const born = seal(g);
-  const clear = () => { d.x = born.x + px(300); }; // (P2 is put down away from it by hand: they would land on it)
-  clear();
-  let alive = 1;
+  const side = (x) => (x > 0 ? -1 : 1); // (P2 is kept 300 px from it by hand, on the open side of the stage: it would reach them)
+  const clear = (x) => { d.x = x + side(x) * px(300); d.y = 0; d.vy = 0; };
+  clear(born.x);
+  let alive = 1, was = born.x;
   for (let i = 0; i < 260; i++) {
     step(g, [0, 0], WM);
-    if (d.y > 0) clear();
     const m = mine(g);
     if (!m.length) continue;
-    assert.deepEqual({ x: m[0].x, y: m[0].y }, { x: born.x, y: born.y }, 'it does not follow them afterwards');
+    assert.equal(m[0].x - was, side(was) * px(3), 'it slides 3 px toward them each frame');
+    assert.equal(m[0].y, born.y, 'it stays at its height');
+    was = m[0].x;
+    clear(was);
     alive++;
   }
   assert.equal(alive, 180);

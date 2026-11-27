@@ -349,7 +349,7 @@ Heights are pixels above the ground line.
   `moves` lists ids of moves in the character's own `moves` whose input uses R (`5R`, `2R`, `6R`, `j.R`); they count
   as specials unless they set `kind`. With a `gauge`, each use spends a charge; charges refill one at a time, each
   taking `rechargeFrames`; `unlimitedWhile` names a mechanic var, and while it is above 0 nothing is spent.
-  `null` gauge = no limit. Projectiles take `speedY` (pixels per frame, up is positive) beside `speed`.
+  `null` gauge = no limit. Projectiles take `speedY` (pixels per frame, up is positive) beside `speed`. `track` (pixels per frame) makes one slide along x toward the opponent, at most that far a frame, until it has touched something (Malik's 2R seal).
 - **Absolve, Repel, Draw** (`absolve`, `repel`, `draw` in `data/system/systems.json`; the Absolve move itself is in
   `data/system/burst.json`, whose notes explain it). Move field `onBlockState`: when the move is blocked the attacker
   switches to that state. State field `blocking: true`: the state counts as a block state. Like Vow, a character can

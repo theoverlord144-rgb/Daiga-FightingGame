@@ -442,7 +442,7 @@
       "hitstop": 10,
       "pushbackHit": 24,
       "pushbackBlock": 30,
-      "guard": "low"
+      "guard": "low", "track": 3
     },
     "palmJ": {
       "sprite": {

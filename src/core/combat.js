@@ -602,6 +602,11 @@ export function moveProjectiles(game, world) {
     pr.x += pd.speed * pr.facing;
     pr.y += pd.speedY;
     pr.age++;
+    // A tracking projectile follows the opponent along x until it has touched something.
+    if (pd.track > 0 && !pr.end && !pr.hit) {
+      const dx = game.players[1 - pr.owner].x - pr.x;
+      pr.x += dx > pd.track ? pd.track : dx < -pd.track ? -pd.track : dx;
+    }
     // A burst projectile's collapse: an opponent close to it slides toward its centre (a pull, not a hit).
     const P = pd.burst?.pull;
     if (!P || pr.end || pr.hit || pr.age < pr.fuse || pr.age >= pr.boom) continue;
