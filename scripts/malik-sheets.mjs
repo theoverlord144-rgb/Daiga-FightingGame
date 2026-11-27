@@ -67,7 +67,8 @@ export const SHEETS = [
   { ref: [8, STANCE], name: '5H', bb: true, file: 'clean/Malik_heavy.png', n: 8, rows: 2, anchor: 'upper', holds: [3, 3, 2, 3, 4, 5, 5, 4] },
   { ref: [8, CROUCH], fix: 1.1, name: '2M', bb: true, file: 'clean/malik_crouching_medium.png', n: 8, rows: 2, anchor: 'upper', holds: [2, 2, 2, 3, 3, 4, 3, 3] },
   { ref: [8, CROUCH], fix: 1.02, name: '2H', bb: true, file: 'clean/malik_crouching_heavy.png', n: 8, rows: 2, anchor: 'upper', holds: [3, 3, 2, 3, 4, 6, 6, 6] },
-  { ref: [8, STANCE], name: '5S', bb: true, file: 'clean/malik_Slauncher.png', n: 8, rows: 2, anchor: 'upper', holds: [3, 3, 2, 3, 6, 6, 6, 6] },
+  // 5S redrawn Nov 27 (twelve drawings: the stomp, then the spirit fist erupts from the ground; the hit on drawing 6).
+  { ref: [12, STANCE], name: '5S', bb: true, file: 'clean/Malik_SLauncher.PNG', n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5] },
   { ref: [8, STANCE], name: '4H', bb: true, file: 'clean/malik_back_heavy.png', n: 8, rows: 2, anchor: 'upper', holds: [3, 4, 3, 4, 5, 6, 5, 5] },
   // Air normals: eight drawings, the hit on drawing 4 (j.L, j.M, j.H). j.S: twelve; 1-6 gathering the orb overhead, 7 the
   // throw down (the hit); 8 and 9 are drawn landed, with the burst on the floor, and are left out (the move has no landing).
@@ -79,7 +80,7 @@ export const SHEETS = [
   // on drawing 1 (tucked, arms crossed) like the air normals' tuck. 2L is not evened: its white paper reads as less body than
   // there is, so it is sized by its crouch's height and then by eye against the crouch sheet's head (fix 0.96).
   { ref: [6, 142], fix: 0.96, name: '2L', bb: true, file: 'clean/Malik_Crouch_Light.png', n: 6, anchor: 'upper', holds: [2, 1, 2, 2, 3, 3] },
-  { ref: [1, AIR], name: 'rite-j', bb: true, file: 'clean/Malik_Air_Rite.png', n: 12, rows: 3, mode: 'air', holds: [2, 2, 3, 2, 3, 3, 3, 3, 4, 4, 5, 5] },
+  { ref: [1, AIR], name: 'rite-j', bb: true, file: 'clean/Malik_Air_Rite.png', n: 16, rows: 4, mode: 'air', holds: [1, 1, 2, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 5] },
   { ref: [1, AIR], bb: true, file: 'clean/malik_air_S.png', n: 12, rows: 3, parts: [{ name: 'jS', frames: [1, 2, 3, 4, 5, 6, 7, 10, 11, 12], mode: 'air', holds: [1, 1, 2, 2, 1, 1, 4, 6, 6, 6] }] },
   // ---- Spirit Orb: a sheet for each button. L: the palm strikes on drawing 4 and the orb leaves with it. M: he punches the
   // floor (3-5) and a spout comes up in front of him (6-7, painted in; the game's spout is drawn over it). H: the orb forms
@@ -106,6 +107,8 @@ export const SHEETS = [
   // palm-5. 2R Ancestor's Seal: it forms (2-3), raises its arms (4), swings (5) and slams the floor on 6; the seal is palm-2.
   { ref: [8, STANCE], name: 'rite-5', bb: true, file: 'clean/malik_rite_neutral.png', n: 8, rows: 2, anchor: 'upper', holds: [2, 2, 3, 3, 2, 6, 7, 8] },
   { ref: [8, STANCE], name: 'rite-2', bb: true, file: 'clean/malik_rite_down.png', n: 8, rows: 2, anchor: 'upper', holds: [2, 2, 3, 3, 3, 7, 8, 8] },
+  // 4R Colossus Clap (Nov 27): the guardian swells to giant size behind him and claps overhead on drawing 8.
+  { ref: [1, STANCE], name: 'rite-4', bb: true, file: 'clean/Malik_Rite_Back.png', n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 2, 4, 5, 6, 8, 9] },
   // The palm's ring: 1 the flash, 2-4 flying (looped), 5-7 dying away. The seal: 1-2 forming, 3-6 the orb (looped), 7-8 it charges, 9-11 it bursts.
   { name: 'palm-5', file: 'malik_rite_neutral_effect.png', n: 7, mode: 'fx', anchor: 'centre', size: 190, holds: [2, 2, 2, 2, 3, 3, 4] },
   { name: 'palm-2', file: 'malik_rite_down_effect.png', n: 11, rows: 3, perRow: [4, 4, 3], mode: 'fx', anchor: 'centre', size: 120, holds: [2, 2, 3, 3, 3, 3, 2, 2, 3, 3, 4] },
@@ -113,15 +116,15 @@ export const SHEETS = [
   // spear head shoots out (4-5), it scatters (6), the staff goes back (7-8). H: he leaps (2), raises it (3-4), dives with the
   // spear head down (5), drives it into the floor (6), pulls it out (7), the stance (8).
   { ref: [8, STANCE], name: 'spear', bb: true, file: 'clean/Malik_specialmove_ spiritspear_light.png', n: 8, rows: 2, anchor: 'upper', holds: [4, 4, 5, 3, 3, 6, 6, 6] },
-  { ref: [8, STANCE], bb: true, file: 'clean/malik_specialmove_spiritspear_heavy.png', n: 8, rows: 2, parts: [
-    { name: 'spear-H', frames: [1, 2, 3, 4, 5, 6, 7, 8], lineFrom: [1, 7, 8], holds: [3, 5, 5, 5, 3, 3, 8, 8] },
-  ] },
+  // H redrawn Nov 27: twelve drawings, a higher leap and a steeper dive; the rows' ground lines are drawn on the sheet
+  // (the middle row is all in the air), so they are given as lines. The strike is on drawing 8.
+  { ref: [12, STANCE], name: 'spear-H', bb: true, file: 'clean/malik_specialmove_spiritspear_heavy.png', n: 12, rows: 3, lines: [370, 738, 1101], anchor: 'upper', holds: [2, 3, 3, 3, 2, 2, 3, 3, 3, 4, 5, 7] },
   // The light orb: 1-2 forming, 3-4 flying (looped), 5-7 bursting.
   { name: 'orb', file: 'Malik_specialmove_spiritorb_effect.png', n: 7, mode: 'fx', anchor: 'centre', size: 100, holds: [3, 3, 3, 3, 3, 4, 5] },
   // The medium one is a spout from the floor: 1-3 the ring forming (not used: his hand paints it), 4-6 the spout, 7-8 dying away.
   { name: 'orb-M', file: 'Malik_specialmove_spiritorbM_effect.png', n: 8, rows: 2, mode: 'fx', anchor: 'ground', size: 230, use: [4, 8], holds: [3, 3, 3, 4, 5] },
   // The heavy orb: 1-3 forming (not used: it forms in his hands), 4-6 flying (looped), 7-9 bursting.
-  { name: 'orb-H', file: 'Malik_ specialmove_spiritorbH_effect.png', n: 9, rows: 3, mode: 'fx', anchor: 'centre', size: 170, use: [4, 9], holds: [3, 3, 3, 3, 4, 5] },
+  { name: 'orb-H', file: 'Malik_ specialmove_spiritorbH_effect.png', n: 12, rows: 3, mode: 'fx', anchor: 'centre', size: 210, holds: [2, 2, 3, 3, 3, 3, 3, 3, 2, 3, 4, 5] },
 ];
 
 // ---- One size from drawing to drawing (owner, Nov 27: "he's not changing sizes from move to move"). Every body drawing's
@@ -150,8 +153,8 @@ const EVEN_OF = {
   'clean/malik_jump.png': [c, a, a, a, a, a, a, a, c], 'clean/Malik_forward_air_dash.png': a, 'airdash-back': a, 'air-tech': a,
   'clean/malik_block.png': [s, s, c, c, a, a], 'clean/Malik_hitreaction_Standing_crouching_air.png': [s, s, c, c, a, a, a, a],
   crumple: s, '5L': s, '5M': s, '5H': s, '2M': c, '2H': c, '5S': s, '4H': s, jL: a, jM: a, jH: a, 'clean/malik_air_S.png': a,
-  'rite-j': [a, _, _, _, _, _, _, _, _, _, _, a], fireball: s, 'fireball-M': s, 'fireball-H': [s, _, _, _, s, s, s, s],
+  'rite-j': [a, _, _, _, _, _, _, _, _, _, _, _, _, _, _, a], fireball: s, 'fireball-M': s, 'fireball-H': [s, _, _, _, s, s, s, s],
   'clean/malik_forwardthrow.png': s, 'clean/malik_backthrow.png': s, 'rite-5': [s, _, _, _, _, _, _, s], 'rite-2': [s, _, _, _, _, _, _, s],
-  spear: s, 'clean/malik_specialmove_spiritspear_heavy.png': [s, a, a, a, a, s, s, s],
+  spear: s, 'spear-H': [s, c, _, _, _, _, _, _, _, c, c, s], 'rite-4': [s, s, _, _, _, _, _, _, _, _, s, s],
 };
 for (const sh of SHEETS) { const e = EVEN_OF[sh.name ?? sh.file]; if (e !== undefined) sh.even = e; }

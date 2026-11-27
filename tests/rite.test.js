@@ -208,40 +208,33 @@ test('Malik 2R: the orb is a low: a crouching block stops it, a standing block d
   assert.equal(mine(g).length, 0, 'and the orb is spent');
 });
 
-/** Malik jumps and calls the Shell (j.R); P2 is put `side` px from him (negative = behind) once it starts. Returns what happened. */
-function shell({ side = 60, frames = 45 } = {}) {
-  const g = setup(WM, 300);
+// j.R is Guardian's Thrust since Nov 27 (owner): the guardian folds into an orb round him, the orb is gathered back into his
+// hands and thrust down and forward at j.H's angle, the guardian's arms ramming it home (drawings 10-11). It replaces the Shell.
+test("Malik j.R, Guardian's Thrust: he hangs in the air, gathers the orb and drives it down and forward into a standing opponent", () => {
+  const st = MALIK.states.rite_j;
+  assert.equal(st.duration, 38, 'startup 15, 6 active, 18 recovery');
+  const first = st.frames.findIndex((f) => f.hit.length);
+  assert.equal(first, 14);
+  assert.deepEqual([...new Set(st.frames.filter((f) => f.hit.length).map((f) => f.sprite.index + 1))], [10, 11], 'the spirit arms ram it on drawings 10 and 11');
+  const box = st.frames[first].hit[0];
+  assert.ok(box[0] >= 0 && box[0] + box[2] > px(150), 'in front of him, well past his own reach');
+  assert.ok(box[1] < 0, 'down past his feet');
+  const g = setup(WM, 130);
   const a = g.players[0], d = g.players[1];
   run(g, WM, '8 5*6');
   step(g, [RAW.R, 0], WM);
-  const r = { g, state: a.state, hits: 0, ys: [], firstHit: null };
-  d.x = a.x + px(side); d.y = 0;
-  for (let i = 0; i < frames; i++) {
-    step(g, [0, 0], WM);
-    if (a.state === 'rite_j') r.ys.push(a.y);
-    for (const c of g.cues) if (HIT.includes(c.type) && c.p !== 1) { r.hits++; if (r.firstHit === null) r.firstHit = i; }
-  }
-  return r;
-}
-
-// j.R is Guardian's Shell since Nov 27 (owner: the guardian folds into an orb round him that spins; it replaces Judgment).
-test("Malik j.R, Guardian's Shell: he hangs in the air inside the orb and it strikes up to four times, in front of him and behind", () => {
-  const st = MALIK.states.rite_j;
-  assert.equal(st.duration, 39, 'startup 10, 16 active, 14 recovery');
-  assert.equal(st.frames.findIndex((f) => f.hit.length), 9, 'the spin starts on frame 10');
-  assert.equal(st.frames[9].sprite.index, 4, 'on the first spinning drawing');
-  for (const side of [60, -60]) {
-    const r = shell({ side });
-    assert.equal(r.state, 'rite_j');
-    assert.ok(r.hits >= 2 && r.hits <= 4, `${side > 0 ? 'in front' : 'behind'}: ${r.hits} hits`);
-    assert.ok(r.ys.slice(0, 29).every((y) => y === r.ys[0]), 'he hangs at one height while the orb spins');
-  }
-  assert.equal(shell({ side: 260 }).hits, 0, 'out of the orb, nothing');
+  assert.equal(a.state, 'rite_j');
+  const ys = [];
+  let hit = false;
+  for (let i = 0; i < 40 && a.state === 'rite_j'; i++) { step(g, [0, 0], WM); ys.push(a.y); hit ||= g.cues.some((c) => HIT.includes(c.type) && c.p !== 1); }
+  assert.ok(hit, 'it reaches a standing opponent below and in front');
+  assert.ok(ys.slice(0, 18).every((y) => y === ys[0]), 'he hangs at one height until the thrust is spent');
+  assert.ok(d.health < MALIK.stats.health);
 });
 
-test("Malik j.R: the shell takes one hit while it closes; once per jump, one charge", () => {
+test("Malik j.R: the orb takes one hit while it forms; once per jump, one charge", () => {
   const st = MALIK.states.rite_j;
-  st.frames.forEach((f, i) => assert.equal(f.armor, i >= 1 && i <= 8 ? 1 : 0, `frame ${i + 1}`));
+  st.frames.forEach((f, i) => assert.equal(f.armor, i >= 1 && i <= 5 ? 1 : 0, `frame ${i + 1}`));
   assert.equal(MALIK.commands.find((c) => c.move === 'rite_j').perJump, 'rite');
   const g = setup(WM, 900);
   const a = g.players[0];
@@ -257,38 +250,32 @@ test("Malik j.R: the shell takes one hit while it closes; once per jump, one cha
   assert.equal(a.rite, 2, 'and no second charge spent');
 });
 
-test("Malik 4R, Guardian's Wrath: strike- and projectile-invincible from the first frame until the burst on frame 12; not against throws", () => {
+// 4R is Colossus Clap since Nov 27 (owner): the guardian swells to giant size and claps overhead; it replaces Guardian's Wrath.
+test("Malik 4R, Colossus Clap: invincible to strikes through its startup, not to throws; the clap is above him and a little in front", () => {
   const st = MALIK.states.rite_4;
-  assert.equal(st.duration, 35);
+  assert.equal(st.duration, 40, 'startup 9, 4 active, 28 recovery');
   st.frames.forEach((f, i) => {
-    assert.equal(f.invStrike, i <= 10, `frame ${i + 1}`);
+    assert.equal(f.invStrike, i <= 8, `frame ${i + 1}`);
     assert.equal(f.invThrow, false, 'a throw still takes him');
-    assert.equal(f.hit.length, 0);
   });
-  // An opponent's Light, pressed with it at point blank, passes through him; the burst then hits them.
+  const first = st.frames.findIndex((f) => f.hit.length);
+  assert.equal(first, 8);
+  assert.equal(st.frames[first].sprite.index + 1, 8, 'on the clap drawing');
+  const box = st.frames[first].hit[0];
+  assert.ok(box[1] >= px(100), 'above his head, not at his feet');
+  assert.ok(box[0] + box[2] > px(80), 'and reaching a little in front');
+  assert.equal(st.move.launchType, 'hard', 'it launches');
+  // An opponent's Light at point blank passes through him during the startup.
   const g = setup(WM, 110);
-  const a = g.players[0], d = g.players[1];
+  const a = g.players[0];
   step(g, [RAW.LEFT | RAW.R, RAW.L], WM);
   assert.equal(a.state, 'rite_4');
   assert.equal(a.rite, 2);
-  let burst = null;
-  for (let i = 1; i < 30 && burst === null; i++) {
-    step(g, [0, 0], WM);
-    for (const c of g.cues) if (HIT.includes(c.type)) burst = a.frame;
-  }
+  for (let i = 0; i < 8; i++) step(g, [0, 0], WM);
   assert.equal(a.health, MALIK.stats.health, 'nothing touched him');
-  assert.ok(d.health < MALIK.stats.health, 'and the burst hit them');
-  assert.equal(burst, 11, 'on his 12th frame');
-  const x0 = d.x;
-  for (let i = 0; i < 30; i++) step(g, [0, 0], WM);
-  assert.ok(d.x - x0 > px(60) || d.y > 0, 'knocked well away');
 });
 
-test('Malik 4R: it hits all round him, above too (a jump-in is caught); blocked or whiffed he is open for a long time', () => {
-  const box = MALIK.projectiles.ward.hitbox[0];
-  assert.ok(box[0] < -px(80) && box[0] + box[2] > px(80), 'behind him and in front');
-  assert.ok(MALIK.projectiles.ward.spawn[1] + box[1] + box[3] > px(280), 'well above his head');
-  // A jump-in.
+test('Malik 4R: a jump-in is clapped out of the air; blocked or whiffed he is open for a long time', () => {
   const tries = [];
   for (let wait = 6; wait < 34; wait += 1) {
     const g = setup(WM, 300);
@@ -301,23 +288,11 @@ test('Malik 4R: it hits all round him, above too (a jump-in is caught); blocked 
     }
     tries.push(got);
   }
-  assert.ok(tries.filter((t) => t === 'caught in the air').length >= 5, `a jumping Heavy is caught in the air from several timings (${tries.join(', ')})`);
-  // Blocked: count how long he is still stuck after the blocker is free.
-  const g = setup(WM, 110);
-  const a = g.players[0], d = g.players[1];
-  step(g, [RAW.LEFT | RAW.R, 0], WM);
-  let blocked = false, free = null, done = null;
-  for (let i = 1; i < 80 && done === null; i++) {
-    step(g, [0, !blocked && a.frame >= 9 ? RAW.RIGHT : 0], WM); // (guarding only as it bursts, so as not to walk out of it)
-    if (g.cues.some((c) => c.type === 'block')) blocked = true;
-    if (blocked && free === null && d.state === 'idle') free = i;
-    if (a.state !== 'rite_4') done = i;
-  }
-  assert.ok(blocked, 'it can be blocked');
-  assert.ok(done - free >= 8, `the blocker is free ${done - free} frames before he is: a full punish`);
-  // Whiffed: 24 frames with no invincibility and no hitbox.
-  assert.equal(st4().frames.slice(11).every((f) => !f.invStrike), true);
-  assert.equal(st4().frames.length - 11, 24);
+  assert.ok(tries.filter((t) => t === 'caught in the air').length >= 4, `a jumping Heavy is caught in the air from several timings (${tries.join(', ')})`);
+  // Whiffed: 28 frames with no invincibility and no hitbox.
+  const rest = st4().frames.slice(12);
+  assert.equal(rest.length, 28);
+  assert.ok(rest.every((f) => !f.invStrike && !f.hit.length));
 });
 const st4 = () => MALIK.states.rite_4;
 

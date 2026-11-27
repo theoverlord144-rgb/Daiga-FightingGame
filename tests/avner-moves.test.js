@@ -466,13 +466,13 @@ test('Malik: Spirit Orb M and H start slower; M is a spout that stands where it 
   }
 });
 
-test('Malik: S is a launcher: the hit is on the high kick (drawing 4), it sends them up, and every ground normal chains into it', () => {
+test('Malik: S is a launcher: the hit is on the spirit uppercut (drawing 6), it sends them up, and every ground normal chains into it', () => {
   const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
   const c = world.chars[0];
   const st = c.states['5S'];
   const hits = st.frames.filter((fr) => fr.hit.length);
-  assert.deepEqual([...new Set(hits.map((fr) => fr.sprite.index + 1))], [4]);
-  assert.equal(st.frames.at(-1).sprite.index + 1, 8, 'all eight drawings are used');
+  assert.deepEqual([...new Set(hits.map((fr) => fr.sprite.index + 1))], [6]); // (redrawn Nov 27: twelve drawings, the spirit fist erupts on 6)
+  assert.equal(st.frames.at(-1).sprite.index + 1, 12, 'all twelve drawings are used');
   assert.ok(fs.existsSync('data/characters/malik/sheets/5S.png'));
   const game = createGame(world);
   game.players[0].x = -px(35); game.players[1].x = px(35);
@@ -483,12 +483,12 @@ test('Malik: S is a launcher: the hit is on the high kick (drawing 4), it sends 
   assert.ok(hp - game.players[1].health > 700);
 });
 
-test('Malik: Air S hits on drawing 7 (the orb thrown down), Standing S on drawing 4, and the air normals chain into Air S', () => {
+test('Malik: Air S hits on drawing 7 (the orb thrown down), Standing S on drawing 6, and the air normals chain into Air S', () => {
   const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
   const c = world.chars[0];
   const hitDrawings = (id) => [...new Set(c.states[id].frames.filter((fr) => fr.hit.length).map((fr) => fr.sprite.index + 1))];
   assert.deepEqual(hitDrawings('j.S'), [7]);
-  assert.deepEqual(hitDrawings('5S'), [4]);
+  assert.deepEqual(hitDrawings('5S'), [6]);
   assert.equal(c.states['j.S'].frames.at(-1).sprite.index + 1, 10); // ten of the twelve drawn (the redesign, Nov 26): 8 and 9 are drawn landed, and the move has no landing state
   assert.ok(fs.existsSync('data/characters/malik/sheets/jS.png'));
   const file = JSON.parse(fs.readFileSync('data/characters/malik/malik.toska.json', 'utf8'));

@@ -44,7 +44,8 @@ const AIR_CENTRE = 92; // game px above the fighter's position where an air draw
 // ref: [drawing, game px]: a drawing whose height is known (a standing one is 186), which sets the sheet's size;
 // without it the lantern's size does. fix: a last multiplier, set by eye.
 // crop: [x0, y0, x1, y1] the part of the drawn sheet to read. lineFrom (a part): the drawings that stand on the ground
-// (when most of the row is in the air). fx parts: use: [first, last] drawing.
+// (when most of the row is in the air). lines: [y per row] = each row's ground line in sheet px, when it is drawn.
+// fx parts: use: [first, last] drawing.
 // mode: ground | air | fx. anchor (ground): core = body centre, rear = the back foot. holds: game frames per
 // drawing (also written into the character file). parts: several game sheets cut from one drawn sheet.
 // bb: true = the newer sheets (owner, Nov 24, BlazBlue style): sized from their own idle (scaleRef + bb, stand = its
@@ -818,7 +819,8 @@ function processBody(spec, manifest) {
       // lineFrom: only its drawings in this drawing's own row count (a sheet of two rows has two ground lines).
       const sameRow = (part.lineFrom ?? []).filter((f) => Math.abs(rowOf[f - 1] - rowOf[i]) < 700);
       const mates = part.lineFrom ? (sameRow.length ? sameRow : part.lineFrom).map((f) => ms[f - 1].bottom) : ms.filter((_, j) => Math.abs(rowOf[j] - rowOf[i]) < 300).map((o) => o.bottom);
-      const line = median(mates);
+      // lines: [sheet px per row]: the ground line of each row, as drawn (a row whose drawings are all in the air has no other way to know it).
+      const line = spec.lines ? spec.lines[Math.floor(i / Math.ceil(spec.n / (spec.rows ?? 1)))] : median(mates);
       const ay = Math.abs(m.bottom - line) <= 16 ? m.bottom + 1 : line + 1;
       // shift: [game px per drawing]: moves a drawing forward (+) or back from where its anchor put it, for a move whose feet must stay planted.
       const sh = ((part.shift ?? spec.shift)?.[i] ?? 0) * RES / ks[i];

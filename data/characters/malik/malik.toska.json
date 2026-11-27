@@ -692,31 +692,8 @@
       "pushbackHit": 12,
       "pushbackBlock": 22,
       "guard": "mid",
-      "sprite": {
-        "image": "sheets/orb-H.png",
-        "columns": 6,
-        "rows": 1,
-        "count": 6,
-        "frameW": 349,
-        "frameH": 204,
-        "originX": 174,
-        "originY": 102,
-        "scale": 0.5,
-        "additive": true
-      },
-      "anim": {
-        "release": [],
-        "loop": [
-          3,
-          3,
-          3
-        ],
-        "impact": [
-          3,
-          4,
-          5
-        ]
-      }
+      "sprite": { "image": "sheets/orb-H.png", "columns": 12, "rows": 1, "count": 12, "frameW": 429, "frameH": 326, "originX": 214, "originY": 164, "scale": 0.5, "additive": true },
+      "anim": { "release": [2, 2, 3], "loop": [3, 3, 3, 3, 3], "impact": [2, 3, 4, 5] }
     }
   },
   "art": {
@@ -2158,27 +2135,7 @@
           }
         }
       ],
-      "sprite": {
-        "image": "sheets/5S.png",
-        "columns": 8,
-        "rows": 1,
-        "count": 8,
-        "frameW": 561,
-        "frameH": 534,
-        "originX": 322,
-        "originY": 499,
-        "scale": 0.5,
-        "holds": [
-          3,
-          3,
-          2,
-          3,
-          6,
-          6,
-          6,
-          6
-        ]
-      }
+      "sprite": { "image": "sheets/5S.png", "columns": 12, "rows": 1, "count": 12, "frameW": 556, "frameH": 527, "originX": 290, "originY": 431, "scale": 0.5, "holds": [1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5] }
     },
     {
       "id": "spiritOrb",
@@ -3364,48 +3321,7 @@
         ]
       }
     },
-    {
-      "id": "rite_4",
-      "sprite": {
-        "image": "sheets/rite-4.png",
-        "columns": 7,
-        "rows": 1,
-        "count": 7,
-        "frameW": 407,
-        "frameH": 485,
-        "originX": 162,
-        "originY": 483,
-        "scale": 0.425,
-        "holds": [
-          3,
-          4,
-          4,
-          6,
-          6,
-          6,
-          6
-        ]
-      },
-      "name": "Guardian's Wrath",
-      "input": "4R",
-      "startup": 5,
-      "active": 0,
-      "recovery": 31,
-      "timeline": [
-        {
-          "from": 0,
-          "to": 10,
-          "invuln": {
-            "strike": true,
-            "throw": false
-          }
-        },
-        {
-          "at": 5,
-          "spawn": "ward"
-        }
-      ]
-    },
+    { "id": "rite_4", "name": "Colossus Clap", "input": "4R", "startup": 9, "active": 4, "recovery": 28, "damage": 1000, "hitstun": 30, "untech": 40, "blockstun": 18, "hitstop": 14, "pushbackHit": 0, "pushbackBlock": 30, "guard": "mid", "reach": 120, "launch": "hard", "hitboxes": [[-50, 120, 170, 130]], "timeline": [{ "from": 0, "to": 8, "invuln": { "strike": true, "throw": false } }], "sprite": { "image": "sheets/rite-4.png", "columns": 12, "rows": 1, "count": 12, "frameW": 654, "frameH": 455, "originX": 327, "originY": 453, "scale": 0.5, "holds": [1, 1, 1, 1, 1, 1, 2, 4, 5, 6, 8, 9] } },
     {
       "id": "rite_5",
       "sprite": { "image": "sheets/rite-5.png", "columns": 8, "rows": 1, "count": 8, "frameW": 411, "frameH": 457, "originX": 198, "originY": 380, "scale": 0.5, "holds": [2, 2, 3, 3, 2, 6, 7, 8] },
@@ -3444,7 +3360,7 @@
       ],
       "jumpCancel": true
     },
-    { "id": "rite_j", "name": "Guardian's Shell", "input": "j.R", "perJump": "rite", "startup": 10, "active": 16, "recovery": 14, "damage": 280, "hitstun": 18, "untech": 24, "blockstun": 12, "hitstop": 6, "pushbackHit": 8, "pushbackBlock": 12, "guard": "mid", "hitboxes": [[-100, 5, 200, 180]], "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "from": 1, "to": 8, "armor": 1 }, { "at": 13, "hit": [[-100, 5, 200, 180]] }, { "at": 17, "hit": [[-100, 5, 200, 180]] }, { "at": 21, "hit": [[-100, 5, 200, 180]], "hitProps": { "damage": 450, "hitstop": 10, "untech": 30, "pushbackHit": 60, "pushbackBlock": 50 } }, { "at": 29, "gravity": true }], "sprite": { "image": "sheets/rite-j.png", "columns": 12, "rows": 1, "count": 12, "frameW": 451, "frameH": 387, "originX": 235, "originY": 365, "scale": 0.5, "holds": [2, 2, 3, 2, 3, 3, 3, 3, 4, 4, 5, 5] } },
+    { "id": "rite_j", "name": "Guardian's Thrust", "input": "j.R", "perJump": "rite", "startup": 15, "active": 6, "recovery": 18, "damage": 900, "hitstun": 22, "untech": 30, "blockstun": 16, "hitstop": 12, "pushbackHit": 20, "pushbackBlock": 24, "guard": "high", "reach": 220, "airHit": { "x": 3, "y": 6 }, "hitboxes": [[20, -20, 175, 130]], "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "from": 1, "to": 5, "armor": 1 }, { "at": 20, "gravity": true }], "sprite": { "image": "sheets/rite-j.png", "columns": 16, "rows": 1, "count": 16, "frameW": 587, "frameH": 356, "originX": 267, "originY": 349, "scale": 0.5, "holds": [1, 1, 2, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 5] } },
     {
       "id": "vow_start",
       "name": "Vow: the guard coming up",
@@ -3795,6 +3711,6 @@
           1
         ]
       }
-    }, { "id": "spearL", "name": "Spirit Spear (L)", "input": "214L", "startup": 14, "active": 6, "recovery": 18, "damage": 800, "hitstun": 22, "untech": 26, "blockstun": 16, "hitstop": 11, "pushbackHit": 30, "pushbackBlock": 34, "selfPushback": 10, "guard": "mid", "reach": 250, "specialCancel": false, "hitboxes": [[60, 78, 190, 34]], "sprite": { "image": "sheets/spear.png", "columns": 8, "rows": 1, "count": 8, "frameW": 794, "frameH": 351, "originX": 358, "originY": 349, "scale": 0.5, "holds": [4, 4, 5, 3, 3, 6, 6, 6] } }, { "id": "spearH", "name": "Spirit Spear (H)", "input": "214H", "startup": 19, "active": 6, "recovery": 16, "damage": 1100, "hitstun": 24, "untech": 30, "blockstun": 18, "hitstop": 13, "pushbackHit": 24, "pushbackBlock": 30, "selfPushback": 10, "guard": "high", "reach": 230, "specialCancel": false, "hitReaction": "softKD", "hitboxes": [[55, 0, 120, 120]], "timeline": [{ "at": 3, "vel": { "x": 6 } }, { "at": 18, "vel": { "x": 0 } }], "sprite": { "image": "sheets/spear-H.png", "columns": 8, "rows": 1, "count": 8, "frameW": 549, "frameH": 445, "originX": 180, "originY": 443, "scale": 0.5, "holds": [3, 5, 5, 5, 3, 3, 8, 8] } }
+    }, { "id": "spearL", "name": "Spirit Spear (L)", "input": "214L", "startup": 14, "active": 6, "recovery": 18, "damage": 800, "hitstun": 22, "untech": 26, "blockstun": 16, "hitstop": 11, "pushbackHit": 30, "pushbackBlock": 34, "selfPushback": 10, "guard": "mid", "reach": 250, "specialCancel": false, "hitboxes": [[60, 78, 190, 34]], "sprite": { "image": "sheets/spear.png", "columns": 8, "rows": 1, "count": 8, "frameW": 794, "frameH": 351, "originX": 358, "originY": 349, "scale": 0.5, "holds": [4, 4, 5, 3, 3, 6, 6, 6] } }, { "id": "spearH", "name": "Spirit Spear (H)", "input": "214H", "startup": 19, "active": 6, "recovery": 16, "damage": 1100, "hitstun": 24, "untech": 30, "blockstun": 18, "hitstop": 13, "pushbackHit": 24, "pushbackBlock": 30, "selfPushback": 10, "guard": "high", "reach": 230, "specialCancel": false, "hitReaction": "softKD", "hitboxes": [[40, 0, 170, 150]], "timeline": [{ "at": 3, "vel": { "x": 6 } }, { "at": 18, "vel": { "x": 0 } }], "sprite": { "image": "sheets/spear-H.png", "columns": 12, "rows": 1, "count": 12, "frameW": 698, "frameH": 415, "originX": 295, "originY": 413, "scale": 0.5, "holds": [2, 3, 3, 3, 2, 2, 3, 3, 3, 4, 5, 7] } }
   ]
 }
