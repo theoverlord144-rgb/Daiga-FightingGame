@@ -335,6 +335,15 @@ try {
   // Ancestral Specter (Nov 27): the transformation, then a trap the opponent walks into; and the Air Spirit Orb.
   mk('specter', 300, 110, (s) => { for (const d of ['D', 'DF', 'F', 'D', 'DF']) s.go(d, '', 1); s.go('FS', '', 1); });
   mk('specter-trap', 700, 70, (s) => { s.game.players[0].vars.specter = 600; s.game.players[0].state = 'specterIdle'; s.go('R', '', 1); s.go('', '', 24); s.game.players[1].x = s.game.players[0].x + 29000; });
+  // The Specter's own drawings (Nov 27, second batch): node scripts/shots.mjs <folder> mk-sp
+  const sp = (s) => { s.game.players[0].vars.specter = 600; s.game.players[0].state = 'specterIdle'; s.game.players[0].frame = 0; };
+  for (const [n, b, len, gap] of [['5L', 'L', 14, 110], ['5M', 'M', 24, 140], ['5H', 'H', 30, 150], ['2L', 'DL', 14, 110], ['2M', 'DM', 22, 120], ['trap5', 'R', 34, 500], ['toll', 'KR', 38, 120]]) mk('sp-' + n, gap, len, (s) => { sp(s); s.go(b, '', 1); });
+  mk('sp-seal', 600, 60, (s) => { sp(s); s.go('DR', '', 1); s.go('', '', 34); s.game.players[1].x = s.game.players[0].x + 26000; });
+  mk('sp-walk', 600, 56, (s) => { sp(s); s.go('F', '', 1); });
+  mk('sp-dash', 600, 24, (s) => { sp(s); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); });
+  mk('sp-back', 600, 24, (s) => { sp(s); s.go('K', '', 1); s.go('', '', 1); s.go('K', '', 1); });
+  mk('sp-crouch', 300, 20, (s) => { sp(s); s.go('D', '', 1); s.go('D', '', 0); });
+  scene('mk-sp-block', 'avner', 'malik', 90, (s) => { s.game.players[1].vars.specter = 600; s.game.players[1].state = 'specterIdle'; s.go('', 'F', 6); s.go('M', 'F', 1); for (let k = 0; k < 10; k++) { s.shot('stand'); s.go('', 'F', 2); } s.go('', 'DF', 20); s.go('DM', 'DF', 1); for (let k = 0; k < 10; k++) { s.shot('crouch'); s.go('', 'DF', 2); } });
   mk('air-orb', 500, 40, (s) => { s.go('U', '', 1); s.go('', '', 8); s.go('D', '', 1); s.go('DF', '', 1); s.go('FL', '', 1); });
   mk('install-move', 500, 60, (s) => { s.game.players[0].vars.install = 600; s.go('', '', 12); s.go('F', '', 10); s.go('U', '', 1); });
   mk('install-attack', 130, 26, (s) => { s.game.players[0].vars.install = 600; s.go('', '', 6); s.go('H', '', 1); });

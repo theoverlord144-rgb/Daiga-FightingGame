@@ -66,8 +66,9 @@ test('Avner: the Vigil follow-ups still come out of the stance entered with R', 
 
 // ---------- Malik: Guardian Palm ----------
 
-test('Malik: the Rite data: a gauge of 3 charges, 240 frames each, unlimited during his install; four Rite moves', () => {
-  assert.deepEqual(MALIK_FILE.rite, { gauge: { charges: 3, rechargeFrames: 240, unlimitedWhile: 'install' }, moves: ['rite_4', 'rite_5', 'rite_2', 'rite_j'] });
+test('Malik: the Rite data: a gauge of 3 charges, 240 frames each (80 while he is the Specter), unlimited during his install; four Rite moves and the Specter\'s three', () => {
+  assert.deepEqual(MALIK_FILE.rite, { gauge: { charges: 3, rechargeFrames: 240, unlimitedWhile: 'install', fastWhile: { var: 'specter', rechargeFrames: 80 } },
+    moves: ['rite_4', 'rite_5', 'rite_2', 'rite_j', 'specterTrap5', 'specterTrap2', 'specterToll'] });
   const inputs = Object.fromEntries(MALIK_FILE.moves.filter((m) => m.id.startsWith('rite_')).map((m) => [m.id, m.input]));
   assert.deepEqual(inputs, { rite_4: '4R', rite_5: '5R', rite_2: '2R', rite_j: 'j.R' });
   assert.equal(createGame(WM).players[0].rite, 3, 'a round starts with all three');
@@ -210,37 +211,39 @@ test('Malik 2R: the orb is a low: a crouching block stops it, a standing block d
 
 // j.R is Guardian's Thrust since Nov 27 (owner): the guardian folds into an orb round him, the orb is gathered back into his
 // hands and thrust down and forward at j.H's angle, the guardian's arms ramming it home (drawings 10-11). It replaces the Shell.
-test("Malik j.R, Guardian's Thrust: three hits (the orb forming round him, the thrust, the explosion); he hangs in the air through it", () => {
-  // (Owner, Nov 27: hit 1 as the orb forms around him, hit 2 the strike with the orb, hit 3 the explosion; the thrust and
-  // explosion fill frames 16-23 as he asked earlier the same day.)
+test("Malik j.R, Ancestral Roar: he hangs while the guardian's head roars, and fires the stalking orb on drawing 8", () => {
+  // (Owner, Nov 27: the guardian becomes a roaring head that fires a stalking, swirling orb that draws the enemy in;
+  // it replaces Guardian's Thrust. The orb dives at 45 degrees, skims the floor, follows the opponent, wakes when it is
+  // close, pulls them in and bursts.)
   const st = MALIK.states.rite_j;
-  assert.equal(st.duration, 38);
-  const live = st.frames.map((f, i) => (f.hit.length ? i : -1)).filter((i) => i >= 0);
-  assert.deepEqual(live, [2, 3, 4, 15, 16, 17, 18, 19, 20, 21, 22], 'frames 3-5, then 16-23');
-  const ids = [...new Set(live.map((i) => st.frames[i].hitId))];
-  assert.equal(ids.length, 3, 'three separate hits');
-  const orb = st.frames[2].hit[0], thrust = st.frames[15].hit[0], boom = st.frames[19].hit[0];
-  assert.ok(orb[0] < -px(80) && orb[0] + orb[2] > px(80), 'the orb hits all round him');
-  assert.ok(thrust[0] >= 0 && boom[0] > thrust[0] && boom[0] + boom[2] > thrust[0] + thrust[2], 'the explosion is further out than the thrust');
-  assert.ok(boom[1] < 0, 'down past his feet');
-  assert.deepEqual([st.frames[2].sprite.index + 1, st.frames[15].sprite.index + 1, st.frames[19].sprite.index + 1], [3, 10, 11]);
-  // Close to a standing opponent: all three land.
-  const g = setup(WM, 90);
+  assert.equal(st.duration, 33);
+  assert.ok(st.frames.every((f) => !f.hit.length), 'the move itself never hits: the orb does');
+  const P = MALIK.projectiles.roarOrb;
+  assert.ok(P.speed > 0 && P.speedY === -P.speed, 'down and forward at 45 degrees');
+  assert.ok(P.minY > 0 && P.track > 0 && P.wake && P.wake.pull > 0, 'it skims above the floor, follows, wakes and pulls');
+  const g = setup(WM, 420);
   const a = g.players[0], d = g.players[1];
   run(g, WM, '8 5*5');
   step(g, [RAW.R, 0], WM);
   assert.equal(a.state, 'rite_j');
   const ys = [];
-  let hits = 0;
-  for (let i = 0; i < 40 && a.state === 'rite_j'; i++) { step(g, [0, 0], WM); ys.push(a.y); hits += g.cues.filter((c) => HIT.includes(c.type) && c.p !== 1).length; }
-  assert.ok(hits >= 2, `${hits} hits`);
-  assert.ok(ys.slice(0, 22).every((y) => y === ys[0]), 'he hangs at one height until the explosion is spent');
-  assert.ok(d.health < MALIK.stats.health);
+  let out = -1;
+  for (let i = 0; i < 30 && a.state === 'rite_j'; i++) { step(g, [0, 0], WM); ys.push(a.y); if (out < 0 && g.projectiles.some((q) => q.kind === 'roarOrb')) out = a.frame; }
+  assert.ok(ys.slice(0, 20).every((y) => y === ys[0]), 'he hangs');
+  assert.equal(st.frames[out].sprite.index + 1, 8, 'the orb leaves on drawing 8');
+  let low = Infinity, woke = false, pulled = false, hit = false, prev = d.x;
+  for (let i = 0; i < 160 && !hit; i++) {
+    step(g, [0, 0], WM);
+    const q = g.projectiles.find((o) => o.kind === 'roarOrb');
+    if (q) { low = Math.min(low, q.y); if (q.woke >= 0) { woke = true; if (d.x < prev) pulled = true; } }
+    prev = d.x;
+    hit ||= g.cues.some((c) => HIT.includes(c.type) && c.p === 0);
+  }
+  assert.ok(low >= P.minY, 'it never goes below its skimming height');
+  assert.ok(woke && pulled && hit, `woke ${woke}, pulled ${pulled}, burst on them ${hit}`);
 });
 
-test("Malik j.R: the orb takes one hit while it forms; once per jump, one charge", () => {
-  const st = MALIK.states.rite_j;
-  st.frames.forEach((f, i) => assert.equal(f.armor, i >= 1 && i <= 5 ? 1 : 0, `frame ${i + 1}`));
+test("Malik j.R: once per jump, one charge", () => {
   assert.equal(MALIK.commands.find((c) => c.move === 'rite_j').perJump, 'rite');
   const g = setup(WM, 900);
   const a = g.players[0];
@@ -434,7 +437,8 @@ test('the Rite data is checked when the character loads', () => {
   assert.throws(() => compileCharacter(file({ gauge: null, moves: ['b'] }), SYSTEM), /must use the R button/);
   assert.throws(() => compileCharacter(file({ gauge: { charges: 2, rechargeFrames: 60, unlimitedWhile: 'ghost' }, moves: ['a'] }), SYSTEM), /unknown var ghost/);
   const ok = compileCharacter(file({ gauge: { charges: 2, rechargeFrames: 60 }, moves: ['a'] }), SYSTEM);
-  assert.deepEqual(ok.rite, { moves: ['a'], gauge: { charges: 2, rechargeFrames: 60, unlimitedWhile: null } });
+  assert.deepEqual(ok.rite, { moves: ['a'], gauge: { charges: 2, rechargeFrames: 60, unlimitedWhile: null, fastWhile: null } });
+  assert.throws(() => compileCharacter(file({ gauge: { charges: 2, rechargeFrames: 60, fastWhile: { var: 'ghost', rechargeFrames: 20 } }, moves: ['a'] }), SYSTEM), /unknown var ghost/);
   assert.equal(compileCharacter(file(undefined), SYSTEM).rite, null, 'a character with no Rite moves');
 });
 

@@ -110,7 +110,7 @@ function ref(v, stats, kind) {
 }
 
 const LASTING = ['sprite', 'hit', 'hitProps', 'hurt', 'push', 'throw', 'throwHurt', 'invuln', 'armor', 'counter', 'gravity', 'catch', 'hold'];
-const ONE_SHOT = ['vel', 'addVel', 'velScale', 'sound', 'fx', 'jump', 'superFlash', 'meter', 'gauge', 'addVar', 'setVar', 'toOpponent', 'spawn', 'endProjectile', 'warp', 'detonate'];
+const ONE_SHOT = ['vel', 'addVel', 'velScale', 'sound', 'fx', 'jump', 'superFlash', 'meter', 'gauge', 'addVar', 'setVar', 'toOpponent', 'spawn', 'endProjectile', 'warp', 'detonate', 'wakeTraps'];
 
 const STANCE_BOX = { stand: ['standHurt', 'standPush'], crouch: ['crouchHurt', 'crouchPush'], air: ['airHurt', 'airPush'] };
 
@@ -270,6 +270,7 @@ function compileProjectiles(src, meter) {
       onEnd: p.onEnd?.setVar ?? null, // { var: n }: set on its owner when it ends, however it ends
       ownerOnHit: p.ownerOnHit ?? null, // on hit, an owner still in the move that made it switches to this state
       endsOnGround: !!p.endsOnGround, // it ends when it reaches the floor (a diving projectile)
+      minY: p.minY === undefined ? null : px(p.minY), // px above the floor it never goes below (it dives, then skims along at that height)
       // burst: a projectile that waits, pulls, then bursts once (a vacuum). All numbers in px / frames / percent:
       //   fuse (frames before the collapse), collapse (frames of pull before the burst), active (frames the burst's
       //   box is out), linger (frames it stays after, for its drawing), limit (most of them out; one more makes the
@@ -556,6 +557,8 @@ function normalizeEvent(e, stats, sheetName) {
     else if (k === 'warp') out[k] = { x: px(v.x ?? 0), y: px(v.y ?? 0), behind: !!v.behind, behindIf: v.behindIf ?? null, gap: px(v.gap ?? 70), swap: !!v.swap, stop: px(v.stop ?? 0), face: !!v.face, above: v.above === undefined ? null : px(v.above), aboveAir: v.aboveAir === undefined ? null : px(v.aboveAir) };
     // detonate: { name, collapse }: the fighter's projectiles of that kind burst `collapse` frames from now.
     else if (k === 'detonate') out[k] = typeof v === 'string' ? { name: v, collapse: 0 } : { name: v.name, collapse: v.collapse | 0 };
+    // wakeTraps: [names]: every waiting trap (a `wake` projectile) of those kinds the fighter owns wakes now.
+    else if (k === 'wakeTraps') out[k] = Array.isArray(v) ? v : [v];
     // catch: { to, hitstop }: while it lasts, a strike that would hit is caught instead: no damage, the fighter
     // switches to state `to`, the attacker freezes for `hitstop`. Throws, projectiles and supers are not caught.
     else if (k === 'catch') out[k] = v ? { to: v.to, hitstop: v.hitstop | 0 } : null;
@@ -615,8 +618,9 @@ export function compileCharacter(file, system) {
   }
   const rg = riteSrc?.gauge ?? null;
   if (rg && rg.unlimitedWhile && !mechanic.vars[rg.unlimitedWhile]) throw new Error(`${ch.id}: rite gauge names unknown var ${rg.unlimitedWhile}`);
+  if (rg && rg.fastWhile && !mechanic.vars[rg.fastWhile.var]) throw new Error(`${ch.id}: rite gauge names unknown var ${rg.fastWhile.var}`);
   const rite = riteSrc ? { moves: [...riteIds],
-    gauge: rg ? { charges: rg.charges ?? 1, rechargeFrames: rg.rechargeFrames ?? 60, unlimitedWhile: rg.unlimitedWhile ?? null } : null } : null;
+    gauge: rg ? { charges: rg.charges ?? 1, rechargeFrames: rg.rechargeFrames ?? 60, unlimitedWhile: rg.unlimitedWhile ?? null, fastWhile: rg.fastWhile ? { var: rg.fastWhile.var, rechargeFrames: Math.max(1, rg.fastWhile.rechargeFrames | 0) } : null } : null } : null;
   const own = t.moves.map((m) => (content.moves[m.id] ? { ...content.moves[m.id], ...m } : m))
     .map((m) => (riteIds.has(m.id) && !m.kind ? { ...m, kind: 'special' } : m));
 
@@ -668,6 +672,7 @@ export function compileCharacter(file, system) {
         if (s.type === 'gauge' && !mechanic.gauge) throw new Error(`${ch.id}: ${st.name} changes the gauge, but the mechanic has none`);
         if (s.type === 'spawn' && !projectiles[s.value?.name ?? s.value]) throw new Error(`${ch.id}: ${st.name} spawns unknown projectile ${s.value?.name ?? s.value}`);
         if (s.type === 'endProjectile' && !projectiles[s.value]) throw new Error(`${ch.id}: ${st.name} ends unknown projectile ${s.value}`);
+        if (s.type === 'wakeTraps') for (const n of s.value) if (!projectiles[n]?.wake) throw new Error(`${ch.id}: ${st.name} wakes ${n}, which is not a trap (wake) projectile`);
         if (s.type === 'detonate' && !projectiles[s.value.name]?.burst) throw new Error(`${ch.id}: ${st.name} detonates ${s.value.name}, which is not a burst projectile`);
         if (s.type === 'warp' && s.value.behindIf && !mechanic.vars[s.value.behindIf]) throw new Error(`${ch.id}: ${st.name} warps by unknown var ${s.value.behindIf}`);
       }

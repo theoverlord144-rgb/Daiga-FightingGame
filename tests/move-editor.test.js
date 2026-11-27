@@ -337,7 +337,9 @@ test('projectile timeline: when each projectile appears, when it can hit, and th
   const P = raw.projectiles.palm2;
   assert.deepEqual(j.spawns[0], { at: 13, name: 'palm2', lifetime: P.lifetime, speed: 0, under: true, start: null, live: [[0, P.lifetime - 1]] });
   assert.deepEqual(flightOf(def, 'proj:palm2'), j, 'the same from the projectile\'s own entry');
-  assert.equal(flightOf(def, 'rite_j'), null, 'the Shell releases nothing');
+  // j.R is Ancestral Roar since Nov 27 (owner): it releases the stalking orb on its frame 13.
+  const roar = flightOf(def, 'rite_j');
+  assert.deepEqual([roar.spawns.length, roar.spawns[0].name, roar.spawns[0].at], [1, 'roarOrb', 13], 'the Roar releases its orb');
   // The orb: appears in front of him and flies.
   const o = flightOf(def, 'spiritOrb');
   const O = raw.projectiles.spiritOrb;

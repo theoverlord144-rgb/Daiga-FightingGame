@@ -18,7 +18,9 @@ export function tickRite(p, def) {
   const g = def.rite?.gauge;
   if (!g) return;
   if (p.rite >= g.charges) { p.riteTimer = 0; return; }
-  if (++p.riteTimer >= g.rechargeFrames) { p.rite++; p.riteTimer = 0; }
+  // fastWhile: while that var of the fighter's runs, a charge comes back in its own (shorter) time.
+  const need = g.fastWhile && (p.vars[g.fastWhile.var] | 0) > 0 ? g.fastWhile.rechargeFrames : g.rechargeFrames;
+  if (++p.riteTimer >= need) { p.rite++; p.riteTimer = 0; }
 }
 
 /** The button pairs that Repel or Draw during blockstun: any two of the three attack buttons. */
@@ -382,6 +384,11 @@ export function fireOnEnter(game, p, def, world) {
           p.slide = 0; p.slideLeft = 0;
         }
         game.cues.push({ p: p.id, type: 'warp', fromX: fx, fromY: fy, x: p.x, y: p.y, facing: p.facing });
+        break;
+      }
+      case 'wakeTraps': {
+        // Every waiting trap of those kinds the fighter owns wakes now (as if the opponent had come near it).
+        for (const q of game.projectiles) if (q.owner === p.id && v.includes(q.kind) && !q.end && q.woke < 0) q.woke = q.age;
         break;
       }
       case 'detonate': {

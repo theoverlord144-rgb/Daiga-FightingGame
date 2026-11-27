@@ -16,6 +16,7 @@ const S = 186; // standing height in game px (the idle, hands together)
 const STANCE = 164; // the wide fighting stance that starts and ends his attacks
 const CROUCH = 130; // the crouch the crouching attacks start and end in
 const AIR = 150; // the tucked pose that starts and ends his air attacks
+const SP = 1.08; // his Specter stance is drawn a little smaller than his own: the idle's fix, used by every Specter sheet
 export const SHEETS = [
   { name: 'idle', bb: true, scaleRef: true, stand: S, file: 'clean/Malik_Idle.png', n: 8, rows: 2, anchor: 'upper', holds: [8, 8, 7, 7, 8, 8, 7, 7] },
   // One walk sheet: the back walk is the same eight drawings played the other way round.
@@ -135,8 +136,46 @@ export const SHEETS = [
   // Air Spirit Orb (j.236L, Nov 27): twelve air drawings, the thrust on 8, the orb leaves on 9.
   { ref: [1, AIR], name: 'air-orb', bb: true, file: 'Malik_Air_SpecialMove_SpiritOrb_Light.png', n: 12, rows: 3, mode: 'air', holds: [1, 1, 2, 2, 1, 2, 2, 3, 4, 5, 6, 5] },
   // Ancestral Specter (level 3, Nov 27): the transformation (18 drawings; the sheet's frame numbers erased into
-  // Malik_Specter_Transform.png; clean/ copies have the pale floor shadow whitened) and the finished form, one drawing, as his idle in the mode.
-  { ref: [1, STANCE], name: 'specter-transform', bb: true, file: 'clean/Malik_Specter_Transform.png', n: 18, rows: 3, anchor: 'upper', holds: [2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 3, 3, 3, 3, 3, 4, 4, 5], scales: [1, 1, 1, 1, 1, 1.04, 1.12, 1.1, 1.03, 1.03, 1.03, 1.05, 1.06, 1.06, 1.06, 1.06, 1.06, 1.06] },
+  // Malik_Specter_Transform.png, replaced by the second batch below) and the finished form, one drawing, as his idle in the mode.
+  // ---- Ancestral Specter, the full set (owner, Nov 27, second batch). The transformation is redrawn (18 drawings from
+  // base Malik; the sheet's numbers painted out into Malik_Specter_Transform2.png). Every body sheet starts in his
+  // Specter stance (drawing 1), sized like the idle; scales (by eye against the idle) keep his own body one size.
+  // 5L: the palm shoves on 4. 5M: hands clench, rip apart (4), the blast (5). 5H: the palm wall rises on 6.
+  // 2L: the low claw on 4. 2M: the floor sweep on 5. Traps: the orb leaves his hand on 8 (5R at chest height, 2R
+  // sealed into the floor). 4R Warden's Toll: the clap on 7. Walk: 8 heavy steps. Dashes: 6 drawings each.
+  // Crouch: 1 the drop, 2-6 the guard. Blocks: standing 1-2, crouching 3-4.
+  { ref: [1, STANCE], name: 'specter-transform', bb: true, file: 'Malik_Specter_Transform2.png', n: 18, rows: 3, anchor: 'upper', scales: [1, 1, 1, 1, 1, 1.05, 1.15, 1.15, 1.08, 1.05, 1.05, 1.07, 1.08, 1.08, 1.1, 1.1, 1.1, 1.1], holds: [2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 3, 3, 3, 3, 3, 4, 4, 5] },
+  { ref: [1, STANCE], fix: SP * 1.04, name: 'specter-5L', bb: true, file: 'Malik_Specter_5L.png', n: 8, rows: 2, anchor: 'upper', holds: [1, 1, 1, 2, 2, 2, 2, 1] },
+  { ref: [1, STANCE], fix: SP, name: 'specter-5M', bb: true, file: 'Malik_Specter_5M.png', n: 10, rows: 2, anchor: 'upper', holds: [2, 2, 1, 2, 3, 3, 3, 2, 2, 2] },
+  { ref: [1, STANCE], fix: SP, name: 'specter-5H', bb: true, file: 'Malik_Specter_5H.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 2, 1, 1, 3, 3, 3, 3, 3, 3, 3] },
+  { ref: [1, STANCE], fix: SP * 0.92, name: 'specter-2L', bb: true, file: 'Malik_Specter_2L.png', n: 8, rows: 2, anchor: 'upper', holds: [1, 1, 1, 2, 2, 2, 2, 2] },
+  { ref: [1, STANCE], fix: SP * 0.97, name: 'specter-2M', bb: true, file: 'Malik_Specter_2M.png', n: 10, rows: 2, anchor: 'upper', holds: [2, 2, 1, 1, 3, 3, 3, 3, 2, 2] },
+  { ref: [1, STANCE], fix: SP, name: 'specter-trap5', bb: true, file: 'Malik_Specter_Trap5.png', n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 2, 2, 2, 2, 2, 3, 4, 4, 4, 5] },
+  { ref: [1, STANCE], fix: SP * 0.97, name: 'specter-trap2', bb: true, file: 'Malik_Specter_Trap2.png', n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 2, 2, 2, 2, 2, 3, 4, 4, 4, 5] },
+  { ref: [1, STANCE], fix: SP, name: 'specter-toll', bb: true, file: 'Malik_Specter_Toll.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4] },
+  { ref: [1, STANCE], fix: SP * 0.92, bb: true, file: 'Malik_Specter_Walk.png', n: 8, rows: 2, parts: [
+    { name: 'specter-walk', frames: [1, 2, 3, 4, 5, 6, 7, 8], anchor: 'upper', holds: [7, 7, 7, 7, 7, 7, 7, 7] },
+    { name: 'specter-walk-back', frames: [8, 7, 6, 5, 4, 3, 2, 1], anchor: 'upper', holds: [7, 7, 7, 7, 7, 7, 7, 7] },
+  ] },
+  { ref: [1, STANCE], fix: SP * 0.97, name: 'specter-dash', bb: true, file: 'Malik_Specter_Dash.png', n: 6, anchor: 'upper', holds: [3, 3, 4, 4, 4, 4] },
+  { ref: [1, STANCE], fix: SP, name: 'specter-backdash', bb: true, grid: true, cuts: [[344, 612, 957, 1268, 1604]], file: 'Malik_Specter_BackDash.png', n: 6, anchor: 'upper', holds: [3, 4, 4, 4, 4, 3] },
+  { ref: [1, STANCE], fix: SP, name: 'specter-crouch', bb: true, file: 'Malik_Specter_Crouch.png', n: 6, rows: 2, anchor: 'upper', scales: [1, 0.92, 0.92, 0.92, 0.92, 0.92], holds: [3, 12, 12, 12, 12, 12] },
+  { ref: [1, STANCE], fix: SP * 1.18, bb: true, file: 'Malik_Specter_Block.png', n: 4, parts: [
+    { name: 'specter-block-stand', frames: [1, 2], anchor: 'upper', lineFrom: [1, 2, 3, 4], holds: [4, 56] },
+    { name: 'specter-block-crouch', frames: [3, 4], anchor: 'upper', lineFrom: [1, 2, 3, 4], holds: [4, 56] },
+  ] },
+  // j.R Ancestral Roar (owner, Nov 27; replaces Guardian's Thrust): the guardian wraps him into a roaring head (2-5)
+  // that charges (6-7) and fires the stalking orb on 8.
+  { ref: [1, AIR], fix: 1.25, scales: [1, 1.05, 1.12, 1.12, 1.12, 1.12, 1.12, 1.12, 1.1, 1.05, 1.05, 1], name: 'rite-j-roar', bb: true, file: 'Malik_Air_Rite_Cannon.png', n: 12, rows: 3, mode: 'air', holds: [1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 4, 5] },
+  // Their effects (light on black, or on see-through with a dark halo). Trap orb: 1-4 waiting, 5-8 the vortex, 9-12 the
+  // burst. Floor seal: 1-4 the rune circle waiting, 5-9 the dome rising, 10-12 it shatters. The Roar's orb: 1-2
+  // forming, 3-8 swirling, 9-12 the burst. 5M's blast, 5H's wall, the block shield.
+  { name: 'specter-orb', file: 'Malik_Specter_Trap_Effect.png', n: 12, rows: 3, mode: 'fx', anchor: 'centre', size: 160, holds: [3, 3, 3, 3, 4, 5, 4, 5, 2, 3, 4, 4] },
+  { name: 'specter-seal', file: 'Malik_Specter_Seal_Effect.png', n: 12, rows: 3, mode: 'fx', anchor: 'ground', size: 210, holds: [3, 3, 3, 3, 2, 2, 2, 4, 6, 3, 3, 4] },
+  { name: 'roar-orb', file: 'Malik_Air_Rite_Cannon_Effect.png', n: 12, rows: 3, mode: 'fx', anchor: 'centre', size: 120, holds: [2, 3, 3, 3, 3, 3, 3, 3, 2, 3, 4, 4] },
+  { name: 'specter-5M-fx', file: 'Malik_Specter_5M_Effect.png', n: 10, rows: 2, mode: 'fx', anchor: 'centre', size: 240, holds: [1, 2, 2, 2, 2, 2, 2, 2, 2, 3] },
+  { name: 'specter-5H-fx', file: 'Malik_Specter_5H_Effect.png', n: 10, rows: 2, mode: 'fx', anchor: 'ground', size: 230, holds: [2, 2, 2, 3, 3, 3, 3, 3, 3, 4] },
+  { name: 'specter-shield', file: 'Malik_Specter_Block_Effect.png', n: 10, rows: 2, mode: 'fx', anchor: 'centre', size: 170, holds: [2, 2, 2, 2, 3, 3, 3, 3, 3, 4] },
   { ref: [1, STANCE], fix: 1.08, name: 'specter-idle', bb: true, file: 'clean/Malik_Specter_Idle.png', n: 1, anchor: 'upper', holds: [8] },
   // The medium one is a spout from the floor: 1-3 the ring forming (not used: his hand paints it), 4-6 the spout, 7-8 dying away.
   { name: 'orb-M', file: 'Malik_specialmove_spiritorbM_effect.png', n: 8, rows: 2, mode: 'fx', anchor: 'ground', size: 230, use: [4, 8], holds: [3, 3, 3, 4, 5] },

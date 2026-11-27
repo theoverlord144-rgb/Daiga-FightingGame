@@ -606,6 +606,7 @@ export function moveProjectiles(game, world) {
     if (pd.lob) { moveLob(game, world, pr, pd.lob); continue; }
     pr.x += pd.speed * pr.facing;
     pr.y += pd.speedY;
+    if (pd.minY !== null && pd.minY !== undefined && pr.y < pd.minY) pr.y = pd.minY;
     pr.age++;
     // A tracking projectile follows the opponent along x until it has touched something.
     if (pd.track > 0 && !pr.end && !pr.hit) {
