@@ -220,7 +220,7 @@ test('Malik: loads, stands and walks with his own art, and can be put in a match
     assert.deepEqual([...new Set(c.states[name].frames.map((f) => f.sprite.index))], Array.from({ length: count }, (_, i) => i), `${name}: all ${count} drawings`);
     assert.ok(fs.existsSync('data/characters/malik/' + c.sheets[name].image));
   }
-  assert.deepEqual(c.commands.map((x) => x.move).sort(), ['2H', '2L', '2M', '4H', '5H', '5L', '5M', '5S', '6H', 'airOrbL', 'backHeavy', 'install', 'j.H', 'j.L', 'j.M', 'j.S', 'pillarH', 'pillarL', 'pillarM', 'rite_2', 'rite_4', 'rite_5', 'rite_j', 'spearH', 'spearL', 'spearM', 'specter', 'specter2H', 'specter2L', 'specter2M', 'specter5H', 'specter5L', 'specter5M', 'specterToll', 'specterTrap2', 'specterTrap5', 'spirit5H', 'spirit5L', 'spirit5M', 'spiritOrb', 'spiritOrbH', 'spiritOrbM', 'stomp', 'vow_start']); // vow_start: the universal Vow (M+H), every character has it
+  assert.deepEqual(c.commands.map((x) => x.move).sort(), ['2H', '2L', '2M', '4H', '5H', '5L', '5M', '5S', '6H', 'airOrbL', 'backHeavy', 'install', 'j.H', 'j.L', 'j.M', 'j.S', 'pillarH', 'pillarL', 'pillarM', 'rite_2', 'rite_4', 'rite_5', 'rite_j', 'spearH', 'spearL', 'spearM', 'specter', 'specter2H', 'specter2L', 'specter2M', 'specter5H', 'specter5L', 'specter5M', 'specterBarrage', 'specterGraspL', 'specterGraspM', 'specterJudgmentH', 'specterJudgmentL', 'specterJudgmentM', 'specterStompH', 'specterStompL', 'specterStompM', 'specterToll', 'specterTrap2', 'specterTrap5', 'spirit5H', 'spirit5L', 'spirit5M', 'spiritOrb', 'spiritOrbH', 'spiritOrbM', 'stomp', 'vow_start']); // vow_start: the universal Vow (M+H), every character has it
   // Twenty frames holding forward against Avner: he walks, nothing breaks.
   const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
   const game = createGame(world);
@@ -483,13 +483,13 @@ test('Malik: S is a launcher: the hit is on the spirit uppercut (drawing 6), it 
   assert.ok(hp - game.players[1].health > 700);
 });
 
-test('Malik: Air S hits on drawing 7 (the orb thrown down), Standing S on drawing 6, and the air normals chain into Air S', () => {
+test('Malik: Air S hits on drawings 8-10 (the spirit arm at full reach, Nov 28), Standing S on drawing 6, and the air normals chain into Air S', () => {
   const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
   const c = world.chars[0];
   const hitDrawings = (id) => [...new Set(c.states[id].frames.filter((fr) => fr.hit.length).map((fr) => fr.sprite.index + 1))];
-  assert.deepEqual(hitDrawings('j.S'), [7]);
+  assert.deepEqual(hitDrawings('j.S'), [8, 9, 10]);
   assert.deepEqual(hitDrawings('5S'), [6]);
-  assert.equal(c.states['j.S'].frames.at(-1).sprite.index + 1, 10); // ten of the twelve drawn (the redesign, Nov 26): 8 and 9 are drawn landed, and the move has no landing state
+  assert.equal(c.states['j.S'].frames.at(-1).sprite.index + 1, 16); // all sixteen drawings of the spirit lance (Nov 28)
   assert.ok(fs.existsSync('data/characters/malik/sheets/jS.png'));
   const file = JSON.parse(fs.readFileSync('data/characters/malik/malik.toska.json', 'utf8'));
   for (const from of ['j.L', 'j.M', 'j.H']) assert.ok(file.gatlings[from].includes('j.S'), from + ' chains into j.S');

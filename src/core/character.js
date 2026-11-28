@@ -258,7 +258,13 @@ function compileProjectiles(src, meter) {
       track: px(p.track ?? 0), // per frame: it slides along x toward the opponent at most this far (0 = it never follows)
       spawn: [px(sp[0]), px(sp[1])],
       fromGround: !!p.fromGround, // spawn[1] is a height above the floor, not above the fighter (it erupts from the ground)
-      hitbox: boxes([p.hitbox ?? [0, 0, 0, 0]]),
+      // hitbox: one box, or a list of boxes (a slanted beam drawn as a staircase of boxes)
+      hitbox: boxes(Array.isArray(p.hitbox?.[0]) ? p.hitbox : [p.hitbox ?? [0, 0, 0, 0]]),
+      // rehit: { every, hits }: it stays after touching and touches again every `every` frames, hit or block, up to
+      // `hits` touches in all, then it is gone (a multi-hit beam)
+      rehit: p.rehit ? { every: Math.max(1, p.rehit.every | 0), hits: Math.max(1, p.rehit.hits | 0) } : null,
+      // wakesTraps: { names, range }: every waiting trap of those kinds its owner has within range px (along x) wakes as it passes
+      wakesTraps: p.wakesTraps ? { names: p.wakesTraps.names ?? [], range: px(p.wakesTraps.range ?? 40) } : null,
       // phases: [[fromAge, toAge, [x, y, w, h]]]: the hitbox is only out during these ages, with that box (none
       // given = its `hitbox`). Without phases the hitbox is out all its life.
       phases: p.phases ? p.phases.map(([from, to, box]) => ({ from, to, box: boxes([box ?? p.hitbox ?? [0, 0, 0, 0]]) })) : null,

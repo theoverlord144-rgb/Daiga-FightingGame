@@ -86,7 +86,8 @@ export const SHEETS = [
   { ref: [1, AIR], name: 'rite-j', bb: true, file: 'clean/Malik_Air_Rite.png', n: 16, rows: 4, mode: 'air', holds: [1, 1, 2, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 5], scales: [1.05, 1.15, 1.25, 1.25, 1.2, 1.15, 1.15, 1.15, 1.2, 1.2, 1.2, 1.2, 1.2, 1.15, 1.1, 1.05] },
   // j.S redrawn Nov 27 (owner): ten drawings on white; he gathers the orb, his spirit arms stretch out extra far and drive it
   // down, and it bursts on drawing 7 (the hit).
-  { ref: [1, AIR], name: 'jS', bb: true, file: 'clean/Malik_Air_S.png', n: 10, rows: 2, mode: 'air', holds: [1, 1, 2, 1, 1, 2, 4, 5, 6, 7], scales: [1.15, 1.15, 1.12, 1, 1.18, 1.2, 1.2, 1.15, 1.12, 1.12] },
+  // j.S redrawn Nov 28 (owner): the guardian's arm shot straight out sideways (16 drawings, full reach on 8-10).
+  { ref: [1, AIR], name: 'jS', bb: true, file: 'Malik_Air_S_Arm.png', n: 16, rows: 4, mode: 'air', holds: [1, 1, 2, 2, 2, 2, 1, 2, 3, 3, 3, 3, 3, 3, 4, 5] },
   // ---- Spirit Orb: a sheet for each button. L: the palm strikes on drawing 4 and the orb leaves with it. M: he punches the
   // floor (3-5) and a spout comes up in front of him (6-7, painted in; the game's spout is drawn over it). H: the orb forms
   // between his spirit hands (2-4), is pushed out on 5, and the game's orb takes over on 6. ----
@@ -180,6 +181,18 @@ export const SHEETS = [
   { name: 'specter-5M-fx', file: 'Malik_Specter_5M_Effect.png', n: 10, rows: 2, mode: 'fx', anchor: 'centre', size: 240, holds: [1, 2, 2, 2, 2, 2, 2, 2, 2, 3] },
   { name: 'specter-5H-fx', file: 'Malik_Specter_5H_Effect.png', n: 10, rows: 2, mode: 'fx', anchor: 'ground', size: 230, holds: [2, 2, 2, 3, 3, 3, 3, 3, 3, 4] },
   { name: 'specter-shield', file: 'Malik_Specter_Block_Effect.png', n: 10, rows: 2, mode: 'fx', anchor: 'centre', size: 170, holds: [2, 2, 2, 2, 3, 3, 3, 3, 3, 4] },
+  // ---- The Specter's specials (owner, Nov 28). Barrage (236H): the armor breaks into 12 glyph pieces that gather above
+  // his head into an orb (drawings 4-10), the beam fires on 11 and holds 12-15, and he ends in his normal form (16-18).
+  // Grasp (236L/M): the arm sinks into the floor on 5, held 6-8, hauls back 9-11. Stomp (623): the stomp on 7.
+  // Judgment (22): fists raised 4-6, the hammer swing on 8-9.
+  { ref: [1, STANCE], fix: SP, name: 'specter-barrage', bb: true, file: 'Malik_Specter_Barrage.png', n: 18, rows: 3, anchor: 'upper', scales: [1, 1, 1, 1.05, 1.12, 1.12, 1.12, 1.12, 1.12, 1.12, 1.1, 1.1, 1.1, 1.1, 1.1, 1.06, 1.03, 1], holds: [2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 2, 9, 9, 9, 9, 4, 4, 5] },
+  { ref: [1, STANCE], fix: SP, name: 'specter-grasp', bb: true, file: 'Malik_Specter_Grasp.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 2, 3, 3, 4, 4, 4, 3, 3, 3, 3] },
+  { ref: [1, STANCE], fix: SP, name: 'specter-stomp', bb: true, file: 'Malik_Specter_Stomp.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 3, 3, 4, 2, 2, 3, 4, 4, 4, 4] },
+  { ref: [1, STANCE], fix: SP, name: 'specter-judgment', bb: true, file: 'Malik_Specter_Judgment.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 3, 3, 4, 4, 3, 2, 3, 4, 4, 4] },
+  { name: 'barrage-beam', file: 'Malik_Specter_Barrage_Effect.png', n: 8, rows: 2, mode: 'fx', anchor: 'bright', size: 300, holds: [2, 9, 9, 9, 9, 4, 4, 5] },
+  { name: 'grasp-hand', file: 'Malik_Specter_Grasp_Effect.png', n: 10, rows: 2, mode: 'fx', anchor: 'ground', size: 190, holds: [3, 3, 3, 3, 2, 4, 3, 3, 3, 4] },
+  { name: 'stomp-wave', file: 'Malik_Specter_Stomp_Effect.png', n: 10, rows: 2, mode: 'fx', anchor: 'ground', size: 230, holds: [2, 3, 3, 3, 3, 3, 3, 3, 4, 4] },
+  { name: 'judgment-wall', file: 'Malik_Specter_Judgment_Effect.png', n: 14, rows: 2, mode: 'fx', anchor: 'ground', size: 380, holds: [4, 4, 4, 2, 2, 2, 3, 3, 4, 4, 3, 3, 4, 4] },
   { ref: [1, STANCE], fix: SP, name: 'specter-idle', bb: true, file: 'clean/Malik_Specter_Idle.png', n: 1, anchor: 'upper', holds: [8] },
   // The medium one is a spout from the floor: 1-3 the ring forming (not used: his hand paints it), 4-6 the spout, 7-8 dying away.
   { name: 'orb-M', file: 'Malik_specialmove_spiritorbM_effect.png', n: 8, rows: 2, mode: 'fx', anchor: 'ground', size: 230, use: [1, 8], holds: [5, 5, 6, 3, 3, 3, 4, 5] }, // Nov 28 (owner): the ring forming on the floor (1-3) is the warning before the spout

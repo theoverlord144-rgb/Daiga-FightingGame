@@ -233,3 +233,80 @@ test("Specter 2H (Nov 28): his own crouching heavy, the crystal wall bursting up
   assert.equal(st.frames[first].sprite.index + 1, 6);
   assert.equal(st.frames.length, 33, 'its timing unchanged (9 startup, 3 active, 22 recovery)');
 });
+
+// ---- The Specter's specials (owner, Nov 28).
+test('Ancestral Barrage (Specter 236H): the beam hits 12 times on hit and 12 times on block, then the Specter form ends', () => {
+  for (const blocking of [false, true]) {
+    const g = setup(220);
+    const a = g.players[0];
+    specter(g);
+    const back = blocking ? RAW.RIGHT : 0; // the opponent stands on the right: holding right is holding back
+    run(g, '2 3 6+H');
+    assert.equal(a.state, 'specterBarrage');
+    let hits = 0, blocks = 0;
+    for (let i = 0; i < 120; i++) {
+      step(g, [0, i >= 24 ? back : 0], W); // (held back only as the beam comes: walking back from the start leaves its reach)
+      hits += g.cues.filter((c) => HIT.includes(c.type) && c.p === 0).length;
+      blocks += g.cues.filter((c) => c.type === 'block' && c.p === 0).length;
+    }
+    if (blocking) assert.equal(blocks, 12, `blocked ${blocks} times`);
+    else assert.equal(hits, 12, `hit ${hits} times`);
+    assert.equal(a.vars.specter, 0, 'the form is spent');
+    assert.equal(a.state, 'idle', 'he stands as himself');
+  }
+  assert.equal(MALIK.states.specterBarrage.frames.length, 79);
+});
+
+test("Warden's Grasp (Specter 236L/M): the spirit hand runs along the floor and drags the opponent back to him; M reaches further", () => {
+  const reach = (b) => { const P = MALIK.projectiles['graspHand' + b]; return P.speed * P.lifetime; };
+  assert.ok(reach('M') > reach('L'));
+  const g = setup(300);
+  const d = g.players[1];
+  specter(g);
+  run(g, '2 3 6+L');
+  assert.equal(g.players[0].state, 'specterGraspL');
+  let got = false;
+  for (let i = 0; i < 40 && !got; i++) { step(g, [0, 0], W); got = g.cues.some((c) => HIT.includes(c.type) && c.p === 0); }
+  assert.ok(got, 'the hand catches them');
+  for (let i = 0; i < 20; i++) step(g, [0, 0], W);
+  assert.ok(Math.abs(d.x - g.players[0].x) < px(160), `dragged in to ${Math.abs(d.x - g.players[0].x) / 100} px`);
+});
+
+test('Colossal Stomp (Specter 623): the floor wave is a low, and every trap it rolls past goes off', () => {
+  assert.equal(MALIK.projectiles.stompWaveM.move.guard, 'low');
+  const g = setup(900);
+  specter(g);
+  run(g, '5+R 5*90'); // a trap orb ahead
+  assert.equal(g.projectiles.filter((q) => q.kind === 'specterOrb' && q.woke < 0).length, 1);
+  run(g, '6 2 3+M');
+  assert.equal(g.players[0].state, 'specterStompM');
+  let woke = false;
+  for (let i = 0; i < 60 && !woke; i++) { step(g, [0, 0], W); woke = g.projectiles.some((q) => q.kind === 'specterOrb' && q.woke >= 0); }
+  assert.ok(woke, 'the wave sets the trap off');
+});
+
+test("Ancestor's Judgment (Specter 22): the spirit wall drops at a set distance per button and is an overhead", () => {
+  const at = (b) => MALIK.projectiles['judgmentWall' + b].spawn[0];
+  assert.ok(at('L') < at('M') && at('M') < at('H'), 'L close, M mid, H far');
+  assert.equal(MALIK.projectiles.judgmentWallM.move.guard, 'high');
+  const g = setup(230);
+  specter(g);
+  run(g, '2 5 2+M');
+  assert.equal(g.players[0].state, 'specterJudgmentM');
+  let hit = false, crouched = false;
+  for (let i = 0; i < 50 && !hit; i++) { step(g, [0, RAW.DOWN | RAW.RIGHT], W); hit = g.cues.some((c) => HIT.includes(c.type) && c.p === 0); }
+  assert.ok(hit, 'a crouching block does not stop it');
+});
+
+test('Air Spirit Lance (j.S, Nov 28): the spirit arm shoots out flat, about 300 px; he hangs while it is out', () => {
+  const st = MALIK.states['j.S'];
+  const box = st.frames.find((f) => f.hit.length).hit[0];
+  assert.ok(box[0] + box[2] >= px(280) && box[0] + box[2] <= px(320), 'less than a third of the screen');
+  assert.ok(box[3] <= px(50), 'a flat strip');
+  const g = setup(500);
+  const a = g.players[0];
+  run(g, '8 5*12 5+S');
+  assert.equal(a.state, 'j.S');
+  const y0 = a.y;
+  for (let i = 0; i < 15; i++) { step(g, [0, 0], W); assert.equal(a.y, y0, 'he hangs'); }
+});

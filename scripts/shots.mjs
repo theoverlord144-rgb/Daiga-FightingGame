@@ -339,6 +339,11 @@ try {
   const sp = (s) => { s.game.players[0].vars.specter = 600; s.game.players[0].state = 'specterIdle'; s.game.players[0].frame = 0; };
   for (const [n, b, len, gap] of [['5L', 'L', 14, 110], ['5M', 'M', 24, 140], ['5H', 'H', 30, 150], ['2L', 'DL', 14, 110], ['2M', 'DM', 22, 120], ['2H', 'DH', 34, 150], ['trap5', 'R', 34, 500], ['toll', 'KR', 38, 120]]) mk('sp-' + n, gap, len, (s) => { sp(s); s.go(b, '', 1); });
   mk('sp-seal', 600, 60, (s) => { sp(s); s.go('DR', '', 1); s.go('', '', 34); s.game.players[1].x = s.game.players[0].x + 26000; });
+  mk('sp-barrage', 220, 80, (s) => { sp(s); for (const d of ['D', 'DF']) s.go(d, '', 1); s.go('FH', '', 1); });
+  mk('sp-grasp', 300, 40, (s) => { sp(s); for (const d of ['D', 'DF']) s.go(d, '', 1); s.go('FL', '', 1); });
+  mk('sp-stomp', 420, 50, (s) => { sp(s); for (const d of ['F', 'D']) s.go(d, '', 1); s.go('DFM', '', 1); });
+  mk('sp-judgment', 230, 46, (s) => { sp(s); s.go('D', '', 1); s.go('', '', 1); s.go('DM', '', 1); });
+  mk('jS-lance', 330, 36, (s) => { s.go('U', '', 1); s.go('', '', 12); s.go('S', '', 1); });
   mk('sp-walk', 600, 56, (s) => { sp(s); s.go('F', '', 1); });
   mk('sp-dash', 600, 24, (s) => { sp(s); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); });
   mk('sp-back', 600, 24, (s) => { sp(s); s.go('K', '', 1); s.go('', '', 1); s.go('K', '', 1); });

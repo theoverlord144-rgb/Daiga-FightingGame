@@ -319,6 +319,7 @@ export function fireOnEnter(game, p, def, world) {
         const d = def.projectiles[name];
         const x = v.under === 'opponent' ? game.players[1 - p.id].x : p.x + p.facing * (v.x ?? d.spawn[0]);
         const pr = { owner: p.id, kind: name, x, y: (d.fromGround ? 0 : p.y) + (v.y ?? d.spawn[1]), facing: p.facing, age: 0 };
+        if (d.rehit) { pr.hits = 0; pr.next = 0; }
         if (d.persist) pr.hit = 0; // 1 once it has hit: it stays, and hits no more
         if (d.wake) {
           pr.woke = -1; // the age it woke at

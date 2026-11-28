@@ -626,6 +626,8 @@ export function moveProjectiles(game, world) {
         if (!dst.throwVictim && d.state !== 'throwHold' && !dst.floor) { const dx = pr.x - d.x; d.x += dx > 0 ? Math.min(Wk.pull, dx) : Math.max(-Wk.pull, dx); }
       }
     }
+    // A trap-waker (a ground wave): its owner's waiting traps it passes over wake.
+    if (pd.wakesTraps && !pr.end) for (const q of game.projectiles) if (q.owner === pr.owner && q.woke < 0 && pd.wakesTraps.names.includes(q.kind) && Math.abs(q.x - pr.x) <= pd.wakesTraps.range) q.woke = q.age;
     // A burst projectile's collapse: an opponent close to it slides toward its centre (a pull, not a hit).
     const P = pd.burst?.pull;
     if (!P || pr.end || pr.hit || pr.age < pr.fuse || pr.age >= pr.boom) continue;
@@ -686,12 +688,12 @@ export function resolveProjectiles(game, world) {
     }
     game.cues.push({ type: 'projBurst', p: pr.owner, name: pr.kind, x: pr.x, y: pr.y, lv: pr.lv, size: pr.size, joined: pr.joined | 0 });
   }
-  const boxOf = (pr, def) => (def.wake ? (pr.woke < 0 || pr.age < pr.woke + def.wake.delay || pr.age >= pr.woke + def.wake.delay + def.wake.active ? null : def.hitbox) : def.burst ? (pr.hit || pr.age < pr.boom + def.burst.delay || pr.age >= pr.boom + def.burst.delay + def.burst.active ? null : scaledBox(def.hitbox, pr.size)) : def.noHit || pr.hit ? null : def.phases ? def.phases.find((ph) => pr.age >= ph.from && pr.age <= ph.to)?.box ?? null : def.hitbox);
+  const boxOf = (pr, def) => (def.rehit ? (pr.age < pr.next || (def.phases && !def.phases.some((ph) => pr.age >= ph.from && pr.age <= ph.to)) ? null : def.hitbox) : def.wake ? (pr.woke < 0 || pr.age < pr.woke + def.wake.delay || pr.age >= pr.woke + def.wake.delay + def.wake.active ? null : def.hitbox) : def.burst ? (pr.hit || pr.age < pr.boom + def.burst.delay || pr.age >= pr.boom + def.burst.delay + def.burst.active ? null : scaledBox(def.hitbox, pr.size)) : def.noHit || pr.hit ? null : def.phases ? def.phases.find((ph) => pr.age >= ph.from && pr.age <= ph.to)?.box ?? null : def.hitbox);
   list.forEach((pr, i) => { if (pr.end) gone[i] = 'recall'; });
   for (let i = 0; i < list.length; i++) {
     for (let j = i + 1; j < list.length; j++) {
       if (gone[i] || gone[j] || list[i].owner === list[j].owner) continue;
-      const solid = (q) => (pdef(q).persist || pdef(q).burst ? null : boxOf(q, pdef(q)));
+      const solid = (q) => (pdef(q).persist || pdef(q).burst || pdef(q).rehit ? null : boxOf(q, pdef(q)));
       const bi = solid(list[i]), bj = solid(list[j]);
       if (bi && bj && contact(list[i], bi, list[j], bj)) gone[i] = gone[j] = 'clash';
     }
@@ -714,15 +716,16 @@ export function resolveProjectiles(game, world) {
       const block = blockKind(d, ddef, { x: d.x - away }, move, world) || (def.burst ? blockKind(d, ddef, { x: d.x + away }, move, world) : null);
       const kind = absorbs(ddef, d.state, move) ? 'absorb' : !block && fd.armor > d.armorUsed ? 'armor' : block ? 'block' : hitKind(world, d, fd);
       const stagger = move.stagger && meets(a, move.stagger.when) ? move.stagger.hitstun : 0;
-      applyStrike(game, world, { a, d, move, block, away, rect, moveId: pr.kind, firstOfUse: true, kind, stagger, proj: pr });
-      if (def.persist || def.burst) pr.hit = 1;
+      applyStrike(game, world, { a, d, move, block, away, rect, moveId: pr.kind, firstOfUse: !def.rehit || pr.hits === 0, kind, stagger, proj: pr });
+      if (def.rehit) { pr.hits++; pr.next = pr.age + def.rehit.every; if (pr.hits >= def.rehit.hits) gone[i] = kind === 'block' ? 'block' : 'hit'; }
+      else if (def.persist || def.burst) pr.hit = 1;
       else gone[i] = kind === 'block' || kind === 'absorb' ? 'block' : 'hit';
       // A catch: the owner, still in the move that made it, goes to a follow-up state.
       if (def.ownerOnHit && kind !== 'block' && kind !== 'absorb' && kind !== 'armor' && a.state === pr.from) {
         enterState(a, world.chars[a.id], def.ownerOnHit);
         a.contact = CONTACT.HIT;
       }
-      if (def.persist && pr.age >= def.lifetime) gone[i] = 'edge';
+      if ((def.persist || def.rehit) && !gone[i] && pr.age >= def.lifetime) gone[i] = 'edge';
     } else if (def.endsOnGround && pr.y <= 0) { pr.y = 0; gone[i] = 'ground'; }
     else if (def.burst) { if (pr.age >= pr.boom + def.burst.delay + def.burst.active + def.burst.linger) gone[i] = 'edge'; }
     else if (def.wake && pr.woke >= 0) { if (pr.age >= pr.woke + def.wake.delay + def.wake.active) gone[i] = 'burst'; }
