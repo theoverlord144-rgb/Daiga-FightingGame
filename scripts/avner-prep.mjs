@@ -923,8 +923,42 @@ function processEffect(spec, manifest) {
   }
 }
 
+// density (a table entry's field, 0 to 1): the finished sheet is stored at that fraction of the usual 2 sheet px per game
+// px, for drawings that came in small (their detail would only be blown up): the sprite's `scale` makes up for it, so
+// the drawing is just as big in the game. Each cell is area-averaged on its own (premultiplied alpha).
+const DENSITY = {};
+function thin(out, OW, OH, count, cell, d) {
+  const w2 = Math.max(1, Math.round(cell.w * d)), h2 = Math.max(1, Math.round(OH * w2 / cell.w)), fx = cell.w / w2, fy = OH / h2;
+  const W2 = count * w2, o2 = new Uint8Array(W2 * h2 * 4);
+  for (let n = 0; n < count; n++) for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) {
+    const sx0 = x * fx, sx1 = sx0 + fx, sy0 = y * fy, sy1 = sy0 + fy; let r = 0, g = 0, b = 0, a = 0, wt = 0;
+    for (let sy = Math.floor(sy0); sy < Math.min(OH, Math.ceil(sy1)); sy++) for (let sx = Math.floor(sx0); sx < Math.min(cell.w, Math.ceil(sx1)); sx++) {
+      const w = (Math.min(sx1, sx + 1) - Math.max(sx0, sx)) * (Math.min(sy1, sy + 1) - Math.max(sy0, sy)); if (w <= 0) continue;
+      const k = (sy * OW + n * cell.w + sx) * 4, al = out[k + 3] / 255;
+      r += out[k] * al * w; g += out[k + 1] * al * w; b += out[k + 2] * al * w; a += al * w; wt += w;
+    }
+    const q = (y * W2 + n * w2 + x) * 4;
+    if (a > 0) { o2[q] = Math.round(r / a); o2[q + 1] = Math.round(g / a); o2[q + 2] = Math.round(b / a); }
+    o2[q + 3] = Math.round((a / wt) * 255);
+  }
+  return { out: o2, OW: W2, OH: h2, cell: { ...cell, w: w2, h: h2 }, k: w2 / cell.w };
+}
+
 function finish(name, out, OW, OH, count, cell, mark, origin, holds, fx, manifest, extra) {
   mkdirSync(OUT, { recursive: true });
+  let res = RES;
+  if (DENSITY[name] && DENSITY[name] < 1) {
+    writeFileSync(`${PREVIEWS}${name}.png`, encodePng(contactSheet(out, OW, OH, count, cell, mark, fx)));
+    const t = thin(out, OW, OH, count, cell, DENSITY[name]);
+    origin = { ...origin, originX: Math.round(origin.originX * t.k), originY: Math.round(origin.originY * t.k) };
+    res = RES * t.k; ({ out, OW, OH, cell } = t);
+    writeFileSync(`${OUT}${name}.png`, encodePng({ width: OW, height: OH, data: out }));
+    const sprite = { image: `sheets/${name}.png`, columns: count, rows: 1, count, frameW: cell.w, frameH: cell.h, originX: origin.originX, originY: origin.originY, scale: +(1 / res).toFixed(5), holds };
+    if (extra.additive) sprite.additive = true;
+    manifest[name] = { sprite, from: extra.from, drawings: extra.drawings ?? null, lantern: extra.lantern ?? null, reach: extra.reach ?? null };
+    console.log(`${name.padEnd(14)} ${count} drawings, ${cell.w}x${cell.h} (density ${DENSITY[name]})`);
+    return;
+  }
   mkdirSync(PREVIEWS, { recursive: true });
   writeFileSync(`${OUT}${name}.png`, encodePng({ width: OW, height: OH, data: out }));
   writeFileSync(`${PREVIEWS}${name}.png`, encodePng(contactSheet(out, OW, OH, count, cell, mark, fx)));
@@ -939,6 +973,7 @@ function finish(name, out, OW, OH, count, cell, mark, origin, holds, fx, manifes
 
 const manifestPath = `${OUT}manifest.json`;
 const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {};
+for (const spec of SHEETS) if (spec.density) for (const n of spec.parts ? spec.parts.map((p) => p.name) : [spec.name]) DENSITY[n] = spec.density;
 for (const spec of SHEETS) {
   const names = spec.parts ? spec.parts.map((p) => p.name) : [spec.name];
   const wanted = !ONLY || names.some((n) => ONLY.includes(n));

@@ -147,17 +147,17 @@ export const SHEETS = [
   // 2L: the low claw on 4. 2M: the floor sweep on 5. Traps: the orb leaves his hand on 8 (5R at chest height, 2R
   // sealed into the floor). 4R Warden's Toll: the clap on 7. Walk: 8 heavy steps. Dashes: 6 drawings each.
   // Crouch: 1 the drop, 2-6 the guard. Blocks: standing 1-2, crouching 3-4.
-  { ref: [1, STANCE], name: 'specter-transform', bb: true, file: 'Malik_Specter_Transform3.png', n: 18, rows: 3, anchor: 'upper', scales: [1, 1, 1, 1.08, 1.3, 1.3, 1.22, 1.12, 1.05, 1.12, 1.12, 1.14, 1.15, 1.16, 1.17, 1.17, 1.17, 1.17], holds: [2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 3, 3, 3, 3, 3, 4, 4, 5] },
-  { ref: [1, STANCE], fix: SP * 1.04, name: 'specter-5L', bb: true, file: 'Malik_Specter_5L.png', n: 8, rows: 2, anchor: 'upper', holds: [1, 1, 1, 2, 2, 2, 2, 1] },
-  { ref: [1, STANCE], fix: SP, name: 'specter-5M', bb: true, file: 'Malik_Specter_5M.png', n: 10, rows: 2, anchor: 'upper', holds: [2, 2, 1, 2, 3, 3, 3, 2, 2, 2] },
-  { ref: [1, STANCE], fix: SP, name: 'specter-5H', bb: true, file: 'Malik_Specter_5H.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 2, 1, 1, 3, 3, 3, 3, 3, 3, 3] },
+  { ref: [1, STANCE], name: 'specter-transform', density: 0.6, bb: true, file: 'Malik_Specter_Transform3.png', n: 18, rows: 3, anchor: 'upper', scales: [1, 1, 1, 1.08, 1.3, 1.3, 1.22, 1.12, 1.05, 1.12, 1.12, 1.14, 1.15, 1.16, 1.17, 1.17, 1.17, 1.17], holds: [2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 3, 3, 3, 3, 3, 4, 4, 5] },
+  { ref: [1, STANCE], fix: SP * 1.04, name: 'specter-5L', density: 0.6, bb: true, file: 'Malik_Specter_5L.png', n: 8, rows: 2, anchor: 'upper', holds: [1, 1, 1, 2, 2, 2, 2, 1] },
+  { ref: [1, STANCE], fix: SP, name: 'specter-5M', density: 0.6, bb: true, file: 'Malik_Specter_5M.png', n: 10, rows: 2, anchor: 'upper', holds: [2, 2, 1, 2, 3, 3, 3, 2, 2, 2] },
+  { ref: [1, STANCE], fix: SP, name: 'specter-5H', density: 0.6, bb: true, file: 'Malik_Specter_5H.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 2, 1, 1, 3, 3, 3, 3, 3, 3, 3] },
   // 2H (Nov 28): the giant fist slams down (5) and a wall of spirit crystal bursts up ahead (6-8), then shatters (9-10).
-  { ref: [1, STANCE], fix: SP, name: 'specter-2H', bb: true, file: 'Malik_Specter_2H.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 2, 3, 2, 3, 3, 3, 4, 4, 4, 2] },
+  { ref: [1, STANCE], fix: SP, name: 'specter-2H', density: 0.6, bb: true, file: 'Malik_Specter_2H.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 2, 3, 2, 3, 3, 3, 4, 4, 4, 2] },
   { ref: [1, STANCE], fix: SP * 0.92, name: 'specter-2L', bb: true, file: 'Malik_Specter_2L.png', n: 8, rows: 2, anchor: 'upper', holds: [1, 1, 1, 2, 2, 2, 2, 2] },
   { ref: [1, STANCE], fix: SP * 0.97, name: 'specter-2M', bb: true, file: 'Malik_Specter_2M.png', n: 10, rows: 2, anchor: 'upper', holds: [2, 2, 1, 1, 3, 3, 3, 3, 2, 2] },
-  { ref: [1, STANCE], fix: SP, name: 'specter-trap5', bb: true, file: 'Malik_Specter_Trap5.png', n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 2, 2, 2, 2, 2, 3, 4, 4, 4, 5] },
-  { ref: [1, STANCE], fix: SP * 0.97, name: 'specter-trap2', bb: true, file: 'Malik_Specter_Trap2.png', n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 2, 2, 2, 2, 2, 3, 4, 4, 4, 5] },
-  { ref: [1, STANCE], fix: SP, name: 'specter-toll', bb: true, file: 'Malik_Specter_Toll.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4] },
+  { ref: [1, STANCE], fix: SP, name: 'specter-trap5', density: 0.6, bb: true, file: 'Malik_Specter_Trap5.png', n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 2, 2, 2, 2, 2, 3, 4, 4, 4, 5] },
+  { ref: [1, STANCE], fix: SP * 0.97, name: 'specter-trap2', density: 0.6, bb: true, file: 'Malik_Specter_Trap2.png', n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 2, 2, 2, 2, 2, 3, 4, 4, 4, 5] },
+  { ref: [1, STANCE], fix: SP, name: 'specter-toll', density: 0.6, bb: true, file: 'Malik_Specter_Toll.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4] },
   { ref: [1, STANCE], fix: SP * 0.92, bb: true, file: 'Malik_Specter_Walk.png', n: 8, rows: 2, parts: [
     { name: 'specter-walk', frames: [1, 2, 3, 4, 5, 6, 7, 8], anchor: 'upper', holds: [7, 7, 7, 7, 7, 7, 7, 7] },
     { name: 'specter-walk-back', frames: [8, 7, 6, 5, 4, 3, 2, 1], anchor: 'upper', holds: [7, 7, 7, 7, 7, 7, 7, 7] },
@@ -181,17 +181,18 @@ export const SHEETS = [
   { name: 'specter-5M-fx', file: 'Malik_Specter_5M_Effect.png', n: 10, rows: 2, mode: 'fx', anchor: 'centre', size: 240, holds: [1, 2, 2, 2, 2, 2, 2, 2, 2, 3] },
   { name: 'specter-5H-fx', file: 'Malik_Specter_5H_Effect.png', n: 10, rows: 2, mode: 'fx', anchor: 'ground', size: 230, holds: [2, 2, 2, 3, 3, 3, 3, 3, 3, 4] },
   { name: 'specter-shield', file: 'Malik_Specter_Block_Effect.png', n: 10, rows: 2, mode: 'fx', anchor: 'centre', size: 170, holds: [2, 2, 2, 2, 3, 3, 3, 3, 3, 4] },
+  // density 0.6: these came in small (1125-2000 px sheets), so they are stored at 0.6 of the usual sheet density (see avner-prep).
   // ---- The Specter's specials (owner, Nov 28). Barrage (236H): the armor breaks into 12 glyph pieces that gather above
   // his head into an orb (drawings 4-10), the beam fires on 11 and holds 12-15, and he ends in his normal form (16-18).
   // Grasp (236L/M): the arm sinks into the floor on 5, held 6-8, hauls back 9-11. Stomp (623): the stomp on 7.
   // Judgment (22): fists raised 4-6, the hammer swing on 8-9.
-  { ref: [1, STANCE], fix: SP, name: 'specter-barrage', bb: true, file: 'Malik_Specter_Barrage.png', n: 18, rows: 3, anchor: 'upper', scales: [1, 1, 1, 1.05, 1.12, 1.12, 1.12, 1.12, 1.12, 1.12, 1.1, 1.1, 1.1, 1.1, 1.1, 1.06, 1.03, 1], holds: [2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 2, 9, 9, 9, 9, 4, 4, 5] },
-  { ref: [1, STANCE], fix: SP, name: 'specter-grasp', bb: true, file: 'Malik_Specter_Grasp.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 2, 3, 3, 4, 4, 4, 3, 3, 3, 3] },
-  { ref: [1, STANCE], fix: SP, name: 'specter-stomp', bb: true, file: 'Malik_Specter_Stomp.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 3, 3, 4, 2, 2, 3, 4, 4, 4, 4] },
-  { ref: [1, STANCE], fix: SP, name: 'specter-judgment', bb: true, file: 'Malik_Specter_Judgment.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 3, 3, 4, 4, 3, 2, 3, 4, 4, 4] },
+  { ref: [1, STANCE], fix: SP, name: 'specter-barrage', density: 0.6, bb: true, file: 'Malik_Specter_Barrage.png', n: 18, rows: 3, anchor: 'upper', scales: [1, 1, 1, 1.05, 1.12, 1.12, 1.12, 1.12, 1.12, 1.12, 1.1, 1.1, 1.1, 1.1, 1.1, 1.06, 1.03, 1], holds: [2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 2, 9, 9, 9, 9, 4, 4, 5] },
+  { ref: [1, STANCE], fix: SP, name: 'specter-grasp', density: 0.6, bb: true, file: 'Malik_Specter_Grasp.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 2, 3, 3, 4, 4, 4, 3, 3, 3, 3] },
+  { ref: [1, STANCE], fix: SP, name: 'specter-stomp', density: 0.6, bb: true, file: 'Malik_Specter_Stomp.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 3, 3, 4, 2, 2, 3, 4, 4, 4, 4] },
+  { ref: [1, STANCE], fix: SP, name: 'specter-judgment', density: 0.6, bb: true, file: 'Malik_Specter_Judgment.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 3, 3, 4, 4, 3, 2, 3, 4, 4, 4] },
   { name: 'barrage-beam', file: 'Malik_Specter_Barrage_Effect.png', n: 8, rows: 2, mode: 'fx', anchor: 'bright', size: 300, holds: [2, 9, 9, 9, 9, 4, 4, 5] },
   { name: 'grasp-hand', file: 'Malik_Specter_Grasp_Effect.png', n: 10, rows: 2, mode: 'fx', anchor: 'ground', size: 190, holds: [3, 3, 3, 3, 2, 4, 3, 3, 3, 4] },
-  { name: 'stomp-wave', file: 'Malik_Specter_Stomp_Effect.png', n: 10, rows: 2, mode: 'fx', anchor: 'ground', size: 230, holds: [2, 3, 3, 3, 3, 3, 3, 3, 4, 4] },
+  { name: 'specter-stomp-wave', file: 'Malik_Specter_Stomp_Effect.png', n: 10, rows: 2, mode: 'fx', anchor: 'ground', size: 230, holds: [2, 3, 3, 3, 3, 3, 3, 3, 4, 4] },
   { name: 'judgment-wall', file: 'Malik_Specter_Judgment_Effect.png', n: 14, rows: 2, mode: 'fx', anchor: 'ground', size: 380, holds: [4, 4, 4, 2, 2, 2, 3, 3, 4, 4, 3, 3, 4, 4] },
   { ref: [1, STANCE], fix: SP, name: 'specter-idle', bb: true, file: 'clean/Malik_Specter_Idle.png', n: 1, anchor: 'upper', holds: [8] },
   // The medium one is a spout from the floor: 1-3 the ring forming (not used: his hand paints it), 4-6 the spout, 7-8 dying away.
