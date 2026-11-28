@@ -1191,7 +1191,7 @@
     },
     {
       "id": "5L",
-      "name": "Standing Light",
+      "name": "Spirit Palm",
       "input": "5L",
       "startup": 4,
       "active": 2,
@@ -1204,37 +1204,10 @@
       "pushbackBlock": 22,
       "selfPushback": 14,
       "guard": "mid",
-      "reach": 62,
+      "reach": 168,
       "starterProration": 8000,
-      "hitboxes": [
-        [
-          41,
-          72,
-          85,
-          86
-        ]
-      ],
-      "sprite": {
-        "image": "sheets/5L.png",
-        "columns": 8,
-        "rows": 1,
-        "count": 8,
-        "frameW": 532,
-        "frameH": 332,
-        "originX": 259,
-        "originY": 330,
-        "scale": 0.5,
-        "holds": [
-          1,
-          1,
-          1,
-          2,
-          2,
-          2,
-          2,
-          1
-        ]
-      }
+      "hitboxes": [[40, 92, 128, 52]],
+      "sprite": { "image": "sheets/5L.png", "columns": 8, "rows": 1, "count": 8, "frameW": 633, "frameH": 332, "originX": 306, "originY": 330, "scale": 0.5, "holds": [1, 1, 1, 1, 2, 2, 2, 2] }
     },
     {
       "id": "stomp",

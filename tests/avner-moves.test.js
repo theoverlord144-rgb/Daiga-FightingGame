@@ -237,7 +237,8 @@ test('Malik: Standing Light comes out on frame 4, is drawn with the arm out whil
   assert.ok(st.frames.every((f) => f.sprite && f.sprite.sheet === '5L'));
   const active = st.frames.map((f, i) => (f.hit.length ? i : -1)).filter((i) => i >= 0);
   assert.deepEqual(active, [3, 4]);
-  for (const i of active) assert.equal(st.frames[i].sprite.index, 3, 'hits on drawing 4 (the spirit fist at full reach; the redesign, Nov 26)');
+  // (5L redrawn Nov 28 as a stretching spirit palm: it hits on drawing 4, the palm thrusting out, then drawing 5, at full reach.)
+  assert.deepEqual(active.map((i) => st.frames[i].sprite.index + 1), [4, 5], 'the palm thrusting out, then at full reach');
   assert.equal(st.frames.at(-1).sprite.index, 7, 'ends in his stance (eight drawings)');
   const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
   const game = createGame(world);
