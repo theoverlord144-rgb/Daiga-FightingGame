@@ -281,12 +281,12 @@ test('Malik: every attack hits on the drawing its sheet shows the strike on, and
   const c = loadChar('data/characters/malik/malik.toska.json');
   // move -> the drawing (counted from 1) its hit lands on
   // (The redesign, Nov 26: every redrawn attack lands on its drawing 4, the spirit limb at full reach. 2L and the stomp keep their earlier sheets.)
-  const want = { '2L': 3, '2M': 4, '2H': 4, 'j.L': 4, 'j.M': 4, 'j.H': 4, backHeavy: 4, spiritOrb: 8, stomp: 3 }; // (Spirit Orb L redrawn Nov 27: twelve drawings, the palm strike on 8)
+  const want = { '2L': 3, '2M': 4, '2H': [7, 8], 'j.L': 4, 'j.M': 4, 'j.H': 4, backHeavy: 4, spiritOrb: 8, stomp: 3 }; // (Spirit Orb L redrawn Nov 27: twelve drawings, the palm strike on 8; 2H redrawn Nov 28 as a sweep, twelve drawings, the leg at full reach on 7 and 8)
   for (const [move, drawing] of Object.entries(want)) {
     const st = c.states[move];
     const hits = st.frames.filter((fr) => fr.hit.length);
     assert.ok(hits.length > 0, move);
-    assert.deepEqual([...new Set(hits.map((fr) => fr.sprite.index + 1))], [drawing], move);
+    assert.deepEqual([...new Set(hits.map((fr) => fr.sprite.index + 1))], [drawing].flat(), move);
     assert.equal(st.frames[st.move.startup - 1].hit.length > 0, true, move + ': first active frame');
   }
   for (const sheet of Object.values(c.sheets)) assert.ok(fs.existsSync('data/characters/malik/' + sheet.image), sheet.image);

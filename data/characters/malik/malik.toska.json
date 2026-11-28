@@ -502,12 +502,7 @@
         88,
         0
       ],
-      "hitbox": [
-        -30,
-        0,
-        60,
-        200
-      ],
+      "hitbox": [-55, 0, 110, 260],
       "lifetime": 25,
       "damage": 500,
       "hitstun": 18,
@@ -516,8 +511,8 @@
       "pushbackHit": 12,
       "pushbackBlock": 22,
       "guard": "mid",
-      "sprite": { "image": "sheets/orb-M.png", "columns": 8, "rows": 1, "count": 8, "frameW": 365, "frameH": 477, "originX": 185, "originY": 466, "scale": 0.5, "additive": true },
-      "anim": { "release": [5, 5, 6], "loop": [3, 3, 3], "impact": [4, 5] },
+      "sprite": { "image": "sheets/orb-M.png", "columns": 12, "rows": 1, "count": 12, "frameW": 623, "frameH": 584, "originX": 319, "originY": 576, "scale": 0.5, "additive": true },
+      "anim": { "release": [4, 4, 4, 4], "loop": [2, 3, 2, 2], "impact": [3, 3, 4, 4] },
       "persist": true, "phases": [[16, 24, null]]
     },
     "spiritOrbH": {
@@ -1520,11 +1515,11 @@
     },
     {
       "id": "2H",
-      "name": "Sweep",
+      "name": "Spirit Sweep",
       "input": "2H",
-      "startup": 9,
-      "active": 3,
-      "recovery": 22,
+      "startup": 12,
+      "active": 4,
+      "recovery": 24,
       "damage": 800,
       "hitstun": 22,
       "blockstun": 14,
@@ -1533,37 +1528,10 @@
       "pushbackBlock": 30,
       "selfPushback": 22,
       "guard": "low",
-      "reach": 95,
+      "reach": 250,
       "knockdown": true,
-      "hitboxes": [
-        [
-          78,
-          -1,
-          78,
-          60
-        ]
-      ],
-      "sprite": {
-        "image": "sheets/2H.png",
-        "columns": 8,
-        "rows": 1,
-        "count": 8,
-        "frameW": 593,
-        "frameH": 306,
-        "originX": 241,
-        "originY": 304,
-        "scale": 0.5,
-        "holds": [
-          3,
-          3,
-          2,
-          3,
-          4,
-          6,
-          6,
-          6
-        ]
-      }
+      "hitboxes": [[40, 0, 210, 45]],
+      "sprite": { "image": "sheets/2H.png", "columns": 12, "rows": 1, "count": 12, "frameW": 687, "frameH": 332, "originX": 181, "originY": 330, "scale": 0.5, "holds": [2, 2, 2, 2, 2, 1, 2, 2, 4, 6, 7, 7] }
     },
     {
       "id": "6H",
