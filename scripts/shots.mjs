@@ -337,7 +337,7 @@ try {
   mk('specter-trap', 700, 70, (s) => { s.game.players[0].vars.specter = 600; s.game.players[0].state = 'specterIdle'; s.go('R', '', 1); s.go('', '', 24); s.game.players[1].x = s.game.players[0].x + 29000; });
   // The Specter's own drawings (Nov 27, second batch): node scripts/shots.mjs <folder> mk-sp
   const sp = (s) => { s.game.players[0].vars.specter = 600; s.game.players[0].state = 'specterIdle'; s.game.players[0].frame = 0; };
-  for (const [n, b, len, gap] of [['5L', 'L', 14, 110], ['5M', 'M', 24, 140], ['5H', 'H', 30, 150], ['2L', 'DL', 14, 110], ['2M', 'DM', 22, 120], ['trap5', 'R', 34, 500], ['toll', 'KR', 38, 120]]) mk('sp-' + n, gap, len, (s) => { sp(s); s.go(b, '', 1); });
+  for (const [n, b, len, gap] of [['5L', 'L', 14, 110], ['5M', 'M', 24, 140], ['5H', 'H', 30, 150], ['2L', 'DL', 14, 110], ['2M', 'DM', 22, 120], ['2H', 'DH', 34, 150], ['trap5', 'R', 34, 500], ['toll', 'KR', 38, 120]]) mk('sp-' + n, gap, len, (s) => { sp(s); s.go(b, '', 1); });
   mk('sp-seal', 600, 60, (s) => { sp(s); s.go('DR', '', 1); s.go('', '', 34); s.game.players[1].x = s.game.players[0].x + 26000; });
   mk('sp-walk', 600, 56, (s) => { sp(s); s.go('F', '', 1); });
   mk('sp-dash', 600, 24, (s) => { sp(s); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); });

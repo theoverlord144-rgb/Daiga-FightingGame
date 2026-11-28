@@ -468,7 +468,7 @@
       }
     },
     "spiritOrb": {
-      "speed": 9,
+      "speed": 7,
       "spawn": [
         85,
         125
@@ -479,7 +479,7 @@
         62,
         81
       ],
-      "lifetime": 110,
+      "lifetime": 141,
       "damage": 500,
       "hitstun": 18,
       "blockstun": 12,
@@ -508,7 +508,7 @@
         60,
         200
       ],
-      "lifetime": 9,
+      "lifetime": 25,
       "damage": 500,
       "hitstun": 18,
       "blockstun": 12,
@@ -516,31 +516,9 @@
       "pushbackHit": 12,
       "pushbackBlock": 22,
       "guard": "mid",
-      "sprite": {
-        "image": "sheets/orb-M.png",
-        "columns": 5,
-        "rows": 1,
-        "count": 5,
-        "frameW": 365,
-        "frameH": 477,
-        "originX": 185,
-        "originY": 466,
-        "scale": 0.5,
-        "additive": true
-      },
-      "anim": {
-        "release": [],
-        "loop": [
-          3,
-          3,
-          3
-        ],
-        "impact": [
-          4,
-          5
-        ]
-      },
-      "persist": true
+      "sprite": { "image": "sheets/orb-M.png", "columns": 8, "rows": 1, "count": 8, "frameW": 365, "frameH": 477, "originX": 185, "originY": 466, "scale": 0.5, "additive": true },
+      "anim": { "release": [5, 5, 6], "loop": [3, 3, 3], "impact": [4, 5] },
+      "persist": true, "phases": [[16, 24, null]]
     },
     "spiritOrbH": {
       "speed": 4,
@@ -564,7 +542,7 @@
       "guard": "mid",
       "sprite": { "image": "sheets/orb-H.png", "columns": 12, "rows": 1, "count": 12, "frameW": 429, "frameH": 326, "originX": 214, "originY": 164, "scale": 0.5, "additive": true },
       "anim": { "release": [2, 2, 3], "loop": [3, 3, 3, 3, 3], "impact": [2, 3, 4, 5] }
-    }, "airOrbL": { "speed": 10, "speedY": -5.8, "spawn": [70, 60], "hitbox": [-25, -25, 50, 50], "lifetime": 80, "endsOnGround": true, "damage": 450, "hitstun": 18, "untech": 26, "blockstun": 12, "hitstop": 8, "pushbackHit": 10, "pushbackBlock": 18, "guard": "mid", "airHit": { "x": 2, "y": 4 }, "sprite": { "image": "sheets/orb.png", "columns": 12, "rows": 1, "count": 12, "frameW": 307, "frameH": 177, "originX": 152, "originY": 90, "scale": 0.5, "additive": true, "angle": 30 }, "anim": { "release": [1, 2, 2], "loop": [2, 2, 2, 2, 2], "impact": [2, 2, 3, 4] } }, "specterOrb": { "speed": 0, "spawn": [236, 130], "hitbox": [-60, -60, 120, 120], "lifetime": 900, "wake": { "range": 120, "reachY": 130, "pull": 4, "delay": 18, "active": 6, "limit": 3, "endVar": "specter" }, "damage": 700, "hitstun": 30, "untech": 40, "blockstun": 18, "hitstop": 10, "pushbackHit": 30, "pushbackBlock": 40, "guard": "mid", "launch": { "type": "soft", "x": 2, "y": 12 }, "sprite": { "image": "sheets/specter-orb.png", "columns": 12, "rows": 1, "count": 12, "frameW": 329, "frameH": 251, "originX": 164, "originY": 126, "scale": 0.5, "additive": true }, "anim": { "loop": [3, 3, 3, 3], "wake": [4, 5, 4, 5], "impact": [2, 3, 4, 4] } }, "specterSeal": { "speed": 0, "spawn": [295, 0], "hitbox": [-90, 0, 180, 130], "lifetime": 900, "wake": { "range": 80, "reachY": 110, "pull": 0, "delay": 8, "active": 8, "limit": 3, "endVar": "specter" }, "damage": 800, "hitstun": 30, "untech": 44, "blockstun": 18, "hitstop": 12, "pushbackHit": 20, "pushbackBlock": 40, "guard": "low", "launch": { "type": "soft", "x": 1, "y": 14 }, "sprite": { "image": "sheets/specter-seal.png", "columns": 12, "rows": 1, "count": 12, "frameW": 454, "frameH": 268, "originX": 237, "originY": 256, "scale": 0.5, "additive": true }, "anim": { "loop": [3, 3, 3, 3], "wake": [2, 2, 2, 4, 6], "impact": [3, 3, 4] } }, "roarOrb": { "speed": 4, "speedY": -4, "minY": 55, "track": 2, "spawn": [95, 20], "hitbox": [-40, -40, 80, 80], "lifetime": 150, "wake": { "range": 110, "reachY": 110, "pull": 5, "delay": 16, "active": 5 }, "damage": 700, "hitstun": 26, "untech": 34, "blockstun": 16, "hitstop": 10, "pushbackHit": 16, "pushbackBlock": 30, "guard": "mid", "launch": { "type": "soft", "x": 1, "y": 12 }, "airHit": { "x": 1, "y": 6 }, "sprite": { "image": "sheets/roar-orb.png", "columns": 12, "rows": 1, "count": 12, "frameW": 248, "frameH": 191, "originX": 123, "originY": 95, "scale": 0.5, "additive": true }, "anim": { "release": [2, 3], "loop": [3, 3, 3, 3, 3, 3], "impact": [2, 3, 4, 4] } }
+    }, "airOrbL": { "speed": 7.5, "speedY": -4.35, "spawn": [70, 60], "hitbox": [-25, -25, 50, 50], "lifetime": 107, "endsOnGround": true, "damage": 450, "hitstun": 18, "untech": 26, "blockstun": 12, "hitstop": 8, "pushbackHit": 10, "pushbackBlock": 18, "guard": "mid", "airHit": { "x": 2, "y": 4 }, "sprite": { "image": "sheets/orb.png", "columns": 12, "rows": 1, "count": 12, "frameW": 307, "frameH": 177, "originX": 152, "originY": 90, "scale": 0.5, "additive": true, "angle": 30 }, "anim": { "release": [1, 2, 2], "loop": [2, 2, 2, 2, 2], "impact": [2, 2, 3, 4] } }, "specterOrb": { "speed": 0, "spawn": [236, 130], "hitbox": [-60, -60, 120, 120], "lifetime": 900, "wake": { "range": 120, "reachY": 130, "pull": 4, "delay": 18, "active": 6, "limit": 3, "endVar": "specter" }, "damage": 700, "hitstun": 30, "untech": 40, "blockstun": 18, "hitstop": 10, "pushbackHit": 30, "pushbackBlock": 40, "guard": "mid", "launch": { "type": "soft", "x": 2, "y": 12 }, "sprite": { "image": "sheets/specter-orb.png", "columns": 12, "rows": 1, "count": 12, "frameW": 329, "frameH": 251, "originX": 164, "originY": 126, "scale": 0.5, "additive": true }, "anim": { "loop": [3, 3, 3, 3], "wake": [4, 5, 4, 5], "impact": [2, 3, 4, 4] } }, "specterSeal": { "speed": 0, "spawn": [295, 0], "hitbox": [-90, 0, 180, 130], "lifetime": 900, "wake": { "range": 80, "reachY": 110, "pull": 0, "delay": 8, "active": 8, "limit": 3, "endVar": "specter" }, "damage": 800, "hitstun": 30, "untech": 44, "blockstun": 18, "hitstop": 12, "pushbackHit": 20, "pushbackBlock": 40, "guard": "low", "launch": { "type": "soft", "x": 1, "y": 14 }, "sprite": { "image": "sheets/specter-seal.png", "columns": 12, "rows": 1, "count": 12, "frameW": 454, "frameH": 268, "originX": 237, "originY": 256, "scale": 0.5, "additive": true }, "anim": { "loop": [3, 3, 3, 3], "wake": [2, 2, 2, 4, 6], "impact": [3, 3, 4] } }, "roarOrb": { "speed": 4, "speedY": -4, "minY": 55, "track": 2, "spawn": [95, 20], "hitbox": [-40, -40, 80, 80], "lifetime": 150, "wake": { "range": 110, "reachY": 110, "pull": 5, "delay": 16, "active": 5 }, "damage": 700, "hitstun": 26, "untech": 34, "blockstun": 16, "hitstop": 10, "pushbackHit": 16, "pushbackBlock": 30, "guard": "mid", "launch": { "type": "soft", "x": 1, "y": 12 }, "airHit": { "x": 1, "y": 6 }, "sprite": { "image": "sheets/roar-orb.png", "columns": 12, "rows": 1, "count": 12, "frameW": 248, "frameH": 191, "originX": 123, "originY": 95, "scale": 0.5, "additive": true }, "anim": { "release": [2, 3], "loop": [3, 3, 3, 3, 3, 3], "impact": [2, 3, 4, 4] } }
   },
   "art": {
     "opacity": {
@@ -1043,7 +1021,7 @@
     {"id": "specter5H", "name": "Specter Standing Heavy", "input": "5H", "counterReaction": "crumple", "startup": 9, "active": 3, "recovery": 18, "damage": 800, "hitstun": 40, "blockstun": 19, "hitstop": 12, "pushbackHit": 28, "pushbackBlock": 51, "selfPushback": 22, "guard": "mid", "reach": 224, "hitboxes": [[47, 0, 177, 224]], "timeline": [{ "at": 8, "fx": "specterWall" }, { "from": 0, "to": 7, "armor": 1 }], "sprite": { "image": "sheets/specter-5H.png", "columns": 12, "rows": 1, "count": 12, "frameW": 683, "frameH": 427, "originX": 332, "originY": 425, "scale": 0.5, "holds": [2, 2, 2, 1, 1, 3, 3, 3, 3, 3, 3, 3] }, "otg": true, "requires": {"vars": {"specter": [1,600]}}},
     {"id": "specter2L", "name": "Specter Crouching Light", "input": "2L", "otg": true, "startup": 4, "active": 2, "recovery": 8, "damage": 350, "hitstun": 13, "blockstun": 14, "hitstop": 8, "pushbackHit": 18, "pushbackBlock": 33, "selfPushback": 14, "guard": "low", "reach": 156, "starterProration": 8000, "hitboxes": [[47, 0, 109, 71]], "sprite": { "image": "sheets/specter-2L.png", "columns": 8, "rows": 1, "count": 8, "frameW": 489, "frameH": 389, "originX": 197, "originY": 387, "scale": 0.5, "holds": [1, 1, 1, 2, 2, 2, 2, 2] }, "requires": {"vars": {"specter": [1,600]}}, "timeline": [{"from": 0, "to": 2, "armor": 1}]},
     {"id": "specter2M", "name": "Specter Crouching Medium", "input": "2M", "startup": 7, "active": 3, "recovery": 13, "damage": 550, "hitstun": 17, "blockstun": 17, "hitstop": 10, "pushbackHit": 22, "pushbackBlock": 42, "selfPushback": 18, "guard": "low", "reach": 165, "starterProration": 9000, "hitboxes": [[47, 0, 130, 100]], "sprite": { "image": "sheets/specter-2M.png", "columns": 10, "rows": 1, "count": 10, "frameW": 529, "frameH": 421, "originX": 216, "originY": 419, "scale": 0.5, "holds": [2, 2, 1, 1, 3, 3, 3, 3, 2, 2] }, "launch": {"type": "soft", "x": 2, "y": 10}, "requires": {"vars": {"specter": [1,600]}}, "timeline": [{"from": 0, "to": 5, "armor": 1}]},
-    {"id": "specter2H", "name": "Specter Sweep", "input": "2H", "startup": 9, "active": 3, "recovery": 22, "damage": 800, "hitstun": 22, "blockstun": 18, "hitstop": 12, "pushbackHit": 10, "pushbackBlock": 45, "selfPushback": 22, "guard": "low", "reach": 155, "knockdown": true, "hitboxes": [[78,-1,138,78]], "sprite": {"image": "sheets/2H.png", "columns": 8, "rows": 1, "count": 8, "frameW": 593, "frameH": 306, "originX": 241, "originY": 304, "scale": 0.5, "holds": [3,3,2,3,4,6,6,6]}, "requires": {"vars": {"specter": [1,600]}}, "timeline": [{"from": 0, "to": 7, "armor": 1}]},
+    {"id": "specter2H", "name": "Specter Crouching Heavy (crystal wall)", "input": "2H", "startup": 9, "active": 3, "recovery": 22, "damage": 800, "hitstun": 22, "blockstun": 18, "hitstop": 12, "pushbackHit": 10, "pushbackBlock": 45, "selfPushback": 22, "guard": "low", "reach": 180, "knockdown": true, "hitboxes": [[40, 0, 140, 210]], "sprite": { "image": "sheets/specter-2H.png", "columns": 12, "rows": 1, "count": 12, "frameW": 767, "frameH": 499, "originX": 397, "originY": 497, "scale": 0.5, "holds": [2, 2, 1, 2, 1, 3, 3, 3, 4, 4, 4, 4] }, "requires": {"vars": {"specter": [1,600]}}, "timeline": [{"from": 0, "to": 7, "armor": 1}]},
     {"id": "specterTrap5", "name": "Specter Trap (orb in front)", "input": "5R", "kind": "special", "requires": {"vars": {"specter": [1,600]}}, "startup": 13, "active": 0, "recovery": 20, "timeline": [{"at": 12, "spawn": {"name": "specterOrb", "x": 236, "y": 130}}], "sprite": { "image": "sheets/specter-trap5.png", "columns": 12, "rows": 1, "count": 12, "frameW": 625, "frameH": 424, "originX": 295, "originY": 422, "scale": 0.5, "holds": [1, 1, 2, 2, 2, 2, 2, 3, 4, 4, 4, 5] }},
     {"id": "specterTrap2", "name": "Specter Seal (dome in the floor ahead)", "input": "2R", "kind": "special", "requires": {"vars": {"specter": [1,600]}}, "startup": 13, "active": 0, "recovery": 20, "timeline": [{ "at": 12, "spawn": { "name": "specterSeal", "x": 295, "y": 0 } }], "sprite": { "image": "sheets/specter-trap2.png", "columns": 12, "rows": 1, "count": 12, "frameW": 581, "frameH": 410, "originX": 259, "originY": 408, "scale": 0.5, "holds": [1, 1, 2, 2, 2, 2, 2, 3, 4, 4, 4, 5] }},
     {"id":"specterToll","name":"Warden's Toll","input":"4R","kind":"special","requires":{"vars":{"specter":[1,600]}},"startup":16,"active":3,"recovery":18,"damage":600,"hitstun":24,"untech":36,"blockstun":16,"hitstop":10,"pushbackHit":30,"pushbackBlock":40,"guard":"mid","reach":153,"hitboxes":[[-142, 0, 295, 224]],"launch":{"type":"soft","x":2,"y":11},"timeline":[{"at":15,"wakeTraps":["specterOrb","specterSeal"]}],"sprite":{"image":"sheets/specter-toll.png","columns":12,"rows":1,"count":12,"frameW":639,"frameH":436,"originX":306,"originY":434,"scale":0.5,"holds":[2,2,2,3,3,3,3,3,3,4,4,4]}},

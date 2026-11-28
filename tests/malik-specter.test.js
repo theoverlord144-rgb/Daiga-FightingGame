@@ -211,3 +211,25 @@ test('Air Spirit Orb (j.236L): he hangs and throws an orb down and forward; once
   assert.ok(seen, 'the orb comes out');
   assert.equal(MALIK.commands.find((c) => c.move === 'airOrbL').perJump, 'airOrb');
 });
+
+test('Spirit Orb tuning (owner, Nov 28): the light orbs travel slower, and the medium spout shows its ring on the floor before it can hit', () => {
+  const P = MALIK.projectiles;
+  assert.equal(P.spiritOrb.speed, px(7), 'ground light orb: 7 px a frame (was 9)');
+  assert.ok(P.airOrbL.speed < px(10) && P.airOrbL.speedY < 0, 'air light orb slower (was 10)');
+  const M = P.spiritOrbM;
+  assert.ok(M.phases && M.phases[0].from >= 16, 'the spout hits from 16 frames after it appears, not at once');
+  const g = setup(300);
+  const a = g.players[0];
+  run(g, '2 3 6+M');
+  let born = -1, hit = -1;
+  for (let i = 0; i < 80 && hit < 0; i++) { step(g, [0, 0], W); if (born < 0 && g.projectiles.some((q) => q.kind === 'spiritOrbM')) born = i; if (g.cues.some((c) => HIT.includes(c.type) && c.p === 0)) hit = i; }
+  assert.ok(born >= 0 && hit - born >= 16, `ring at ${born}, hit at ${hit}`);
+});
+
+test("Specter 2H (Nov 28): his own crouching heavy, the crystal wall bursting up on drawing 6", () => {
+  const st = MALIK.states.specter2H;
+  assert.equal(MALIK.sheets[st.frames[0].sprite.sheet].image, 'sheets/specter-2H.png');
+  const first = st.frames.findIndex((f) => f.hit.length);
+  assert.equal(st.frames[first].sprite.index + 1, 6);
+  assert.equal(st.frames.length, 33, 'its timing unchanged (9 startup, 3 active, 22 recovery)');
+});

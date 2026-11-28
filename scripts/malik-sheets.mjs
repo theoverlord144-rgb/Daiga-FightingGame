@@ -150,6 +150,8 @@ export const SHEETS = [
   { ref: [1, STANCE], fix: SP * 1.04, name: 'specter-5L', bb: true, file: 'Malik_Specter_5L.png', n: 8, rows: 2, anchor: 'upper', holds: [1, 1, 1, 2, 2, 2, 2, 1] },
   { ref: [1, STANCE], fix: SP, name: 'specter-5M', bb: true, file: 'Malik_Specter_5M.png', n: 10, rows: 2, anchor: 'upper', holds: [2, 2, 1, 2, 3, 3, 3, 2, 2, 2] },
   { ref: [1, STANCE], fix: SP, name: 'specter-5H', bb: true, file: 'Malik_Specter_5H.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 2, 1, 1, 3, 3, 3, 3, 3, 3, 3] },
+  // 2H (Nov 28): the giant fist slams down (5) and a wall of spirit crystal bursts up ahead (6-8), then shatters (9-10).
+  { ref: [1, STANCE], fix: SP, name: 'specter-2H', bb: true, file: 'Malik_Specter_2H.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 2, 3, 2, 3, 3, 3, 4, 4, 4, 2] },
   { ref: [1, STANCE], fix: SP * 0.92, name: 'specter-2L', bb: true, file: 'Malik_Specter_2L.png', n: 8, rows: 2, anchor: 'upper', holds: [1, 1, 1, 2, 2, 2, 2, 2] },
   { ref: [1, STANCE], fix: SP * 0.97, name: 'specter-2M', bb: true, file: 'Malik_Specter_2M.png', n: 10, rows: 2, anchor: 'upper', holds: [2, 2, 1, 1, 3, 3, 3, 3, 2, 2] },
   { ref: [1, STANCE], fix: SP, name: 'specter-trap5', bb: true, file: 'Malik_Specter_Trap5.png', n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 2, 2, 2, 2, 2, 3, 4, 4, 4, 5] },
@@ -180,7 +182,7 @@ export const SHEETS = [
   { name: 'specter-shield', file: 'Malik_Specter_Block_Effect.png', n: 10, rows: 2, mode: 'fx', anchor: 'centre', size: 170, holds: [2, 2, 2, 2, 3, 3, 3, 3, 3, 4] },
   { ref: [1, STANCE], fix: SP, name: 'specter-idle', bb: true, file: 'clean/Malik_Specter_Idle.png', n: 1, anchor: 'upper', holds: [8] },
   // The medium one is a spout from the floor: 1-3 the ring forming (not used: his hand paints it), 4-6 the spout, 7-8 dying away.
-  { name: 'orb-M', file: 'Malik_specialmove_spiritorbM_effect.png', n: 8, rows: 2, mode: 'fx', anchor: 'ground', size: 230, use: [4, 8], holds: [3, 3, 3, 4, 5] },
+  { name: 'orb-M', file: 'Malik_specialmove_spiritorbM_effect.png', n: 8, rows: 2, mode: 'fx', anchor: 'ground', size: 230, use: [1, 8], holds: [5, 5, 6, 3, 3, 3, 4, 5] }, // Nov 28 (owner): the ring forming on the floor (1-3) is the warning before the spout
   // The heavy orb: 1-3 forming (not used: it forms in his hands), 4-6 flying (looped), 7-9 bursting.
   { name: 'orb-H', file: 'Malik_ specialmove_spiritorbH_effect.png', n: 12, rows: 3, mode: 'fx', anchor: 'centre', size: 210, holds: [2, 2, 3, 3, 3, 3, 3, 3, 2, 3, 4, 5] },
 ];
