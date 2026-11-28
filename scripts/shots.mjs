@@ -344,6 +344,8 @@ try {
   mk('sp-stomp', 420, 50, (s) => { sp(s); for (const d of ['F', 'D']) s.go(d, '', 1); s.go('DFM', '', 1); });
   mk('sp-judgment', 230, 46, (s) => { sp(s); s.go('D', '', 1); s.go('', '', 1); s.go('DM', '', 1); });
   mk('jS-lance', 330, 36, (s) => { s.go('U', '', 1); s.go('', '', 12); s.go('S', '', 1); });
+  mk('j2H', 120, 34, (s) => { s.go('U', '', 1); s.go('', '', 12); s.go('DH', '', 1); });
+  mk('air-burst', 110, 34, (s) => { s.go('U', 'U', 1); s.go('', '', 6); for (const d of ['D', 'DF']) s.go(d, '', 1); s.go('FM', '', 1); });
   mk('sp-walk', 600, 56, (s) => { sp(s); s.go('F', '', 1); });
   mk('sp-dash', 600, 24, (s) => { sp(s); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); });
   mk('sp-back', 600, 24, (s) => { sp(s); s.go('K', '', 1); s.go('', '', 1); s.go('K', '', 1); });

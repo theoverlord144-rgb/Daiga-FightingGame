@@ -235,7 +235,7 @@ test("Specter 2H (Nov 28): his own crouching heavy, the crystal wall bursting up
 });
 
 // ---- The Specter's specials (owner, Nov 28).
-test('Ancestral Barrage (Specter 236H): the beam hits 12 times on hit and 12 times on block, then the Specter form ends', () => {
+test('Ancestral Barrage (Specter 236H): the roaring head\'s blast hits 12 times on hit and 12 times on block, then the Specter form ends', () => {
   for (const blocking of [false, true]) {
     const g = setup(220);
     const a = g.players[0];
@@ -254,7 +254,7 @@ test('Ancestral Barrage (Specter 236H): the beam hits 12 times on hit and 12 tim
     assert.equal(a.vars.specter, 0, 'the form is spent');
     assert.equal(a.state, 'idle', 'he stands as himself');
   }
-  assert.equal(MALIK.states.specterBarrage.frames.length, 79);
+  assert.equal(MALIK.states.specterBarrage.frames.length, 86); // the roaring head's 20 drawings (Nov 28)
 });
 
 test("Warden's Grasp (Specter 236L/M): the spirit hand runs along the floor and drags the opponent back to him; M reaches further", () => {
@@ -309,4 +309,33 @@ test('Air Spirit Lance (j.S, Nov 28): the spirit arm shoots out flat, about 300 
   assert.equal(a.state, 'j.S');
   const y0 = a.y;
   for (let i = 0; i < 15; i++) { step(g, [0, 0], W); assert.equal(a.y, y0, 'he hangs'); }
+});
+
+test('Spirit Stomp (j.2H, Nov 28): an overhead straight down that ground-bounces; j.H stays j.H', () => {
+  const st = MALIK.states['j.2H'];
+  assert.equal(st.move.guard, 'high');
+  assert.ok(st.move.groundBounce || st.move.gbY, 'a ground bounce');
+  const box = st.frames.find((f) => f.hit.length).hit[0];
+  assert.ok(box[1] < 0, 'it reaches below his feet');
+  assert.equal(MALIK.sheets[st.frames[0].sprite.sheet].image, 'sheets/j2H.png');
+  const g = setup(500);
+  run(g, '8 5*12 2+H');
+  assert.equal(g.players[0].state, 'j.2H');
+  const h = setup(500);
+  run(h, '8 5*12 5+H');
+  assert.equal(h.players[0].state, 'j.H');
+});
+
+test('Air Spirit Burst (j.236M, Nov 28): the two orbs slam into a sphere round him, and j.H links after it', () => {
+  // Both jump together; at the top of his jump he bursts, then presses H as soon as he can act.
+  const g = setup(100);
+  const a = g.players[0];
+  const s1 = script('8 5*6 2 3 6+M'), s2 = script('8');
+  const hits = [];
+  for (let i = 0; i < 120; i++) {
+    const free = a.state === 'jump' || a.state === 'fall';
+    step(g, [i < s1.length ? s1[i] : free && i % 2 ? RAW.H : 0, i < s2.length ? s2[i] : 0], W);
+    for (const c of g.cues) if (HIT.includes(c.type) && c.p === 0) hits.push(a.state);
+  }
+  assert.deepEqual(hits, ['airBurstM', 'j.H'], hits.join(','));
 });

@@ -186,7 +186,14 @@ export const SHEETS = [
   // his head into an orb (drawings 4-10), the beam fires on 11 and holds 12-15, and he ends in his normal form (16-18).
   // Grasp (236L/M): the arm sinks into the floor on 5, held 6-8, hauls back 9-11. Stomp (623): the stomp on 7.
   // Judgment (22): fists raised 4-6, the hammer swing on 8-9.
-  { ref: [1, STANCE], fix: SP, name: 'specter-barrage', density: 0.6, bb: true, file: 'Malik_Specter_Barrage.png', n: 18, rows: 3, anchor: 'upper', scales: [1, 1, 1, 1.05, 1.12, 1.12, 1.12, 1.12, 1.12, 1.12, 1.1, 1.1, 1.1, 1.1, 1.1, 1.06, 1.03, 1], holds: [2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 2, 9, 9, 9, 9, 4, 4, 5] },
+  // Barrage redrawn Nov 28 (owner): the armor breaks off (3), forms a roaring head above him (4-8), gathers in its jaws
+  // (9-11), fires on 12 and blasts 13-16; he is himself again from 17. The blast is its own sheet (barrage-blast).
+  { ref: [1, STANCE], fix: SP, name: 'specter-barrage', density: 0.6, bb: true, clearBelow: [13], file: 'Malik_Specter_Barrage_Roar.png', n: 20, rows: 4, anchor: 'upper', scales: [1, 1, 1.1, 1.18, 1.22, 1.22, 1.22, 1.22, 1.22, 1.22, 1.22, 1.22, 1.22, 1.22, 1.22, 1.22, 1.2, 1.18, 1.15, 1.04], holds: [2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 9, 9, 9, 9, 4, 4, 4, 5] },
+  { name: 'barrage-blast', file: 'Malik_Specter_Barrage_Blast_Even.png', n: 10, rows: 10, mode: 'fx', anchor: 'centre', centres: [[62, 42], [65, 166], [67, 290], [66, 414], [67, 538], [67, 662], [61, 786], [55, 910], [52, 1034], [53, 1158]], size: 640, holds: [2, 2, 9, 9, 9, 7, 4, 4, 4, 5] }, // the owner's rows were unevenly spaced: Malik_Specter_Barrage_Blast_Even.png re-spaces them (84 px a row, 40 apart), each on its starburst
+  // j.2H (Nov 28): the tuck (1-5), legs driven down with the spirit legs over them (6), the stomp 7-9.
+  { ref: [1, AIR], name: 'j2H', bb: true, file: 'Malik_Air_Down_Heavy.png', n: 12, rows: 3, mode: 'air', holds: [1, 1, 2, 2, 2, 1, 3, 3, 3, 3, 4, 5] },
+  // j.236M (Nov 28): an orb in each hand (3-6), slammed together (7), the sphere round him 8-9.
+  { ref: [1, AIR], fix: 1.04, name: 'air-orb-M', bb: true, file: 'Malik_Air_Special_Medium.png', n: 12, rows: 3, mode: 'air', holds: [1, 1, 2, 2, 2, 2, 3, 2, 2, 2, 3, 4] },
   { ref: [1, STANCE], fix: SP, name: 'specter-grasp', density: 0.6, bb: true, file: 'Malik_Specter_Grasp.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 2, 3, 3, 4, 4, 4, 3, 3, 3, 3] },
   { ref: [1, STANCE], fix: SP, name: 'specter-stomp', density: 0.6, bb: true, file: 'Malik_Specter_Stomp.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 3, 3, 4, 2, 2, 3, 4, 4, 4, 4] },
   { ref: [1, STANCE], fix: SP, name: 'specter-judgment', density: 0.6, bb: true, file: 'Malik_Specter_Judgment.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 3, 3, 4, 4, 3, 2, 3, 4, 4, 4] },

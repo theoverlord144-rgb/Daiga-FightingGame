@@ -196,9 +196,11 @@ test('projectiles: every one in the cast can be found, read, edited and saved (o
   assert.deepEqual(projectileNames({ moves: [] }), []);
   // A projectile with a list of boxes: the editor shows every box the game uses, and an edit to one of them is what
   // the game then uses, the file changing only in those numbers.
-  assert.ok(multi.length > 0, 'the beam is listed');
-  for (const [file, id] of multi) {
+  // (No projectile in the cast uses a list since the Barrage became a straight blast, Nov 28: one is made here.)
+  if (!multi.length) multi.push(['data/characters/malik/malik.toska.json', 'barrageBeam', [[0, -90, 300, 120], [300, -80, 310, 100]]]);
+  for (const [file, id, list0] of multi) {
     const raw = loadJSON(file);
+    if (list0) raw.projectiles[id].hitbox = list0;
     const src = projectileSource(raw, id);
     assert.deepEqual(units(boxesOf(raw, SYSTEM, src)), compileCharacter(raw, SYSTEM).projectiles[id].hitbox, id);
     const before = clone(raw);
@@ -207,7 +209,7 @@ test('projectiles: every one in the cast can be found, read, edited and saved (o
     setBoxes(raw, src, list);
     assert.deepEqual(raw.projectiles[id].hitbox, list);
     assert.deepEqual(compileCharacter(raw, SYSTEM).projectiles[id].hitbox, units(list));
-    const out = editJSON(fs.readFileSync(file, 'utf8'), diffOps(before, raw));
-    assert.deepEqual(JSON.parse(out), raw);
+    if (!list0) { const out = editJSON(fs.readFileSync(file, 'utf8'), diffOps(before, raw)); assert.deepEqual(JSON.parse(out), raw); }
+    else assert.ok(diffOps(before, raw).every((o) => o.path.slice(0, 3).join('/') === 'projectiles/' + id + '/hitbox'));
   }
 });

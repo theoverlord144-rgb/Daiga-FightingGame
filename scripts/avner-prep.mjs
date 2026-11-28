@@ -927,6 +927,9 @@ function processEffect(spec, manifest) {
 // px, for drawings that came in small (their detail would only be blown up): the sprite's `scale` makes up for it, so
 // the drawing is just as big in the game. Each cell is area-averaged on its own (premultiplied alpha).
 const DENSITY = {};
+// clearBelow (a table entry's field): [drawings] whose pixels under the ground line are erased (a piece of the drawing
+// below it on the owner's sheet that was cut in with it).
+const CLEAR = {};
 function thin(out, OW, OH, count, cell, d) {
   const w2 = Math.max(1, Math.round(cell.w * d)), h2 = Math.max(1, Math.round(OH * w2 / cell.w)), fx = cell.w / w2, fy = OH / h2;
   const W2 = count * w2, o2 = new Uint8Array(W2 * h2 * 4);
@@ -952,6 +955,7 @@ function finish(name, out, OW, OH, count, cell, mark, origin, holds, fx, manifes
     const t = thin(out, OW, OH, count, cell, DENSITY[name]);
     origin = { ...origin, originX: Math.round(origin.originX * t.k), originY: Math.round(origin.originY * t.k) };
     res = RES * t.k; ({ out, OW, OH, cell } = t);
+    for (const n of CLEAR[name] ?? []) for (let y = origin.originY + 4; y < OH; y++) for (let x = 0; x < cell.w; x++) out[(y * OW + (n - 1) * cell.w + x) * 4 + 3] = 0;
     writeFileSync(`${OUT}${name}.png`, encodePng({ width: OW, height: OH, data: out }));
     const sprite = { image: `sheets/${name}.png`, columns: count, rows: 1, count, frameW: cell.w, frameH: cell.h, originX: origin.originX, originY: origin.originY, scale: +(1 / res).toFixed(5), holds };
     if (extra.additive) sprite.additive = true;
@@ -974,6 +978,7 @@ function finish(name, out, OW, OH, count, cell, mark, origin, holds, fx, manifes
 const manifestPath = `${OUT}manifest.json`;
 const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {};
 for (const spec of SHEETS) if (spec.density) for (const n of spec.parts ? spec.parts.map((p) => p.name) : [spec.name]) DENSITY[n] = spec.density;
+for (const spec of SHEETS) if (spec.clearBelow) CLEAR[spec.name] = spec.clearBelow;
 for (const spec of SHEETS) {
   const names = spec.parts ? spec.parts.map((p) => p.name) : [spec.name];
   const wanted = !ONLY || names.some((n) => ONLY.includes(n));
