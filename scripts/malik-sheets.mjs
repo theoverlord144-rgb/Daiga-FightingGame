@@ -65,7 +65,8 @@ export const SHEETS = [
   ] },
   { ref: [1, STANCE], name: 'crumple', bb: true, file: 'clean/Malik_crumple.png', n: 6, rows: 2, anchor: 'upper', holds: [5, 5, 6, 8, 8, 1] },
   // ---- Normals: eight drawings each, ending in the stance. The hit lands on: 5L 4, 5M 3 then 4 (its two hits), 5H 4, 2M 4, 2H 4, 5S 4, Back Heavy 4. ----
-  { ref: [8, STANCE], name: '5L', bb: true, file: 'clean/malik_light.png', n: 8, rows: 2, anchor: 'upper', holds: [1, 1, 1, 2, 2, 2, 2, 1] },
+  // 5L redrawn Nov 28 (owner): a stretching spirit palm thrust, a little shorter than j.S (hits on 4-5, the palm thrust out and at full reach; his original timing kept).
+  { ref: [1, STANCE], name: '5L', bb: true, file: 'Malik_Standing_Light.png', n: 8, rows: 4, anchor: 'upper', holds: [1, 1, 1, 1, 2, 2, 2, 2] },
   { ref: [8, STANCE], name: '5M', bb: true, file: 'clean/malik_medium.png', n: 8, rows: 2, anchor: 'upper', holds: [2, 3, 2, 3, 3, 3, 3, 3] },
   { ref: [8, STANCE], name: '5H', bb: true, file: 'clean/Malik_heavy.png', n: 8, rows: 2, anchor: 'upper', holds: [3, 3, 2, 3, 4, 5, 5, 4] },
   { ref: [8, CROUCH], fix: 1.1, name: '2M', bb: true, file: 'clean/malik_crouching_medium.png', n: 8, rows: 2, anchor: 'upper', holds: [2, 2, 2, 3, 3, 4, 3, 3] },
