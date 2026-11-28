@@ -69,7 +69,8 @@ export const SHEETS = [
   { ref: [8, STANCE], name: '5M', bb: true, file: 'clean/malik_medium.png', n: 8, rows: 2, anchor: 'upper', holds: [2, 3, 2, 3, 3, 3, 3, 3] },
   { ref: [8, STANCE], name: '5H', bb: true, file: 'clean/Malik_heavy.png', n: 8, rows: 2, anchor: 'upper', holds: [3, 3, 2, 3, 4, 5, 5, 4] },
   { ref: [8, CROUCH], fix: 1.1, name: '2M', bb: true, file: 'clean/malik_crouching_medium.png', n: 8, rows: 2, anchor: 'upper', holds: [2, 2, 2, 3, 3, 4, 3, 3] },
-  { ref: [8, CROUCH], fix: 1.02, name: '2H', bb: true, file: 'clean/malik_crouching_heavy.png', n: 8, rows: 2, anchor: 'upper', holds: [3, 3, 2, 3, 4, 6, 6, 6] },
+  // 2H redrawn Nov 28 (owner): a leg sweep, the guardian's spirit leg reaching about as far as j.S (hit on drawings 7-8).
+  { ref: [1, STANCE], name: '2H', bb: true, file: 'Malik_Crouch_Heavy.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 2, 2, 2, 1, 2, 2, 4, 6, 7, 7] },
   // 5S redrawn Nov 27 (twelve drawings: the stomp, then the spirit fist erupts from the ground; the hit on drawing 6).
   { ref: [12, STANCE], name: '5S', bb: true, file: 'clean/Malik_SLauncher.PNG', n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5] },
   { ref: [8, STANCE], name: '4H', bb: true, file: 'clean/malik_back_heavy.png', n: 8, rows: 2, anchor: 'upper', holds: [3, 4, 3, 4, 5, 6, 5, 5] },
@@ -203,7 +204,8 @@ export const SHEETS = [
   { name: 'judgment-wall', file: 'Malik_Specter_Judgment_Effect.png', n: 14, rows: 2, mode: 'fx', anchor: 'ground', size: 380, holds: [4, 4, 4, 2, 2, 2, 3, 3, 4, 4, 3, 3, 4, 4] },
   { ref: [1, STANCE], fix: SP, name: 'specter-idle', bb: true, file: 'clean/Malik_Specter_Idle.png', n: 1, anchor: 'upper', holds: [8] },
   // The medium one is a spout from the floor: 1-3 the ring forming (not used: his hand paints it), 4-6 the spout, 7-8 dying away.
-  { name: 'orb-M', file: 'Malik_specialmove_spiritorbM_effect.png', n: 8, rows: 2, mode: 'fx', anchor: 'ground', size: 230, use: [1, 8], holds: [5, 5, 6, 3, 3, 3, 4, 5] }, // Nov 28 (owner): the ring forming on the floor (1-3) is the warning before the spout
+  // The medium spout redrawn Nov 28 (owner): a solid beam from the ground. 1-4 the ring (the warning), 5-8 the beam (it hits), 9-12 it breaks up.
+  { name: 'orb-M', file: 'Malik_specialmove_spiritorbM_beam.png', n: 12, rows: 3, mode: 'fx', anchor: 'ground', size: 300, holds: [4, 4, 4, 4, 2, 3, 2, 2, 3, 3, 4, 4] },
   // The heavy orb: 1-3 forming (not used: it forms in his hands), 4-6 flying (looped), 7-9 bursting.
   { name: 'orb-H', file: 'Malik_ specialmove_spiritorbH_effect.png', n: 12, rows: 3, mode: 'fx', anchor: 'centre', size: 210, holds: [2, 2, 3, 3, 3, 3, 3, 3, 2, 3, 4, 5] },
 ];
