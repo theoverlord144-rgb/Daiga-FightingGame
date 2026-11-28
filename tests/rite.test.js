@@ -211,18 +211,18 @@ test('Malik 2R: the orb is a low: a crouching block stops it, a standing block d
 
 // j.R is Guardian's Thrust since Nov 27 (owner): the guardian folds into an orb round him, the orb is gathered back into his
 // hands and thrust down and forward at j.H's angle, the guardian's arms ramming it home (drawings 10-11). It replaces the Shell.
-test("Malik j.R, Ancestral Roar: he hangs while the guardian's head roars, and fires the stalking orb on drawing 8", () => {
-  // (Owner, Nov 27: the guardian becomes a roaring head that fires a stalking, swirling orb that draws the enemy in;
-  // it replaces Guardian's Thrust. The orb dives at 45 degrees, skims the floor, follows the opponent, wakes when it is
-  // close, pulls them in and bursts.)
+test("Malik j.R, Ancestral Roar: he hangs while the guardian's head roars and fires its orb on drawing 8; the orb hits from the moment it is out, so it combos in the air", () => {
+  // (Owner, Nov 28: "it needs to be active as soon as the orb comes out" so it combos; it was a trap that only woke
+  // near the opponent. It still dives at 45 degrees and skims above the floor.)
   const st = MALIK.states.rite_j;
   assert.equal(st.duration, 33);
   assert.ok(st.frames.every((f) => !f.hit.length), 'the move itself never hits: the orb does');
   const P = MALIK.projectiles.roarOrb;
   assert.ok(P.speed > 0 && P.speedY === -P.speed, 'down and forward at 45 degrees');
-  assert.ok(P.minY > 0 && P.track > 0 && P.wake && P.wake.pull > 0, 'it skims above the floor, follows, wakes and pulls');
+  assert.ok(P.minY > 0, 'it skims above the floor');
+  assert.equal(P.wake, null, 'no waiting: its box is out as soon as it appears');
   const g = setup(WM, 420);
-  const a = g.players[0], d = g.players[1];
+  const a = g.players[0];
   run(g, WM, '8 5*5');
   step(g, [RAW.R, 0], WM);
   assert.equal(a.state, 'rite_j');
@@ -231,16 +231,12 @@ test("Malik j.R, Ancestral Roar: he hangs while the guardian's head roars, and f
   for (let i = 0; i < 30 && a.state === 'rite_j'; i++) { step(g, [0, 0], WM); ys.push(a.y); if (out < 0 && g.projectiles.some((q) => q.kind === 'roarOrb')) out = a.frame; }
   assert.ok(ys.slice(0, 20).every((y) => y === ys[0]), 'he hangs');
   assert.equal(st.frames[out].sprite.index + 1, 8, 'the orb leaves on drawing 8');
-  let low = Infinity, woke = false, pulled = false, hit = false, prev = d.x;
-  for (let i = 0; i < 160 && !hit; i++) {
-    step(g, [0, 0], WM);
-    const q = g.projectiles.find((o) => o.kind === 'roarOrb');
-    if (q) { low = Math.min(low, q.y); if (q.woke >= 0) { woke = true; if (d.x < prev) pulled = true; } }
-    prev = d.x;
-    hit ||= g.cues.some((c) => HIT.includes(c.type) && c.p === 0);
-  }
-  assert.ok(low >= P.minY, 'it never goes below its skimming height');
-  assert.ok(woke && pulled && hit, `woke ${woke}, pulled ${pulled}, burst on them ${hit}`);
+  // In the air: both jump, j.M hits, then j.R: the orb lands as the combo's second hit.
+  const h = setup(WM, 100);
+  const s1 = script('8 5*4 5+M 5*3 5+R'), s2 = script('8');
+  const hits = [];
+  for (let i = 0; i < 100; i++) { step(h, [s1[i] ?? 0, s2[i] ?? 0], WM); for (const c of h.cues) if (HIT.includes(c.type) && c.p === 0) hits.push(`${c.move}#${c.hits}`); }
+  assert.deepEqual(hits, ['j.M#1', 'roarOrb#2'], hits.join(' '));
 });
 
 test("Malik j.R: once per jump, one charge", () => {
