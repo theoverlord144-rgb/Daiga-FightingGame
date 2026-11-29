@@ -118,11 +118,11 @@ test('Each setting is written where the game reads it, and back-to-default takes
 
 test('An effect that carries its own opacity is edited in place', () => {
   const raw = clone(loadJSON(PATH('malik')));
-  raw.effects.pillar.opacity = 0.9;
-  const e = fxEntry(raw, 'fx:pillar');
+  raw.effects.specterWall.opacity = 0.9;
+  const e = fxEntry(raw, 'fx:specterWall');
   assert.deepEqual(readFx(raw, e, 'opacity', CLASSES), { value: 0.9, own: true });
   writeFx(raw, e, 'opacity', 0.3);
-  assert.equal(raw.effects.pillar.opacity, 0.3);
+  assert.equal(raw.effects.specterWall.opacity, 0.3);
   assert.equal(raw.art.opacity.pillar, loadJSON(PATH('malik')).art.opacity.pillar, 'the name rule is left alone');
 });
 
@@ -161,7 +161,7 @@ test('Move X / Move Y: the drawing moves, written as sprite.offset; the rules do
 test('Malik\'s effects (the redesign\'s orbs and spout, Nov 26; the Rite ones from before): every sheet his file names matches the cut, and each animation stays inside its sheet', () => {
   const raw = loadJSON(PATH('malik'));
   const manifest = loadJSON('data/characters/malik/sheets/manifest.json');
-  for (const [name, key, drawings] of [['spiritOrb', 'orb', 12], ['spiritOrbM', 'orb-M', 12], ['spiritOrbH', 'orb-H', 12], ['palm2', 'palm-2', 11], ['palmJ', 'air-burst', 8]]) {
+  for (const [name, key, drawings] of [['spiritOrb', 'orb', 12], ['spiritOrbM', 'orb-M', 12], ['spiritOrbH', 'orb-H', 12], ['palm2', 'palm-2', 12], ['palmJ', 'air-burst', 8]]) {
     const p = raw.projectiles[name], m = manifest[key].sprite;
     assert.equal(p.sprite.image, `sheets/${key}.png`, name);
     assert.ok(fs.existsSync(`data/characters/malik/sheets/${key}.png`), key);

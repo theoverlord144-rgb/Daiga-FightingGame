@@ -160,15 +160,15 @@ test('timing: shortening takes frames from the drawings without dropping any, an
   assert.ok(m.sprite.holds.every((h) => h >= 1), 'every drawing still shows');
   assert.equal(m.sprite.holds.reduce((a, b) => a + b, 0), compile(raw).states['5H'].frames.length);
   assert.ok(compile(raw).states['5H'].frames.length < total);
-  // 3 active + 1 recovery leaves room for a startup of 5 at the least: eight drawings need eight frames.
+  // 3 active + 1 recovery leaves room for a startup of 9 at the least: twelve drawings (since the bell-warden redesign, Nov 29) need twelve frames.
   const held = clone(m);
-  assert.throws(() => writeSetting(raw, t, 'startup', 0, RULES), /Too short for its 8 drawings/);
+  assert.throws(() => writeSetting(raw, t, 'startup', 0, RULES), /Too short for its 12 drawings/);
   assert.deepEqual(m, held, 'a refused change leaves the move untouched');
-  writeSetting(raw, t, 'startup', 5, RULES);
-  assert.equal(compile(raw).states['5H'].frames.length, 8);
-  assert.deepEqual(m.sprite.holds, [1, 1, 1, 1, 1, 1, 1, 1]);
+  writeSetting(raw, t, 'startup', 9, RULES);
+  assert.equal(compile(raw).states['5H'].frames.length, 12);
+  assert.deepEqual(m.sprite.holds, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
   assert.throws(() => resetSetting(raw, t, 'startup'), /UNDO/);
-  assert.equal(readSetting(raw, t, 'startup', RULES).value, 5);
+  assert.equal(readSetting(raw, t, 'startup', RULES).value, 9);
   // Not for projectiles, EX versions, or moves shared by every character.
   assert.throws(() => writeSetting(raw, settingsTarget(raw, SYSTEM, 'proj:palm5'), 'startup', 5, RULES), /not a setting/);
   const v = settingsTarget(raw, SYSTEM, 'vow_strike');

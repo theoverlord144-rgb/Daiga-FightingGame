@@ -156,12 +156,14 @@ test('hit settings: projectiles, and what cannot be edited', () => {
   assert.equal(settingsTarget(raw, SYSTEM, 'hitStand').write, null);
   assert.match(settingsTarget(raw, SYSTEM, 'idle').why, /not an attack/);
   // A universal move the character has an entry for can be tuned for that character; the entry holds the change.
-  const v = settingsTarget(raw, SYSTEM, 'vow_strike');
+  // (Avner: Malik has no Vow since Nov 29.)
+  const av = loadJSON('data/characters/avner/avner.toska.json');
+  const v = settingsTarget(av, SYSTEM, 'vow_strike');
   assert.equal(v.kind, 'move');
-  const sys = readSetting(raw, v, 'damage', RULES);
+  const sys = readSetting(av, v, 'damage', RULES);
   assert.equal(sys.own, false, 'read from the shared move until changed');
-  writeSetting(raw, v, 'damage', sys.value + 100, RULES);
-  assert.equal(compileCharacter(raw, SYSTEM).states.vow_strike.move.damage, sys.value + 100);
+  writeSetting(av, v, 'damage', sys.value + 100, RULES);
+  assert.equal(compileCharacter(av, SYSTEM).states.vow_strike.move.damage, sys.value + 100);
 });
 
 test('hit settings: saving writes only the changed numbers into the file text', () => {
