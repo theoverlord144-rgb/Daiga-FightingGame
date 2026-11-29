@@ -11,6 +11,9 @@
 //   'orb'     a ball with a tail to the left: the ball's middle (its right edge less half its height); size = the ball's
 //             diameter (median of the drawings in `ball`)
 // layer: a second sheet painted over the first (the same grid), each drawing centred on the first one's point and
+// rowsAt: [y of each row's top, ..., the bottom] in sheet px, for rows not evenly spaced.
+// from: the first cell to read (counted from 0, in rows): several effects on one sheet. sizeW (ground): size by the
+// widest drawing instead (game px), for a low, wide effect.
 // clipBelow: [rows]: erase what lies under each drawing of those rows (below the first dip in its paint under its widest row): bits of
 // the drawing below that reach up into the cell. sized by `layerFit` (its drawings' longer side = the ball's diameter times that). eraseLines: [rows] = erase a
 // painted floor line in those rows (long, thin, grey). Writes sheets/<name>.png and its sprite block in
@@ -19,6 +22,26 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { decodePng, encodePng } from './png.mjs';
 
 const TABLE = {
+  largos: {
+    // Largos (owner, Nov 29): every effect is painted on a see-through sheet.
+    'fire-spill': { file: 'raw/Largos_fire_fx.png', grid: [3, 4], n: 12, anchor: 'ground', sizeW: 210 },
+    'frost-slick': { file: 'raw/Largos_frost_fx.png', grid: [3, 4], n: 12, anchor: 'ground', sizeW: 290, rowsAt: [0, 571, 871, 1131] }, // its rows are not evenly spaced
+    'hex-imp': { file: 'raw/Largos_imp_fx.png', grid: [4, 4], n: 16, anchor: 'ground', size: 150 },
+    'blast': { file: 'raw/Largos_blast_fx.png', grid: [2, 5], n: 10, anchor: 'ground', size: 150 },
+    'flame-geyser': { file: 'raw/Largos_geyser_fx.png', grid: [3, 4], n: 12, anchor: 'ground', size: 400 },
+    'ice-spikes': { file: 'raw/Largos_spikes_fx.png', grid: [3, 4], n: 12, anchor: 'ground', sizeW: 300 },
+    'imp-bomb': { file: 'raw/Largos_impbomb_fx.png', grid: [3, 4], n: 12, anchor: 'ground', size: 210 },
+    'vial-red': { file: 'raw/Largos_vials_fx.png', grid: [4, 4], n: 4, from: 0, anchor: 'centre', size: 34 },
+    'vial-blue': { file: 'raw/Largos_vials_fx.png', grid: [4, 4], n: 4, from: 4, anchor: 'centre', size: 34 },
+    'vial-purple': { file: 'raw/Largos_vials_fx.png', grid: [4, 4], n: 4, from: 8, anchor: 'centre', size: 34 },
+    'vial-orange': { file: 'raw/Largos_vials_fx.png', grid: [4, 4], n: 4, from: 12, anchor: 'centre', size: 34 },
+    'shatter-red': { file: 'raw/Largos_shatter_fx.png', grid: [4, 6], n: 6, from: 0, anchor: 'centre', size: 120 },
+    'shatter-blue': { file: 'raw/Largos_shatter_fx.png', grid: [4, 6], n: 6, from: 6, anchor: 'centre', size: 120 },
+    'shatter-purple': { file: 'raw/Largos_shatter_fx.png', grid: [4, 6], n: 6, from: 12, anchor: 'centre', size: 120 },
+    'shatter-orange': { file: 'raw/Largos_shatter_fx.png', grid: [4, 6], n: 6, from: 18, anchor: 'centre', size: 120 },
+    'cocktail': { file: 'raw/Largos_super1_fx.png', grid: [4, 4], n: 16, anchor: 'ground', size: 400 },
+    'primal-roar': { file: 'raw/Largos_super3_roar_fx.png', grid: [2, 5], n: 10, anchor: 'centre', size: 420 },
+  },
   malik: {
     // Spirit Orb (H), owner Nov 29: the dark swirling core (back) with the spirits' faces and hands painted over it (front).
     'orb-H': { file: 'new/Malik_N_orbH_core_fx.png', grid: [4, 4], n: 16, anchor: 'orb', ball: [5, 12], size: 135, layer: 'new/Malik_N_orbH_spirits_fx.png', layerFit: 0.92 },
@@ -36,12 +59,12 @@ if (!spec) { console.log(`no entry ${char} ${name}; entries: ${Object.keys(TABLE
 const DIR = `data/characters/${char}/`;
 const read = (f) => decodePng(readFileSync(DIR + f));
 
-function cells(img, [R, C], n) {
+function cells(img, [R, C], n, from = 0) {
   const out = [];
-  for (let k = 0; k < n; k++) {
+  for (let k = from; k < from + n; k++) {
     const r = Math.floor(k / C), c = k % C;
     const x0 = Math.round((c * img.width) / C), x1 = Math.round(((c + 1) * img.width) / C);
-    const y0 = Math.round((r * img.height) / R), y1 = Math.round(((r + 1) * img.height) / R);
+    const y0 = spec.rowsAt ? spec.rowsAt[r] : Math.round((r * img.height) / R), y1 = spec.rowsAt ? spec.rowsAt[r + 1] : Math.round(((r + 1) * img.height) / R);
     out.push({ img, x0, y0, w: x1 - x0, h: y1 - y0, row: r });
   }
   return out;
@@ -75,7 +98,7 @@ function sample(cl, fx, fy) {
   return o;
 }
 
-const base = cells(read(spec.file), spec.grid, spec.n);
+const base = cells(read(spec.file), spec.grid, spec.n, spec.from ?? 0);
 for (const cl of base) if (spec.eraseLines?.includes(cl.row)) eraseLine(cl);
 if (spec.clipBelow) for (const cl of base.filter((c) => spec.clipBelow.includes(c.row))) {
   // from the row where most of the drawing is, go down to the first (nearly) empty row and erase everything under it
@@ -97,13 +120,13 @@ if (spec.anchor === 'orb') {
   const rowBottom = {};
   base.forEach((cl, i) => { rowBottom[cl.row] = Math.max(rowBottom[cl.row] ?? 0, boxes[i].y1); });
   pts = base.map((cl) => ({ x: cl.w / 2, y: rowBottom[cl.row] + 1 }));
-  k = (spec.size * RES) / Math.max(...base.map((cl, i) => pts[i].y - boxes[i].y0));
+  k = spec.sizeW ? (spec.sizeW * RES) / Math.max(...boxes.map((b) => b.x1 - b.x0)) : (spec.size * RES) / Math.max(...base.map((cl, i) => pts[i].y - boxes[i].y0));
 } else {
   pts = base.map((cl) => ({ x: cl.w / 2, y: cl.h / 2 }));
   k = (spec.size * RES) / Math.max(...boxes.map((b) => Math.max(b.x1 - b.x0, b.y1 - b.y0)));
 }
 // the layer: each drawing's middle on the point, sized to the ball
-const layer = spec.layer ? cells(read(spec.layer), spec.grid, spec.n) : null;
+const layer = spec.layer ? cells(read(spec.layer), spec.grid, spec.n, spec.from ?? 0) : null;
 const lay = layer?.map((cl, i) => {
   const b = bbox(cl); const d = Math.max(b.x1 - b.x0, b.y1 - b.y0);
   const ds = pts.slice(spec.ball[0] - 1, spec.ball[1]).map((p) => 2 * p.r).sort((a, b) => a - b);

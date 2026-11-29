@@ -1,0 +1,135 @@
+// Largos: the table of drawn sheets for the cutting tool (owner, Nov 29: the full set, 72 sheets from the chat).
+//
+//   node scripts/avner-prep.mjs --char largos [--only idle,5L] [--analyze]
+//   node scripts/paint-fx.mjs largos <effect>     (his effects are painted, see-through, drawn with normal blending)
+//
+// Raw sheets: data/characters/largos/raw/Largos_<name>.png (webp from the chat saved as PNG). Every sheet is cut on its
+// grid. Each is sized from his own body: ref = the height drawing 1 must have so its body area (white and blue light
+// left out) matches the idle's at 205 px standing; the Feral sheets are 8% bigger (FERAL: he is bulkier there, his head
+// the same size). lines = each row's ground line (drawing 1's feet, the same height in every row of the grid), so
+// leaping drawings keep the height they were drawn at. Holds here are placeholders: the character file has the real ones.
+export const MEASURE = 'area';
+const R = (f) => `raw/Largos_${f}.png`;
+// the back throw's slam drawings, stored mirrored: the engine turns him round when the hold ends (throwSwap)
+const MIRROR_BACK = [1, 2, 3, 4, 5];
+export const SHEETS = [
+  { name: 'idle', bb: true, scaleRef: true, stand: 205, grid: true, file: R('idle'), n: 12, rows: 3, lines: [365, 742, 1119], anchor: 'upper', holds: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5] },
+  { name: 'walk', ref: [1, 200.5], bb: true, grid: true, file: R('walk'), n: 12, rows: 3, lines: [273, 555, 838], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'walk-back', ref: [1, 210.4], bb: true, grid: true, file: R('walkback'), n: 12, rows: 3, lines: [368, 745, 1122], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 154.4], bb: true, grid: true, file: R('dash'), n: 9, rows: 3, lines: [261, 543, 826], parts: [
+    { name: 'dash', frames: [1, 2, 3, 4, 5, 6], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1] },
+    { name: 'dash-stop', frames: [7, 8, 9], anchor: 'upper', holds: [1, 1, 1] },
+  ] },
+  { ref: [1, 180.1], bb: true, grid: true, file: R('backdash'), n: 9, rows: 3, lines: [370, 747, 1124], parts: [
+    { name: 'backdash', frames: [1, 2, 3, 4, 5], anchor: 'upper', holds: [1, 1, 1, 1, 1] },
+    { name: 'backdash-stop', frames: [6, 7, 8, 9], anchor: 'upper', holds: [1, 1, 1, 1] },
+  ] },
+  { ref: [1, 147.9], bb: true, grid: true, file: R('jump'), n: 9, rows: 3, lines: [376, 753, 1130], parts: [
+    { name: 'jumpsquat', frames: [1], anchor: 'upper', holds: [1] },
+    { name: 'jump', frames: [2, 3, 4, 5, 6], mode: 'air', holds: [1, 1, 1, 1, 1] },
+    { name: 'fall', frames: [7, 8], mode: 'air', holds: [1, 1] },
+    { name: 'land', frames: [9], anchor: 'upper', holds: [1] },
+  ] },
+  { name: 'crouch', ref: [1, 189.1], bb: true, grid: true, file: R('crouch'), n: 6, rows: 2, lines: [552, 1117], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1] },
+  { ref: [1, 207.7], bb: true, grid: true, file: R('airdash'), n: 12, rows: 3, perRow: [4, 2, 6], parts: [
+    { name: 'airdash', frames: [1, 2, 3, 4], mode: 'air', holds: [1, 1, 1, 1] },
+    { name: 'airdash-end', frames: [5, 6], mode: 'air', holds: [1, 1] },
+    { name: 'airdash-back', frames: [7, 8, 9, 10, 11, 12], mode: 'air', holds: [1, 1, 1, 1, 1, 1] },
+  ] },
+  { ref: [1, 220.3], bb: true, grid: true, file: R('block'), n: 6, rows: 2, lines: [555, 1120], parts: [
+    { name: 'block-stand', frames: [1, 2], anchor: 'upper', holds: [1, 1] },
+    { name: 'block-crouch', frames: [3, 4], anchor: 'upper', holds: [1, 1] },
+    { name: 'block-air', frames: [5, 6], mode: 'air', holds: [1, 1] },
+  ] },
+  { ref: [1, 207.0], bb: true, grid: true, file: R('hit'), n: 8, rows: 2, lines: [563, 1128], parts: [
+    { name: 'hit-stand', frames: [1, 2], anchor: 'upper', holds: [1, 1] },
+    { name: 'hit-crouch', frames: [3, 4], anchor: 'upper', holds: [1, 1] },
+    { name: 'hit-air', frames: [5, 6], mode: 'air', holds: [1, 1] },
+    { name: 'tumble', frames: [7, 8], mode: 'air', holds: [1, 1] },
+  ] },
+  { name: 'knockdown', ref: [1, 213.2], bb: true, grid: true, file: R('knockdown'), n: 8, rows: 2, lines: [564, 1129], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'wakeup', ref: [1, 92.1], bb: true, grid: true, file: R('wakeup'), n: 8, rows: 2, lines: [496, 1061], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 198.4], bb: true, grid: true, file: R('thrown'), n: 8, rows: 2, lines: [564, 1129], parts: [
+    { name: 'thrown', frames: [1, 2], anchor: 'upper', holds: [1, 1] },
+  ] },
+  { name: 'throw-tech', ref: [1, 208.0], bb: true, grid: true, file: R('throwtech'), n: 8, rows: 2, lines: [409, 833], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 199.1], bb: true, grid: true, file: R('throw_forward'), n: 12, rows: 3, lines: [281, 563, 846], parts: [
+    { name: 'throw-forward', frames: [1, 2, 12], anchor: 'upper', holds: [1, 1, 1] },
+    { name: 'throw-hold', frames: [3, 4, 5], anchor: 'upper', holds: [1, 1, 1] },
+    { name: 'throw-finish', frames: [6, 7, 8, 9, 10, 11, 12], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1] },
+  ] },
+  { ref: [1, 194.4], bb: true, grid: true, file: R('throw_back'), n: 12, rows: 3, lines: [278, 560, 843], parts: [
+    { name: 'throw-back', frames: [1, 2, 12], anchor: 'upper', holds: [1, 1, 1] },
+    { name: 'throw-back-hold', frames: [3, 4, 5, 6], anchor: 'upper', holds: [1, 1, 1, 1] },
+    { name: 'throw-back-finish', frames: [7, 8, 9, 10, 11, 12], anchor: 'upper', mirror: MIRROR_BACK, holds: [1, 1, 1, 1, 1, 1] },
+  ] },
+  { name: '5L', ref: [1, 194.3], bb: true, grid: true, file: R('5L'), n: 12, rows: 3, lines: [364, 741, 1118], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: '5M', ref: [1, 187.4], bb: true, grid: true, file: R('5M'), n: 12, rows: 3, lines: [275, 557, 840], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: '5H', ref: [1, 192.6], bb: true, grid: true, file: R('5H'), n: 12, rows: 3, lines: [281, 563, 846], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: '2H', ref: [1, 185.0], bb: true, grid: true, file: R('2H'), n: 12, rows: 3, lines: [281, 563, 846], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: '5S', ref: [1, 204.8], bb: true, grid: true, file: R('5S'), n: 12, rows: 3, lines: [276, 558, 841], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: '2M', ref: [1, 173.1], bb: true, grid: true, file: R('2M'), n: 8, rows: 2, lines: [410, 834], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: '6M', ref: [1, 190.1], bb: true, grid: true, file: R('6M'), n: 8, rows: 2, lines: [423, 847], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'bear-trap', ref: [1, 207.9], bb: true, grid: true, file: R('4H'), n: 8, rows: 2, lines: [423, 847], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'jL', ref: [1, 202.8], bb: true, grid: true, file: R('jL'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'jM', ref: [1, 205.8], bb: true, grid: true, file: R('jM'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'jH', ref: [1, 194.2], bb: true, grid: true, file: R('jH'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'jS', ref: [1, 218.6], bb: true, grid: true, file: R('jS'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'j2H', ref: [1, 203.1], bb: true, grid: true, file: R('j2H'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'bull-rush', ref: [1, 188.7], bb: true, grid: true, file: R('bullrush'), n: 12, rows: 3, lines: [274, 556, 839], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'cork', ref: [1, 192.0], bb: true, grid: true, file: R('cork'), n: 12, rows: 3, lines: [374, 751, 1128], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'toss', ref: [1, 191.4], bb: true, grid: true, file: R('toss'), n: 12, rows: 3, lines: [371, 748, 1125], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'rite-5', ref: [1, 206.0], bb: true, grid: true, file: R('5R'), n: 8, rows: 2, lines: [410, 834], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'rite-2', ref: [1, 201.3], bb: true, grid: true, file: R('2R'), n: 8, rows: 2, lines: [421, 845], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'rite-4', ref: [1, 209.1], bb: true, grid: true, file: R('4R'), n: 8, rows: 2, lines: [545, 1110], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'rite-6', ref: [1, 218.6], bb: true, grid: true, file: R('6R'), n: 8, rows: 2, lines: [564, 1129], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'rite-j', ref: [1, 209.5], bb: true, grid: true, file: R('jR'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'last-call', ref: [1, 182.5], bb: true, grid: true, file: R('super1'), n: 16, rows: 4, lines: [211, 423, 635, 847], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'drink', ref: [1, 191.2], bb: true, grid: true, file: R('drink'), n: 16, rows: 4, lines: [211, 423, 635, 847], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'comedown', ref: [1, 193.8], bb: true, grid: true, file: R('comedown'), n: 8, rows: 2, lines: [421, 845], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'feral-idle', ref: [1, 202.8], bb: true, grid: true, file: R('feral_idle'), n: 8, rows: 2, lines: [411, 835], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'feral-5L', ref: [1, 210.4], bb: true, grid: true, file: R('feral_5L'), n: 8, rows: 2, lines: [382, 806], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'feral-5M', ref: [1, 209.0], bb: true, grid: true, file: R('feral_5M'), n: 8, rows: 2, lines: [395, 819], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'feral-5H', ref: [1, 204.7], bb: true, grid: true, file: R('feral_5H'), n: 8, rows: 2, lines: [398, 822], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'feral-2L', ref: [1, 195.0], bb: true, grid: true, file: R('feral_2L'), n: 8, rows: 2, lines: [384, 808], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'feral-2M', ref: [1, 174.5], bb: true, grid: true, file: R('feral_2M'), n: 8, rows: 2, lines: [512, 1077], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'feral-2H', ref: [1, 197.5], bb: true, grid: true, file: R('feral_2H'), n: 8, rows: 2, lines: [377, 801], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'feral-5S', ref: [1, 206.9], bb: true, grid: true, file: R('feral_5S'), n: 8, rows: 2, lines: [410, 834], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'feral-jL', ref: [1, 219.1], bb: true, grid: true, file: R('feral_jL'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'feral-jM', ref: [1, 216.9], bb: true, grid: true, file: R('feral_jM'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'feral-jH', ref: [1, 209.2], bb: true, grid: true, file: R('feral_jH'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'frenzy', ref: [1, 193.6], bb: true, grid: true, file: R('feral_frenzy'), n: 16, rows: 4, lines: [206, 418, 630, 842], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'pounce', ref: [1, 200.4], bb: true, grid: true, file: R('feral_pounce'), n: 12, rows: 3, lines: [272, 554, 837], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'rending-upper', ref: [1, 210.0], bb: true, grid: true, file: R('feral_upper'), n: 12, rows: 3, lines: [203, 415, 627], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 187.6], bb: true, grid: true, file: R('feral_maul'), n: 16, rows: 4, lines: [211, 423, 635, 847], parts: [
+    { name: 'maul-grab', frames: [1, 2, 3, 4], anchor: 'upper', holds: [1, 1, 1, 1] },
+    { name: 'maul-savage', frames: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  ] },
+  { ref: [1, 170.5], bb: true, grid: true, file: R('2L'), n: 12, rows: 3, lines: [363, 740, 1117], parts: [
+    { name: '2L', frames: [1, 2, 3, 4, 5, 6, 7, 8], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  ] },
+  { ref: [1, 196.2], bb: true, grid: true, file: R('bottle'), n: 12, rows: 3, lines: [281, 563, 846], parts: [
+    { name: 'bottle-grab', frames: [1, 2, 3, 4], anchor: 'upper', holds: [1, 1, 1, 1] },
+    { name: 'bottle-smash', frames: [5, 6, 7, 8, 9, 10, 11, 12], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  ] },
+  { ref: [1, 203.6], bb: true, grid: true, file: R('super3'), n: 24, rows: 4, lines: [158, 317, 476, 635], parts: [
+    { name: 'primal', frames: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+    { name: 'primal-maul', frames: [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  ] },
+  { ref: [1, 184.6], bb: true, grid: true, file: R('feral_walk'), n: 16, rows: 4, lines: [206, 418, 630, 842], parts: [
+    { name: 'feral-walk', frames: [1, 2, 3, 4, 5, 6, 7, 8], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+    { name: 'feral-walk-back', frames: [9, 10, 11, 12, 13, 14, 15, 16], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  ] },
+  { ref: [1, 195.9], bb: true, grid: true, file: R('feral_dash'), n: 12, rows: 3, lines: [275, 557, 840], parts: [
+    { name: 'feral-dash', frames: [1, 2, 3, 4, 5, 6], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1] },
+    { name: 'feral-dash-stop', frames: [7, 8], anchor: 'upper', holds: [1, 1] },
+    { name: 'feral-back', frames: [9, 10, 11, 12], anchor: 'upper', holds: [1, 1, 1, 1] },
+  ] },
+  { ref: [1, 192.5], bb: true, grid: true, file: R('feral_crouchjump'), n: 12, rows: 3, lines: [268, 550, 833], parts: [
+    { name: 'feral-crouch', frames: [1, 2, 3], anchor: 'upper', holds: [1, 1, 1] },
+    { name: 'feral-jumpsquat', frames: [4], anchor: 'upper', holds: [1] },
+    { name: 'feral-jump', frames: [5, 6, 7, 8], mode: 'air', holds: [1, 1, 1, 1] },
+    { name: 'feral-fall', frames: [9, 10], mode: 'air', holds: [1, 1] },
+    { name: 'feral-land', frames: [11, 12], anchor: 'upper', holds: [1, 1] },
+  ] },
+];

@@ -10,7 +10,7 @@ import { createTraining, defaultSettings, OPTIONS } from '../src/ui/training/tra
 import { loadWorld, loadChar } from './helpers.js';
 
 const W = loadWorld();
-const MALIK = loadChar('data/characters/malik/malik.toska.json');
+const MALIK = loadChar('data/characters/_archive/malik/malik.toska.json');
 
 function setup() {
   const g = createGame(W);

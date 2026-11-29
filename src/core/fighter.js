@@ -329,6 +329,11 @@ export function fireOnEnter(game, p, def, world) {
             if (out.length >= d.wake.limit) out[0].end = 1; // the oldest goes
           }
         }
+        if (d.limit > 0) {
+          const out = game.projectiles.filter((q) => q.owner === p.id && q.kind === name && !q.end);
+          if (out.length >= d.limit) out[0].end = 1; // the oldest goes
+        }
+        if (d.fall) pr.vy = d.speedY; // an arc: its upward speed falls off each frame
         if (d.lob) {
           // A lobbed projectile: where it left the hand, and the spot it will come down on (inside the stage).
           const edge = world.battle.halfWidthUnits - d.lob.margin;

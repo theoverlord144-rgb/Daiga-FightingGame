@@ -10,7 +10,7 @@ import { RAW } from '../src/core/input.js';
 import { px } from '../src/core/fixed.js';
 import { loadWorld, loadChar, script } from './helpers.js';
 
-const MALIK = loadChar('data/characters/malik/malik.toska.json');
+const MALIK = loadChar('data/characters/_archive/malik/malik.toska.json');
 const W = loadWorld(MALIK, MALIK);
 const HIT = ['hit', 'counter', 'witness'];
 function setup(gap = 300) {

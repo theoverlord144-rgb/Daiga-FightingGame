@@ -628,6 +628,7 @@ export function moveProjectiles(game, world) {
     // vx / vy: a projectile given its own speeds (one turned by the lantern) flies by them instead of its kind's.
     pr.x += pr.vx ?? pd.speed * pr.facing;
     pr.y += pr.vy ?? pd.speedY;
+    if (pd.fall) pr.vy = (pr.vy ?? pd.speedY) - pd.fall;
     if (pd.minY !== null && pd.minY !== undefined && pr.y < pd.minY) pr.y = pd.minY;
     pr.age++;
     if (pr.cool > 0) pr.cool--;
@@ -770,7 +771,26 @@ export function resolveProjectiles(game, world) {
     }
     if (gone[i]) game.cues.push({ type: 'projectileEnd', p: pr.owner, name: pr.kind, x: pr.x, y: pr.y, facing: pr.facing, why: gone[i] });
   });
-  game.projectiles = list.filter((_, i) => !gone[i]);
+  // A flask that bursts where it ends, or sets off one of its owner's spills there (burstInto).
+  const born = [];
+  list.forEach((pr, i) => {
+    const B = pdef(pr).burstInto;
+    if (!B || !['ground', 'hit', 'block'].includes(gone[i])) return;
+    let spot = -1;
+    if (B.react) spot = list.findIndex((q, j) => !gone[j] && q.owner === pr.owner && B.react.with[q.kind] && Math.abs(q.x - pr.x) <= B.react.range);
+    const name = spot >= 0 ? B.react.with[list[spot].kind] : B.name;
+    const x = spot >= 0 ? list[spot].x : pr.x, y = spot >= 0 ? 0 : Math.max(0, pr.y);
+    if (spot >= 0) {
+      gone[spot] = 'react';
+      game.cues.push({ type: 'projectileEnd', p: pr.owner, name: list[spot].kind, x: list[spot].x, y: list[spot].y, facing: list[spot].facing, why: 'react' });
+      game.cues.push({ type: 'react', p: pr.owner, name, x, y });
+    }
+    const d = world.chars[pr.owner].projectiles[name];
+    const q = { owner: pr.owner, kind: name, x, y, facing: pr.facing, age: 0 };
+    if (d.persist) q.hit = 0;
+    born.push(q);
+  });
+  game.projectiles = list.filter((_, i) => !gone[i]).concat(born);
 }
 
 /**

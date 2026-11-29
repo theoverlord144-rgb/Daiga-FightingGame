@@ -11,7 +11,7 @@ import { loadWorld, loadChar, loadJSON, script } from './helpers.js';
 const PATH = 'data/characters/khairo/khairo.toska.json';
 const FILE = loadJSON(PATH);
 const KH = loadChar(PATH);
-const MALIK = loadChar('data/characters/malik/malik.toska.json');
+const MALIK = loadChar('data/characters/_archive/malik/malik.toska.json');
 const MANIFEST = loadJSON('data/characters/khairo/sheets/manifest.json');
 
 function run(buttons, gap, block = false) {

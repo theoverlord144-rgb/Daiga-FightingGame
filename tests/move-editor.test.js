@@ -13,7 +13,7 @@ import { measure, reachOf, stateFor } from '../src/editor/preview.js';
 import { diffOps } from '../src/editor/box-model.js';
 import { editJSON } from '../scripts/json-edit.mjs';
 
-const MALIK = 'data/characters/malik/malik.toska.json';
+const MALIK = 'data/characters/_archive/malik/malik.toska.json';
 const RULES = { combo: loadJSON('data/system/combo.json'), battle: loadJSON('data/system/battle.json') };
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const makeWorld = (a, b) => createWorld({ match: null, input: loadJSON('data/system/input.json'), battle: RULES.battle, combo: RULES.combo,

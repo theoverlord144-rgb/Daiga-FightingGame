@@ -160,7 +160,7 @@ test('saving: the text editor handles sets, adds and removes in objects and list
 
 test('projectiles: every one in the cast can be found, read, edited and saved (one box, or a list for a slanted beam)', () => {
   const multi = [];
-  for (const file of ['data/characters/avner/avner.toska.json', 'data/characters/malik/malik.toska.json']) {
+  for (const file of ['data/characters/avner/avner.toska.json', 'data/characters/_archive/malik/malik.toska.json']) {
     const ids = projectileNames(loadJSON(file));
     assert.ok(ids.length > 0, file + ' has projectiles');
     for (const id of ids) {
@@ -197,7 +197,7 @@ test('projectiles: every one in the cast can be found, read, edited and saved (o
   // A projectile with a list of boxes: the editor shows every box the game uses, and an edit to one of them is what
   // the game then uses, the file changing only in those numbers.
   // (No projectile in the cast uses a list since the Barrage became a straight blast, Nov 28: one is made here.)
-  if (!multi.length) multi.push(['data/characters/malik/malik.toska.json', 'barrageBeam', [[0, -90, 300, 120], [300, -80, 310, 100]]]);
+  if (!multi.length) multi.push(['data/characters/_archive/malik/malik.toska.json', 'barrageBeam', [[0, -90, 300, 120], [300, -80, 310, 100]]]);
   for (const [file, id, list0] of multi) {
     const raw = loadJSON(file);
     if (list0) raw.projectiles[id].hitbox = list0;

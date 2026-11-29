@@ -11,8 +11,8 @@ import { runSyncTest } from '../src/net/sync-test.js';
 import { loadWorld, loadChar, loadJSON, script, lcg, SYSTEM } from './helpers.js';
 
 const AVNER = loadChar('data/characters/_archive/avner_chain/avner.toska.json');
-const MALIK = loadChar('data/characters/malik/malik.toska.json');
-const MALIK_FILE = loadJSON('data/characters/malik/malik.toska.json');
+const MALIK = loadChar('data/characters/_archive/malik/malik.toska.json');
+const MALIK_FILE = loadJSON('data/characters/_archive/malik/malik.toska.json');
 const WA = loadWorld(AVNER, AVNER);
 const WM = loadWorld(MALIK, MALIK);
 

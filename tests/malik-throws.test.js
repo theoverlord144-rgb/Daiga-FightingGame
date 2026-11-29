@@ -7,7 +7,7 @@ import { createGame, step } from '../src/core/game.js';
 import { px } from '../src/core/fixed.js';
 import { loadWorld, loadChar, loadJSON, script } from './helpers.js';
 
-const FILE = 'data/characters/malik/malik.toska.json';
+const FILE = 'data/characters/_archive/malik/malik.toska.json';
 const M = loadChar(FILE);
 const W = loadWorld(M, M);
 function setup(gap) {
@@ -64,13 +64,13 @@ test('Malik: both throws have their drawn art (grab, hold, finish)', () => {
   const image = (id) => raw.moves.find((m) => m.id === id).sprite.image;
   for (const id of ['6H', 'throwHold', 'throwFinish']) {
     assert.ok(!image(id).includes('placeholder'), `${id}: ${image(id)}`);
-    assert.ok(existsSync(`data/characters/malik/${image(id)}`));
+    assert.ok(existsSync(`data/characters/_archive/malik/${image(id)}`));
   }
   assert.ok(!image('4H').includes('placeholder'));
-  assert.ok(existsSync(`data/characters/malik/${image('4H')}`));
+  assert.ok(existsSync(`data/characters/_archive/malik/${image('4H')}`));
   // The back throw's own hold and slam drawings (drawing only): they fill the same two states.
   const own = raw.art.throws['4H'];
-  for (const st of ['throwHold', 'throwFinish']) assert.ok(existsSync(`data/characters/malik/${own[st].sprite.image}`), st);
+  for (const st of ['throwHold', 'throwFinish']) assert.ok(existsSync(`data/characters/_archive/malik/${own[st].sprite.image}`), st);
   assert.equal(own.throwHold.holds.reduce((a, b) => a + b, 0), M.stats.throwHold);
   assert.equal(own.throwFinish.holds.reduce((a, b) => a + b, 0), M.states.throwFinish.duration);
   // The hold drawings fill the time the opponent has to break the throw; the push fills the finish.
@@ -106,7 +106,7 @@ test('a broken throw: both fighters play the throw-tech drawings for the whole t
   assert.equal(g.players[0].state, 'throwTech');
   assert.equal(g.players[1].state, 'throwTech');
   const tech = loadJSON('data/system/battle.json').throwTech.stun;
-  for (const id of ['malik', 'avner']) {
+  for (const id of ['largos', 'avner']) { // (the cast: Largos took Malik's place, Nov 29)
     const raw = loadJSON(`data/characters/${id}/${id}.toska.json`);
     const art = raw.moves.find((m) => m.id === 'throwTech');
     assert.ok(art && existsSync(`data/characters/${id}/${art.sprite.image}`), `${id} has throw-tech art`);

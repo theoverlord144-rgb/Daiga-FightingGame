@@ -70,7 +70,7 @@ test('the rules file: a bar is 100 Devotion, costs and gains are the spec\'s, an
 
 test('the cast: Avner is balanced, Malik is penitent, both hold 400', () => {
   const avner = loadChar('data/characters/avner/avner.toska.json');
-  const malik = loadChar('data/characters/malik/malik.toska.json');
+  const malik = loadChar('data/characters/_archive/malik/malik.toska.json');
   assert.equal(avner.devotion.archetype, 'balanced');
   assert.equal(malik.devotion.archetype, 'penitent');
   assert.equal(malik.devotion.give, 6000);

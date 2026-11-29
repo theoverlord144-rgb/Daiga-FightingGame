@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { loadChar, loadJSON } from './helpers.js';
 
-const FILES = { avner: 'data/characters/avner/avner.toska.json', malik: 'data/characters/malik/malik.toska.json' };
+const FILES = { avner: 'data/characters/avner/avner.toska.json', malik: 'data/characters/_archive/malik/malik.toska.json', largos: 'data/characters/largos/largos.toska.json' };
 const here = (p) => new URL(`../${p}`, import.meta.url);
 
 /** Every "image" a parsed JSON value names, anywhere inside it. */
@@ -19,7 +19,7 @@ test('every sheet a character file names exists in its folder', () => {
   for (const [id, file] of Object.entries(FILES)) {
     const named = [...new Set(images(loadJSON(file)))];
     assert.ok(named.length > 20, `${id} names its sheets`);
-    for (const image of named) assert.ok(existsSync(here(`data/characters/${id}/${image}`)), `${id}: ${image} is missing`);
+    for (const image of named) assert.ok(existsSync(here(file.replace(/[^/]+$/, '') + image)), `${id}: ${image} is missing`);
   }
 });
 

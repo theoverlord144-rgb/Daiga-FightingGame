@@ -321,6 +321,15 @@ function compileProjectiles(src, meter) {
       wake: p.wake ? { range: px(p.wake.range ?? 0), reachY: px(p.wake.reachY ?? 9999), pull: px(p.wake.pull ?? 0), delay: Math.max(0, p.wake.delay | 0),
         active: Math.max(1, p.wake.active ?? 1), limit: p.wake.limit | 0, endVar: p.wake.endVar ?? null } : null,
       lobArt: p.lobArt ?? null, // drawing only: a lobbed projectile's layers
+      // fall: px per frame per frame taken off its upward speed each frame (a thrown flask's arc; starts at speedY).
+      fall: px(p.fall ?? 0),
+      // limit: at most this many of this kind out at once (a new one ends the oldest). Traps keep wake.limit.
+      limit: p.limit | 0,
+      // burstInto: { name, react: { range, with: { kind: name } } }: when it ends on the ground, on a hit or on a block
+      // it becomes the projectile `name` where it ended; but if one of its owner's projectiles of a kind listed in
+      // react.with lies within react.range px (along x), that one is used up and becomes the listed projectile in its
+      // place (a flask thrown onto a spill sets it off).
+      burstInto: p.burstInto ? { name: p.burstInto.name, react: p.burstInto.react ? { range: px(p.burstInto.react.range ?? 60), with: p.burstInto.react.with ?? {} } : null } : null,
       endFx: p.endFx ?? null, // drawing only: { why: effect name } played where it ended (why = hit, block, ground, edge...)
       lifetime: p.lifetime ?? (p.lob ? Math.max(1, p.lob.rise | 0) + Math.max(0, p.lob.hang | 0) + Math.max(1, p.lob.drop | 0) + Math.max(0, p.lob.impact | 0) + Math.max(0, p.lob.back | 0) : 600),
       move: compileMoveData(p, { kind: 'special', meter }),
@@ -359,7 +368,10 @@ function compileMechanic(src) {
       // = that state is replaced by the other wherever it would start (a slow walk, a glide for a dash); noJump; pushbackPct
       // = the share of pushback he takes; keepFooting = hits on him on the ground never launch or knock down (supers and
       // throws still do).
-      mode: v.mode ? { states: v.mode.states ?? {}, noJump: !!v.mode.noJump, pushbackPct: Math.round((v.mode.pushbackPct ?? 100) * 100), keepFooting: !!v.mode.keepFooting } : null };
+      mode: v.mode ? { states: v.mode.states ?? {}, noJump: !!v.mode.noJump, pushbackPct: Math.round((v.mode.pushbackPct ?? 100) * 100), keepFooting: !!v.mode.keepFooting } : null,
+      // onZero: { setVar: { var: n }, unlessVar }: when the var runs down to 0 by itself (its perFrame), set those vars,
+      // unless the var unlessVar is above 0 (then that one is set back to 0 instead): a form that wears off into a crash.
+      onZero: v.onZero ? { setVar: v.onZero.setVar ?? {}, unlessVar: v.onZero.unlessVar ?? null } : null };
   }
   const modifiers = (src.modifiers || []).map((x) => ({ when: x.when || {}, damagePct: x.damagePct ?? 10000 }));
   return { name: src.name ?? null, gauge, vars, modifiers };

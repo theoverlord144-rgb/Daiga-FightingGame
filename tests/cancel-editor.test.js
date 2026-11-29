@@ -6,7 +6,7 @@ import { compileCharacter } from '../src/core/character.js';
 import { cancelMoves, cancelTargets, readCancels, reachedFrom, chainMakesSense, toggleChain, setChainOn, setGroup, setWindow } from '../src/editor/cancel-model.js';
 import { settingsTarget, readSetting, writeSetting, resetSetting } from '../src/editor/move-model.js';
 
-const MALIK = 'data/characters/malik/malik.toska.json';
+const MALIK = 'data/characters/_archive/malik/malik.toska.json';
 const AVNER = 'data/characters/avner/avner.toska.json';
 const RULES = { combo: loadJSON('data/system/combo.json'), battle: loadJSON('data/system/battle.json') };
 const clone = (v) => JSON.parse(JSON.stringify(v));

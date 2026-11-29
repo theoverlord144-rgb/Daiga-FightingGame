@@ -210,7 +210,7 @@ test('movement effects: every rule names a real state and a real sheet, and ever
 });
 
 test('Malik: loads, stands and walks with his own art, and can be put in a match', () => {
-  const c = loadChar('data/characters/malik/malik.toska.json');
+  const c = loadChar('data/characters/_archive/malik/malik.toska.json');
   assert.equal(c.id, 'malik');
   assert.equal(c.name, 'Malik');
   // (The bell-warden redesign, Nov 29: the idle is nine drawings, each walk nine; the lengths are as before.)
@@ -218,11 +218,11 @@ test('Malik: loads, stands and walks with his own art, and can be put in a match
     assert.equal(c.states[name].duration, n, name);
     assert.ok(c.states[name].frames.every((f) => f.sprite && f.sprite.sheet === name), `${name}: every frame is drawn`);
     assert.deepEqual([...new Set(c.states[name].frames.map((f) => f.sprite.index))], Array.from({ length: count }, (_, i) => i), `${name}: all ${count} drawings`);
-    assert.ok(fs.existsSync('data/characters/malik/' + c.sheets[name].image));
+    assert.ok(fs.existsSync('data/characters/_archive/malik/' + c.sheets[name].image));
   }
   assert.deepEqual(c.commands.map((x) => x.move).sort(), ['2H', '2L', '2M', '4H', '5H', '5L', '5M', '5S', '6H', 'airBurstM', 'airOrbL', 'backHeavy', 'j.2H', 'j.H', 'j.L', 'j.M', 'j.S', 'parry_start', 'rite_2', 'rite_4', 'rite_5', 'rite_j', 'spearH', 'spearL', 'spearM', 'specter', 'specter2H', 'specter2L', 'specter2M', 'specter5H', 'specter5L', 'specter5M', 'specterBarrage', 'specterGraspL', 'specterGraspM', 'specterJudgmentH', 'specterJudgmentL', 'specterJudgmentM', 'specterStompH', 'specterStompL', 'specterStompM', 'specterToll', 'specterTrap2', 'specterTrap5', 'spiritOrb', 'spiritOrbH', 'spiritOrbM', 'stomp']); // no Vow, Pillar or Spirit Install since Nov 29 (owner): Malik turns the universal Vow off with noUniversal
   // Twenty frames holding forward against Avner: he walks, nothing breaks.
-  const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
+  const world = loadWorld('data/characters/_archive/malik/malik.toska.json', AVNER);
   const game = createGame(world);
   const x0 = game.players[0].x;
   for (let i = 0; i < 20; i++) step(game, [script('6')[0], 0], world);
@@ -231,7 +231,7 @@ test('Malik: loads, stands and walks with his own art, and can be put in a match
 });
 
 test('Malik: Standing Light comes out on frame 4, is drawn with the arm out while it can hit, and hits Avner up close', () => {
-  const c = loadChar('data/characters/malik/malik.toska.json');
+  const c = loadChar('data/characters/_archive/malik/malik.toska.json');
   const st = c.states['5L'];
   assert.deepEqual([st.move.startup, st.move.active, st.move.recovery, st.duration], [4, 2, 7, 12]);
   assert.ok(st.frames.every((f) => f.sprite && f.sprite.sheet === '5L'));
@@ -240,7 +240,7 @@ test('Malik: Standing Light comes out on frame 4, is drawn with the arm out whil
   // (5L redrawn Nov 28 as a stretching spirit palm: it hits on drawing 4, the palm thrusting out, then drawing 5, at full reach.)
   assert.deepEqual(active.map((i) => st.frames[i].sprite.index + 1), [4, 5], 'the palm thrusting out, then at full reach');
   assert.equal(st.frames.at(-1).sprite.index, 11, 'ends in his stance (twelve drawings since the bell-warden redesign, Nov 29)');
-  const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
+  const world = loadWorld('data/characters/_archive/malik/malik.toska.json', AVNER);
   const game = createGame(world);
   game.players[0].x = -px(35);
   game.players[1].x = px(35);
@@ -252,7 +252,7 @@ test('Malik: Standing Light comes out on frame 4, is drawn with the arm out whil
 
 // (The bell-warden redesign, Nov 29: 5M is twelve drawings, its two hits on 5 and 6 (one spirit fist, then the second); 5H is twelve, all used, the hand slams on 6 and holds on 7.)
 test('Malik: Standing Medium hits twice, on drawings 5 and 6; Standing Heavy hits on drawings 6-7 of its twelve', () => {
-  const c = loadChar('data/characters/malik/malik.toska.json');
+  const c = loadChar('data/characters/_archive/malik/malik.toska.json');
   const m = c.states['5M'];
   const hits = m.frames.map((f, i) => (f.hit.length ? [i, f.hitId, f.sprite.index] : null)).filter(Boolean);
   assert.deepEqual([...new Set(hits.map((h) => h[1]))].length, 2, 'two separate hits');
@@ -266,7 +266,7 @@ test('Malik: Standing Medium hits twice, on drawings 5 and 6; Standing Heavy hit
   assert.deepEqual(h.frames.map((f, i) => (f.hit.length ? i : -1)).filter((i) => i >= 0), [8, 9, 10]);
 
   // In a match: both hits of 5M connect as one two-hit combo; 5L chains into 5M into 5H.
-  const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
+  const world = loadWorld('data/characters/_archive/malik/malik.toska.json', AVNER);
   let game = createGame(world);
   game.players[0].x = -px(30); game.players[1].x = px(30);
   let most = 0;
@@ -280,7 +280,7 @@ test('Malik: Standing Medium hits twice, on drawings 5 and 6; Standing Heavy hit
 });
 
 test('Malik: every attack hits on the drawing its sheet shows the strike on, and every sheet exists', () => {
-  const c = loadChar('data/characters/malik/malik.toska.json');
+  const c = loadChar('data/characters/_archive/malik/malik.toska.json');
   // move -> the drawing (counted from 1) its hit lands on
   // (The bell-warden redesign, Nov 29: twelve drawings each; the hit lands where the strike is drawn. 2M is the low spirit poke, its palm out on 5-6.)
   const want = { '2L': 4, '2M': [7, 8], '2H': [7, 8], 'j.L': [4, 5], 'j.M': [5, 6], 'j.H': [10, 11], // (Nov 29 evening: 2M and j.H are sixteen drawings: 2M's spirit hand at full reach on 7-8, j.H's fists slammed forward on 10-11)
@@ -292,14 +292,14 @@ test('Malik: every attack hits on the drawing its sheet shows the strike on, and
     assert.deepEqual([...new Set(hits.map((fr) => fr.sprite.index + 1))], [drawing].flat(), move);
     assert.equal(st.frames[st.move.startup - 1].hit.length > 0, true, move + ': first active frame');
   }
-  for (const sheet of Object.values(c.sheets)) assert.ok(fs.existsSync('data/characters/malik/' + sheet.image), sheet.image);
+  for (const sheet of Object.values(c.sheets)) assert.ok(fs.existsSync('data/characters/_archive/malik/' + sheet.image), sheet.image);
   for (const name of ['crouch', 'jumpSquat', 'jump', 'fall', 'land']) assert.ok(c.states[name].frames.every((fr) => fr.sprite), name + ' has art');
   // Air Heavy: the spirit fists are painted into his drawings now, so no separate hand is laid over him.
   assert.ok(!c.states['j.H'].layers?.length, 'no layered effect');
 });
 
 test('Malik: Spirit Orb (236L) hits with the spin, then the orb leaves his hand and hits from range', () => {
-  const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
+  const world = loadWorld('data/characters/_archive/malik/malik.toska.json', AVNER);
   // Up close: the spin connects, then the orb: a two-hit combo.
   let game = createGame(world);
   game.players[0].x = -px(30); game.players[1].x = px(30);
@@ -322,7 +322,7 @@ test('Malik: Spirit Orb (236L) hits with the spin, then the orb leaves his hand 
 });
 
 test('Malik: Standing Heavy chains into Back Heavy on hit', () => {
-  const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
+  const world = loadWorld('data/characters/_archive/malik/malik.toska.json', AVNER);
   const game = createGame(world);
   game.players[0].x = -px(30); game.players[1].x = px(30);
   const seen = new Set(); let most = 0;
@@ -332,7 +332,7 @@ test('Malik: Standing Heavy chains into Back Heavy on hit', () => {
 });
 
 test('Malik: every dash has its own art, covering the whole state', () => {
-  const c = loadChar('data/characters/malik/malik.toska.json');
+  const c = loadChar('data/characters/_archive/malik/malik.toska.json');
   const drawings = { dashF: 6, dashStop: 3, backdash: 5, backdashStop: 3, airdashF: 5, airdashB: 6, airdashEnd: 3 }; // the bell-warden redesign, Nov 29 (a nine-drawing dash: the stop is its last three)
   for (const [name, count] of Object.entries(drawings)) {
     const st = c.states[name];
@@ -342,7 +342,7 @@ test('Malik: every dash has its own art, covering the whole state', () => {
 });
 
 test('Malik: blocks, hit reactions, knockdown and get-up have their own art', () => {
-  const c = loadChar('data/characters/malik/malik.toska.json');
+  const c = loadChar('data/characters/_archive/malik/malik.toska.json');
   // state -> how many different drawings it shows
   const drawings = { blockStand: 2, blockCrouch: 2, blockAir: 2, hitStand: 2, hitCrouch: 2, hitAir: 2, tumble: 2, knockdown: 8, koDown: 1, wakeup: 8, thrown: 1 }; // knockdown and wake-up: eight drawings each since the bell-warden redesign (Nov 29) // wake-up: eight drawings since the bell-warden redesign (Nov 29); KO lies still on the last drawing (it loops)
   for (const [name, count] of Object.entries(drawings)) {
@@ -351,7 +351,7 @@ test('Malik: blocks, hit reactions, knockdown and get-up have their own art', ()
     assert.equal(new Set(st.frames.map((fr) => fr.sprite.index)).size, count, name);
   }
   assert.equal(c.sheets[c.states.hitCrouch.frames[0].sprite.sheet].count, 2, 'crouching hit: the recoil, then settling');
-  for (const sheet of Object.values(c.sheets)) assert.ok(fs.existsSync('data/characters/malik/' + sheet.image), sheet.image);
+  for (const sheet of Object.values(c.sheets)) assert.ok(fs.existsSync('data/characters/_archive/malik/' + sheet.image), sheet.image);
 });
 
 test('Avner: Air Spike (j.S) has its art, and the hit lands on drawing 4', () => {
@@ -368,7 +368,7 @@ test('Avner: Air Spike (j.S) has its art, and the hit lands on drawing 4', () =>
 
 // The cost follows the owner's universal systems spec: a level 1 super costs one bar (it was two for a while).
 test('Malik: Spirit Orb M and H start slower; M is a spout that stands where it rises, H a slower orb; H slides back first', () => {
-  const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
+  const world = loadWorld('data/characters/_archive/malik/malik.toska.json', AVNER);
   const c = world.chars[0];
   const run = (text) => {
     const game = createGame(world);
@@ -401,13 +401,13 @@ test('Malik: Spirit Orb M and H start slower; M is a spout that stands where it 
 });
 
 test('Malik: S is a launcher: the hit is on the spirit fist (drawings 6-7), it sends them up, and every ground normal chains into it', () => {
-  const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
+  const world = loadWorld('data/characters/_archive/malik/malik.toska.json', AVNER);
   const c = world.chars[0];
   const st = c.states['5S'];
   const hits = st.frames.filter((fr) => fr.hit.length);
   assert.deepEqual([...new Set(hits.map((fr) => fr.sprite.index + 1))], [6, 7]); // (the bell-warden redesign, Nov 29: twelve drawings, the spirit fist erupts on 6 and rises on 7)
   assert.equal(st.frames.at(-1).sprite.index + 1, 14, 'all twelve drawings are used, and two cross-fades in the recovery (scripts/malik-smooth.mjs)');
-  assert.ok(fs.existsSync('data/characters/malik/sheets/5S.png'));
+  assert.ok(fs.existsSync('data/characters/_archive/malik/sheets/5S.png'));
   const game = createGame(world);
   game.players[0].x = -px(35); game.players[1].x = px(35);
   const hp = game.players[1].health; let top = 0; const seen = [];
@@ -418,14 +418,14 @@ test('Malik: S is a launcher: the hit is on the spirit fist (drawings 6-7), it s
 });
 
 test('Malik: Air S hits on drawings 6-8 (the spirit arm at full reach), Standing S on drawings 6-7, and the air normals chain into Air S', () => {
-  const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
+  const world = loadWorld('data/characters/_archive/malik/malik.toska.json', AVNER);
   const c = world.chars[0];
   const hitDrawings = (id) => [...new Set(c.states[id].frames.filter((fr) => fr.hit.length).map((fr) => fr.sprite.index + 1))];
   assert.deepEqual(hitDrawings('j.S'), [5, 6, 7, 8]); // (Nov 29 evening) twelve drawings, the arm at full reach on 5-8
   assert.deepEqual(hitDrawings('5S'), [6, 7]);
   assert.equal(c.states['j.S'].frames.at(-1).sprite.index + 1, 14); // all twelve drawings of the spirit lance, and two cross-fades in the recovery
-  assert.ok(fs.existsSync('data/characters/malik/sheets/jS.png'));
-  const file = JSON.parse(fs.readFileSync('data/characters/malik/malik.toska.json', 'utf8'));
+  assert.ok(fs.existsSync('data/characters/_archive/malik/sheets/jS.png'));
+  const file = JSON.parse(fs.readFileSync('data/characters/_archive/malik/malik.toska.json', 'utf8'));
   for (const from of ['j.L', 'j.M', 'j.H']) assert.ok(file.gatlings[from].includes('j.S'), from + ' chains into j.S');
   // In a match: jump, press S in the air.
   const game = createGame(world); const seen = [];
@@ -436,7 +436,7 @@ test('Malik: Air S hits on drawings 6-8 (the spirit arm at full reach), Standing
 // Costs follow the owner's universal systems spec (section 2): a bar is 100 Devotion, the meter holds 400, an EX
 // costs 100, a super 100 (level 1) or 300 (level 3). (For a while every super cost two bars.)
 test('Devotion meter: four bars of 100, supers cost one or three, and every piece of the meter art is there with a slot per bar', () => {
-  const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
+  const world = loadWorld('data/characters/_archive/malik/malik.toska.json', AVNER);
   const meter = JSON.parse(fs.readFileSync('data/system/systems.json', 'utf8')).devotion;
   assert.deepEqual([meter.barSize, meter.exCost, meter.superCost[1], meter.superCost[3]], [100, 100, 100, 300]);
   for (const c of world.chars) assert.equal(c.meterMax, 4 * meter.barSize * meter.unit, c.id);

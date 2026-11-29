@@ -13,7 +13,7 @@ import { loadWorld, loadChar, loadJSON, script } from './helpers.js';
 const PATH = 'data/characters/khairo/khairo.toska.json';
 const FILE = loadJSON(PATH);
 const KH = loadChar(PATH);
-const MALIK = loadChar('data/characters/malik/malik.toska.json');
+const MALIK = loadChar('data/characters/_archive/malik/malik.toska.json');
 const D = 100; // Devotion points are kept times 100 (as in the other tests)
 const MOVE = (b) => FILE.moves.find((m) => m.id === 'bracelet' + b);
 const RELEASE = (b) => MOVE(b).timeline[0].at + 1; // the frame of the move the bracelet leaves his hand

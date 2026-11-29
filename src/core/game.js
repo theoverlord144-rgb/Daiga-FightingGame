@@ -94,7 +94,14 @@ export function step(state, rawInputs, world) {
     const mech = def.mechanic;
     if (mech.gauge && mech.gauge.perFrame) p.gauge = Math.max(0, Math.min(mech.gauge.max, p.gauge + mech.gauge.perFrame));
     for (const [k, v] of Object.entries(mech.vars)) {
-      if (v.perFrame) p.vars[k] = Math.max(v.min, Math.min(v.max, p.vars[k] + v.perFrame));
+      if (!v.perFrame) continue;
+      const before = p.vars[k];
+      p.vars[k] = Math.max(v.min, Math.min(v.max, p.vars[k] + v.perFrame));
+      if (v.onZero && before > 0 && p.vars[k] === 0) {
+        const un = v.onZero.unlessVar;
+        if (un && (p.vars[un] | 0) > 0) p.vars[un] = 0;
+        else for (const [n, x] of Object.entries(v.onZero.setVar)) { const w = mech.vars[n]; if (w) p.vars[n] = Math.max(w.min, Math.min(w.max, x)); }
+      }
     }
     const B = world.burst;
     if (B && B.enabled && B.perFrame) p.burst = Math.min(B.gaugeMax, p.burst + B.perFrame);

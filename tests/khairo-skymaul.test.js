@@ -10,7 +10,7 @@ import { px } from '../src/core/fixed.js';
 import { loadWorld, loadChar, loadJSON, script } from './helpers.js';
 
 const PATH = 'data/characters/khairo/khairo.toska.json';
-const MALIK = 'data/characters/malik/malik.toska.json';
+const MALIK = 'data/characters/_archive/malik/malik.toska.json';
 const FILE = loadJSON(PATH);
 const move = (id) => FILE.moves.find((m) => m.id === id);
 
