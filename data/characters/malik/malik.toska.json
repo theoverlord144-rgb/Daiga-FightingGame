@@ -1432,7 +1432,7 @@
         "holds": [2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 3, 4, 4, 1, 5, 1, 7]
       }
     },
-    { "id": "spearM", "name": "Spirit Spear (M)", "input": "214M", "startup": 14, "active": 6, "recovery": 18, "damage": 800, "hitstun": 22, "untech": 26, "blockstun": 16, "hitstop": 11, "pushbackHit": 30, "pushbackBlock": 34, "selfPushback": 10, "guard": "mid", "reach": 250, "specialCancel": false, "hitboxes": [[60, 78, 190, 34]], "sprite": { "image": "sheets/spear-smooth.png", "columns": 13, "rows": 1, "count": 13, "frameW": 646, "frameH": 381, "originX": 304, "originY": 379, "scale": 0.5, "holds": [3, 2, 2, 2, 2, 2, 3, 3, 4, 4, 4, 1, 5] } },
+    { "id": "spearM", "name": "Spirit Spear (M)", "input": "214M", "startup": 14, "active": 6, "recovery": 18, "damage": 800, "hitstun": 22, "untech": 26, "blockstun": 16, "hitstop": 11, "pushbackHit": 30, "pushbackBlock": 34, "selfPushback": 10, "guard": "mid", "reach": 250, "specialCancel": false, "hitboxes": [[60, 78, 190, 34]], "sprite": { "image": "sheets/spear-spearM-smooth.png", "columns": 13, "rows": 1, "count": 13, "frameW": 646, "frameH": 381, "originX": 304, "originY": 379, "scale": 0.5, "holds": [3, 2, 2, 2, 2, 2, 3, 3, 4, 4, 4, 1, 5] } },
     {
       "id": "dashF",
       "name": "Dash (system state art)",
