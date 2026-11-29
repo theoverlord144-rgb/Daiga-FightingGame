@@ -90,7 +90,7 @@ for (const id of MOVES) {
   const fades = plan.filter((p) => p[1] > 0).length;
   report.push(`${id.padEnd(11)} ${JSON.stringify(H)} -> ${JSON.stringify(holds)}${fades ? `, ${fades} fade drawing${fades > 1 ? 's' : ''}` : ''}`);
   // the sheet: the cut drawings, then the fades; one row
-  const shared = doc.moves.filter((m) => m.sprite?.image === s0.image).length > 1;
+  const shared = doc.moves.filter((m) => (src[m.id]?.image ?? m.sprite?.image) === s0.image).length > 1; // (counted by source, so a rerun names it the same)
   const base = s0.image.replace(/\.png$/, '');
   const out = fades ? `${base}${shared ? '-' + id.replace(/\./g, '') : ''}-smooth.png` : s0.image;
   if (fades && process.argv[2] === 'write') {
