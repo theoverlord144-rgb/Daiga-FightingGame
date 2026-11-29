@@ -265,7 +265,7 @@ test("Malik 4R, Colossus Clap: invincible to strikes through its startup, not to
   });
   const first = st.frames.findIndex((f) => f.hit.length);
   assert.equal(first, 8);
-  assert.equal(st.frames[first].sprite.index + 1, 8, 'on the clap drawing');
+  assert.equal(st.frames[first].sprite.index + 1, 6, 'on the clap drawing (Zakar\'s clap, drawing 6 since the bell-warden redesign, Nov 29)');
   const box = st.frames[first].hit[0];
   assert.ok(box[1] >= px(100), 'above his head, not at his feet');
   assert.ok(box[0] + box[2] > px(80), 'and reaching a little in front');

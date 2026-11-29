@@ -19,7 +19,7 @@ const AIR = 150; // the tucked pose that starts and ends his air attacks
 // His Specter sheets draw his own body smaller than his normal self (the spirit takes the room): SP grows them until his
 // own head and body are his normal size inside the spirit (owner, Nov 28: "grow Malik to match"; was 1.08). Every Specter sheet uses it.
 const SP = 1.08 * 1.18;
-export const SHEETS = [
+const OLD_SHEETS = [
   { name: 'idle', bb: true, scaleRef: true, stand: S, file: 'clean/Malik_Idle.png', n: 8, rows: 2, anchor: 'upper', holds: [8, 8, 7, 7, 8, 8, 7, 7] },
   // One walk sheet: the back walk is the same eight drawings played the other way round.
   { ref: [1, S], bb: true, file: 'clean/Malik_walk.png', n: 8, rows: 2, parts: [
@@ -211,6 +211,102 @@ export const SHEETS = [
   { name: 'orb-H', file: 'Malik_ specialmove_spiritorbH_effect.png', n: 12, rows: 3, mode: 'fx', anchor: 'centre', size: 210, holds: [2, 2, 3, 3, 3, 3, 3, 3, 2, 3, 4, 5] },
 ];
 
+// ==== The bell-warden redesign (owner, Nov 29: "that's everything, go ahead and implement"). 44 sheets from the chat,
+// kept in new/ (webp turned into PNG; the seven animated GIFs laid out as one-row strips of nine). Every sheet was drawn
+// at its own zoom, so each is sized from Malik's own body (spirit light, Zakar and white left out): his body area in the
+// sheet's stance drawing matched to the idle's, averaged with his standing height where the pose allows (owner's size
+// rule: Zakar and effects are scaled round him, never the other way). The figures below are that drawing's height in
+// game px. He stands 190 (with his locs). They replace the earlier sheets of the same names (OLD_SHEETS is filtered).
+const N = (f) => `new/Malik_N_${f}.png`;
+const FRESH = [
+  { name: 'idle', bb: true, scaleRef: true, stand: 190, file: N('idle'), n: 9, anchor: 'upper', holds: [7, 7, 7, 7, 7, 7, 7, 7, 7] },
+  { ref: [1, 190], bb: true, file: N('walk'), n: 9, parts: [
+    { name: 'walk', frames: [1, 2, 3, 4, 5, 6, 7, 8, 9], anchor: 'upper', holds: [5, 5, 5, 5, 6, 5, 5, 6, 6] },
+    { name: 'walk-back', frames: [9, 8, 7, 6, 5, 4, 3, 2, 1], anchor: 'upper', holds: [5, 5, 5, 5, 6, 5, 5, 6, 6] },
+  ] },
+  // Dash: 1 the push, 2 off, 3-6 the glide, 7 the brake, 8-9 back up. Back dash: 1 guard, 2 push, 3-5 the hop, 6-9 landing.
+  { ref: [9, 186], bb: true, file: N('dash'), n: 9, parts: [
+    { name: 'dash', frames: [1, 2, 3, 4, 5, 6], anchor: 'upper', lineFrom: [1, 9], holds: [2, 2, 2, 2, 2, 2] },
+    { name: 'dash-stop', frames: [7, 8, 9], anchor: 'upper', lineFrom: [1, 9], holds: [1, 1, 1] },
+  ] },
+  { ref: [9, 187], bb: true, file: N('backdash'), n: 9, parts: [
+    { name: 'backdash', frames: [1, 2, 3, 4, 5], anchor: 'upper', lineFrom: [1, 7, 8, 9], holds: [2, 3, 3, 3, 3] },
+    { name: 'backdash-stop', frames: [6, 8, 9], anchor: 'upper', lineFrom: [1, 7, 8, 9], holds: [2, 2, 2] },
+  ] },
+  // Jump: 1 the squat, 2-6 rising to the tuck at the top, 7-8 falling, 9 the landing.
+  { ref: [3, 186], bb: true, file: N('jump'), n: 9, parts: [
+    { name: 'jumpsquat', frames: [1], anchor: 'upper', lineFrom: [1, 9], holds: [3] },
+    { name: 'jump', frames: [2, 3, 4, 5, 6], mode: 'air', holds: [5, 9, 9, 9, 28] },
+    { name: 'fall', frames: [7, 8], mode: 'air', holds: [8, 52] },
+    { name: 'land', frames: [9], anchor: 'upper', lineFrom: [1, 9], holds: [3] },
+  ] },
+  { ref: [9, 196], bb: true, file: N('airdash'), n: 9, parts: [
+    { name: 'airdash', frames: [1, 2, 3, 4, 5], mode: 'air', holds: [2, 3, 3, 3, 3] },
+    { name: 'airdash-end', frames: [6, 8, 9], mode: 'air', holds: [4, 4, 52] },
+  ] },
+  { ref: [9, 188], bb: true, file: N('airdash_back'), n: 9, parts: [
+    { name: 'airdash-back', frames: [1, 2, 3, 5, 7, 9], mode: 'air', holds: [2, 2, 2, 2, 2, 2] },
+  ] },
+  { ref: [1, 181], name: 'crouch', bb: true, file: N('crouch'), n: 6, rows: 2, anchor: 'upper', holds: [3, 12, 12, 12, 12, 12] },
+  { ref: [2, 190], bb: true, file: N('block'), n: 6, parts: [
+    { name: 'block-stand', frames: [1, 2], anchor: 'upper', lineFrom: [1, 2, 3, 4], holds: [4, 1] },
+    { name: 'block-crouch', frames: [3, 4], anchor: 'upper', lineFrom: [1, 2, 3, 4], holds: [4, 1] },
+    { name: 'block-air', frames: [5, 6], mode: 'air', holds: [4, 1] },
+  ] },
+  { ref: [2, 152], bb: true, file: N('hit'), n: 8, rows: 2, parts: [
+    { name: 'hit-stand', frames: [1, 2], anchor: 'upper', lineFrom: [1, 2, 3, 4], holds: [6, 1] },
+    { name: 'hit-crouch', frames: [3, 4], anchor: 'upper', lineFrom: [1, 2, 3, 4], holds: [6, 1] },
+    { name: 'hit-air', frames: [5, 6], mode: 'air', holds: [5, 1] },
+    { name: 'tumble', frames: [7, 8], mode: 'air', holds: [6, 6] },
+  ] },
+  // Being thrown: 1-2 grabbed (the held drawings), 7-8 slammed and lying (also his knockdown: no knockdown sheet came).
+  { ref: [2, 148], bb: true, file: N('thrown'), n: 8, rows: 2, parts: [
+    { name: 'thrown', frames: [1, 2], anchor: 'upper', lineFrom: [1, 2], holds: [7, 7] },
+    { name: 'knockdown', frames: [7, 8], lineFrom: [7, 8], holds: [6, 34] },
+  ] },
+  { ref: [8, 184], name: 'wakeup', bb: true, file: N('wakeup'), n: 8, rows: 2, lineFrom: [1, 2, 3, 4, 5, 6, 7, 8], holds: [3, 3, 3, 3, 3, 3, 3, 3] },
+  { ref: [8, 187], name: 'throw-tech', bb: true, file: N('throwtech'), n: 8, rows: 2, anchor: 'upper', holds: [3, 3, 2, 2, 3, 3, 2, 2] },
+  // ---- Normals: twelve drawings each (the hit drawing is in the character file's holds).
+  { ref: [1, 188], name: '5L', bb: true, file: N('5L'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 183], name: '5M', bb: true, file: N('5M'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 189], name: '5H', bb: true, file: N('5H'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [12, 136], name: '2L', bb: true, file: N('2L'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [12, 133], name: '2H', bb: true, density: 0.8, file: N('2H'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 189], name: '5S', bb: true, file: N('5S'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 180], name: '4H', bb: true, file: N('4H'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 189], name: 'stomp', bb: true, file: N('6M'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 140], name: 'jL', bb: true, file: N('jL'), n: 12, rows: 3, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 141], name: 'jM', bb: true, file: N('jM'), n: 12, rows: 3, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 159], name: 'jH', bb: true, file: N('jH'), n: 12, rows: 3, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 142], name: 'jS', bb: true, file: N('jS'), n: 12, rows: 3, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 163], name: 'j2H', bb: true, file: N('j2H'), n: 12, rows: 3, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  // ---- Specials.
+  { ref: [1, 189], name: 'fireball', bb: true, density: 0.8, file: N('orbL'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 188], name: 'fireball-M', bb: true, density: 0.8, file: N('orbM'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 184], name: 'fireball-H', bb: true, density: 0.8, file: N('orbH'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 188], name: 'spear', bb: true, file: N('spear'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 188], name: 'spear-H', bb: true, file: N('spearH'), n: 12, rows: 3, anchor: 'upper', lineFrom: [1, 2, 8, 9, 10, 11, 12], holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 151], name: 'air-orb', bb: true, density: 0.8, file: N('airorb'), n: 12, rows: 3, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 154], name: 'air-orb-M', bb: true, density: 0.8, file: N('airburst'), n: 12, rows: 3, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  // ---- Rites, with Zakar: cut on the grid (Zakar touches the next drawing). Malik is drawn smaller wherever Zakar is out;
+// scales (set by eye against his first drawing) bring him back to his own size, Zakar growing with him (size rule).
+  { ref: [1, 188], name: 'rite-2', bb: true, grid: true, density: 0.6, file: N('rite2'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], scales: [1, 1, 1.1, 1.2, 1.45, 1.45, 1.3, 1.2, 1.2, 1.1, 1.1, 1.1] },
+  { ref: [1, 190], name: 'rite-4', bb: true, grid: true, density: 0.6, file: N('rite4'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], scales: [1, 1.1, 1.35, 1.35, 1.35, 1.35, 1.35, 1.35, 1.35, 1.35, 1.35, 1] },
+  { ref: [1, 150], name: 'rite-j-roar', bb: true, grid: true, density: 0.6, file: N('riteJ'), n: 12, rows: 3, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], scales: [1, 1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1, 1] },
+  { ref: [1, 189], name: 'specter-transform', density: 0.6, bb: true, file: N('specter_transform'), n: 18, rows: 3, anchor: 'upper', holds: [2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 3, 3, 3, 3, 3, 4, 4, 5] },
+  // ---- Effects (light, additive; the dark smudge round the see-through ones becomes black and so draws as nothing).
+  { name: 'orb', file: N('orbL_fx'), n: 12, rows: 3, mode: 'fx', anchor: 'centre', size: 160, holds: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 4] },
+  { name: 'orb-M', file: N('orbM_fx'), n: 12, rows: 3, mode: 'fx', anchor: 'ground', size: 300, holds: [4, 4, 4, 4, 2, 3, 2, 2, 3, 3, 4, 4] },
+  { name: 'orb-H', file: N('orbH_fx'), n: 12, rows: 3, mode: 'fx', anchor: 'centre', size: 230, holds: [2, 2, 3, 3, 3, 3, 3, 3, 2, 3, 4, 5] },
+  { name: 'palm-5', file: N('palm5_fx'), n: 12, rows: 3, mode: 'fx', anchor: 'centre', size: 170, holds: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 4] },
+  { name: 'palm-2', file: N('seal_fx'), n: 12, rows: 3, mode: 'fx', anchor: 'ground', size: 170, holds: [2, 2, 2, 2, 3, 3, 3, 3, 2, 3, 3, 4] },
+  { name: 'roar-orb', file: N('roar_fx'), n: 12, rows: 3, mode: 'fx', anchor: 'centre', size: 150, holds: [2, 3, 3, 3, 3, 3, 3, 3, 2, 3, 4, 4] },
+];
+const namesOf = (sh) => (sh.parts ? sh.parts.map((p) => p.name) : [sh.name]);
+const FRESH_NAMES = new Set(FRESH.flatMap(namesOf));
+for (const sh of FRESH) sh.fresh = true;
+export const SHEETS = [...OLD_SHEETS.filter((sh) => !namesOf(sh).some((n) => FRESH_NAMES.has(n))), ...FRESH];
+
 // ---- One size from drawing to drawing (owner, Nov 27: "he's not changing sizes from move to move"). Every body drawing's
 // area (painted spirit light and the flapping sash left out) is held to its stance's target below, so a drawing that came
 // out bigger or smaller than the rest is brought back (see even in avner-prep.mjs). Targets are in sheet px, the square
@@ -241,4 +337,4 @@ const EVEN_OF = {
   'clean/malik_forwardthrow.png': s, 'clean/malik_backthrow.png': s, 'rite-5': [s, _, _, _, _, _, _, s], 'rite-2': [s, s, s, _, _, _, _, _, _, _, _, s],
   spear: s, 'spear-H': [s, c, _, _, _, _, _, _, _, c, c, s], 'air-orb': [a, a, a, a, _, _, _, _, _, _, a, a], 'rite-4': [s, s, _, _, _, _, _, _, _, _, s, s],
 };
-for (const sh of SHEETS) { const e = EVEN_OF[sh.name ?? sh.file]; if (e !== undefined) sh.even = e; }
+for (const sh of SHEETS) { if (sh.fresh) continue; const e = EVEN_OF[sh.name ?? sh.file]; if (e !== undefined) sh.even = e; }
