@@ -55,29 +55,15 @@ test("Malik: every drawn attack's drawings fill the move exactly", () => {
 
 test('Malik: the universal systems use his own drawings, timed to the rules', () => {
   const c = loadChar(FILES.malik);
-  const real = ['vow_start', 'vow_hold', 'vow_absorb', 'vow_strike_quick', 'vow_strike', 'vow_strike_full', 'absolve', 'absolve_air',
+  // No Vow since Nov 29 (owner): Malik turns it off (noUniversal), so there is no M+H command and no strike to draw.
+  assert.ok(!c.commands.some((x) => x.move === 'vow_start'), 'no Vow command');
+  const real = ['absolve', 'absolve_air',
     'absolve_recovery', 'repel', 'draw', 'crumple', 'rite_5', 'rite_2', 'rite_4', 'rite_j'];
   for (const name of real) assert.ok(c.sheets[name] && !c.sheets[name].image.includes('placeholder'), `${name} has its own art`);
   for (const name of ['palm5', 'palm2', 'ward', 'palmJ']) assert.ok(!c.projectiles[name].sprite.image.includes('placeholder'), `${name} has its own art`);
   // Still waiting for a drawing (stand-ins): being pulled in by a Draw, and the baited Absolve falling.
   for (const name of ['drawn', 'absolve_recovery_air']) assert.ok(c.sheets[name].image.includes('placeholder'), name);
 
-  // The owner's call: on an absorbed hit, drawing 2 is the emphasis, and it holds.
-  const absorb = c.sheets.vow_absorb.holds;
-  assert.equal(absorb.indexOf(Math.max(...absorb)), 1, 'drawing 2 is held the longest');
-  assert.ok(absorb[1] >= 6, 'through the whole hitstop of an absorbed hit (6 frames)');
-  assert.equal(c.states.vow_absorb.duration, absorb.reduce((a, b) => a + b, 0), 'and the pose lasts as long as its drawings');
-  assert.equal(c.states.vow_absorb.frames[2].sprite.index, 1);
-
-  // The guard loop repeats without a hold at its end.
-  assert.equal(c.states.vow_hold.duration, c.sheets.vow_hold.holds.reduce((a, b) => a + b, 0));
-  // Each strike's hitting drawing (the palm out) is on screen when the hitbox comes out.
-  // (One sheet of six for the three strikes now: the palm is drawing 4.)
-  for (const [name, drawing] of [['vow_strike_quick', 3], ['vow_strike', 3], ['vow_strike_full', 3]]) {
-    const st = c.states[name];
-    const first = st.frames.findIndex((f) => f.hit.length);
-    assert.equal(st.frames[first].sprite.index, drawing, `${name}: drawing ${drawing + 1} shows on the first hitting frame`);
-  }
   // Each Rite move shows the thrust on the frame the hand appears.
   for (const name of ['rite_5', 'rite_2']) { // (j.R and 4R, redesigned Nov 27, are his own hits and release nothing)
     const st = c.states[name];

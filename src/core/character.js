@@ -611,7 +611,9 @@ export function compileCharacter(file, system) {
 
   // Universal moves (burst, Vow). A character's own move with the same id is laid over the universal one, so it
   // can give just the art, or its own boxes and frame data.
-  const universal = Object.entries(content.moves).filter(([id]) => !moveIds.has(id)).map(([id, m]) => ({ ...m, id }));
+  // noUniversal: [ids] = universal moves this character does without (Malik has no Vow: owner, Nov 29).
+  const noUniversal = new Set(t.noUniversal ?? file.noUniversal ?? []);
+  const universal = Object.entries(content.moves).filter(([id]) => !moveIds.has(id) && !noUniversal.has(id)).map(([id, m]) => ({ ...m, id }));
   // Rite moves (the R button): `rite: { gauge: { charges, rechargeFrames, unlimitedWhile } | null, moves: [ids] }`.
   // The ids name moves in the list above whose input uses R. They count as specials unless they say otherwise, and
   // each use spends a charge when there is a gauge.

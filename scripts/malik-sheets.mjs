@@ -259,11 +259,14 @@ const FRESH = [
     { name: 'hit-air', frames: [5, 6], mode: 'air', holds: [5, 1] },
     { name: 'tumble', frames: [7, 8], mode: 'air', holds: [6, 6] },
   ] },
-  // Being thrown: 1-2 grabbed (the held drawings), 7-8 slammed and lying (also his knockdown: no knockdown sheet came).
+  // Being thrown: 1-2 grabbed (the held drawings). Knockdown (its own sheet): 1-3 falling, 4 the slam, 5-8 lying; sized
+  // so his length lying matches the wake-up's first drawing.
   { ref: [2, 148], bb: true, file: N('thrown'), n: 8, rows: 2, parts: [
     { name: 'thrown', frames: [1, 2], anchor: 'upper', lineFrom: [1, 2], holds: [7, 7] },
-    { name: 'knockdown', frames: [7, 8], lineFrom: [7, 8], holds: [6, 34] },
   ] },
+  { ref: [8, 40], name: 'knockdown', bb: true, file: N('knockdown'), n: 8, rows: 2, lineFrom: [1, 2, 3, 4, 5, 6, 7, 8], holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 137], name: '2M', bb: true, file: N('2M'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 190], name: 'rite-5', bb: true, grid: true, density: 0.6, file: N('rite5'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], scales: [1, 1, 1.1, 1.15, 1.15, 1.15, 1.15, 1.15, 1.15, 1.1, 1, 1] },
   { ref: [8, 184], name: 'wakeup', bb: true, file: N('wakeup'), n: 8, rows: 2, lineFrom: [1, 2, 3, 4, 5, 6, 7, 8], holds: [3, 3, 3, 3, 3, 3, 3, 3] },
   { ref: [8, 187], name: 'throw-tech', bb: true, file: N('throwtech'), n: 8, rows: 2, anchor: 'upper', holds: [3, 3, 2, 2, 3, 3, 2, 2] },
   // ---- Normals: twelve drawings each (the hit drawing is in the character file's holds).

@@ -118,11 +118,11 @@ test('Each setting is written where the game reads it, and back-to-default takes
 
 test('An effect that carries its own opacity is edited in place', () => {
   const raw = clone(loadJSON(PATH('malik')));
-  raw.effects.pillar.opacity = 0.9;
-  const e = fxEntry(raw, 'fx:pillar');
+  raw.effects.specterWall.opacity = 0.9;
+  const e = fxEntry(raw, 'fx:specterWall');
   assert.deepEqual(readFx(raw, e, 'opacity', CLASSES), { value: 0.9, own: true });
   writeFx(raw, e, 'opacity', 0.3);
-  assert.equal(raw.effects.pillar.opacity, 0.3);
+  assert.equal(raw.effects.specterWall.opacity, 0.3);
   assert.equal(raw.art.opacity.pillar, loadJSON(PATH('malik')).art.opacity.pillar, 'the name rule is left alone');
 });
 

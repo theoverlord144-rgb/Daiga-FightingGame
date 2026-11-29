@@ -66,8 +66,8 @@ test('Avner: the Vigil follow-ups still come out of the stance entered with R', 
 
 // ---------- Malik: Guardian Palm ----------
 
-test('Malik: the Rite data: a gauge of 3 charges, 240 frames each (80 while he is the Specter), unlimited during his install; four Rite moves and the Specter\'s three', () => {
-  assert.deepEqual(MALIK_FILE.rite, { gauge: { charges: 3, rechargeFrames: 240, unlimitedWhile: 'install', fastWhile: { var: 'specter', rechargeFrames: 80 } },
+test('Malik: the Rite data: a gauge of 3 charges, 240 frames each (80 while he is the Specter), four Rite moves and the Specter\'s three', () => {
+  assert.deepEqual(MALIK_FILE.rite, { gauge: { charges: 3, rechargeFrames: 240, fastWhile: { var: 'specter', rechargeFrames: 80 } },
     moves: ['rite_4', 'rite_5', 'rite_2', 'rite_j', 'specterTrap5', 'specterTrap2', 'specterToll'] });
   const inputs = Object.fromEntries(MALIK_FILE.moves.filter((m) => m.id.startsWith('rite_')).map((m) => [m.id, m.input]));
   assert.deepEqual(inputs, { rite_4: '4R', rite_5: '5R', rite_2: '2R', rite_j: 'j.R' });
@@ -397,27 +397,6 @@ test('the gauge: charges refill one at a time, 240 frames each, up to three', ()
   assert.equal(a.rite, 2);
   run(g, WM, '5*2');
   assert.equal(a.rite, 3);
-});
-
-test('during his install the charges are unlimited: nothing is spent, and an empty gauge still works', () => {
-  const g = setup(WM, 900);
-  const a = g.players[0];
-  a.vars.install = 600;
-  for (let i = 0; i < 5; i++) {
-    run(g, WM, '5+R');
-    assert.equal(a.state, 'rite_5', `use ${i + 1}`);
-    assert.equal(a.rite, 3, 'no charge spent');
-    while (a.state !== 'idle') step(g, [0, 0], WM);
-  }
-  a.rite = 0;
-  run(g, WM, '5+R');
-  assert.equal(a.state, 'rite_5', 'even with none left');
-  // When the install ends, the gauge counts again.
-  a.vars.install = 0;
-  while (a.state !== 'idle') step(g, [0, 0], WM);
-  a.rite = 0; a.riteTimer = 0;
-  run(g, WM, '5+R');
-  assert.equal(a.state, 'idle');
 });
 
 test('a new round gives the charges back', () => {
