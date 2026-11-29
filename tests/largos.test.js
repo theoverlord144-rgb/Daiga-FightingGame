@@ -1,0 +1,140 @@
+// Largos, the Vial Brawler (owner, Nov 29; he takes Malik's place in the cast). The vials are his Rite moves, each
+// on its own cooldown; spills stay on the floor and the blast flask sets them off; five vials fill the Fume and 22R
+// drinks the black vial (Feral for 8 seconds, then the Comedown); Feeding Frenzy loops twice; Bottle Service smashes
+// the last vial he used; Last Call and Primal Overdose are his supers.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { createGame, step } from '../src/core/game.js';
+import { px } from '../src/core/fixed.js';
+import { loadWorld, loadChar, loadJSON, script } from './helpers.js';
+
+const FILE = 'data/characters/largos/largos.toska.json';
+const L = loadChar(FILE);
+const W = loadWorld(FILE, 'data/characters/avner/avner.toska.json');
+W.battle.maxGapUnits = 0;
+const HIT = ['hit', 'counter', 'witness'];
+function setup(gap) { const g = createGame(W); g.players[0].x = -px(gap / 2); g.players[1].x = px(gap / 2); return g; }
+function run(g, s, more = 0, p2 = () => 0) {
+  const a = script(s), log = [];
+  for (let i = 0; i < a.length + more; i++) {
+    step(g, [a[i] ?? 0, p2(i)], W);
+    for (const c of g.cues) if ((HIT.includes(c.type) && c.p === 0) || c.type === 'react') log.push(c.type === 'react' ? `react:${c.name}` : c.move);
+  }
+  return log;
+}
+
+test('Largos: in the cast in Malik\'s place, his art on every state, and every sheet he names is there', () => {
+  assert.ok(!existsSync('data/characters/malik/malik.toska.json'), 'Malik is archived, not in the cast');
+  assert.ok(existsSync('data/characters/_archive/malik/malik.toska.json'));
+  assert.equal(L.id, 'largos');
+  const raw = loadJSON(FILE);
+  for (const m of raw.moves) if (m.sprite) assert.ok(existsSync(`data/characters/largos/${m.sprite.image}`), m.sprite.image);
+  for (const [k, s] of Object.entries(raw.states)) if (s.sprite) assert.ok(existsSync(`data/characters/largos/${s.sprite.image}`), k);
+  for (const [k, p] of Object.entries(raw.projectiles)) assert.ok(existsSync(`data/characters/largos/${p.sprite.image}`), k);
+  for (const st of ['idle', 'walkF', 'walkB', 'dashF', 'backdash', 'crouch', 'jump', 'fall', 'blockStand', 'hitStand', 'knockdown', 'wakeup', 'thrown', 'throwTech', 'feralIdle', 'comedown']) {
+    assert.ok(L.states[st].frames.every((f) => f.sprite), `${st} is drawn on every frame`);
+  }
+});
+
+test('the vials: each Rite leaves its own thing on the floor, fills the Fume by one, and waits its own cooldown', () => {
+  for (const [input, kind, cd, vial] of [['5+R', 'fireSpill', 'cdFire', 1], ['2+R', 'frostSlick', 'cdFrost', 2], ['4+R', 'hexImp', 'cdHex', 3]]) {
+    const g = setup(700), p = g.players[0];
+    run(g, input, 34);
+    assert.deepEqual(g.projectiles.map((q) => q.kind), [kind], kind);
+    assert.equal(p.vars.fume, 1);
+    assert.equal(p.vars.lastVial, vial);
+    assert.ok(p.vars[cd] > 150, 'on cooldown');
+    run(g, input, 6);
+    assert.notEqual(p.state, { fireSpill: 'rite5', frostSlick: 'rite2', hexImp: 'rite4' }[kind], 'the same vial cannot be thrown again until it is back');
+    assert.equal(g.projectiles.filter((q) => q.kind === kind).length, 1);
+  }
+});
+
+test('the fire spill burns whoever stands in it, again and again', () => {
+  const g = setup(170);
+  const hits = run(g, '5+R', 110).filter((m) => m === 'fireSpill');
+  assert.ok(hits.length >= 3, hits.join(' '));
+});
+
+test('the blast flask bursts where it lands; on a spill it sets the spill off: Flame Geyser, Ice Spikes, Imp Bomb', () => {
+  const g = setup(800);
+  run(g, '6+R', 70);
+  assert.ok(!g.projectiles.some((q) => q.kind === 'blastVial'));
+  for (const [rite, reaction] of [['5+R', 'flameGeyser'], ['2+R', 'iceSpikes'], ['4+R', 'impBomb']]) {
+    const h = setup(800);
+    const log = run(h, `${rite} 5*32 6+R`, 70);
+    assert.ok(log.includes(`react:${reaction}`), `${rite}: ${log.join(' ')}`);
+  }
+  // on the opponent: the geyser launches them
+  const k = setup(170);
+  const log = run(k, '5+R 5*32 6+R', 70);
+  assert.ok(log.includes('flameGeyser'), log.join(' '));
+});
+
+test('Drink the Black: five vials fill the Fume; 22R makes him Feral for 8 seconds, then the Comedown, then himself again', () => {
+  const g = setup(900), p = g.players[0];
+  p.vars.fume = 4;
+  run(g, '2 5 2+R', 6);
+  assert.notEqual(p.state, 'drink', 'not before the Fume is full');
+  run(g, '', 40);
+  p.vars.fume = 5;
+  run(g, '2 5 2+R', 60);
+  assert.equal(p.vars.fume, 0);
+  assert.ok(p.vars.feral > 400);
+  assert.equal(p.state, 'feralIdle');
+  run(g, '5+R', 10);
+  assert.ok(!g.projectiles.some((q) => q.kind === 'fireSpill'), 'the belt is sealed while Feral');
+  const seen = [];
+  for (let i = 0; i < 560; i++) { step(g, [0, 0], W); if (seen.at(-1) !== p.state) seen.push(p.state); }
+  assert.deepEqual(seen.slice(-3), ['feralIdle', 'comedown', 'idle']);
+});
+
+test('Feeding Frenzy: 5M, then Frenzy twice in one combo (two ground bounces); a third spikes them down with no bounce', () => {
+  const g = setup(140), p = g.players[0], o = g.players[1];
+  p.vars.feral = 720;
+  const hits = [];
+  let uses = 0;
+  const first = script('5+M 5*12 2 3 6+M');
+  for (let i = 0; i < 320; i++) {
+    let raw = first[i] ?? 0;
+    if (i >= first.length && p.state === 'feralIdle' && o.combo && uses < 2) { for (const r of script('2 3 6+M')) { step(g, [r, 0], W); for (const c of g.cues) if (HIT.includes(c.type) && c.p === 0) hits.push(`${c.move}#${o.combo?.hits}`); } uses++; continue; }
+    step(g, [raw, 0], W);
+    for (const c of g.cues) if (HIT.includes(c.type) && c.p === 0) hits.push(`${c.move}#${o.combo?.hits}`);
+  }
+  assert.deepEqual(hits.map((h) => h.split('#')[0]), ['feral5M', 'frenzyM', 'frenzyM', 'frenzyM', 'frenzyM', 'frenzyM', 'frenzyM'], hits.join(' '));
+  assert.deepEqual(hits.map((h) => +h.split('#')[1]), [1, 2, 3, 4, 5, 6, 7], 'one combo throughout');
+  assert.equal(L.states.frenzyM.move.bounceLimit, 2);
+});
+
+test('Bottle Service: the command grab smashes the last vial he broke; Maul is the Feral one', () => {
+  let g = setup(80);
+  assert.deepEqual(run(g, '4 1 2 3 6+H', 60), ['bottleRed', 'bottleSmashRed']);
+  g = setup(80); g.players[0].vars.lastVial = 2;
+  assert.deepEqual(run(g, '4 1 2 3 6+H', 60), ['bottleBlue', 'bottleSmashBlue']);
+  g = setup(80); g.players[0].vars.feral = 700;
+  const m = run(g, '4 1 2 3 6+H', 90);
+  assert.equal(m[0], 'maul');
+  assert.equal(m.filter((x) => x === 'maulSavage').length, 7);
+});
+
+test('supers: Last Call hits five times; Primal Overdose mauls, and makes him Feral for 12 seconds with no Comedown', () => {
+  let g = setup(80); g.players[0].meter = 40000;
+  assert.equal(run(g, '2 3 6 2 3 6+S', 120).filter((x) => x === 'cocktail').length, 5);
+  g = setup(80); const p = g.players[0]; p.meter = 40000;
+  const log = run(g, '2 1 4 2 1 4+S', 150);
+  assert.equal(log[0], 'primal');
+  assert.ok(log.filter((x) => x === 'primalMaul').length >= 6);
+  assert.ok(p.vars.feral > 600 && p.vars.primal === 1);
+  for (let i = 0; i < 720; i++) step(g, [0, 0], W);
+  assert.equal(p.vars.feral, 0);
+  assert.equal(p.vars.comedownDue, 0, 'no Comedown after the overdose');
+});
+
+test('throws: the forward bottle smash and the back suplex land, and the back throw swaps sides', () => {
+  let g = setup(60);
+  assert.deepEqual(run(g, '6+H', 70), ['6H']);
+  g = setup(60);
+  assert.deepEqual(run(g, '4+H', 70), ['4H']);
+  assert.ok(g.players[0].x > g.players[1].x, 'sides swapped');
+});

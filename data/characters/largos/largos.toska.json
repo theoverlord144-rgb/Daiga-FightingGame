@@ -961,7 +961,7 @@
    }
   },
   "blastVial": {
-   "speed": 7,
+   "speed": 4.5,
    "speedY": 9,
    "fall": 0.6,
    "spawn": [
@@ -986,7 +986,7 @@
    "burstInto": {
     "name": "blast",
     "react": {
-     "range": 90,
+     "range": 120,
      "with": {
       "fireSpill": "flameGeyser",
       "frostSlick": "iceSpikes",
@@ -1039,7 +1039,7 @@
    "burstInto": {
     "name": "blast",
     "react": {
-     "range": 90,
+     "range": 120,
      "with": {
       "fireSpill": "flameGeyser",
       "frostSlick": "iceSpikes",
