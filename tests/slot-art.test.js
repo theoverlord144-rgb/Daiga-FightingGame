@@ -72,3 +72,10 @@ test('Malik: the universal systems use his own drawings, timed to the rules', ()
     assert.ok(st.frames[at].sprite.index >= 1, `${name}: past the wind-up drawing when the hand appears`);
   }
 });
+
+test('Malik: his parry (the universal M+H) keeps its catch window while drawn as his own guard', () => {
+  const c = loadChar(FILES.malik);
+  const st = c.states.parry_start;
+  assert.ok(st.onEnter.some((e) => e?.some((x) => x.catch || x.type === 'catch')) || st.frames.some((f) => f.catch), 'the catch is still there');
+  assert.ok(st.frames.every((f) => f.sprite && f.sprite.sheet === 'parry_start'), 'drawn with his own guard');
+});
