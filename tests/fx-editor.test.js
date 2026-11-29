@@ -161,7 +161,7 @@ test('Move X / Move Y: the drawing moves, written as sprite.offset; the rules do
 test('Malik\'s effects (the redesign\'s orbs and spout, Nov 26; the Rite ones from before): every sheet his file names matches the cut, and each animation stays inside its sheet', () => {
   const raw = loadJSON(PATH('malik'));
   const manifest = loadJSON('data/characters/malik/sheets/manifest.json');
-  for (const [name, key, drawings] of [['spiritOrb', 'orb', 12], ['spiritOrbM', 'orb-M', 12], ['spiritOrbH', 'orb-H', 12], ['palm2', 'palm-2', 12], ['palmJ', 'air-burst', 8]]) {
+  for (const [name, key, drawings] of [['spiritOrb', 'orb', 12], ['spiritOrbM', 'orb-M', 12], ['palm2', 'palm-2', 12], ['palmJ', 'air-burst', 8]]) {
     const p = raw.projectiles[name], m = manifest[key].sprite;
     assert.equal(p.sprite.image, `sheets/${key}.png`, name);
     assert.ok(fs.existsSync(`data/characters/malik/sheets/${key}.png`), key);
@@ -170,6 +170,13 @@ test('Malik\'s effects (the redesign\'s orbs and spout, Nov 26; the Rite ones fr
     assert.equal(p.sprite.additive, true, `${name}: drawn as light`);
     assert.equal(p.anim.release.length + p.anim.loop.length + p.anim.impact.length, drawings, `${name}: every drawing is used once`);
   }
+  // The heavy orb (owner, Nov 29 evening) is painted, not light: the dark core with the spirits over it, sixteen drawings, normal blending.
+  const H = raw.projectiles.spiritOrbH, mh = manifest['orb-H'].sprite;
+  assert.equal(H.sprite.image, 'sheets/orb-H.png');
+  for (const f of ['columns', 'count', 'frameW', 'frameH', 'originX', 'originY']) assert.equal(H.sprite[f], mh[f], `spiritOrbH ${f}`);
+  assert.equal(H.sprite.count, 16);
+  assert.ok(!H.sprite.additive, 'spiritOrbH: painted (dark smoke), not drawn as light');
+  assert.equal(H.anim.release.length + H.anim.loop.length + H.anim.impact.length, 16, 'spiritOrbH: every drawing is used once');
   // The air Rite's burst shows on the frames it can hit: its forming drawings last exactly until the hit starts.
   const J = raw.projectiles.palmJ;
   assert.equal(J.anim.release.reduce((a, b) => a + b, 0), J.phases[0][0]);
