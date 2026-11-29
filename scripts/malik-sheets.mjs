@@ -149,7 +149,7 @@ const OLD_SHEETS = [
   // 2L: the low claw on 4. 2M: the floor sweep on 5. Traps: the orb leaves his hand on 8 (5R at chest height, 2R
   // sealed into the floor). 4R Warden's Toll: the clap on 7. Walk: 8 heavy steps. Dashes: 6 drawings each.
   // Crouch: 1 the drop, 2-6 the guard. Blocks: standing 1-2, crouching 3-4.
-  { ref: [1, STANCE], name: 'specter-transform', density: 0.6, bb: true, file: 'Malik_Specter_Transform3.png', n: 18, rows: 3, anchor: 'upper', scales: [1, 1, 1, 1.08, 1.3, 1.3, 1.22, 1.12, 1.05, 1.12, 1.12, 1.14, 1.15, 1.16, 1.17, 1.17, 1.17, 1.17], holds: [2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 3, 3, 3, 3, 3, 4, 4, 5] },
+  { ref: [1, STANCE], name: 'specter-transform-old', density: 0.6, bb: true, file: 'Malik_Specter_Transform3.png', n: 18, rows: 3, anchor: 'upper', scales: [1, 1, 1, 1.08, 1.3, 1.3, 1.22, 1.12, 1.05, 1.12, 1.12, 1.14, 1.15, 1.16, 1.17, 1.17, 1.17, 1.17], holds: [2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 3, 3, 3, 3, 3, 4, 4, 5] },
   { ref: [1, STANCE], fix: SP * 1.04, name: 'specter-5L', density: 0.6, bb: true, file: 'Malik_Specter_5L.png', n: 8, rows: 2, anchor: 'upper', holds: [1, 1, 1, 2, 2, 2, 2, 1] },
   { ref: [1, STANCE], fix: SP, name: 'specter-5M', density: 0.6, bb: true, file: 'Malik_Specter_5M.png', n: 10, rows: 2, anchor: 'upper', holds: [2, 2, 1, 2, 3, 3, 3, 2, 2, 2] },
   { ref: [1, STANCE], fix: SP, name: 'specter-5H', density: 0.6, bb: true, file: 'Malik_Specter_5H.png', n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 2, 1, 1, 3, 3, 3, 3, 3, 3, 3] },
@@ -220,9 +220,10 @@ const OLD_SHEETS = [
 const N = (f) => `new/Malik_N_${f}.png`;
 const FRESH = [
   { name: 'idle', bb: true, scaleRef: true, stand: 190, file: N('idle'), n: 9, anchor: 'upper', holds: [7, 7, 7, 7, 7, 7, 7, 7, 7] },
-  { ref: [1, 190], bb: true, file: N('walk'), n: 9, parts: [
-    { name: 'walk', frames: [1, 2, 3, 4, 5, 6, 7, 8, 9], anchor: 'upper', holds: [5, 5, 5, 5, 6, 5, 5, 6, 6] },
-    { name: 'walk-back', frames: [9, 8, 7, 6, 5, 4, 3, 2, 1], anchor: 'upper', holds: [5, 5, 5, 5, 6, 5, 5, 6, 6] },
+  // Walk (owner, Nov 29: 12 drawings, spirits drifting off the bell staff); the back walk is the same drawings played the other way round.
+  { ref: [1, 184], bb: true, file: N('walk'), n: 12, rows: 3, parts: [
+    { name: 'walk', frames: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], anchor: 'upper', holds: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4] },
+    { name: 'walk-back', frames: [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], anchor: 'upper', holds: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4] },
   ] },
   // Dash: 1 the push, 2 off, 3-6 the glide, 7 the brake, 8-9 back up. Back dash: 1 guard, 2 push, 3-5 the hop, 6-9 landing.
   { ref: [9, 186], bb: true, file: N('dash'), n: 9, parts: [
@@ -265,28 +266,30 @@ const FRESH = [
     { name: 'thrown', frames: [1, 2], anchor: 'upper', lineFrom: [1, 2], holds: [7, 7] },
   ] },
   { ref: [8, 40], name: 'knockdown', bb: true, file: N('knockdown'), n: 8, rows: 2, lineFrom: [1, 2, 3, 4, 5, 6, 7, 8], holds: [1, 1, 1, 1, 1, 1, 1, 1] },
-  { ref: [1, 137], name: '2M', bb: true, file: N('2M'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 137], name: '2M', bb: true, file: N('2M'), n: 16, rows: 4, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { ref: [1, 190], name: 'rite-5', bb: true, grid: true, density: 0.6, file: N('rite5'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], scales: [1, 1, 1.1, 1.15, 1.15, 1.15, 1.15, 1.15, 1.15, 1.1, 1, 1] },
   { ref: [8, 184], name: 'wakeup', bb: true, file: N('wakeup'), n: 8, rows: 2, lineFrom: [1, 2, 3, 4, 5, 6, 7, 8], holds: [3, 3, 3, 3, 3, 3, 3, 3] },
   { ref: [8, 187], name: 'throw-tech', bb: true, file: N('throwtech'), n: 8, rows: 2, anchor: 'upper', holds: [3, 3, 2, 2, 3, 3, 2, 2] },
   // ---- Normals: twelve drawings each (the hit drawing is in the character file's holds).
   { ref: [1, 188], name: '5L', bb: true, file: N('5L'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { ref: [1, 183], name: '5M', bb: true, file: N('5M'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
-  { ref: [1, 189], name: '5H', bb: true, file: N('5H'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 189], name: '5H', bb: true, file: N('5H'), n: 16, rows: 4, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { ref: [12, 136], name: '2L', bb: true, file: N('2L'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
-  { ref: [12, 133], name: '2H', bb: true, density: 0.8, file: N('2H'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
-  { ref: [1, 189], name: '5S', bb: true, file: N('5S'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
-  { ref: [1, 180], name: '4H', bb: true, file: N('4H'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 189], name: '2H', bb: true, density: 0.8, file: N('2H'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  // 5S (Nov 29): he jumps with the fist (the spirit arm no longer comes out of the floor). The jumping row (5-8) is drawn on
+  // the same line as the others, so lines lifts it; the jump drawings 5-9 drew him smaller, scales grow him back.
+  { ref: [1, 189], name: '5S', bb: true, file: N('5S'), n: 12, rows: 3, lines: [376, 840, 1116], scales: [1, 1, 1, 1, 1.12, 1.3, 1.35, 1.35, 1.3, 1.05, 1, 1], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 189], name: '4H', bb: true, file: N('4H'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { ref: [1, 189], name: 'stomp', bb: true, file: N('6M'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { ref: [1, 140], name: 'jL', bb: true, file: N('jL'), n: 12, rows: 3, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { ref: [1, 141], name: 'jM', bb: true, file: N('jM'), n: 12, rows: 3, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
-  { ref: [1, 159], name: 'jH', bb: true, file: N('jH'), n: 12, rows: 3, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
-  { ref: [1, 142], name: 'jS', bb: true, file: N('jS'), n: 12, rows: 3, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
-  { ref: [1, 163], name: 'j2H', bb: true, file: N('j2H'), n: 12, rows: 3, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 150], name: 'jH', bb: true, file: N('jH'), n: 16, rows: 4, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 155], name: 'jS', bb: true, file: N('jS'), n: 12, rows: 3, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 155], name: 'j2H', bb: true, file: N('j2H'), n: 12, rows: 3, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   // ---- Specials.
   { ref: [1, 189], name: 'fireball', bb: true, density: 0.8, file: N('orbL'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { ref: [1, 188], name: 'fireball-M', bb: true, density: 0.8, file: N('orbM'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
-  { ref: [1, 184], name: 'fireball-H', bb: true, density: 0.8, file: N('orbH'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 189], name: 'fireball-H', bb: true, density: 0.8, file: N('orbH'), n: 16, rows: 4, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { ref: [1, 188], name: 'spear', bb: true, file: N('spear'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { ref: [1, 188], name: 'spear-H', bb: true, file: N('spearH'), n: 12, rows: 3, anchor: 'upper', lineFrom: [1, 2, 8, 9, 10, 11, 12], holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { ref: [1, 151], name: 'air-orb', bb: true, density: 0.8, file: N('airorb'), n: 12, rows: 3, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
@@ -296,7 +299,8 @@ const FRESH = [
   { ref: [1, 188], name: 'rite-2', bb: true, grid: true, density: 0.6, file: N('rite2'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], scales: [1, 1, 1.1, 1.2, 1.45, 1.45, 1.3, 1.2, 1.2, 1.1, 1.1, 1.1] },
   { ref: [1, 190], name: 'rite-4', bb: true, grid: true, density: 0.6, file: N('rite4'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], scales: [1, 1.1, 1.35, 1.35, 1.35, 1.35, 1.35, 1.35, 1.35, 1.35, 1.35, 1] },
   { ref: [1, 150], name: 'rite-j-roar', bb: true, grid: true, density: 0.6, file: N('riteJ'), n: 12, rows: 3, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], scales: [1, 1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1, 1] },
-  { ref: [1, 189], name: 'specter-transform', density: 0.6, bb: true, file: N('specter_transform'), n: 18, rows: 3, anchor: 'upper', holds: [2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 3, 3, 3, 3, 3, 4, 4, 5] },
+  // cut as specter-transform-base: scripts/malik-transform.py builds the game's specter-transform from it, the GIF and the stills
+  { ref: [1, 189], name: 'specter-transform-base', density: 0.6, bb: true, file: N('specter_transform'), n: 18, rows: 3, anchor: 'upper', holds: [2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 3, 3, 3, 3, 3, 4, 4, 5] },
   // ---- Effects (light, additive; the dark smudge round the see-through ones becomes black and so draws as nothing).
   { name: 'orb', file: N('orbL_fx'), n: 12, rows: 3, mode: 'fx', anchor: 'centre', size: 160, holds: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 4] },
   { name: 'orb-M', file: N('orbM_fx'), n: 12, rows: 3, mode: 'fx', anchor: 'ground', size: 300, holds: [4, 4, 4, 4, 2, 3, 2, 2, 3, 3, 4, 4] },
@@ -304,6 +308,31 @@ const FRESH = [
   { name: 'palm-5', file: N('palm5_fx'), n: 12, rows: 3, mode: 'fx', anchor: 'centre', size: 170, holds: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 4] },
   { name: 'palm-2', file: N('seal_fx'), n: 12, rows: 3, mode: 'fx', anchor: 'ground', size: 170, holds: [2, 2, 2, 2, 3, 3, 3, 3, 2, 3, 3, 4] },
   { name: 'roar-orb', file: N('roar_fx'), n: 12, rows: 3, mode: 'fx', anchor: 'centre', size: 150, holds: [2, 3, 3, 3, 3, 3, 3, 3, 2, 3, 4, 4] },
+  // ---- Owner's batch, Nov 29 (evening). Throws: forward = the grab (1-2), Zakar's arm forms (3-7), the palm blast (8);
+  // back = the grab (1-3), the turn and lift (4-6), the slam (7-8).
+  { ref: [1, 189], bb: true, file: N('throw_forward'), n: 12, rows: 3, parts: [
+    { name: 'throw-forward', frames: [1, 2, 12], anchor: 'upper', holds: [2, 12, 11] },
+    { name: 'throw-hold', frames: [3, 4, 5], anchor: 'upper', holds: [4, 4, 6] },
+    { name: 'throw-finish', frames: [6, 7, 8, 9, 10, 11, 12], anchor: 'upper', holds: [3, 3, 4, 4, 5, 5, 6] },
+  ] },
+  { ref: [1, 189], bb: true, file: N('throw_back'), n: 12, rows: 3, parts: [
+    { name: 'throw-back', frames: [1, 2, 12], anchor: 'upper', holds: [2, 12, 11] },
+    { name: 'throw-back-hold', frames: [3, 4, 5, 6], anchor: 'upper', holds: [3, 3, 4, 4] },
+    // the engine turns him round when the hold ends (throwSwap): the slam drawings (toward his back) are stored flipped
+    { name: 'throw-back-finish', frames: [7, 8, 9, 10, 11, 12], anchor: 'upper', holds: [6, 5, 5, 5, 5, 4], mirror: [1, 2, 3, 4] },
+  ] },
+  // The Specter (owner, Nov 29): idle (8, upright, the same size as the earlier idle), the stomping walk (16; the back walk is
+  // it played backwards), and his three Rites redrawn: the trap orb (5R), the seal (2R, its dome is specter-seal) and the Toll clap (4R).
+  { ref: [1, 208], name: 'specter-idle', bb: true, density: 0.6, file: N('specter_idle'), n: 8, rows: 2, anchor: 'upper', holds: [8, 8, 8, 8, 8, 8, 8, 8] },
+  { ref: [1, 200], bb: true, density: 0.6, file: N('specter_walk'), n: 16, rows: 4, parts: [
+    { name: 'specter-walk', frames: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], anchor: 'upper', holds: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4] },
+    { name: 'specter-walk-back', frames: [16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], anchor: 'upper', holds: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4] },
+  ] },
+  { ref: [1, 208], name: 'specter-trap5', bb: true, density: 0.6, file: N('specter_trap5'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 2, 2, 2, 2, 2, 3, 4, 4, 4, 5] },
+  { ref: [1, 208], name: 'specter-trap2', bb: true, density: 0.6, file: N('specter_seal'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 2, 2, 2, 2, 2, 3, 4, 4, 4, 5] },
+  { ref: [1, 208], name: 'specter-toll', bb: true, density: 0.6, file: N('specter_toll'), n: 12, rows: 3, anchor: 'upper', holds: [2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4] },
+  // The trap orb: light on black (additive), 1 the flash, 2-9 the watching orb, 10-12 it springs and breaks.
+  { name: 'specter-orb', file: N('specter_trap_fx'), n: 12, rows: 3, mode: 'fx', anchor: 'centre', size: 170, holds: [2, 2, 3, 3, 3, 3, 3, 3, 2, 2, 3, 4] },
 ];
 const namesOf = (sh) => (sh.parts ? sh.parts.map((p) => p.name) : [sh.name]);
 const FRESH_NAMES = new Set(FRESH.flatMap(namesOf));

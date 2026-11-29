@@ -156,19 +156,19 @@ test('timing: shortening takes frames from the drawings without dropping any, an
   writeSetting(raw, t, 'active', m.active + 2, RULES);
   assert.equal(compile(raw).states['5H'].frames.filter((f) => f.hit.length).length, m.active, 'two more hitting frames');
   writeSetting(raw, t, 'active', m.active - 2, RULES);
-  writeSetting(raw, t, 'recovery', 1, RULES);
+  writeSetting(raw, t, 'recovery', 8, RULES); // (16 drawings since Nov 29 evening: 9 + 1 + 8 still gives each a frame)
   assert.ok(m.sprite.holds.every((h) => h >= 1), 'every drawing still shows');
   assert.equal(m.sprite.holds.reduce((a, b) => a + b, 0), compile(raw).states['5H'].frames.length);
   assert.ok(compile(raw).states['5H'].frames.length < total);
-  // 3 active + 1 recovery leaves room for a startup of 9 at the least: twelve drawings (since the bell-warden redesign, Nov 29) need twelve frames.
+  // 1 active + 8 recovery leaves room for a startup of 6 at the least: sixteen drawings (5H since Nov 29 evening) need sixteen frames.
   const held = clone(m);
-  assert.throws(() => writeSetting(raw, t, 'startup', 0, RULES), /Too short for its 12 drawings/);
+  assert.throws(() => writeSetting(raw, t, 'startup', 0, RULES), /Too short for its 16 drawings/);
   assert.deepEqual(m, held, 'a refused change leaves the move untouched');
-  writeSetting(raw, t, 'startup', 9, RULES);
-  assert.equal(compile(raw).states['5H'].frames.length, 12);
-  assert.deepEqual(m.sprite.holds, [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
+  writeSetting(raw, t, 'startup', 6, RULES);
+  assert.equal(compile(raw).states['5H'].frames.length, 16);
+  assert.deepEqual(m.sprite.holds, new Array(16).fill(1));
   assert.throws(() => resetSetting(raw, t, 'startup'), /UNDO/);
-  assert.equal(readSetting(raw, t, 'startup', RULES).value, 9);
+  assert.equal(readSetting(raw, t, 'startup', RULES).value, 6);
   // Not for projectiles, EX versions, or moves shared by every character.
   assert.throws(() => writeSetting(raw, settingsTarget(raw, SYSTEM, 'proj:palm5'), 'startup', 5, RULES), /not a setting/);
   const v = settingsTarget(raw, SYSTEM, 'vow_strike');

@@ -214,7 +214,7 @@ test('Malik: loads, stands and walks with his own art, and can be put in a match
   assert.equal(c.id, 'malik');
   assert.equal(c.name, 'Malik');
   // (The bell-warden redesign, Nov 29: the idle is nine drawings, each walk nine; the lengths are as before.)
-  for (const [name, n, count] of [['idle', 60, 9], ['walkF', 48, 9], ['walkB', 48, 9]]) {
+  for (const [name, n, count] of [['idle', 60, 9], ['walkF', 48, 12], ['walkB', 48, 12]]) { // (Nov 29 evening: the walk is twelve drawings, spirits off the bell staff)
     assert.equal(c.states[name].duration, n, name);
     assert.ok(c.states[name].frames.every((f) => f.sprite && f.sprite.sheet === name), `${name}: every frame is drawn`);
     assert.deepEqual([...new Set(c.states[name].frames.map((f) => f.sprite.index))], Array.from({ length: count }, (_, i) => i), `${name}: all ${count} drawings`);
@@ -259,9 +259,10 @@ test('Malik: Standing Medium hits twice, on drawings 5 and 6; Standing Heavy hit
   assert.deepEqual([...new Set(hits.filter((h) => h[1] === hits[0][1]).map((h) => h[2]))], [4], 'first hit on drawing 5');
   assert.deepEqual([...new Set(hits.filter((h) => h[1] !== hits[0][1]).map((h) => h[2]))], [5], 'second hit on drawing 6');
   const h = c.states['5H'];
-  assert.equal(c.sheets['5H'].count, 12, 'twelve drawn, all used');
-  assert.equal(new Set(h.frames.map((f) => f.sprite.index)).size, 12);
-  assert.deepEqual([...new Set(h.frames.filter((f) => f.hit.length).map((f) => f.sprite.index))], [5, 6], 'hits on drawings 6-7');
+  // (Nov 29 evening: 5H is sixteen drawings, the spirit hand sweeping forward on 9-10.)
+  assert.equal(c.sheets['5H'].count, 16, 'sixteen drawn, all used');
+  assert.equal(new Set(h.frames.map((f) => f.sprite.index)).size, 16);
+  assert.deepEqual([...new Set(h.frames.filter((f) => f.hit.length).map((f) => f.sprite.index))], [8, 9], 'hits on drawings 9-10');
   assert.deepEqual(h.frames.map((f, i) => (f.hit.length ? i : -1)).filter((i) => i >= 0), [8, 9, 10]);
 
   // In a match: both hits of 5M connect as one two-hit combo; 5L chains into 5M into 5H.
@@ -282,7 +283,8 @@ test('Malik: every attack hits on the drawing its sheet shows the strike on, and
   const c = loadChar('data/characters/malik/malik.toska.json');
   // move -> the drawing (counted from 1) its hit lands on
   // (The bell-warden redesign, Nov 29: twelve drawings each; the hit lands where the strike is drawn. 2M is the low spirit poke, its palm out on 5-6.)
-  const want = { '2L': 4, '2M': [5, 6], '2H': [7, 8], 'j.L': [4, 5], 'j.M': [5, 6], 'j.H': [6, 7], backHeavy: [6, 7], spiritOrb: 8, stomp: [6, 7] }; // (Spirit Orb L redrawn Nov 27: twelve drawings, the palm strike on 8; 2H redrawn Nov 28 as a sweep, twelve drawings, the leg at full reach on 7 and 8)
+  const want = { '2L': 4, '2M': [7, 8], '2H': [7, 8], 'j.L': [4, 5], 'j.M': [5, 6], 'j.H': [10, 11], // (Nov 29 evening: 2M and j.H are sixteen drawings: 2M's spirit hand at full reach on 7-8, j.H's fists slammed forward on 10-11)
+    backHeavy: [6, 7], spiritOrb: 8, stomp: [6, 7] }; // (Spirit Orb L redrawn Nov 27: twelve drawings, the palm strike on 8; 2H redrawn Nov 28 as a sweep, twelve drawings, the leg at full reach on 7 and 8)
   for (const [move, drawing] of Object.entries(want)) {
     const st = c.states[move];
     const hits = st.frames.filter((fr) => fr.hit.length);
@@ -390,7 +392,7 @@ test('Malik: Spirit Orb M and H start slower; M is a spout that stands where it 
   assert.equal(L.back, 0); assert.equal(M.back, 0);
   assert.ok(H.back >= px(20) && H.back <= px(45), 'H slides back a little');
   // Each button has its own sheet (The bell-warden redesign, Nov 29: the push is on drawing 8 (L), the staff driven into the floor on 6 (M), Zakar's double palm on 8 (H)) and the orb or beam appears on the next.
-  for (const [id, drawing] of [['spiritOrb', 8], ['spiritOrbM', 6], ['spiritOrbH', 8]]) {
+  for (const [id, drawing] of [['spiritOrb', 8], ['spiritOrbM', 6], ['spiritOrbH', 12]]) { // (Nov 29 evening: H is sixteen drawings, Zakar and Malik push the orb on 12)
     const hits = c.states[id].frames.filter((fr) => fr.hit.length);
     assert.deepEqual([...new Set(hits.map((fr) => fr.sprite.index + 1))], [drawing], id);
     const spawnAt = c.states[id].onEnter.findIndex((evs) => evs?.some((e) => e.spawn !== undefined));
@@ -404,7 +406,7 @@ test('Malik: S is a launcher: the hit is on the spirit fist (drawings 6-7), it s
   const st = c.states['5S'];
   const hits = st.frames.filter((fr) => fr.hit.length);
   assert.deepEqual([...new Set(hits.map((fr) => fr.sprite.index + 1))], [6, 7]); // (the bell-warden redesign, Nov 29: twelve drawings, the spirit fist erupts on 6 and rises on 7)
-  assert.equal(st.frames.at(-1).sprite.index + 1, 12, 'all twelve drawings are used');
+  assert.equal(st.frames.at(-1).sprite.index + 1, 14, 'all twelve drawings are used, and two cross-fades in the recovery (scripts/malik-smooth.mjs)');
   assert.ok(fs.existsSync('data/characters/malik/sheets/5S.png'));
   const game = createGame(world);
   game.players[0].x = -px(35); game.players[1].x = px(35);
@@ -419,9 +421,9 @@ test('Malik: Air S hits on drawings 6-8 (the spirit arm at full reach), Standing
   const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
   const c = world.chars[0];
   const hitDrawings = (id) => [...new Set(c.states[id].frames.filter((fr) => fr.hit.length).map((fr) => fr.sprite.index + 1))];
-  assert.deepEqual(hitDrawings('j.S'), [6, 7, 8]); // the bell-warden redesign (Nov 29): twelve drawings, the arm at full reach on 6-8
+  assert.deepEqual(hitDrawings('j.S'), [5, 6, 7, 8]); // (Nov 29 evening) twelve drawings, the arm at full reach on 5-8
   assert.deepEqual(hitDrawings('5S'), [6, 7]);
-  assert.equal(c.states['j.S'].frames.at(-1).sprite.index + 1, 12); // all twelve drawings of the spirit lance
+  assert.equal(c.states['j.S'].frames.at(-1).sprite.index + 1, 14); // all twelve drawings of the spirit lance, and two cross-fades in the recovery
   assert.ok(fs.existsSync('data/characters/malik/sheets/jS.png'));
   const file = JSON.parse(fs.readFileSync('data/characters/malik/malik.toska.json', 'utf8'));
   for (const from of ['j.L', 'j.M', 'j.H']) assert.ok(file.gatlings[from].includes('j.S'), from + ' chains into j.S');

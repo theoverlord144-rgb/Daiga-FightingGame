@@ -74,7 +74,7 @@ test('Malik: both throws have their drawn art (grab, hold, finish)', () => {
   assert.equal(own.throwHold.holds.reduce((a, b) => a + b, 0), M.stats.throwHold);
   assert.equal(own.throwFinish.holds.reduce((a, b) => a + b, 0), M.states.throwFinish.duration);
   // The hold drawings fill the time the opponent has to break the throw; the push fills the finish.
-  assert.equal(M.states.throwFinish.frames.at(-1).sprite.index, 3);
+  assert.equal(M.states.throwFinish.frames.at(-1).sprite.index, 6); // (Nov 29 evening: seven finish drawings, Zakar's palm blast)
   assert.equal(M.states.throwFinish.frames.length, M.states.throwFinish.duration, 'the push drawings fill the finish');
 });
 
