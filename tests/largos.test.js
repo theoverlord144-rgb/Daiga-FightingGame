@@ -79,6 +79,27 @@ test('the blast flask is a long toss: it crosses the screen to an opponent 700 p
   assert.ok(run(h, '5+R 5*32 6+R', 70).includes('react:flameGeyser'), 'aims at the spill');
 });
 
+test('Juggler\'s Toss (236): a bottle lobbed 150 / 250 / 350 px by button that hits, and sets off a spill it lands on', () => {
+  for (const [b, gap] of [['L', 150], ['M', 250], ['H', 350]]) {
+    const g = setup(gap);
+    assert.ok(run(g, `2 3 6+${b}`, 70).includes(`tossBottle${b}`), b);
+  }
+  const g = setup(900);
+  assert.ok(run(g, '5+R 5*32 2 3 6+L', 70).includes('react:flameGeyser'), 'on the fire spill');
+});
+
+test('Bull Rush (214) takes up a spill it runs through: fire launches, frost slides, hex crumples', () => {
+  for (const [rite, el, reaction] of [['5+R', 'Fire', 'hitAir'], ['2+R', 'Frost', 'slide'], ['4+R', 'Hex', 'crumple']]) {
+    const g = setup(330);
+    const log = run(g, `${rite} 5*34 2 1 4+H`, 60);
+    assert.ok(log.includes(`bullRush${el}H`), `${el}: ${log.join(' ')}`);
+    assert.equal(g.players[1].state, reaction, el);
+    assert.equal(g.projectiles.length, 0, 'the spill is used up');
+  }
+  const g = setup(250);
+  assert.deepEqual(run(g, '2 1 4+L', 50), ['bullRushL'], 'no spill: the plain charge');
+});
+
 test('Drink the Black: five vials fill the Fume; 22R makes him Feral for 8 seconds, then the Comedown, then himself again', () => {
   const g = setup(900), p = g.players[0];
   p.vars.fume = 4;

@@ -779,6 +779,7 @@ export function resolveProjectiles(game, world) {
     let spot = -1;
     if (B.react) spot = list.findIndex((q, j) => !gone[j] && q.owner === pr.owner && B.react.with[q.kind] && Math.abs(q.x - pr.x) <= B.react.range);
     const name = spot >= 0 ? B.react.with[list[spot].kind] : B.name;
+    if (!name) return; // a flask with no burst of its own just shatters (nothing is left) unless it found a spill
     const x = spot >= 0 ? list[spot].x : pr.x, y = spot >= 0 ? 0 : Math.max(0, pr.y);
     if (spot >= 0) {
       gone[spot] = 'react';
@@ -791,6 +792,27 @@ export function resolveProjectiles(game, world) {
     born.push(q);
   });
   game.projectiles = list.filter((_, i) => !gone[i]).concat(born);
+}
+
+/**
+ * A move that takes up one of its owner's projectiles it runs over (move field pickUp: { range, into: { kind: { state,
+ * fx } } }): before its hit (frames under startup), an owner projectile of a listed kind within range (px along x) is
+ * used up and the fighter carries on, on the same frame, in that kind's version of the move (state); fx is a named
+ * effect cue for the drawing. Runs after landing, before the hits, so the new version's hit is the one that lands.
+ */
+export function pickUps(game, world) {
+  for (const p of game.players) {
+    const def = world.chars[p.id];
+    const mv = def.states[p.state]?.move, P = mv?.pickUp;
+    if (!P || p.hitstop > 0 || p.frame >= mv.startup) continue;
+    const q = game.projectiles.find((r) => r.owner === p.id && !r.end && P.into[r.kind] && Math.abs(r.x - p.x) <= P.range);
+    if (!q) continue;
+    const to = P.into[q.kind];
+    q.end = 1;
+    game.cues.push({ type: 'pickUp', p: p.id, name: q.kind, x: q.x, y: q.y });
+    if (to.fx) game.cues.push({ p: p.id, type: 'fx', name: to.fx, x: p.x, y: p.y, facing: p.facing });
+    p.state = to.state;
+  }
 }
 
 /**
