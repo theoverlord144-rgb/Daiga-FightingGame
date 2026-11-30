@@ -966,7 +966,7 @@ export function createFightRenderer(ctx, W, H) {
     for (const pr of game.projectiles) {
       const def = world.chars[pr.owner];
       const d = def.projectiles[pr.kind];
-      if (!d?.sprite) continue;
+      if (!d?.sprite || pr.wait > 0) continue; // a projectile waiting its turn is not drawn yet
       if (d.burst && d.burstArt) { drawBurst(pr, d, def); continue; }
       const rel = d.anim?.release ?? [], loop = d.anim?.loop ?? [1];
       const relLen = rel.reduce((a, b) => a + b, 0);

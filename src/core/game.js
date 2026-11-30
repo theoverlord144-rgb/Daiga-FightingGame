@@ -7,7 +7,7 @@
 import { createInputState, pushInput, BTN } from './input.js';
 import { compileMatch, createMatch, matchBefore, matchAfter, controlsLive } from './match.js';
 import { createFighter, advanceAndDecide, move, land, resolveGuardActions, tickRite, tickDrains } from './fighter.js';
-import { separate, holdTogether, holdVictims, resolveHits, checkThrowBreaks, throwLands, throwTurns, moveProjectiles, resolveProjectiles, pickUps } from './combat.js';
+import { separate, holdTogether, holdVictims, resolveHits, checkThrowBreaks, throwLands, throwTurns, moveProjectiles, resolveProjectiles, pickUps, swats } from './combat.js';
 import { moveRelics, resolveRelics } from './relic.js';
 import { px } from './fixed.js';
 import { compileSystems, compileHitStates } from './systems.js';
@@ -142,6 +142,7 @@ export function step(state, rawInputs, world) {
   holdTogether(state, world, before);
   for (const p of ps) if (!frozen[p.id]) land(state, p, world.chars[p.id], world);
   holdVictims(state, world);
+  swats(state, world); // a swing that knocks his own projectile out of the air turns it into something else
   pickUps(state, world); // a charge that runs through its owner's spill takes it up (before the hits)
   // A combo ends the moment its victim gets free, before this frame's hits: a hit on a fighter who has just
   // recovered starts a new combo (and they could have blocked it).

@@ -623,6 +623,7 @@ function applyStrike(game, world, r) {
 /** Every projectile flies one frame forward (before this frame's spawns, so a new one starts where it was put). */
 export function moveProjectiles(game, world) {
   for (const pr of game.projectiles) {
+    if (pr.wait > 0) { pr.wait--; continue; } // a swatted blast's second burst, waiting its turn
     const pd = world.chars[pr.owner].projectiles[pr.kind];
     if (pd.lob) { moveLob(game, world, pr, pd.lob); continue; }
     // vx / vy: a projectile given its own speeds (one turned by the lantern) flies by them instead of its kind's.
@@ -716,7 +717,7 @@ export function resolveProjectiles(game, world) {
     }
     game.cues.push({ type: 'projBurst', p: pr.owner, name: pr.kind, x: pr.x, y: pr.y, lv: pr.lv, size: pr.size, joined: pr.joined | 0 });
   }
-  const boxOf = (pr, def) => (def.wake ? (pr.woke < 0 || pr.age < pr.woke + def.wake.delay || pr.age >= pr.woke + def.wake.delay + def.wake.active ? null : def.hitbox) : def.burst ? (pr.hit || pr.age < pr.boom + def.burst.delay || pr.age >= pr.boom + def.burst.delay + def.burst.active ? null : scaledBox(def.hitbox, pr.size)) : def.noHit || pr.hit || pr.cool > 0 ? null : def.phases ? def.phases.find((ph) => pr.age >= ph.from && pr.age <= ph.to)?.box ?? null : def.hitbox);
+  const boxOf = (pr, def) => pr.wait > 0 ? null : (def.wake ? (pr.woke < 0 || pr.age < pr.woke + def.wake.delay || pr.age >= pr.woke + def.wake.delay + def.wake.active ? null : def.hitbox) : def.burst ? (pr.hit || pr.age < pr.boom + def.burst.delay || pr.age >= pr.boom + def.burst.delay + def.burst.active ? null : scaledBox(def.hitbox, pr.size)) : def.noHit || pr.hit || pr.cool > 0 ? null : def.phases ? def.phases.find((ph) => pr.age >= ph.from && pr.age <= ph.to)?.box ?? null : def.hitbox);
   list.forEach((pr, i) => { if (pr.end) gone[i] = 'recall'; });
   for (let i = 0; i < list.length; i++) {
     for (let j = i + 1; j < list.length; j++) {
@@ -797,6 +798,42 @@ export function resolveProjectiles(game, world) {
     born.push(q);
   });
   game.projectiles = list.filter((_, i) => !gone[i]).concat(born);
+}
+
+/**
+ * A move that swats one of its owner's own projectiles out of the air (move field swat: { kinds, by, into, else }):
+ * while the move's hitbox is out and touches a listed projectile of his, that one is used up and becomes what `into`
+ * names for the current value of the owner's var `by` (else `else`): { spawn: [{ name, x, under, wait }], setVar, fx }.
+ * spawn x is px ahead of where it was hit (under: 'opponent' puts it under them); wait = frames before it starts.
+ */
+export function swats(game, world) {
+  for (const p of game.players) {
+    if (p.hitstop > 0) continue;
+    const def = world.chars[p.id];
+    const S = def.states[p.state]?.move?.swat;
+    if (!S) continue;
+    const fd = frameOf(def, p.state, p.frame);
+    if (!fd.hit || !fd.hit.length) continue;
+    for (const q of game.projectiles) {
+      if (q.owner !== p.id || q.end || !S.kinds.includes(q.kind)) continue;
+      const pd = def.projectiles[q.kind];
+      if (!pd.hitbox || !contact(p, fd.hit, q, pd.hitbox)) continue;
+      q.end = 1;
+      const to = S.into[String(p.vars[S.by] | 0)] ?? S.else ?? {};
+      game.cues.push({ type: 'swat', p: p.id, name: q.kind, x: q.x, y: q.y });
+      if (to.setVar) for (const [k, v] of Object.entries(to.setVar)) p.vars[k] = v;
+      if (to.fx) game.cues.push({ p: p.id, type: 'fx', name: to.fx, x: p.x, y: p.y, facing: p.facing });
+      for (const sp of to.spawn ?? []) {
+        const d = def.projectiles[sp.name];
+        const x = sp.under === 'opponent' ? game.players[1 - p.id].x : q.x + p.facing * px(sp.x ?? 0);
+        const n = { owner: p.id, kind: sp.name, x, y: d.fromGround || sp.under || sp.ground ? 0 : q.y, facing: p.facing, age: 0 }; // ground: on the floor under it
+        if (d.persist) n.hit = 0;
+        if (sp.wait) n.wait = sp.wait;
+        if (d.fall) n.vy = d.speedY;
+        game.projectiles.push(n);
+      }
+    }
+  }
 }
 
 /**

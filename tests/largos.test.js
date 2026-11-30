@@ -88,13 +88,31 @@ test('the blast flask is a long toss: it crosses the screen to an opponent 700 p
   assert.ok(run(h, '5+R 5*95 6+R', 70).includes('react:flameGeyser'), 'aims at the spill');
 });
 
-test('Juggler\'s Toss (236): a bottle lobbed 150 / 250 / 350 px by button that hits, and sets off a spill it lands on', () => {
-  for (const [b, gap] of [['L', 150], ['M', 250], ['H', 350]]) {
+test('Juggler\'s Toss (236): a high lob, 90 / 200 / 320 px by button, that hits and sets off a spill it lands on', () => {
+  for (const [b, gap] of [['L', 90], ['M', 200], ['H', 320]]) {
     const g = setup(gap);
-    assert.ok(run(g, `2 3 6+${b}`, 70).includes(`tossBottle${b}`), b);
+    assert.ok(run(g, `2 3 6+${b}`, 90).includes(`tossBottle${b}`), b);
   }
   const g = setup(900);
-  assert.ok(run(g, '5+R 5*32 2 3 6+L', 70).includes('react:flameGeyser'), 'on the fire spill');
+  assert.ok(run(g, '5+R 5*32 2 3 6+M', 90).includes('react:flameGeyser'), 'on the fire spill');
+});
+
+test('Flask Swat (6H, owner Nov 30): knocks the tossed bottle out of the air into the last vial\'s power', () => {
+  const swat = (vial, gap = 600) => {
+    const g = setup(gap); g.players[0].vars.lastVial = vial;
+    const log = run(g, '2 3 6+L 5*44 6+H', 60);
+    return { g, log, swatted: !g.projectiles.some((q) => q.kind.startsWith('tossBottle')) };
+  };
+  let r = swat(1);
+  assert.ok(r.g.projectiles.some((q) => q.kind === 'lavaOrb' || q.kind === 'fireSpill'), 'fire: the lava orb');
+  r = swat(2, 400);
+  assert.ok(r.log.includes('icePillar'), 'frost: the ice pillar erupts under them');
+  r = swat(3);
+  assert.ok(r.g.players[0].vars.hexArms > 300, 'hex: his arms are empowered');
+  r = swat(4, 180);
+  assert.ok(r.log.includes('swatBlast') && r.log.includes('swatBlast2'), `blast: two explosions (${r.log.join(' ')})`);
+  const g = setup(250); run(g, '6+H', 4);
+  assert.equal(g.players[0].state, 'flaskSwat', '6H out of throw range is the swat');
 });
 
 test('Bull Rush (214) takes up a spill it runs through: fire launches, frost slides, hex crumples', () => {

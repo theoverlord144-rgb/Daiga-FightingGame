@@ -202,6 +202,8 @@ function compileMoveData(m, ctx = {}) {
     wallBounce: m.wallBounce ? { x: px(m.wallBounce.x ?? 0), y: px(m.wallBounce.y ?? 0) } : null,
     groundBounce: m.groundBounce ? { y: px(m.groundBounce.y ?? 0) } : null,
     bounceLimit: m.bounceLimit ?? null,
+    // swat: { kinds, by, into: { value: { spawn, setVar, fx } }, else }: see swats in combat.js
+    swat: m.swat ? { kinds: m.swat.kinds ?? [], by: m.swat.by ?? null, into: m.swat.into ?? {}, else: m.swat.else ?? null } : null,
     // pickUp: { range px, into: { projectile kind: { state, fx } } }: see pickUps in combat.js
     pickUp: m.pickUp ? { range: px(m.pickUp.range ?? 90), into: m.pickUp.into } : null,
     // Pull-in: on hit the defender slides toward the attacker, ending `to` px in front of them, over `frames`.
