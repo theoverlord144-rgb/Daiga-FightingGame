@@ -190,7 +190,7 @@ test('Feral additions (owner, Nov 30): Black Howl, Ground Rend, Plummet Claw, Sk
   g = at(120, 0); run(g, '4+H', 5);
   assert.equal(g.players[0].state, 'backHeavy', 'and the Bear Trap otherwise');
   assert.ok(run(at(200, 700), '9 9*8 5*2 5+S', 50).includes('feralJS'));
-  assert.ok(run(at(200, 0), '9 9*8 5*2 5+S', 50).includes('j.S'));
+  assert.ok(run(at(60, 0), '8 8*16 5+S', 50).includes('j.S'), 'and the Cannonball otherwise (it drops straight down)');
 });
 
 test('throws: the forward bottle smash and the back suplex land, and the back throw swaps sides', () => {
