@@ -12,6 +12,7 @@ import { compileCharacter } from '../../core/character.js';
 import { UNIT } from '../../core/fixed.js';
 import { createFightRenderer } from '../../render/fight-renderer.js';
 import { SYSTEM, CHAR_SOURCES, EDITS_KEY } from '../boot.js';
+import { stampEdits } from '../../editor/saved-edits.js';
 import { sourcesAt, boxesOf, setBoxes, editable, overrideMove, overrideFromFrame, addHitboxField, removeSource, diffOps, stateInfo, projectileNames, projectileSource } from '../../editor/box-model.js';
 import { FONT, INK, DIM, GOLD } from './common.js';
 import { editJSON } from '../../../scripts/json-edit.mjs';
@@ -338,7 +339,9 @@ export function createBoxEditorScreen(app, { char, state, frame: startFrame = 0,
   function keep(ops) {
     try {
       const k = EDITS_KEY(charId), prev = JSON.parse(localStorage.getItem(k) || '[]');
-      localStorage.setItem(k, JSON.stringify([...(Array.isArray(prev) ? prev : []), ...ops]));
+      // each edit remembers what it replaced, so a newer build that changes that value wins over it (saved-edits.js)
+      const stamped = stampEdits(JSON.parse(CHAR_SOURCES[charId].text), ops);
+      localStorage.setItem(k, JSON.stringify([...(Array.isArray(prev) ? prev : []), ...stamped]));
     } catch { say('Saved for this visit only: this browser will not keep it', '#ffb86b', 600); }
   }
 

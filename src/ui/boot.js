@@ -9,6 +9,7 @@ import burst from '../../data/system/burst.json';
 import match from '../../data/system/match.json';
 import camera from '../../data/system/camera.json';
 import { compileCharacter } from '../core/character.js';
+import { applySavedEdits } from '../editor/saved-edits.js';
 import { createWorld } from '../core/game.js';
 import { compileDevotion } from '../core/devotion.js';
 
@@ -63,9 +64,9 @@ function savedEdits(id) {
 function withEdits(id, text, file) {
   const ops = savedEdits(id);
   if (!ops.length) return { file, text };
-  const kept = [];
-  for (const op of ops) { try { const t = editJSON(text, [op]); JSON.parse(t); text = t; kept.push(op); } catch { /* no longer fits */ } }
-  return { file: JSON.parse(text), text, edits: kept.length };
+  // An edit is dropped when it no longer fits, or when the build has changed what it replaced (saved-edits.js).
+  const r = applySavedEdits(text, ops, editJSON);
+  return { file: JSON.parse(r.text), text: r.text, edits: r.kept.length };
 }
 
 /** Every character file as written (the raw Toska JSON, with this browser's saved box edits) and where it lives, by id: the box editor edits these. */
