@@ -149,3 +149,26 @@ const isFx = (r, g, b) => {
 export const EVEN = { stand: 247, feral: 267, band: [0.97, 1.03], cap: [0.6, 1.4], single: true, skip: isFx };
 const FERAL_SHEET = (sh) => /feral/.test(sh.file) || /^(primal|maul)/.test(sh.name ?? '');
 for (const sh of SHEETS) sh.even = FERAL_SHEET(sh) && !/super3/.test(sh.file) ? 'feral' : 'stand';
+
+// head (owner, Nov 30: "too big when he crouches", "the jump S sprite size is too big"): body area reads a folded body
+// (crouching, tucked in the air) as smaller than it is, so those drawings came out with his head 20-30% bigger than the
+// idle's. For those sheets alone, the size is set from his head (the black hair at the top of the figure against the
+// idle's) on top of the area evening, never more than 20% down. Standing sheets keep the area measure: a head seen from
+// above shows more hair, so the head measure reads them too big. The Feral sheets take their normal-form match's factor.
+const F8 = (v, n = 8) => Array(n).fill(v);
+const HEAD = {
+  crouch: F8(0.8, 6), '2L': F8(0.82, 12), '2M': F8(0.8), '2H': F8(0.9, 12), jL: F8(0.8), jM: F8(0.8), jH: F8(0.82), j2H: F8(0.82),
+  jR: F8(0.8), jS: [0.8, 1, 1, 1, 1, 1, 0.8, 0.8], block: [1, 1, 0.82, 0.82, 0.86, 0.86], hit: [1, 1, 0.92, 0.92, 1, 1, 1, 1],
+  jump: [0.85, 1, 1, 1, 1, 1, 1, 1, 0.85],
+  feral_crouchjump: [0.8, 0.8, 0.8, 0.85, 1, 1, 1, 1, 1, 1, 0.85, 0.85], feral_2L: F8(0.82), feral_2M: F8(0.8), feral_2H: F8(0.9),
+  feral_jL: F8(0.8), feral_jM: F8(0.8), feral_jH: F8(0.82),
+};
+for (const sh of SHEETS) {
+  const h = HEAD[sh.file.replace('raw/Largos_', '').replace('.png', '')];
+  if (h) sh.scales = h.map((v, i) => v * (sh.scales?.[i] ?? 1));
+}
+// planted (owner, Nov 30: "he stays grounded when he does moves on the ground"): no ground move of his leaves the floor
+// in the game, so every drawing of a ground sheet stands on it (feet on the line), whatever height it was drawn at;
+// keepLift names the drawings that really are off the floor (the wake-up's flip).
+for (const sh of SHEETS) { sh.planted = true; sh.scraps = 0.04; } // and scraps: bits of a neighbour at the cell's edge are dropped
+SHEETS.find((sh) => sh.name === 'wakeup').keepLift = [3, 4];

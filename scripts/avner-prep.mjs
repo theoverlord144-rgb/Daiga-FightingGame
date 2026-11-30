@@ -563,7 +563,30 @@ function drawings(W, H, mask, n, rows) {
 }
 
 /** Effect sheets: cut the sheet into rows and each row into drawings along its darkest lines. */
-function gridDrawings(K, n, rows, hand = null, perRow = null, rowCuts = null) {
+/** Loose pieces of one grid cell that touch its edge and are small: unlabelled (see gridDrawings' scraps). */
+function dropScraps(a, W, label, id, x0, y0, x1, y1, share) {
+  const seen = new Uint8Array((x1 - x0) * (y1 - y0)), comps = [];
+  let total = 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const k = (y - y0) * (x1 - x0) + (x - x0);
+    if (seen[k] || a[y * W + x] < 0.05) continue;
+    const px = [], stack = [[x, y]]; seen[k] = 1; let edge = false;
+    while (stack.length) {
+      const [cx, cy] = stack.pop(); px.push(cy * W + cx);
+      if (cx <= x0 + 1 || cx >= x1 - 2 || cy <= y0 + 1 || cy >= y1 - 2) edge = true;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = cx + dx, ny = cy + dy;
+        if (nx < x0 || nx >= x1 || ny < y0 || ny >= y1) continue;
+        const nk = (ny - y0) * (x1 - x0) + (nx - x0);
+        if (!seen[nk] && a[ny * W + nx] >= 0.05) { seen[nk] = 1; stack.push([nx, ny]); }
+      }
+    }
+    total += px.length; comps.push({ px, edge });
+  }
+  for (const c of comps) if (c.edge && c.px.length < share * total) for (const p of c.px) label[p] = 0;
+}
+
+function gridDrawings(K, n, rows, hand = null, perRow = null, rowCuts = null, scraps = 0) {
   const { W, H, a } = K;
   const cuts = (profile, parts, near = null) => {
     // Smooth, then take the parts-1 darkest places that are far enough apart; lit ends are trimmed first.
@@ -599,9 +622,12 @@ function gridDrawings(K, n, rows, hand = null, perRow = null, rowCuts = null) {
     for (let c = 0; c < per; c++) {
       const id = boxes.length + 1;
       const box = { x0: W, y0: H, x1: 0, y1: 0 };
+      for (let y = ys[r]; y < ys[r + 1]; y++) for (let x = xs[c]; x < xs[c + 1]; x++) label[y * W + x] = id;
+      // scraps: [share]: a loose piece touching the cell's edge and smaller than that share of the cell's drawing is a
+      // bit of the neighbouring drawing (a foot, a fingertip) caught by the cut: it is left out of this drawing.
+      if (scraps) dropScraps(a, W, label, id, xs[c], ys[r], xs[c + 1], ys[r + 1], scraps);
       for (let y = ys[r]; y < ys[r + 1]; y++) for (let x = xs[c]; x < xs[c + 1]; x++) {
-        label[y * W + x] = id;
-        if (a[y * W + x] >= 0.05) { if (x < box.x0) box.x0 = x; if (x > box.x1) box.x1 = x; if (y < box.y0) box.y0 = y; if (y > box.y1) box.y1 = y; }
+        if (label[y * W + x] === id && a[y * W + x] >= 0.05) { if (x < box.x0) box.x0 = x; if (x > box.x1) box.x1 = x; if (y < box.y0) box.y0 = y; if (y > box.y1) box.y1 = y; }
       }
       boxes.push(box);
     }
@@ -639,11 +665,13 @@ function measureBody(K, D, i) {
   const box = D.boxes[i];
   const inside = (p) => a[p] > 0.5 && D.owner[D.label[p]] === i;
   let lan = 0, lx = 0, ly = 0, bottom = 0, hair = 0;
+  const bodyRow = new Int32Array(box.y1 - box.y0 + 1); // per row: pixels that are body, not painted effect (EVEN.skip)
   const ring = { x0: W, y0: K.H, x1: 0, y1: 0 }, ringTo = box.y0 + (box.y1 - box.y0) * 0.24, hairTo = box.y0 + (box.y1 - box.y0) * 0.55;
   for (let y = box.y0; y <= box.y1; y++) for (let x = box.x0; x <= box.x1; x++) {
     const p = y * W + x;
     if (!inside(p)) continue;
     if (y > bottom) bottom = y;
+    if (OTHER?.EVEN?.skip && !OTHER.EVEN.skip(rgb[p * 3], rgb[p * 3 + 1], rgb[p * 3 + 2])) bodyRow[y - box.y0]++;
     if (y <= hairTo && isHair(rgb[p * 3], rgb[p * 3 + 1], rgb[p * 3 + 2])) hair++;
     if (y <= ringTo && isGold(rgb[p * 3], rgb[p * 3 + 1], rgb[p * 3 + 2])) { if (x < ring.x0) ring.x0 = x; if (x > ring.x1) ring.x1 = x; if (y < ring.y0) ring.y0 = y; if (y > ring.y1) ring.y1 = y; }
     if (BY_AREA || isLantern(rgb[p * 3], rgb[p * 3 + 1], rgb[p * 3 + 2])) { lan++; lx += x; ly += y; }
@@ -664,7 +692,10 @@ function measureBody(K, D, i) {
   const band = bottom - 14;
   let fx0 = W, fx1 = 0;
   for (let y = band; y <= bottom; y++) for (let x = box.x0; x <= box.x1; x++) if (inside(y * W + x)) { if (x < fx0) fx0 = x; if (x > fx1) fx1 = x; }
-  return { hair, ring: ring.x1 > ring.x0 ? [(ring.x0 + ring.x1) / 2, (ring.y0 + ring.y1) / 2] : [(box.x0 + box.x1) / 2, box.y0], box, bottom, lantern: lan, lanternAt: lan > 40 ? [lx / lan, ly / lan] : null, core: [box.x0 - 1 + cx / cn, box.y0 - 1 + cy / cn], upper: un ? ux / un : (box.x0 + box.x1) / 2, thick: max, feet: [fx0, fx1], height: bottom - box.y0 + 1 };
+  // bodyBottom: the lowest row with some body in it (a swirl or dust drawn under the feet is not the feet)
+  let bodyBottom = bottom;
+  if (OTHER?.EVEN?.skip) for (let r = bodyRow.length - 1; r >= 0; r--) if (bodyRow[r] >= 6) { bodyBottom = box.y0 + r; break; }
+  return { bodyBottom, hair, ring: ring.x1 > ring.x0 ? [(ring.x0 + ring.x1) / 2, (ring.y0 + ring.y1) / 2] : [(box.x0 + box.x1) / 2, box.y0], box, bottom, lantern: lan, lanternAt: lan > 40 ? [lx / lan, ly / lan] : null, core: [box.x0 - 1 + cx / cn, box.y0 - 1 + cy / cn], upper: un ? ux / un : (box.x0 + box.x1) / 2, thick: max, feet: [fx0, fx1], height: bottom - box.y0 + 1 };
 }
 
 // ---------- Drawing into a sheet ----------
@@ -886,7 +917,7 @@ function processBody(spec, manifest) {
   if (spec.crop) for (let y = 0; y < K.H; y++) for (let x = 0; x < K.W; x++) if (x < spec.crop[0] || y < spec.crop[1] || x > spec.crop[2] || y > spec.crop[3]) K.a[y * K.W + x] = 0;
   const mask = new Uint8Array(K.W * K.H);
   for (let i = 0; i < mask.length; i++) mask[i] = K.a[i] > 0.5 ? 1 : 0;
-  const D = spec.grid ? gridDrawings(K, spec.n, spec.rows ?? 1, spec.cuts, spec.perRow, spec.rowCuts) : drawings(K.W, K.H, mask, spec.n, spec.rows ?? 1); // grid: drawings packed so tight they touch
+  const D = spec.grid ? gridDrawings(K, spec.n, spec.rows ?? 1, spec.cuts, spec.perRow, spec.rowCuts, spec.scraps) : drawings(K.W, K.H, mask, spec.n, spec.rows ?? 1); // grid: drawings packed so tight they touch
   // join: [[keep, loose]]: a shape drawn apart from its body (a slash arc) that was counted as a drawing of its own.
   for (const [keep, loose] of spec.join ?? []) {
     for (let i = 0; i < D.owner.length; i++) if (D.owner[i] === loose - 1) D.owner[i] = keep - 1;
@@ -923,7 +954,9 @@ function processBody(spec, manifest) {
       const mates = part.lineFrom ? (sameRow.length ? sameRow : part.lineFrom).map((f) => ms[f - 1].bottom) : ms.filter((_, j) => Math.abs(rowOf[j] - rowOf[i]) < 300).map((o) => o.bottom);
       // lines: [sheet px per row]: the ground line of each row, as drawn (a row whose drawings are all in the air has no other way to know it).
       const line = spec.lines ? spec.lines[Math.floor(i / Math.ceil(spec.n / (spec.rows ?? 1)))] : median(mates);
-      const ay = Math.abs(m.bottom - line) <= 16 ? m.bottom + 1 : line + 1;
+      // planted: every drawing stands on the line (a sheet whose moves never leave the floor), but keepLift: [drawings].
+      const planted = (part.planted ?? spec.planted) && !(part.keepLift ?? spec.keepLift ?? []).includes(i + 1);
+      const ay = planted ? m.bodyBottom + 1 : Math.abs(m.bottom - line) <= 16 ? m.bottom + 1 : line + 1;
       // shift: [game px per drawing]: moves a drawing forward (+) or back from where its anchor put it, for a move whose feet must stay planted.
       const sh = ((part.shift ?? spec.shift)?.[i] ?? 0) * RES / ks[i];
       // foot: the rear foot stays where it is; the fighter's position is the set's idle offset in front of it.
