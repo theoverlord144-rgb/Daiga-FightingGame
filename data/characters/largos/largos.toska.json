@@ -4109,7 +4109,7 @@
      "feral": [
       0,
       0
-     ]
+     ], "riteLock": [0, 0]
     }
    },
    "startup": 1,
@@ -4140,7 +4140,7 @@
      3,
      3
     ]
-   }, "timeline": [{ "at": 11, "spawn": "tossBottleL" }]
+   }, "timeline": [{ "at": 11, "spawn": "tossBottleL" }, { "at": 0, "setVar": { "riteLock": 90 } }]
   },
   {
    "id": "tossM",
@@ -4152,7 +4152,7 @@
      "feral": [
       0,
       0
-     ]
+     ], "riteLock": [0, 0]
     }
    },
    "startup": 1,
@@ -4183,7 +4183,7 @@
      3,
      3
     ]
-   }, "timeline": [{ "at": 11, "spawn": "tossBottleM" }]
+   }, "timeline": [{ "at": 11, "spawn": "tossBottleM" }, { "at": 0, "setVar": { "riteLock": 90 } }]
   },
   {
    "id": "tossH",
@@ -4195,7 +4195,7 @@
      "feral": [
       0,
       0
-     ]
+     ], "riteLock": [0, 0]
     }
    },
    "startup": 1,
@@ -4226,7 +4226,7 @@
      3,
      3
     ]
-   }, "timeline": [{ "at": 11, "spawn": "tossBottleH" }]
+   }, "timeline": [{ "at": 11, "spawn": "tossBottleH" }, { "at": 0, "setVar": { "riteLock": 90 } }]
   },
   {
    "id": "bottleRed",

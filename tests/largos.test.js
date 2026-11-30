@@ -94,7 +94,7 @@ test('Juggler\'s Toss (236): a high lob, 90 / 200 / 320 px by button, that hits 
     assert.ok(run(g, `2 3 6+${b}`, 90).includes(`tossBottle${b}`), b);
   }
   const g = setup(900);
-  assert.ok(run(g, '5+R 5*32 2 3 6+M', 90).includes('react:flameGeyser'), 'on the fire spill');
+  assert.ok(run(g, '5+R 5*95 2 3 6+M', 90).includes('react:flameGeyser'), 'on the fire spill');
 });
 
 test('Flask Swat (6H, owner Nov 30): knocks the tossed bottle out of the air into the last vial\'s power', () => {
@@ -201,6 +201,12 @@ test('Rite lockout (owner, Nov 30): after any Rite move, no other Rite for 1.5 s
   assert.deepEqual(g.projectiles.map((q) => q.kind), ['fireSpill'], 'only the first vial came out');
   run(g, '5*40 2+R', 40);
   assert.ok(g.projectiles.some((q) => q.kind === 'frostSlick'), 'and the next one once the lockout is over');
+  const h = setup(800);
+  run(h, '5+R 5*30 2 3 6+L', 10);
+  assert.ok(!h.projectiles.some((q) => q.kind.startsWith('tossBottle')), 'no toss right after a vial (owner, Nov 30)');
+  const k = setup(800);
+  run(k, '2 3 6+L 5*40 5+R', 10);
+  assert.ok(!k.projectiles.some((q) => q.kind === 'fireSpill'), 'and no vial right after a toss');
 });
 
 test('air specials (owner, Nov 30): j.236 Air Toss lands 150 / 250 / 350 px ahead and sets off a spill; j.214 Flying Lariat; Feral j.214 Sky Pounce', () => {
