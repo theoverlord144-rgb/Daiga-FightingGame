@@ -204,3 +204,15 @@ for (const sh of SHEETS) {
   if (f === undefined) continue;
   sh.scales = Array.from({ length: sh.n }, (_, i) => (Array.isArray(f) ? f[i] : f) * (sh.scales?.[i] ?? 1));
 }
+
+// owner, Nov 30: the element lariat dashes shrank him during the charge (their fire, ice and smoke fooled the size
+// measure); per-drawing factors set by eye against the plain Bull Rush, drawing for drawing.
+const RUSH_FIX = {
+  '214_Lariat_Fire': [1.03, 1.12, 1.18, 1.2, 1.2, 1.2, 1.2, 1.22, 1.22, 1.18, 1.08, 1.0],
+  '214_Lariat_Frost': [1.15, 1.0, 1.0, 0.98, 0.98, 0.98, 0.98, 1.0, 1.0, 1.05, 1.12, 1.15],
+  '214_Lariat_Hex': [1.05, 1.1, 1.15, 1.15, 1.15, 1.15, 1.15, 1.15, 1.15, 1.12, 1.06, 1.03],
+};
+for (const sh of SHEETS) {
+  const f = RUSH_FIX[sh.file.replace('raw/Largos_', '').replace('.png', '')];
+  if (f) sh.scales = f.map((v, i) => v * (sh.scales?.[i] ?? 1));
+}

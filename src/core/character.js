@@ -335,7 +335,7 @@ function compileProjectiles(src, meter) {
       // it becomes the projectile `name` where it ended; but if one of its owner's projectiles of a kind listed in
       // react.with lies within react.range px (along x), that one is used up and becomes the listed projectile in its
       // place (a flask thrown onto a spill sets it off).
-      burstInto: p.burstInto ? { name: p.burstInto.name, ground: !!p.burstInto.ground, react: p.burstInto.react ? { range: px(p.burstInto.react.range ?? 60), with: p.burstInto.react.with ?? {} } : null } : null,
+      burstInto: p.burstInto ? { name: p.burstInto.name, air: p.burstInto.air ?? null, ground: !!p.burstInto.ground, react: p.burstInto.react ? { range: px(p.burstInto.react.range ?? 60), with: p.burstInto.react.with ?? {} } : null } : null,
       endFx: p.endFx ?? null, // drawing only: { why: effect name } played where it ended (why = hit, block, ground, edge...)
       lifetime: p.lifetime ?? (p.lob ? Math.max(1, p.lob.rise | 0) + Math.max(0, p.lob.hang | 0) + Math.max(1, p.lob.drop | 0) + Math.max(0, p.lob.impact | 0) + Math.max(0, p.lob.back | 0) : 600),
       move: compileMoveData(p, { kind: 'special', meter }),

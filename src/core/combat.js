@@ -790,10 +790,10 @@ export function resolveProjectiles(game, world) {
     if (!B || !['ground', 'hit', 'block'].includes(gone[i])) return;
     let spot = -1;
     if (B.react) spot = list.findIndex((q, j) => !gone[j] && q.owner === pr.owner && B.react.with[q.kind] && Math.abs(q.x - pr.x) <= B.react.range);
-    const name = spot >= 0 ? B.react.with[list[spot].kind] : B.name;
+    const name = spot >= 0 ? B.react.with[list[spot].kind] : B.air && pr.y > px(40) ? B.air : B.name; // air: what it becomes when it ends up in the air (a hit or block)
     if (!name) return; // a flask with no burst of its own just shatters (nothing is left) unless it found a spill
     // ground: true puts the burst on the floor under where it ended (a flask that hit someone in the air still blows up on the floor)
-    const x = spot >= 0 ? list[spot].x : pr.x, y = spot >= 0 || B.ground ? 0 : Math.max(0, pr.y);
+    const x = spot >= 0 ? list[spot].x : pr.x, y = spot >= 0 || (B.ground && name !== B.air) ? 0 : Math.max(0, pr.y);
     if (spot >= 0) {
       gone[spot] = 'react';
       game.cues.push({ type: 'projectileEnd', p: pr.owner, name: list[spot].kind, x: list[spot].x, y: list[spot].y, facing: list[spot].facing, why: 'react' });
@@ -832,7 +832,8 @@ export function swats(game, world) {
       if (to.fx) game.cues.push({ p: p.id, type: 'fx', name: to.fx, x: p.x, y: p.y, facing: p.facing });
       for (const sp of to.spawn ?? []) {
         const d = def.projectiles[sp.name];
-        const x = sp.under === 'opponent' ? game.players[1 - p.id].x : q.x + p.facing * px(sp.x ?? 0);
+        const lim = world.battle.halfWidthUnits - px(30);
+        const x = Math.max(-lim, Math.min(lim, sp.under === 'opponent' ? game.players[1 - p.id].x : q.x + p.facing * px(sp.x ?? 0)));
         const n = { owner: p.id, kind: sp.name, x, y: d.fromGround || sp.under || sp.ground ? 0 : q.y, facing: p.facing, age: 0 }; // ground: on the floor under it
         if (d.persist) n.hit = 0;
         if (sp.wait) n.wait = sp.wait;

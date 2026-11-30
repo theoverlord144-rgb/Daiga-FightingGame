@@ -5,7 +5,7 @@
 // All fighter data lives on the player object in the game state; the character definition is read-only.
 
 import { BTN, readMotion, pressedWithin, relDirAt, dirMotionNow, chordWithin, motionAt, held as isHeld } from './input.js';
-import { pct } from './fixed.js';
+import { pct, px } from './fixed.js';
 import { createRelic, relicAction } from './relic.js';
 
 export const CONTACT = { NONE: 0, HIT: 1, BLOCK: 2, CLASH: 3 };
@@ -319,7 +319,9 @@ export function fireOnEnter(game, p, def, world) {
         // v: its name, or { name, x, y, under } to place this one elsewhere (under the opponent; another distance).
         const name = typeof v === 'string' ? v : v.name;
         const d = def.projectiles[name];
-        const x = v.under === 'opponent' ? game.players[1 - p.id].x : p.x + p.facing * (v.x ?? d.spawn[0]);
+        const lim = world.battle.halfWidthUnits - px(30); // nothing is placed past the wall (owner, Nov 30)
+        const x0 = v.under === 'opponent' ? game.players[1 - p.id].x : p.x + p.facing * (v.x ?? d.spawn[0]);
+        const x = Math.max(-lim, Math.min(lim, x0));
         const pr = { owner: p.id, kind: name, x, y: (d.fromGround ? 0 : p.y) + (v.y ?? d.spawn[1]), facing: p.facing, age: 0 };
         if (d.persist) pr.hit = 0; // 1 once it has hit: it stays, and hits no more
         if (d.wake) {

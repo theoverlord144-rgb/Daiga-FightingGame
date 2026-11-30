@@ -48,6 +48,7 @@ const TABLE = {
     'hex-orb-back': { file: 'raw/Largos_HexAura_Orb.png', grid: [4, 4], n: 8, from: 0, anchor: 'centre', size: 240 },
     'hex-orb-front': { file: 'raw/Largos_HexAura_Orb.png', grid: [4, 4], n: 8, from: 8, anchor: 'centre', size: 240 },
     'hex-imps': { file: 'raw/Largos_HexAura_Imps.png', grid: [3, 4], n: 12, anchor: 'centre', size: 250 },
+    'air-blast': { file: 'raw/Largos_AirBlast.png', grid: [2, 5], n: 10, anchor: 'centre', size: 130 }, // a flask or bottle bursting in the air (owner, Nov 30)
     // the level 3 super's giant flask exploding
     'grand-blast': { file: 'raw/Largos_super3_explosion.png', grid: [4, 4], n: 16, anchor: 'ground', sizeW: 380 },
     'vial-red': { file: 'raw/Largos_vials_fx.png', grid: [4, 4], n: 4, from: 0, anchor: 'centre', size: 34, rowsAt: [0, 204, 415, 624, 848] },
