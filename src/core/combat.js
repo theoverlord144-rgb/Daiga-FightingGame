@@ -627,9 +627,16 @@ export function moveProjectiles(game, world) {
     const pd = world.chars[pr.owner].projectiles[pr.kind];
     if (pd.lob) { moveLob(game, world, pr, pd.lob); continue; }
     // vx / vy: a projectile given its own speeds (one turned by the lantern) flies by them instead of its kind's.
-    pr.x += pr.vx ?? pd.speed * pr.facing;
+    pr.x += pr.wall ? 0 : pr.vx ?? pd.speed * pr.facing;
     pr.y += pr.vy ?? pd.speedY;
     if (pd.fall) pr.vy = (pr.vy ?? pd.speedY) - pd.fall;
+    // An arcing or diving projectile (a lob, a flask) stops at the wall and drops there instead of flying off the stage
+    // (owner, Nov 30: in the corner it lands in the corner).
+    if (pd.fall || pd.endsOnGround) {
+      const lim = world.battle.halfWidthUnits - px(30);
+      if (pr.x > lim) { pr.x = lim; if (pr.vx) pr.vx = 0; pr.wall = 1; }
+      else if (pr.x < -lim) { pr.x = -lim; if (pr.vx) pr.vx = 0; pr.wall = 1; }
+    }
     if (pd.minY !== null && pd.minY !== undefined && pr.y < pd.minY) pr.y = pd.minY;
     pr.age++;
     if (pr.cool > 0) pr.cool--;

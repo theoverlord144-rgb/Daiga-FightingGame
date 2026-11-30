@@ -122,6 +122,11 @@ export const SHEETS = [
   ] },
   { name: 'barrage', ref: [1, 190], bb: true, grid: true, file: R('super3_barrage'), n: 16, rows: 4, anchor: 'upper', holds: Array(16).fill(1) },
   { name: 'flask-swat', ref: [1, 190], bb: true, grid: true, file: R('6H_FlaskSwat'), n: 8, rows: 2, anchor: 'upper', holds: Array(8).fill(1) }, // 6H (owner, Nov 30)
+  // owner, Nov 30: the air lariat's own drawings, and the lariat dash covered in each element (taken up from a spill)
+  { name: 'air-lariat', ref: [1, 190], bb: true, grid: true, file: R('Air_Lariat'), n: 10, rows: 2, cuts: [[234, 495, 780, 1114], [356, 677, 953, 1232]], mode: 'air', holds: Array(10).fill(1) },
+  { name: 'bull-rush-fire', ref: [1, 190], bb: true, grid: true, file: R('214_Lariat_Fire'), n: 12, rows: 3, anchor: 'upper', holds: Array(12).fill(1) },
+  { name: 'bull-rush-frost', ref: [1, 190], bb: true, grid: true, file: R('214_Lariat_Frost'), n: 12, rows: 3, anchor: 'upper', holds: Array(12).fill(1) },
+  { name: 'bull-rush-hex', ref: [1, 190], bb: true, grid: true, file: R('214_Lariat_Hex'), n: 12, rows: 3, anchor: 'upper', holds: Array(12).fill(1) },
   { name: 'feral-jS', ref: [1, 200], bb: true, grid: true, file: R('feral_jS'), n: 8, rows: 2, mode: 'air', holds: Array(8).fill(1) },
   { name: 'feral-5R', ref: [1, 200], bb: true, grid: true, file: R('feral_5R'), n: 8, rows: 2, anchor: 'upper', holds: Array(8).fill(1) },
   { name: 'feral-4H', ref: [1, 200], bb: true, grid: true, file: R('feral_4H'), n: 8, rows: 2, anchor: 'upper', holds: Array(8).fill(1) },
@@ -193,7 +198,7 @@ SHEETS.find((sh) => sh.name === 'wakeup').keepLift = [3, 4];
 // opponent), walk forward and back, jump, air dash forward and back, crouching heavy and launcher are too big": the
 // whole of him is 190 px standing now (was 205, the idle's stand above), and these sheets come down further against
 // the idle, set by eye on the line-up.
-const SMALLER = { walk: 0.95, walkback: 0.95, bottle: 0.9, jS: [0.92, 0.9, 0.82, 0.82, 0.82, 0.9, 0.92, 0.92], jump: 0.92, airdash: 0.92, '2H': 0.94, '5S': 0.94 };
+const SMALLER = { '214_Lariat_Frost': 0.8, walk: 0.95, walkback: 0.95, bottle: 0.9, jS: [0.92, 0.9, 0.82, 0.82, 0.82, 0.9, 0.92, 0.92], jump: 0.92, airdash: 0.92, '2H': 0.94, '5S': 0.94 };
 for (const sh of SHEETS) {
   const f = SMALLER[sh.file.replace('raw/Largos_', '').replace('.png', '')];
   if (f === undefined) continue;

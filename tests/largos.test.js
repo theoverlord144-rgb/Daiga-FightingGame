@@ -97,10 +97,10 @@ test('Juggler\'s Toss (236): a high lob, 90 / 200 / 320 px by button, that hits 
   assert.ok(run(g, '5+R 5*95 2 3 6+M', 90).includes('react:flameGeyser'), 'on the fire spill');
 });
 
-test('Flask Swat (6H, owner Nov 30): knocks the tossed bottle out of the air into the last vial\'s power', () => {
+test('Flask Swat (6S, owner Nov 30): knocks the tossed bottle out of the air into the last vial\'s power', () => {
   const swat = (vial, gap = 600) => {
     const g = setup(gap); g.players[0].vars.lastVial = vial;
-    const log = run(g, '2 3 6+L 5*44 6+H', 60);
+    const log = run(g, '2 3 6+L 5*44 6+S', 60);
     return { g, log, swatted: !g.projectiles.some((q) => q.kind.startsWith('tossBottle')) };
   };
   let r = swat(1);
@@ -111,8 +111,10 @@ test('Flask Swat (6H, owner Nov 30): knocks the tossed bottle out of the air int
   assert.ok(r.g.players[0].vars.hexArms > 300, 'hex: his arms are empowered');
   r = swat(4, 180);
   assert.ok(r.log.includes('swatBlast') && r.log.includes('swatBlast2'), `blast: two explosions (${r.log.join(' ')})`);
-  const g = setup(250); run(g, '6+H', 4);
-  assert.equal(g.players[0].state, 'flaskSwat', '6H out of throw range is the swat');
+  const g = setup(250); run(g, '6+S', 4);
+  assert.equal(g.players[0].state, 'flaskSwat', '6S is the swat');
+  const h = setup(250); run(h, '5+S', 4);
+  assert.equal(h.players[0].state, '5S', '5S is still the launcher');
 });
 
 test('Bull Rush (214) takes up a spill it runs through: fire launches, frost slides, hex crumples', () => {
