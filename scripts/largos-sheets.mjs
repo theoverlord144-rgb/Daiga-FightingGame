@@ -175,6 +175,8 @@ const HEAD = {
   jump: [0.85, 1, 1, 1, 1, 1, 1, 1, 0.85],
   feral_crouchjump: [0.8, 0.8, 0.8, 0.85, 1, 1, 1, 1, 1, 1, 0.85, 0.85], feral_2L: F8(0.82), feral_2M: F8(0.8), feral_2H: F8(0.9),
   feral_jL: F8(0.8), feral_jM: F8(0.8), feral_jH: F8(0.82),
+  // owner, Nov 30: the new j.S Cannonball and air vial toss came out too big (head 25-30% over the idle's)
+  jS_cannonball: [0.79, 0.79, 0.79, 0.79, 0.82, 0.85, 0.86, 0.88], jR_v2: F8(0.82),
 };
 for (const sh of SHEETS) {
   const h = HEAD[sh.file.replace('raw/Largos_', '').replace('.png', '')];
