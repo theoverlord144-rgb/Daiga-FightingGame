@@ -72,12 +72,12 @@ test('the blast flask bursts where it lands; on a spill it sets the spill off: F
   assert.ok(!g.projectiles.some((q) => q.kind === 'blastVial'));
   for (const [rite, reaction] of [['5+R', 'flameGeyser'], ['2+R', 'iceSpikes'], ['4+R', 'impBomb']]) {
     const h = setup(800);
-    const log = run(h, `${rite} 5*32 6+R`, 70);
+    const log = run(h, `${rite} 5*95 6+R`, 70);
     assert.ok(log.includes(`react:${reaction}`), `${rite}: ${log.join(' ')}`);
   }
   // on the opponent: the geyser launches them
   const k = setup(170);
-  const log = run(k, '5+R 5*32 6+R', 70);
+  const log = run(k, '5+R 5*95 6+R', 70);
   assert.ok(log.includes('flameGeyser'), log.join(' '));
 });
 
@@ -85,7 +85,7 @@ test('the blast flask is a long toss: it crosses the screen to an opponent 700 p
   const g = setup(700);
   assert.ok(run(g, '6+R', 70).includes('blastVial'), 'reaches across the screen');
   const h = setup(700);
-  assert.ok(run(h, '5+R 5*32 6+R', 70).includes('react:flameGeyser'), 'aims at the spill');
+  assert.ok(run(h, '5+R 5*95 6+R', 70).includes('react:flameGeyser'), 'aims at the spill');
 });
 
 test('Juggler\'s Toss (236): a bottle lobbed 150 / 250 / 350 px by button that hits, and sets off a spill it lands on', () => {
@@ -175,6 +175,21 @@ test('j.S Cannonball Drop (owner, Nov 30): falls straight down, hits on the way,
   assert.ok(log.includes('j.S'), log.join(' '));
   assert.ok(log.includes('cannonImpact'), 'the landing shockwave hits too');
   assert.equal(L.states.cannonImpact.move.guard, 'low');
+});
+
+test('Rite lockout (owner, Nov 30): after any Rite move, no other Rite for 1.5 seconds', () => {
+  const g = setup(800);
+  run(g, '5+R 5*30 2+R 5*30 4+R', 10);
+  assert.deepEqual(g.projectiles.map((q) => q.kind), ['fireSpill'], 'only the first vial came out');
+  run(g, '5*40 2+R', 40);
+  assert.ok(g.projectiles.some((q) => q.kind === 'frostSlick'), 'and the next one once the lockout is over');
+});
+
+test('air specials (owner, Nov 30): j.236 Air Toss lands 150 / 250 / 350 px ahead and sets off a spill; j.214 Flying Lariat; Feral j.214 Sky Pounce', () => {
+  for (const [b, gap] of [['L', 150], ['M', 250], ['H', 350]]) assert.ok(run(setup(gap), `8 8*10 2 3 6+${b}`, 70).includes(`airBottle${b}`), b);
+  assert.ok(run(setup(260), '9 9*6 2 1 4+L', 60).includes('airLariatL'));
+  const g = setup(220); g.players[0].vars.feral = 700;
+  assert.ok(run(g, '9 9*8 2 1 4+H', 60).includes('skyPounceH'));
 });
 
 test('Feral additions (owner, Nov 30): Black Howl, Ground Rend, Plummet Claw, Skyward Rend 4H, Whirling Rake j.S; his Feral moves work from the first frame of a 13-second Feral', () => {
