@@ -13,7 +13,7 @@ const R = (f) => `raw/Largos_${f}.png`;
 // the back throw's slam drawings, stored mirrored: the engine turns him round when the hold ends (throwSwap)
 const MIRROR_BACK = [1, 2, 3, 4, 5];
 export const SHEETS = [
-  { name: 'idle', bb: true, scaleRef: true, stand: 205, grid: true, file: R('idle'), n: 12, rows: 3, lines: [365, 742, 1119], anchor: 'upper', holds: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5] },
+  { name: 'idle', bb: true, scaleRef: true, stand: 190, grid: true, file: R('idle'), n: 12, rows: 3, lines: [365, 742, 1119], anchor: 'upper', holds: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5] },
   { name: 'walk', ref: [1, 200.5], bb: true, grid: true, file: R('walk'), n: 12, rows: 3, lines: [273, 555, 838], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'walk-back', ref: [1, 210.4], bb: true, grid: true, file: R('walkback'), n: 12, rows: 3, lines: [368, 745, 1122], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { ref: [1, 154.4], bb: true, grid: true, file: R('dash'), n: 9, rows: 3, lines: [261, 543, 826], parts: [
@@ -144,9 +144,9 @@ const isFx = (r, g, b) => {
   if (b > r + 20 && mx > 120) return true; // blue light, frost
   return false;
 };
-// measured: the idle 244-251 (median 246.5), the Feral idle 261-275; a drawing more than 3% off is brought back to that
+// measured at 205 px: the idle 244-251 (median 246.5), the Feral idle 261-275; x 190/205 since the owner's Nov 30 resize; a drawing more than 3% off is brought back to that
 // edge, never by more than 40% down or 40% up (the wake-up was drawn 50% too big, the knockdown 25% too small).
-export const EVEN = { stand: 247, feral: 267, band: [0.97, 1.03], cap: [0.6, 1.4], single: true, skip: isFx };
+export const EVEN = { stand: 229, feral: 247.5, band: [0.97, 1.03], cap: [0.6, 1.4], single: true, skip: isFx };
 const FERAL_SHEET = (sh) => /feral/.test(sh.file) || /^(primal|maul)/.test(sh.name ?? '');
 for (const sh of SHEETS) sh.even = FERAL_SHEET(sh) && !/super3/.test(sh.file) ? 'feral' : 'stand';
 
@@ -172,3 +172,14 @@ for (const sh of SHEETS) {
 // keepLift names the drawings that really are off the floor (the wake-up's flip).
 for (const sh of SHEETS) { sh.planted = true; sh.scraps = 0.04; } // and scraps: bits of a neighbour at the cell's edge are dropped
 SHEETS.find((sh) => sh.name === 'wakeup').keepLift = [3, 4];
+
+// owner, Nov 30 (second pass): "his idle, command throw, jump S (way too big, especially when he's hitting the
+// opponent), walk forward and back, jump, air dash forward and back, crouching heavy and launcher are too big": the
+// whole of him is 190 px standing now (was 205, the idle's stand above), and these sheets come down further against
+// the idle, set by eye on the line-up.
+const SMALLER = { walk: 0.95, walkback: 0.95, bottle: 0.9, jS: [0.92, 0.9, 0.82, 0.82, 0.82, 0.9, 0.92, 0.92], jump: 0.92, airdash: 0.92, '2H': 0.94, '5S': 0.94 };
+for (const sh of SHEETS) {
+  const f = SMALLER[sh.file.replace('raw/Largos_', '').replace('.png', '')];
+  if (f === undefined) continue;
+  sh.scales = Array.from({ length: sh.n }, (_, i) => (Array.isArray(f) ? f[i] : f) * (sh.scales?.[i] ?? 1));
+}

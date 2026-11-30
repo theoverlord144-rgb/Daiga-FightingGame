@@ -49,7 +49,7 @@
    "feral": {
     "start": 0,
     "min": 0,
-    "max": 720,
+    "max": 1020,
     "perFrame": -1,
     "label": "Feral",
     "display": "timer",
@@ -409,10 +409,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 381,
-    "frameH": 411,
-    "originX": 198,
-    "originY": 407,
+    "frameW": 354,
+    "frameH": 387,
+    "originX": 184,
+    "originY": 384,
     "scale": 0.5,
     "holds": [
      8,
@@ -444,10 +444,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 490,
-    "frameH": 376,
-    "originX": 255,
-    "originY": 366,
+    "frameW": 454,
+    "frameH": 349,
+    "originX": 236,
+    "originY": 340,
     "scale": 0.5,
     "holds": [
      5,
@@ -479,10 +479,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 449,
-    "frameH": 379,
-    "originX": 230,
-    "originY": 375,
+    "frameW": 419,
+    "frameH": 360,
+    "originX": 213,
+    "originY": 356,
     "scale": 0.5,
     "holds": [
      5,
@@ -534,10 +534,10 @@
     "columns": 6,
     "rows": 1,
     "count": 6,
-    "frameW": 597,
-    "frameH": 392,
-    "originX": 347,
-    "originY": 382,
+    "frameW": 576,
+    "frameH": 365,
+    "originX": 331,
+    "originY": 355,
     "scale": 0.5,
     "holds": [
      3,
@@ -580,10 +580,10 @@
     "columns": 4,
     "rows": 1,
     "count": 4,
-    "frameW": 547,
-    "frameH": 382,
-    "originX": 289,
-    "originY": 374,
+    "frameW": 522,
+    "frameH": 369,
+    "originX": 276,
+    "originY": 361,
     "scale": 0.5,
     "holds": [
      4,
@@ -603,10 +603,10 @@
     "columns": 3,
     "rows": 1,
     "count": 3,
-    "frameW": 355,
-    "frameH": 307,
-    "originX": 182,
-    "originY": 301,
+    "frameW": 331,
+    "frameH": 285,
+    "originX": 170,
+    "originY": 279,
     "scale": 0.5,
     "holds": [
      3,
@@ -623,10 +623,10 @@
     "columns": 1,
     "rows": 1,
     "count": 1,
-    "frameW": 364,
-    "frameH": 253,
-    "originX": 175,
-    "originY": 247,
+    "frameW": 349,
+    "frameH": 242,
+    "originX": 168,
+    "originY": 236,
     "scale": 0.5,
     "holds": [
      3
@@ -641,10 +641,10 @@
     "columns": 4,
     "rows": 1,
     "count": 4,
-    "frameW": 459,
-    "frameH": 441,
-    "originX": 210,
-    "originY": 348,
+    "frameW": 437,
+    "frameH": 421,
+    "originX": 195,
+    "originY": 336,
     "scale": 0.5,
     "holds": [
      6,
@@ -662,10 +662,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 404,
-    "frameH": 394,
-    "originX": 174,
-    "originY": 341,
+    "frameW": 394,
+    "frameH": 385,
+    "originX": 167,
+    "originY": 335,
     "scale": 0.5,
     "holds": [
      8,
@@ -681,10 +681,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 393,
-    "frameH": 334,
-    "originX": 179,
-    "originY": 329,
+    "frameW": 367,
+    "frameH": 310,
+    "originX": 167,
+    "originY": 305,
     "scale": 0.5,
     "holds": [
      2,
@@ -709,10 +709,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 380,
-    "frameH": 409,
-    "originX": 196,
-    "originY": 405,
+    "frameW": 357,
+    "frameH": 384,
+    "originX": 182,
+    "originY": 380,
     "scale": 0.5,
     "holds": [
      3,
@@ -1429,10 +1429,10 @@
       "columns": 4,
       "rows": 1,
       "count": 4,
-      "frameW": 397,
-      "frameH": 404,
-      "originX": 210,
-      "originY": 400,
+      "frameW": 372,
+      "frameH": 391,
+      "originX": 196,
+      "originY": 387,
       "scale": 0.5
      }
     },
@@ -1450,10 +1450,10 @@
       "columns": 6,
       "rows": 1,
       "count": 6,
-      "frameW": 534,
-      "frameH": 385,
-      "originX": 267,
-      "originY": 380,
+      "frameW": 496,
+      "frameH": 381,
+      "originX": 248,
+      "originY": 376,
       "scale": 0.5
      }
     }
@@ -1591,7 +1591,7 @@
    ],
    "follow": true,
    "behind": true
-  }, "rushFire": { "sprite": { "image": "sheets/flame-geyser.png", "columns": 12, "rows": 1, "count": 12, "frameW": 418, "frameH": 484, "originX": 207, "originY": 482, "scale": 0.3 }, "holds": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "at": [40, 20], "follow": true }, "rushFrost": { "sprite": { "image": "sheets/ice-spikes.png", "columns": 12, "rows": 1, "count": 12, "frameW": 367, "frameH": 189, "originX": 184, "originY": 187, "scale": 0.45 }, "holds": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "at": [10, 0], "follow": true }, "rushHex": { "sprite": { "image": "sheets/hex-imp.png", "columns": 16, "rows": 1, "count": 16, "frameW": 244, "frameH": 184, "originX": 120, "originY": 182, "scale": 0.55 }, "holds": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "at": [20, 150], "follow": true }
+  }, "rushFire": { "sprite": { "image": "sheets/flame-geyser.png", "columns": 12, "rows": 1, "count": 12, "frameW": 418, "frameH": 484, "originX": 207, "originY": 482, "scale": 0.83333 }, "holds": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "at": [40, 20], "follow": true }, "rushFrost": { "sprite": { "image": "sheets/ice-spikes.png", "columns": 12, "rows": 1, "count": 12, "frameW": 367, "frameH": 189, "originX": 184, "originY": 187, "scale": 0.83333 }, "holds": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "at": [10, 0], "follow": true }, "rushHex": { "sprite": { "image": "sheets/hex-imp.png", "columns": 16, "rows": 1, "count": 16, "frameW": 244, "frameH": 184, "originX": 120, "originY": 182, "scale": 0.83333 }, "holds": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "at": [20, 150], "follow": true }
  },
  "moves": [
   {
@@ -1617,25 +1617,20 @@
    "pushbackBlock": 22,
    "selfPushback": 12,
    "guard": "mid",
-   "reach": 160,
+   "reach": 106,
    "starterProration": 8000,
    "hitboxes": [
-    [
-     30,
-     90,
-     125,
-     55
-    ]
+    [30, 90, 76, 55]
    ],
    "sprite": {
     "image": "sheets/feral-5L.png",
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 397,
-    "frameH": 433,
-    "originX": 186,
-    "originY": 429,
+    "frameW": 369,
+    "frameH": 403,
+    "originX": 173,
+    "originY": 399,
     "scale": 0.5,
     "holds": [
      1,
@@ -1672,14 +1667,9 @@
    "pushbackBlock": 28,
    "selfPushback": 16,
    "guard": "mid",
-   "reach": 215,
+   "reach": 133,
    "hitboxes": [
-    [
-     40,
-     70,
-     175,
-     75
-    ]
+    [40, 70, 93, 75]
    ],
    "timeline": [
     {
@@ -1700,10 +1690,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 545,
-    "frameH": 421,
-    "originX": 279,
-    "originY": 417,
+    "frameW": 519,
+    "frameH": 391,
+    "originX": 270,
+    "originY": 387,
     "scale": 0.5,
     "holds": [
      2,
@@ -1740,24 +1730,19 @@
    "pushbackBlock": 30,
    "selfPushback": 18,
    "guard": "mid",
-   "reach": 175,
+   "reach": 107,
    "hitboxes": [
-    [
-     20,
-     60,
-     155,
-     115
-    ]
+    [20, 60, 87, 115]
    ],
    "sprite": {
     "image": "sheets/feral-5H.png",
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 421,
-    "frameH": 440,
-    "originX": 210,
-    "originY": 436,
+    "frameW": 392,
+    "frameH": 408,
+    "originX": 194,
+    "originY": 404,
     "scale": 0.5,
     "holds": [
      4,
@@ -1795,25 +1780,20 @@
    "pushbackBlock": 20,
    "selfPushback": 12,
    "guard": "low",
-   "reach": 155,
+   "reach": 84,
    "starterProration": 8000,
    "hitboxes": [
-    [
-     30,
-     0,
-     125,
-     35
-    ]
+    [30, 0, 54, 35]
    ],
    "sprite": {
     "image": "sheets/feral-2L.png",
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 324,
-    "frameH": 320,
-    "originX": 161,
-    "originY": 315,
+    "frameW": 308,
+    "frameH": 297,
+    "originX": 150,
+    "originY": 292,
     "scale": 0.5,
     "holds": [
      1,
@@ -1851,24 +1831,19 @@
    "pushbackBlock": 26,
    "selfPushback": 14,
    "guard": "low",
-   "reach": 240,
+   "reach": 135,
    "hitboxes": [
-    [
-     40,
-     0,
-     195,
-     35
-    ]
+    [40, 0, 95, 35]
    ],
    "sprite": {
     "image": "sheets/feral-2M.png",
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 494,
-    "frameH": 294,
-    "originX": 223,
-    "originY": 288,
+    "frameW": 460,
+    "frameH": 278,
+    "originX": 207,
+    "originY": 273,
     "scale": 0.5,
     "holds": [
      2,
@@ -1906,25 +1881,20 @@
    "pushbackBlock": 30,
    "selfPushback": 18,
    "guard": "low",
-   "reach": 240,
+   "reach": 104,
    "hitReaction": "softKD",
    "hitboxes": [
-    [
-     20,
-     0,
-     210,
-     40
-    ]
+    [20, 0, 84, 40]
    ],
    "sprite": {
     "image": "sheets/feral-2H.png",
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 412,
-    "frameH": 350,
-    "originX": 206,
-    "originY": 343,
+    "frameW": 390,
+    "frameH": 325,
+    "originX": 191,
+    "originY": 318,
     "scale": 0.5,
     "holds": [
      4,
@@ -1963,29 +1933,24 @@
    "pushbackBlock": 30,
    "selfPushback": 22,
    "guard": "mid",
-   "reach": 120,
+   "reach": 93,
    "launcher": true,
    "launch": {
     "x": 0,
     "y": 24
    },
    "hitboxes": [
-    [
-     15,
-     90,
-     110,
-     165
-    ]
+    [15, 90, 78, 165]
    ],
    "sprite": {
     "image": "sheets/feral-5S.png",
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 443,
-    "frameH": 462,
-    "originX": 220,
-    "originY": 457,
+    "frameW": 420,
+    "frameH": 431,
+    "originX": 206,
+    "originY": 426,
     "scale": 0.5,
     "holds": [
      3,
@@ -2022,24 +1987,19 @@
    "pushbackBlock": 18,
    "selfPushback": 0,
    "guard": "high",
-   "reach": 110,
+   "reach": 84,
    "hitboxes": [
-    [
-     20,
-     20,
-     90,
-     60
-    ]
+    [20, 20, 64, 60]
    ],
    "sprite": {
     "image": "sheets/feral-jL.png",
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 324,
-    "frameH": 368,
-    "originX": 145,
-    "originY": 349,
+    "frameW": 301,
+    "frameH": 341,
+    "originX": 135,
+    "originY": 337,
     "scale": 0.5,
     "holds": [
      1,
@@ -2076,24 +2036,19 @@
    "pushbackBlock": 22,
    "selfPushback": 0,
    "guard": "high",
-   "reach": 160,
+   "reach": 110,
    "hitboxes": [
-    [
-     40,
-     50,
-     130,
-     55
-    ]
+    [40, 50, 70, 55]
    ],
    "sprite": {
     "image": "sheets/feral-jM.png",
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 403,
-    "frameH": 354,
-    "originX": 184,
-    "originY": 348,
+    "frameW": 374,
+    "frameH": 328,
+    "originX": 171,
+    "originY": 336,
     "scale": 0.5,
     "holds": [
      2,
@@ -2130,24 +2085,19 @@
    "pushbackBlock": 22,
    "selfPushback": 0,
    "guard": "high",
-   "reach": 140,
+   "reach": 92,
    "hitboxes": [
-    [
-     15,
-     -25,
-     125,
-     100
-    ]
+    [15, -25, 77, 100]
    ],
    "sprite": {
     "image": "sheets/feral-jH.png",
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 357,
-    "frameH": 382,
-    "originX": 163,
-    "originY": 359,
+    "frameW": 331,
+    "frameH": 363,
+    "originX": 151,
+    "originY": 347,
     "scale": 0.5,
     "holds": [
      3,
@@ -2186,7 +2136,7 @@
    "pushbackBlock": 26,
    "selfPushback": 0,
    "guard": "mid",
-   "reach": 150,
+   "reach": 124,
    "juggleCost": 0,
    "bounceLimit": 2,
    "launch": {
@@ -2195,12 +2145,7 @@
     "y": 15
    },
    "hitboxes": [
-    [
-     20,
-     0,
-     125,
-     150
-    ]
+    [20, 0, 104, 150]
    ],
    "timeline": [
     {
@@ -2231,12 +2176,7 @@
      "from": 25,
      "to": 28,
      "hit": [
-      [
-       0,
-       40,
-       150,
-       240
-      ]
+      [0, 40, 124, 240]
      ],
      "hitProps": {
       "damage": 650,
@@ -2261,10 +2201,10 @@
     "columns": 16,
     "rows": 1,
     "count": 16,
-    "frameW": 727,
-    "frameH": 469,
-    "originX": 402,
-    "originY": 395,
+    "frameW": 675,
+    "frameH": 455,
+    "originX": 373,
+    "originY": 385,
     "scale": 0.5,
     "holds": [
      3,
@@ -2311,7 +2251,7 @@
    "pushbackBlock": 26,
    "selfPushback": 0,
    "guard": "mid",
-   "reach": 150,
+   "reach": 124,
    "juggleCost": 0,
    "bounceLimit": 2,
    "launch": {
@@ -2320,12 +2260,7 @@
     "y": 15
    },
    "hitboxes": [
-    [
-     20,
-     0,
-     125,
-     150
-    ]
+    [20, 0, 104, 150]
    ],
    "timeline": [
     {
@@ -2356,12 +2291,7 @@
      "from": 25,
      "to": 28,
      "hit": [
-      [
-       0,
-       40,
-       150,
-       240
-      ]
+      [0, 40, 124, 240]
      ],
      "hitProps": {
       "damage": 650,
@@ -2386,10 +2316,10 @@
     "columns": 16,
     "rows": 1,
     "count": 16,
-    "frameW": 727,
-    "frameH": 469,
-    "originX": 402,
-    "originY": 395,
+    "frameW": 675,
+    "frameH": 455,
+    "originX": 373,
+    "originY": 385,
     "scale": 0.5,
     "holds": [
      3,
@@ -2436,7 +2366,7 @@
    "pushbackBlock": 26,
    "selfPushback": 0,
    "guard": "mid",
-   "reach": 150,
+   "reach": 124,
    "juggleCost": 0,
    "bounceLimit": 2,
    "launch": {
@@ -2445,12 +2375,7 @@
     "y": 15
    },
    "hitboxes": [
-    [
-     20,
-     0,
-     125,
-     150
-    ]
+    [20, 0, 104, 150]
    ],
    "timeline": [
     {
@@ -2481,12 +2406,7 @@
      "from": 25,
      "to": 28,
      "hit": [
-      [
-       0,
-       40,
-       150,
-       240
-      ]
+      [0, 40, 124, 240]
      ],
      "hitProps": {
       "damage": 650,
@@ -2511,10 +2431,10 @@
     "columns": 16,
     "rows": 1,
     "count": 16,
-    "frameW": 727,
-    "frameH": 469,
-    "originX": 402,
-    "originY": 395,
+    "frameW": 675,
+    "frameH": 455,
+    "originX": 373,
+    "originY": 385,
     "scale": 0.5,
     "holds": [
      3,
@@ -2601,10 +2521,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 690,
-    "frameH": 397,
-    "originX": 337,
-    "originY": 390,
+    "frameW": 657,
+    "frameH": 368,
+    "originX": 325,
+    "originY": 362,
     "scale": 0.5,
     "holds": [
      4,
@@ -2687,10 +2607,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 690,
-    "frameH": 397,
-    "originX": 337,
-    "originY": 390,
+    "frameW": 657,
+    "frameH": 368,
+    "originX": 325,
+    "originY": 362,
     "scale": 0.5,
     "holds": [
      4,
@@ -2773,10 +2693,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 690,
-    "frameH": 397,
-    "originX": 337,
-    "originY": 390,
+    "frameW": 657,
+    "frameH": 368,
+    "originX": 325,
+    "originY": 362,
     "scale": 0.5,
     "holds": [
      4,
@@ -2853,10 +2773,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 484,
-    "frameH": 466,
-    "originX": 240,
-    "originY": 459,
+    "frameW": 449,
+    "frameH": 432,
+    "originX": 223,
+    "originY": 426,
     "scale": 0.5,
     "holds": [
      2,
@@ -2941,10 +2861,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 484,
-    "frameH": 466,
-    "originX": 240,
-    "originY": 459,
+    "frameW": 449,
+    "frameH": 432,
+    "originX": 223,
+    "originY": 426,
     "scale": 0.5,
     "holds": [
      2,
@@ -3029,10 +2949,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 484,
-    "frameH": 466,
-    "originX": 240,
-    "originY": 459,
+    "frameW": 449,
+    "frameH": 432,
+    "originX": 223,
+    "originY": 426,
     "scale": 0.5,
     "holds": [
      2,
@@ -3090,10 +3010,10 @@
     "columns": 4,
     "rows": 1,
     "count": 4,
-    "frameW": 528,
-    "frameH": 372,
-    "originX": 277,
-    "originY": 368,
+    "frameW": 490,
+    "frameH": 346,
+    "originX": 257,
+    "originY": 342,
     "scale": 0.5,
     "holds": [
      3,
@@ -3118,25 +3038,20 @@
    "pushbackBlock": 22,
    "selfPushback": 12,
    "guard": "mid",
-   "reach": 140,
+   "reach": 124,
    "starterProration": 8000,
    "hitboxes": [
-    [
-     30,
-     100,
-     105,
-     50
-    ]
+    [30, 100, 94, 50]
    ],
    "sprite": {
     "image": "sheets/5L.png",
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 453,
-    "frameH": 397,
-    "originX": 202,
-    "originY": 393,
+    "frameW": 419,
+    "frameH": 368,
+    "originX": 188,
+    "originY": 364,
     "scale": 0.5,
     "holds": [
      2,
@@ -3169,14 +3084,9 @@
    "pushbackBlock": 30,
    "selfPushback": 16,
    "guard": "mid",
-   "reach": 150,
+   "reach": 83,
    "hitboxes": [
-    [
-     30,
-     60,
-     115,
-     90
-    ]
+    [30, 60, 53, 90]
    ],
    "timeline": [
     {
@@ -3197,10 +3107,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 508,
-    "frameH": 370,
-    "originX": 316,
-    "originY": 366,
+    "frameW": 471,
+    "frameH": 343,
+    "originX": 293,
+    "originY": 339,
     "scale": 0.5,
     "holds": [
      2,
@@ -3233,24 +3143,19 @@
    "pushbackBlock": 32,
    "selfPushback": 18,
    "guard": "mid",
-   "reach": 170,
+   "reach": 117,
    "hitboxes": [
-    [
-     40,
-     60,
-     125,
-     120
-    ]
+    [40, 60, 77, 120]
    ],
    "sprite": {
     "image": "sheets/5H.png",
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 523,
-    "frameH": 424,
-    "originX": 267,
-    "originY": 420,
+    "frameW": 491,
+    "frameH": 394,
+    "originX": 253,
+    "originY": 390,
     "scale": 0.5,
     "holds": [
      2,
@@ -3284,25 +3189,20 @@
    "pushbackBlock": 20,
    "selfPushback": 12,
    "guard": "low",
-   "reach": 150,
+   "reach": 108,
    "starterProration": 8000,
    "hitboxes": [
-    [
-     30,
-     0,
-     115,
-     35
-    ]
+    [30, 0, 78, 35]
    ],
    "sprite": {
     "image": "sheets/2L.png",
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 365,
-    "frameH": 285,
-    "originX": 149,
-    "originY": 282,
+    "frameW": 338,
+    "frameH": 270,
+    "originX": 138,
+    "originY": 267,
     "scale": 0.5,
     "holds": [
      1,
@@ -3332,24 +3232,19 @@
    "pushbackBlock": 26,
    "selfPushback": 14,
    "guard": "low",
-   "reach": 215,
+   "reach": 100,
    "hitboxes": [
-    [
-     40,
-     0,
-     170,
-     40
-    ]
+    [40, 0, 60, 40]
    ],
    "sprite": {
     "image": "sheets/2M.png",
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 374,
-    "frameH": 283,
-    "originX": 184,
-    "originY": 279,
+    "frameW": 354,
+    "frameH": 264,
+    "originX": 171,
+    "originY": 260,
     "scale": 0.5,
     "holds": [
      3,
@@ -3379,25 +3274,20 @@
    "pushbackBlock": 30,
    "selfPushback": 18,
    "guard": "low",
-   "reach": 230,
+   "reach": 131,
    "hitReaction": "softKD",
    "hitboxes": [
-    [
-     20,
-     0,
-     200,
-     40
-    ]
+    [20, 0, 111, 40]
    ],
    "sprite": {
     "image": "sheets/2H.png",
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 523,
-    "frameH": 340,
-    "originX": 241,
-    "originY": 336,
+    "frameW": 459,
+    "frameH": 303,
+    "originX": 213,
+    "originY": 299,
     "scale": 0.5,
     "holds": [
      3,
@@ -3432,29 +3322,24 @@
    "pushbackBlock": 30,
    "selfPushback": 22,
    "guard": "mid",
-   "reach": 110,
+   "reach": 100,
    "launcher": true,
    "launch": {
     "x": 0,
     "y": 24
    },
    "hitboxes": [
-    [
-     20,
-     100,
-     90,
-     150
-    ]
+    [20, 100, 80, 150]
    ],
    "sprite": {
     "image": "sheets/5S.png",
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 409,
-    "frameH": 445,
-    "originX": 202,
-    "originY": 421,
+    "frameW": 368,
+    "frameH": 412,
+    "originX": 176,
+    "originY": 390,
     "scale": 0.5,
     "holds": [
      2,
@@ -3487,14 +3372,9 @@
    "pushbackBlock": 24,
    "selfPushback": 14,
    "guard": "high",
-   "reach": 140,
+   "reach": 82,
    "hitboxes": [
-    [
-     25,
-     50,
-     115,
-     130
-    ]
+    [25, 50, 57, 130]
    ],
    "timeline": [
     {
@@ -3527,10 +3407,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 395,
-    "frameH": 440,
-    "originX": 194,
-    "originY": 435,
+    "frameW": 366,
+    "frameH": 409,
+    "originX": 180,
+    "originY": 404,
     "scale": 0.5,
     "holds": [
      7,
@@ -3576,10 +3456,10 @@
     "columns": 3,
     "rows": 1,
     "count": 3,
-    "frameW": 464,
-    "frameH": 383,
-    "originX": 237,
-    "originY": 379,
+    "frameW": 431,
+    "frameH": 355,
+    "originX": 220,
+    "originY": 351,
     "scale": 0.5,
     "holds": [
      2,
@@ -3621,10 +3501,10 @@
     "columns": 3,
     "rows": 1,
     "count": 3,
-    "frameW": 465,
-    "frameH": 385,
-    "originX": 254,
-    "originY": 381,
+    "frameW": 432,
+    "frameH": 357,
+    "originX": 236,
+    "originY": 353,
     "scale": 0.5,
     "holds": [
      2,
@@ -3649,18 +3529,13 @@
    "pushbackBlock": 24,
    "selfPushback": 16,
    "guard": "mid",
-   "reach": 110,
+   "reach": 99,
    "airHit": {
     "x": 2,
     "y": 8
    },
    "hitboxes": [
-    [
-     -10,
-     170,
-     110,
-     100
-    ]
+    [-10, 170, 109, 100]
    ],
    "timeline": [
     {
@@ -3681,10 +3556,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 425,
-    "frameH": 513,
-    "originX": 202,
-    "originY": 509,
+    "frameW": 394,
+    "frameH": 502,
+    "originX": 187,
+    "originY": 498,
     "scale": 0.5,
     "holds": [
      3,
@@ -3713,24 +3588,19 @@
    "pushbackBlock": 18,
    "selfPushback": 0,
    "guard": "high",
-   "reach": 90,
+   "reach": 74,
    "hitboxes": [
-    [
-     20,
-     30,
-     70,
-     55
-    ]
+    [20, 30, 54, 55]
    ],
    "sprite": {
     "image": "sheets/jL.png",
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 316,
-    "frameH": 332,
-    "originX": 175,
-    "originY": 332,
+    "frameW": 294,
+    "frameH": 308,
+    "originX": 163,
+    "originY": 321,
     "scale": 0.5,
     "holds": [
      2,
@@ -3759,24 +3629,19 @@
    "pushbackBlock": 22,
    "selfPushback": 0,
    "guard": "high",
-   "reach": 140,
+   "reach": 112,
    "hitboxes": [
-    [
-     40,
-     60,
-     110,
-     55
-    ]
+    [40, 60, 72, 55]
    ],
    "sprite": {
     "image": "sheets/jM.png",
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 371,
-    "frameH": 336,
-    "originX": 151,
-    "originY": 342,
+    "frameW": 346,
+    "frameH": 312,
+    "originX": 140,
+    "originY": 331,
     "scale": 0.5,
     "holds": [
      2,
@@ -3837,10 +3702,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 322,
-    "frameH": 459,
-    "originX": 151,
-    "originY": 423,
+    "frameW": 299,
+    "frameH": 426,
+    "originX": 140,
+    "originY": 406,
     "scale": 0.5,
     "holds": [
      3,
@@ -3869,24 +3734,19 @@
    "pushbackBlock": 22,
    "selfPushback": 0,
    "guard": "high",
-   "reach": 130,
+   "reach": 63,
    "hitboxes": [
-    [
-     20,
-     -20,
-     110,
-     95
-    ]
+    [20, -20, 43, 95]
    ],
    "sprite": {
     "image": "sheets/jH.png",
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 301,
-    "frameH": 341,
-    "originX": 139,
-    "originY": 361,
+    "frameW": 279,
+    "frameH": 316,
+    "originX": 129,
+    "originY": 348,
     "scale": 0.5,
     "holds": [
      4,
@@ -3930,10 +3790,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 596,
-    "frameH": 397,
-    "originX": 287,
-    "originY": 400,
+    "frameW": 454,
+    "frameH": 331,
+    "originX": 219,
+    "originY": 364,
     "scale": 0.5,
     "holds": [
      4,
@@ -3971,15 +3831,10 @@
    "pushbackBlock": 30,
    "selfPushback": 12,
    "guard": "mid",
-   "reach": 130,
+   "reach": 90,
    "hitReaction": "normal",
    "hitboxes": [
-    [
-     25,
-     60,
-     100,
-     100
-    ]
+    [25, 60, 65, 100]
    ],
    "timeline": [
     {
@@ -4000,10 +3855,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 635,
-    "frameH": 382,
-    "originX": 338,
-    "originY": 378,
+    "frameW": 595,
+    "frameH": 355,
+    "originX": 320,
+    "originY": 351,
     "scale": 0.5,
     "holds": [
      3,
@@ -4045,15 +3900,10 @@
    "pushbackBlock": 30,
    "selfPushback": 12,
    "guard": "mid",
-   "reach": 130,
+   "reach": 90,
    "hitReaction": "normal",
    "hitboxes": [
-    [
-     25,
-     60,
-     100,
-     100
-    ]
+    [25, 60, 65, 100]
    ],
    "timeline": [
     {
@@ -4074,10 +3924,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 635,
-    "frameH": 382,
-    "originX": 338,
-    "originY": 378,
+    "frameW": 595,
+    "frameH": 355,
+    "originX": 320,
+    "originY": 351,
     "scale": 0.5,
     "holds": [
      3,
@@ -4119,15 +3969,10 @@
    "pushbackBlock": 30,
    "selfPushback": 12,
    "guard": "mid",
-   "reach": 130,
+   "reach": 90,
    "hitReaction": "softKD",
    "hitboxes": [
-    [
-     25,
-     60,
-     100,
-     100
-    ]
+    [25, 60, 65, 100]
    ],
    "timeline": [
     {
@@ -4153,10 +3998,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 635,
-    "frameH": 382,
-    "originX": 338,
-    "originY": 378,
+    "frameW": 595,
+    "frameH": 355,
+    "originX": 320,
+    "originY": 351,
     "scale": 0.5,
     "holds": [
      4,
@@ -4203,7 +4048,7 @@
    "pushbackBlock": 30,
    "selfPushback": 10,
    "guard": "mid",
-   "reach": 120,
+   "reach": 87,
    "launch": {
     "type": "soft",
     "x": 2,
@@ -4211,12 +4056,7 @@
    },
    "airReaction": "softKD",
    "hitboxes": [
-    [
-     -10,
-     80,
-     115,
-     200
-    ]
+    [-10, 80, 97, 200]
    ],
    "timeline": [
     {
@@ -4237,10 +4077,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 427,
-    "frameH": 523,
-    "originX": 213,
-    "originY": 518,
+    "frameW": 413,
+    "frameH": 486,
+    "originX": 208,
+    "originY": 481,
     "scale": 0.5,
     "holds": [
      2,
@@ -4283,7 +4123,7 @@
    "pushbackBlock": 30,
    "selfPushback": 10,
    "guard": "mid",
-   "reach": 120,
+   "reach": 87,
    "launch": {
     "type": "soft",
     "x": 2,
@@ -4291,12 +4131,7 @@
    },
    "airReaction": "softKD",
    "hitboxes": [
-    [
-     -10,
-     80,
-     115,
-     200
-    ]
+    [-10, 80, 97, 200]
    ],
    "timeline": [
     {
@@ -4325,10 +4160,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 427,
-    "frameH": 523,
-    "originX": 213,
-    "originY": 518,
+    "frameW": 413,
+    "frameH": 486,
+    "originX": 208,
+    "originY": 481,
     "scale": 0.5,
     "holds": [
      2,
@@ -4371,7 +4206,7 @@
    "pushbackBlock": 30,
    "selfPushback": 10,
    "guard": "mid",
-   "reach": 120,
+   "reach": 87,
    "launch": {
     "type": "soft",
     "x": 2,
@@ -4379,12 +4214,7 @@
    },
    "airReaction": "softKD",
    "hitboxes": [
-    [
-     -10,
-     80,
-     115,
-     200
-    ]
+    [-10, 80, 97, 200]
    ],
    "timeline": [
     {
@@ -4413,10 +4243,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 427,
-    "frameH": 523,
-    "originX": 213,
-    "originY": 518,
+    "frameW": 413,
+    "frameH": 486,
+    "originX": 208,
+    "originY": 481,
     "scale": 0.5,
     "holds": [
      3,
@@ -4456,10 +4286,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 475,
-    "frameH": 390,
-    "originX": 222,
-    "originY": 386,
+    "frameW": 444,
+    "frameH": 395,
+    "originX": 211,
+    "originY": 391,
     "scale": 0.5,
     "holds": [
      4,
@@ -4499,10 +4329,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 475,
-    "frameH": 390,
-    "originX": 222,
-    "originY": 386,
+    "frameW": 444,
+    "frameH": 395,
+    "originX": 211,
+    "originY": 391,
     "scale": 0.5,
     "holds": [
      4,
@@ -4542,10 +4372,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 475,
-    "frameH": 390,
-    "originX": 222,
-    "originY": 386,
+    "frameW": 444,
+    "frameH": 395,
+    "originX": 211,
+    "originY": 391,
     "scale": 0.5,
     "holds": [
      4,
@@ -4592,25 +4422,20 @@
    "selfPushback": 0,
    "guard": "unblockable",
    "hitsAirborne": false,
-   "reach": 110,
+   "reach": 90,
    "onHitState": "bottleSmashRed",
    "hitboxes": [
-    [
-     20,
-     0,
-     95,
-     180
-    ]
+    [20, 0, 70, 180]
    ],
    "sprite": {
     "image": "sheets/bottle-grab.png",
     "columns": 4,
     "rows": 1,
     "count": 4,
-    "frameW": 472,
-    "frameH": 380,
-    "originX": 252,
-    "originY": 376,
+    "frameW": 394,
+    "frameH": 318,
+    "originX": 210,
+    "originY": 314,
     "scale": 0.5,
     "holds": [
      3,
@@ -4649,25 +4474,20 @@
    "selfPushback": 0,
    "guard": "unblockable",
    "hitsAirborne": false,
-   "reach": 110,
+   "reach": 90,
    "onHitState": "bottleSmashBlue",
    "hitboxes": [
-    [
-     20,
-     0,
-     95,
-     180
-    ]
+    [20, 0, 70, 180]
    ],
    "sprite": {
     "image": "sheets/bottle-grab.png",
     "columns": 4,
     "rows": 1,
     "count": 4,
-    "frameW": 472,
-    "frameH": 380,
-    "originX": 252,
-    "originY": 376,
+    "frameW": 394,
+    "frameH": 318,
+    "originX": 210,
+    "originY": 314,
     "scale": 0.5,
     "holds": [
      3,
@@ -4706,25 +4526,20 @@
    "selfPushback": 0,
    "guard": "unblockable",
    "hitsAirborne": false,
-   "reach": 110,
+   "reach": 90,
    "onHitState": "bottleSmashPurple",
    "hitboxes": [
-    [
-     20,
-     0,
-     95,
-     180
-    ]
+    [20, 0, 70, 180]
    ],
    "sprite": {
     "image": "sheets/bottle-grab.png",
     "columns": 4,
     "rows": 1,
     "count": 4,
-    "frameW": 472,
-    "frameH": 380,
-    "originX": 252,
-    "originY": 376,
+    "frameW": 394,
+    "frameH": 318,
+    "originX": 210,
+    "originY": 314,
     "scale": 0.5,
     "holds": [
      3,
@@ -4763,25 +4578,20 @@
    "selfPushback": 0,
    "guard": "unblockable",
    "hitsAirborne": false,
-   "reach": 110,
+   "reach": 90,
    "onHitState": "bottleSmashOrange",
    "hitboxes": [
-    [
-     20,
-     0,
-     95,
-     180
-    ]
+    [20, 0, 70, 180]
    ],
    "sprite": {
     "image": "sheets/bottle-grab.png",
     "columns": 4,
     "rows": 1,
     "count": 4,
-    "frameW": 472,
-    "frameH": 380,
-    "originX": 252,
-    "originY": 376,
+    "frameW": 394,
+    "frameH": 318,
+    "originX": 210,
+    "originY": 314,
     "scale": 0.5,
     "holds": [
      3,
@@ -4834,10 +4644,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 389,
-    "frameH": 408,
-    "originX": 211,
-    "originY": 404,
+    "frameW": 361,
+    "frameH": 378,
+    "originX": 196,
+    "originY": 375,
     "scale": 0.5,
     "holds": [
      4,
@@ -4894,10 +4704,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 402,
-    "frameH": 465,
-    "originX": 191,
-    "originY": 457,
+    "frameW": 384,
+    "frameH": 432,
+    "originX": 177,
+    "originY": 424,
     "scale": 0.5,
     "holds": [
      4,
@@ -4954,10 +4764,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 398,
-    "frameH": 424,
-    "originX": 185,
-    "originY": 421,
+    "frameW": 372,
+    "frameH": 395,
+    "originX": 173,
+    "originY": 392,
     "scale": 0.5,
     "holds": [
      4,
@@ -5014,10 +4824,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 404,
-    "frameH": 483,
-    "originX": 206,
-    "originY": 480,
+    "frameW": 371,
+    "frameH": 454,
+    "originX": 191,
+    "originY": 451,
     "scale": 0.5,
     "holds": [
      4,
@@ -5087,10 +4897,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 317,
-    "frameH": 354,
-    "originX": 142,
-    "originY": 364,
+    "frameW": 294,
+    "frameH": 328,
+    "originX": 132,
+    "originY": 351,
     "scale": 0.5,
     "holds": [
      4,
@@ -5135,14 +4945,9 @@
    "pushbackBlock": 180,
    "selfPushback": 0,
    "guard": "mid",
-   "reach": 140,
+   "reach": 119,
    "hitboxes": [
-    [
-     -60,
-     0,
-     200,
-     230
-    ]
+    [-60, 0, 179, 230]
    ],
    "timeline": [
     {
@@ -5162,7 +4967,7 @@
     {
      "at": 36,
      "setVar": {
-      "feral": 480
+      "feral": 780
      }
     }
    ],
@@ -5171,10 +4976,10 @@
     "columns": 16,
     "rows": 1,
     "count": 16,
-    "frameW": 448,
-    "frameH": 380,
-    "originX": 209,
-    "originY": 374,
+    "frameW": 416,
+    "frameH": 352,
+    "originX": 194,
+    "originY": 347,
     "scale": 0.5,
     "holds": [
      4,
@@ -5236,10 +5041,10 @@
     "columns": 16,
     "rows": 1,
     "count": 16,
-    "frameW": 527,
-    "frameH": 373,
-    "originX": 261,
-    "originY": 369,
+    "frameW": 574,
+    "frameH": 347,
+    "originX": 278,
+    "originY": 343,
     "scale": 0.5,
     "holds": [
      4,
@@ -5287,15 +5092,10 @@
    "selfPushback": 0,
    "guard": "unblockable",
    "hitsAirborne": true,
-   "reach": 140,
+   "reach": 120,
    "onHitState": "primalMaul",
    "hitboxes": [
-    [
-     20,
-     0,
-     120,
-     210
-    ]
+    [20, 0, 100, 210]
    ],
    "timeline": [
     {
@@ -5339,10 +5139,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 474,
-    "frameH": 414,
-    "originX": 224,
-    "originY": 407,
+    "frameW": 439,
+    "frameH": 385,
+    "originX": 207,
+    "originY": 378,
     "scale": 0.5,
     "holds": [
      4,
@@ -5541,10 +5341,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 611,
-    "frameH": 368,
-    "originX": 291,
-    "originY": 362,
+    "frameW": 567,
+    "frameH": 348,
+    "originX": 270,
+    "originY": 342,
     "scale": 0.5,
     "holds": [
      3,
@@ -5597,10 +5397,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 515,
-    "frameH": 385,
-    "originX": 257,
-    "originY": 381,
+    "frameW": 431,
+    "frameH": 333,
+    "originX": 215,
+    "originY": 329,
     "scale": 0.5,
     "holds": [
      4,
@@ -5644,10 +5444,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 515,
-    "frameH": 385,
-    "originX": 257,
-    "originY": 381,
+    "frameW": 431,
+    "frameH": 333,
+    "originX": 215,
+    "originY": 329,
     "scale": 0.5,
     "holds": [
      4,
@@ -5690,10 +5490,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 515,
-    "frameH": 385,
-    "originX": 257,
-    "originY": 381,
+    "frameW": 431,
+    "frameH": 333,
+    "originX": 215,
+    "originY": 329,
     "scale": 0.5,
     "holds": [
      4,
@@ -5738,10 +5538,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 515,
-    "frameH": 385,
-    "originX": 257,
-    "originY": 381,
+    "frameW": 431,
+    "frameH": 333,
+    "originX": 215,
+    "originY": 329,
     "scale": 0.5,
     "holds": [
      4,
@@ -5889,10 +5689,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 456,
-    "frameH": 360,
-    "originX": 229,
-    "originY": 351,
+    "frameW": 423,
+    "frameH": 334,
+    "originX": 212,
+    "originY": 325,
     "scale": 0.5,
     "holds": [
      5,
@@ -5918,10 +5718,10 @@
     "columns": 6,
     "rows": 1,
     "count": 6,
-    "frameW": 563,
-    "frameH": 315,
-    "originX": 365,
-    "originY": 310,
+    "frameW": 536,
+    "frameH": 296,
+    "originX": 349,
+    "originY": 291,
     "scale": 0.5,
     "holds": [
      2,
@@ -5941,10 +5741,10 @@
     "columns": 3,
     "rows": 1,
     "count": 3,
-    "frameW": 581,
-    "frameH": 339,
-    "originX": 256,
-    "originY": 335,
+    "frameW": 548,
+    "frameH": 323,
+    "originX": 241,
+    "originY": 319,
     "scale": 0.5,
     "holds": [
      1,
@@ -5961,10 +5761,10 @@
     "columns": 5,
     "rows": 1,
     "count": 5,
-    "frameW": 433,
-    "frameH": 377,
-    "originX": 195,
-    "originY": 372,
+    "frameW": 410,
+    "frameH": 364,
+    "originX": 181,
+    "originY": 359,
     "scale": 0.5,
     "holds": [
      2,
@@ -5983,10 +5783,10 @@
     "columns": 4,
     "rows": 1,
     "count": 4,
-    "frameW": 422,
-    "frameH": 371,
-    "originX": 197,
-    "originY": 367,
+    "frameW": 400,
+    "frameH": 361,
+    "originX": 183,
+    "originY": 358,
     "scale": 0.5,
     "holds": [
      2,
@@ -6004,10 +5804,10 @@
     "columns": 4,
     "rows": 1,
     "count": 4,
-    "frameW": 549,
-    "frameH": 419,
-    "originX": 316,
-    "originY": 376,
+    "frameW": 469,
+    "frameH": 358,
+    "originX": 270,
+    "originY": 348,
     "scale": 0.5,
     "holds": [
      3,
@@ -6025,10 +5825,10 @@
     "columns": 6,
     "rows": 1,
     "count": 6,
-    "frameW": 417,
-    "frameH": 412,
-    "originX": 183,
-    "originY": 375,
+    "frameW": 357,
+    "frameH": 353,
+    "originX": 157,
+    "originY": 348,
     "scale": 0.5,
     "holds": [
      2,
@@ -6048,10 +5848,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 417,
-    "frameH": 410,
-    "originX": 213,
-    "originY": 375,
+    "frameW": 357,
+    "frameH": 350,
+    "originX": 182,
+    "originY": 347,
     "scale": 0.5,
     "holds": [
      4,
@@ -6067,10 +5867,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 397,
-    "frameH": 455,
-    "originX": 144,
-    "originY": 451,
+    "frameW": 370,
+    "frameH": 427,
+    "originX": 135,
+    "originY": 423,
     "scale": 0.5,
     "holds": [
      4,
@@ -6086,10 +5886,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 331,
-    "frameH": 302,
-    "originX": 174,
-    "originY": 299,
+    "frameW": 308,
+    "frameH": 283,
+    "originX": 162,
+    "originY": 280,
     "scale": 0.5,
     "holds": [
      4,
@@ -6105,10 +5905,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 247,
-    "frameH": 347,
-    "originX": 118,
-    "originY": 336,
+    "frameW": 243,
+    "frameH": 348,
+    "originX": 116,
+    "originY": 340,
     "scale": 0.5,
     "holds": [
      4,
@@ -6124,10 +5924,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 355,
-    "frameH": 410,
-    "originX": 155,
-    "originY": 407,
+    "frameW": 334,
+    "frameH": 381,
+    "originX": 148,
+    "originY": 378,
     "scale": 0.5,
     "holds": [
      6,
@@ -6143,10 +5943,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 320,
-    "frameH": 324,
-    "originX": 150,
-    "originY": 321,
+    "frameW": 298,
+    "frameH": 300,
+    "originX": 140,
+    "originY": 297,
     "scale": 0.5,
     "holds": [
      6,
@@ -6162,10 +5962,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 367,
-    "frameH": 397,
-    "originX": 157,
-    "originY": 389,
+    "frameW": 355,
+    "frameH": 374,
+    "originX": 150,
+    "originY": 380,
     "scale": 0.5,
     "holds": [
      5,
@@ -6181,10 +5981,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 361,
-    "frameH": 355,
-    "originX": 170,
-    "originY": 389,
+    "frameW": 338,
+    "frameH": 333,
+    "originX": 159,
+    "originY": 376,
     "scale": 0.5,
     "holds": [
      6,
@@ -6200,10 +6000,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 361,
-    "frameH": 355,
-    "originX": 170,
-    "originY": 389,
+    "frameW": 338,
+    "frameH": 333,
+    "originX": 159,
+    "originY": 376,
     "scale": 0.5,
     "holds": [
      6,
@@ -6219,10 +6019,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 547,
-    "frameH": 464,
-    "originX": 231,
-    "originY": 459,
+    "frameW": 507,
+    "frameH": 433,
+    "originX": 214,
+    "originY": 429,
     "scale": 0.5,
     "holds": [
      3,
@@ -6244,10 +6044,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 367,
-    "frameH": 397,
-    "originX": 157,
-    "originY": 389,
+    "frameW": 355,
+    "frameH": 374,
+    "originX": 150,
+    "originY": 380,
     "scale": 0.5,
     "holds": [
      5,
@@ -6263,10 +6063,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 361,
-    "frameH": 355,
-    "originX": 170,
-    "originY": 389,
+    "frameW": 338,
+    "frameH": 333,
+    "originX": 159,
+    "originY": 376,
     "scale": 0.5,
     "holds": [
      6,
@@ -6282,10 +6082,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 547,
-    "frameH": 464,
-    "originX": 231,
-    "originY": 459,
+    "frameW": 507,
+    "frameH": 433,
+    "originX": 214,
+    "originY": 429,
     "scale": 0.5,
     "holds": [
      3,
@@ -6307,10 +6107,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 547,
-    "frameH": 464,
-    "originX": 231,
-    "originY": 459,
+    "frameW": 507,
+    "frameH": 433,
+    "originX": 214,
+    "originY": 429,
     "scale": 0.5,
     "holds": [
      3,
@@ -6332,10 +6132,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 547,
-    "frameH": 464,
-    "originX": 231,
-    "originY": 459,
+    "frameW": 507,
+    "frameH": 433,
+    "originX": 214,
+    "originY": 429,
     "scale": 0.5,
     "holds": [
      60
@@ -6356,10 +6156,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 654,
-    "frameH": 474,
-    "originX": 283,
-    "originY": 470,
+    "frameW": 606,
+    "frameH": 440,
+    "originX": 262,
+    "originY": 436,
     "scale": 0.5,
     "holds": [
      1,
@@ -6381,10 +6181,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 338,
-    "frameH": 448,
-    "originX": 209,
-    "originY": 445,
+    "frameW": 329,
+    "frameH": 421,
+    "originX": 204,
+    "originY": 418,
     "scale": 0.5,
     "holds": [
      1
@@ -6399,10 +6199,10 @@
     "columns": 3,
     "rows": 1,
     "count": 3,
-    "frameW": 450,
-    "frameH": 383,
-    "originX": 233,
-    "originY": 379,
+    "frameW": 422,
+    "frameH": 370,
+    "originX": 216,
+    "originY": 366,
     "scale": 0.5,
     "holds": [
      4,
@@ -6419,10 +6219,10 @@
     "columns": 7,
     "rows": 1,
     "count": 7,
-    "frameW": 507,
-    "frameH": 403,
-    "originX": 248,
-    "originY": 399,
+    "frameW": 473,
+    "frameH": 394,
+    "originX": 230,
+    "originY": 390,
     "scale": 0.5,
     "holds": [
      3,
@@ -6443,10 +6243,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 483,
-    "frameH": 428,
-    "originX": 193,
-    "originY": 424,
+    "frameW": 448,
+    "frameH": 397,
+    "originX": 179,
+    "originY": 393,
     "scale": 0.5,
     "holds": [
      2,
@@ -6468,10 +6268,10 @@
     "columns": 6,
     "rows": 1,
     "count": 6,
-    "frameW": 285,
-    "frameH": 298,
-    "originX": 153,
-    "originY": 295,
+    "frameW": 265,
+    "frameH": 277,
+    "originX": 142,
+    "originY": 274,
     "scale": 0.5,
     "holds": [
      3,
@@ -6491,10 +6291,10 @@
     "columns": 1,
     "rows": 1,
     "count": 1,
-    "frameW": 293,
-    "frameH": 256,
-    "originX": 161,
-    "originY": 254,
+    "frameW": 254,
+    "frameH": 222,
+    "originX": 140,
+    "originY": 220,
     "scale": 0.5
    }
   },
@@ -6506,10 +6306,10 @@
     "columns": 1,
     "rows": 1,
     "count": 1,
-    "frameW": 293,
-    "frameH": 256,
-    "originX": 161,
-    "originY": 254,
+    "frameW": 254,
+    "frameH": 222,
+    "originX": 140,
+    "originY": 220,
     "scale": 0.5
    }
   },
@@ -6521,10 +6321,10 @@
     "columns": 5,
     "rows": 1,
     "count": 5,
-    "frameW": 383,
-    "frameH": 466,
-    "originX": 189,
-    "originY": 399,
+    "frameW": 337,
+    "frameH": 397,
+    "originX": 171,
+    "originY": 367,
     "scale": 0.5,
     "holds": [
      5,
@@ -6543,10 +6343,10 @@
     "columns": 5,
     "rows": 1,
     "count": 5,
-    "frameW": 383,
-    "frameH": 466,
-    "originX": 189,
-    "originY": 399,
+    "frameW": 337,
+    "frameH": 397,
+    "originX": 171,
+    "originY": 367,
     "scale": 0.5,
     "holds": [
      5,
@@ -6565,10 +6365,10 @@
     "columns": 5,
     "rows": 1,
     "count": 5,
-    "frameW": 383,
-    "frameH": 466,
-    "originX": 189,
-    "originY": 399,
+    "frameW": 337,
+    "frameH": 397,
+    "originX": 171,
+    "originY": 367,
     "scale": 0.5,
     "holds": [
      5,
@@ -6587,10 +6387,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 413,
-    "frameH": 415,
-    "originX": 199,
-    "originY": 352,
+    "frameW": 353,
+    "frameH": 354,
+    "originX": 170,
+    "originY": 327,
     "scale": 0.5,
     "holds": [
      8,
@@ -6606,10 +6406,10 @@
     "columns": 1,
     "rows": 1,
     "count": 1,
-    "frameW": 388,
-    "frameH": 270,
-    "originX": 184,
-    "originY": 267,
+    "frameW": 332,
+    "frameH": 231,
+    "originX": 158,
+    "originY": 228,
     "scale": 0.5
    }
   },
@@ -6621,10 +6421,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 379,
-    "frameH": 407,
-    "originX": 182,
-    "originY": 403,
+    "frameW": 352,
+    "frameH": 384,
+    "originX": 169,
+    "originY": 380,
     "scale": 0.5,
     "holds": [
      5,
@@ -6650,10 +6450,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 380,
-    "frameH": 412,
-    "originX": 199,
-    "originY": 408,
+    "frameW": 335,
+    "frameH": 366,
+    "originX": 175,
+    "originY": 362,
     "scale": 0.5,
     "holds": [
      4,
@@ -6679,10 +6479,10 @@
     "columns": 12,
     "rows": 1,
     "count": 12,
-    "frameW": 353,
-    "frameH": 417,
-    "originX": 189,
-    "originY": 413,
+    "frameW": 311,
+    "frameH": 368,
+    "originX": 166,
+    "originY": 365,
     "scale": 0.5,
     "holds": [
      4,
@@ -6708,10 +6508,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 483,
-    "frameH": 428,
-    "originX": 193,
-    "originY": 424,
+    "frameW": 448,
+    "frameH": 397,
+    "originX": 179,
+    "originY": 393,
     "scale": 0.5,
     "holds": [
      2,
@@ -6733,10 +6533,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 247,
-    "frameH": 347,
-    "originX": 118,
-    "originY": 336,
+    "frameW": 243,
+    "frameH": 348,
+    "originX": 116,
+    "originY": 340,
     "scale": 0.5,
     "holds": [
      4,
@@ -6752,10 +6552,10 @@
     "columns": 8,
     "rows": 1,
     "count": 8,
-    "frameW": 380,
-    "frameH": 409,
-    "originX": 196,
-    "originY": 405,
+    "frameW": 357,
+    "frameH": 384,
+    "originX": 182,
+    "originY": 380,
     "scale": 0.5,
     "holds": [
      5,
@@ -6777,10 +6577,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 413,
-    "frameH": 415,
-    "originX": 199,
-    "originY": 352,
+    "frameW": 353,
+    "frameH": 354,
+    "originX": 170,
+    "originY": 327,
     "scale": 0.5,
     "holds": [
      8,
@@ -6796,10 +6596,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 397,
-    "frameH": 455,
-    "originX": 144,
-    "originY": 451,
+    "frameW": 370,
+    "frameH": 427,
+    "originX": 135,
+    "originY": 423,
     "scale": 0.5,
     "holds": [
      6,
@@ -6815,10 +6615,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 397,
-    "frameH": 455,
-    "originX": 144,
-    "originY": 451,
+    "frameW": 370,
+    "frameH": 427,
+    "originX": 135,
+    "originY": 423,
     "scale": 0.5,
     "holds": [
      6,
@@ -6834,10 +6634,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 355,
-    "frameH": 410,
-    "originX": 155,
-    "originY": 407,
+    "frameW": 334,
+    "frameH": 381,
+    "originX": 148,
+    "originY": 378,
     "scale": 0.5,
     "holds": [
      1
@@ -6852,10 +6652,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 355,
-    "frameH": 410,
-    "originX": 155,
-    "originY": 407,
+    "frameW": 334,
+    "frameH": 381,
+    "originX": 148,
+    "originY": 378,
     "scale": 0.5,
     "holds": [
      16,
@@ -6871,10 +6671,10 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 397,
-    "frameH": 455,
-    "originX": 144,
-    "originY": 451,
+    "frameW": 370,
+    "frameH": 427,
+    "originX": 135,
+    "originY": 423,
     "scale": 0.5,
     "holds": [
      27
@@ -6889,15 +6689,15 @@
     "columns": 2,
     "rows": 1,
     "count": 2,
-    "frameW": 397,
-    "frameH": 455,
-    "originX": 144,
-    "originY": 451,
+    "frameW": 370,
+    "frameH": 427,
+    "originX": 135,
+    "originY": 423,
     "scale": 0.5,
     "holds": [
      8
     ]
    }
-  }, { "id": "bullRushFireL", "name": "Bull Rush (L, fire)", "kind": "special", "startup": 16, "active": 4, "recovery": 22, "damage": 1200, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 130, "hitboxes": [[25, 60, 100, 100]], "timeline": [{ "at": 3, "vel": { "x": 8 } }, { "at": 17, "vel": { "x": 0 } }], "sprite": { "image": "sheets/bull-rush.png", "columns": 12, "rows": 1, "count": 12, "frameW": 635, "frameH": 382, "originX": 338, "originY": 378, "scale": 0.5, "holds": [3, 2, 2, 2, 2, 2, 2, 2, 2, 7, 7, 8] }, "launch": { "type": "soft", "x": 3, "y": 16 }, "untech": 40 }, { "id": "bullRushFrostL", "name": "Bull Rush (L, frost)", "kind": "special", "startup": 16, "active": 4, "recovery": 22, "damage": 1050, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 130, "hitReaction": "slide", "hitboxes": [[25, 60, 100, 100]], "timeline": [{ "at": 3, "vel": { "x": 8 } }, { "at": 17, "vel": { "x": 0 } }], "sprite": { "image": "sheets/bull-rush.png", "columns": 12, "rows": 1, "count": 12, "frameW": 635, "frameH": 382, "originX": 338, "originY": 378, "scale": 0.5, "holds": [3, 2, 2, 2, 2, 2, 2, 2, 2, 7, 7, 8] } }, { "id": "bullRushHexL", "name": "Bull Rush (L, hex)", "kind": "special", "startup": 16, "active": 4, "recovery": 22, "damage": 1050, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 130, "hitReaction": "crumple", "hitboxes": [[25, 60, 100, 100]], "timeline": [{ "at": 3, "vel": { "x": 8 } }, { "at": 17, "vel": { "x": 0 } }], "sprite": { "image": "sheets/bull-rush.png", "columns": 12, "rows": 1, "count": 12, "frameW": 635, "frameH": 382, "originX": 338, "originY": 378, "scale": 0.5, "holds": [3, 2, 2, 2, 2, 2, 2, 2, 2, 7, 7, 8] } }, { "id": "bullRushFireM", "name": "Bull Rush (M, fire)", "kind": "special", "startup": 20, "active": 4, "recovery": 22, "damage": 1300, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 130, "hitboxes": [[25, 60, 100, 100]], "timeline": [{ "at": 3, "vel": { "x": 10 } }, { "at": 21, "vel": { "x": 0 } }], "sprite": { "image": "sheets/bull-rush.png", "columns": 12, "rows": 1, "count": 12, "frameW": 635, "frameH": 382, "originX": 338, "originY": 378, "scale": 0.5, "holds": [3, 3, 3, 3, 3, 2, 2, 2, 2, 7, 7, 8] }, "launch": { "type": "soft", "x": 3, "y": 16 }, "untech": 40 }, { "id": "bullRushFrostM", "name": "Bull Rush (M, frost)", "kind": "special", "startup": 20, "active": 4, "recovery": 22, "damage": 1150, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 130, "hitReaction": "slide", "hitboxes": [[25, 60, 100, 100]], "timeline": [{ "at": 3, "vel": { "x": 10 } }, { "at": 21, "vel": { "x": 0 } }], "sprite": { "image": "sheets/bull-rush.png", "columns": 12, "rows": 1, "count": 12, "frameW": 635, "frameH": 382, "originX": 338, "originY": 378, "scale": 0.5, "holds": [3, 3, 3, 3, 3, 2, 2, 2, 2, 7, 7, 8] } }, { "id": "bullRushHexM", "name": "Bull Rush (M, hex)", "kind": "special", "startup": 20, "active": 4, "recovery": 22, "damage": 1150, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 130, "hitReaction": "crumple", "hitboxes": [[25, 60, 100, 100]], "timeline": [{ "at": 3, "vel": { "x": 10 } }, { "at": 21, "vel": { "x": 0 } }], "sprite": { "image": "sheets/bull-rush.png", "columns": 12, "rows": 1, "count": 12, "frameW": 635, "frameH": 382, "originX": 338, "originY": 378, "scale": 0.5, "holds": [3, 3, 3, 3, 3, 2, 2, 2, 2, 7, 7, 8] } }, { "id": "bullRushFireH", "name": "Bull Rush (H, fire)", "kind": "special", "startup": 24, "active": 4, "recovery": 22, "damage": 1400, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 130, "hitboxes": [[25, 60, 100, 100]], "timeline": [{ "at": 3, "vel": { "x": 12 } }, { "at": 25, "vel": { "x": 0 } }, { "from": 3, "to": 23, "armor": 1 }], "sprite": { "image": "sheets/bull-rush.png", "columns": 12, "rows": 1, "count": 12, "frameW": 635, "frameH": 382, "originX": 338, "originY": 378, "scale": 0.5, "holds": [4, 4, 3, 3, 3, 3, 3, 2, 2, 7, 7, 8] }, "wallBounce": { "x": 10, "y": 8 }, "launch": { "type": "soft", "x": 3, "y": 16 }, "untech": 40 }, { "id": "bullRushFrostH", "name": "Bull Rush (H, frost)", "kind": "special", "startup": 24, "active": 4, "recovery": 22, "damage": 1250, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 130, "hitReaction": "slide", "hitboxes": [[25, 60, 100, 100]], "timeline": [{ "at": 3, "vel": { "x": 12 } }, { "at": 25, "vel": { "x": 0 } }, { "from": 3, "to": 23, "armor": 1 }], "sprite": { "image": "sheets/bull-rush.png", "columns": 12, "rows": 1, "count": 12, "frameW": 635, "frameH": 382, "originX": 338, "originY": 378, "scale": 0.5, "holds": [4, 4, 3, 3, 3, 3, 3, 2, 2, 7, 7, 8] }, "wallBounce": { "x": 10, "y": 8 } }, { "id": "bullRushHexH", "name": "Bull Rush (H, hex)", "kind": "special", "startup": 24, "active": 4, "recovery": 22, "damage": 1250, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 130, "hitReaction": "crumple", "hitboxes": [[25, 60, 100, 100]], "timeline": [{ "at": 3, "vel": { "x": 12 } }, { "at": 25, "vel": { "x": 0 } }, { "from": 3, "to": 23, "armor": 1 }], "sprite": { "image": "sheets/bull-rush.png", "columns": 12, "rows": 1, "count": 12, "frameW": 635, "frameH": 382, "originX": 338, "originY": 378, "scale": 0.5, "holds": [4, 4, 3, 3, 3, 3, 3, 2, 2, 7, 7, 8] }, "wallBounce": { "x": 10, "y": 8 } }
+  }, { "id": "bullRushFireL", "name": "Bull Rush (L, fire)", "kind": "special", "startup": 16, "active": 4, "recovery": 22, "damage": 1200, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 90, "hitboxes": [[25, 60, 65, 100]], "timeline": [{ "at": 3, "vel": { "x": 8 } }, { "at": 17, "vel": { "x": 0 } }], "sprite": { "image": "sheets/bull-rush.png", "columns": 12, "rows": 1, "count": 12, "frameW": 595, "frameH": 355, "originX": 320, "originY": 351, "scale": 0.5, "holds": [3, 2, 2, 2, 2, 2, 2, 2, 2, 7, 7, 8] }, "launch": { "type": "soft", "x": 3, "y": 16 }, "untech": 40 }, { "id": "bullRushFrostL", "name": "Bull Rush (L, frost)", "kind": "special", "startup": 16, "active": 4, "recovery": 22, "damage": 1050, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 90, "hitReaction": "slide", "hitboxes": [[25, 60, 65, 100]], "timeline": [{ "at": 3, "vel": { "x": 8 } }, { "at": 17, "vel": { "x": 0 } }], "sprite": { "image": "sheets/bull-rush.png", "columns": 12, "rows": 1, "count": 12, "frameW": 595, "frameH": 355, "originX": 320, "originY": 351, "scale": 0.5, "holds": [3, 2, 2, 2, 2, 2, 2, 2, 2, 7, 7, 8] } }, { "id": "bullRushHexL", "name": "Bull Rush (L, hex)", "kind": "special", "startup": 16, "active": 4, "recovery": 22, "damage": 1050, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 90, "hitReaction": "crumple", "hitboxes": [[25, 60, 65, 100]], "timeline": [{ "at": 3, "vel": { "x": 8 } }, { "at": 17, "vel": { "x": 0 } }], "sprite": { "image": "sheets/bull-rush.png", "columns": 12, "rows": 1, "count": 12, "frameW": 595, "frameH": 355, "originX": 320, "originY": 351, "scale": 0.5, "holds": [3, 2, 2, 2, 2, 2, 2, 2, 2, 7, 7, 8] } }, { "id": "bullRushFireM", "name": "Bull Rush (M, fire)", "kind": "special", "startup": 20, "active": 4, "recovery": 22, "damage": 1300, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 90, "hitboxes": [[25, 60, 65, 100]], "timeline": [{ "at": 3, "vel": { "x": 10 } }, { "at": 21, "vel": { "x": 0 } }], "sprite": { "image": "sheets/bull-rush.png", "columns": 12, "rows": 1, "count": 12, "frameW": 595, "frameH": 355, "originX": 320, "originY": 351, "scale": 0.5, "holds": [3, 3, 3, 3, 3, 2, 2, 2, 2, 7, 7, 8] }, "launch": { "type": "soft", "x": 3, "y": 16 }, "untech": 40 }, { "id": "bullRushFrostM", "name": "Bull Rush (M, frost)", "kind": "special", "startup": 20, "active": 4, "recovery": 22, "damage": 1150, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 90, "hitReaction": "slide", "hitboxes": [[25, 60, 65, 100]], "timeline": [{ "at": 3, "vel": { "x": 10 } }, { "at": 21, "vel": { "x": 0 } }], "sprite": { "image": "sheets/bull-rush.png", "columns": 12, "rows": 1, "count": 12, "frameW": 595, "frameH": 355, "originX": 320, "originY": 351, "scale": 0.5, "holds": [3, 3, 3, 3, 3, 2, 2, 2, 2, 7, 7, 8] } }, { "id": "bullRushHexM", "name": "Bull Rush (M, hex)", "kind": "special", "startup": 20, "active": 4, "recovery": 22, "damage": 1150, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 90, "hitReaction": "crumple", "hitboxes": [[25, 60, 65, 100]], "timeline": [{ "at": 3, "vel": { "x": 10 } }, { "at": 21, "vel": { "x": 0 } }], "sprite": { "image": "sheets/bull-rush.png", "columns": 12, "rows": 1, "count": 12, "frameW": 595, "frameH": 355, "originX": 320, "originY": 351, "scale": 0.5, "holds": [3, 3, 3, 3, 3, 2, 2, 2, 2, 7, 7, 8] } }, { "id": "bullRushFireH", "name": "Bull Rush (H, fire)", "kind": "special", "startup": 24, "active": 4, "recovery": 22, "damage": 1400, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 90, "hitboxes": [[25, 60, 65, 100]], "timeline": [{ "at": 3, "vel": { "x": 12 } }, { "at": 25, "vel": { "x": 0 } }, { "from": 3, "to": 23, "armor": 1 }], "sprite": { "image": "sheets/bull-rush.png", "columns": 12, "rows": 1, "count": 12, "frameW": 595, "frameH": 355, "originX": 320, "originY": 351, "scale": 0.5, "holds": [4, 4, 3, 3, 3, 3, 3, 2, 2, 7, 7, 8] }, "wallBounce": { "x": 10, "y": 8 }, "launch": { "type": "soft", "x": 3, "y": 16 }, "untech": 40 }, { "id": "bullRushFrostH", "name": "Bull Rush (H, frost)", "kind": "special", "startup": 24, "active": 4, "recovery": 22, "damage": 1250, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 90, "hitReaction": "slide", "hitboxes": [[25, 60, 65, 100]], "timeline": [{ "at": 3, "vel": { "x": 12 } }, { "at": 25, "vel": { "x": 0 } }, { "from": 3, "to": 23, "armor": 1 }], "sprite": { "image": "sheets/bull-rush.png", "columns": 12, "rows": 1, "count": 12, "frameW": 595, "frameH": 355, "originX": 320, "originY": 351, "scale": 0.5, "holds": [4, 4, 3, 3, 3, 3, 3, 2, 2, 7, 7, 8] }, "wallBounce": { "x": 10, "y": 8 } }, { "id": "bullRushHexH", "name": "Bull Rush (H, hex)", "kind": "special", "startup": 24, "active": 4, "recovery": 22, "damage": 1250, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 90, "hitReaction": "crumple", "hitboxes": [[25, 60, 65, 100]], "timeline": [{ "at": 3, "vel": { "x": 12 } }, { "at": 25, "vel": { "x": 0 } }, { "from": 3, "to": 23, "armor": 1 }], "sprite": { "image": "sheets/bull-rush.png", "columns": 12, "rows": 1, "count": 12, "frameW": 595, "frameH": 355, "originX": 320, "originY": 351, "scale": 0.5, "holds": [4, 4, 3, 3, 3, 3, 3, 2, 2, 7, 7, 8] }, "wallBounce": { "x": 10, "y": 8 } }
  ]
 }

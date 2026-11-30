@@ -604,6 +604,14 @@ function gridDrawings(K, n, rows, hand = null, perRow = null, rowCuts = null, sc
       const reach = near ? 30 : step * 0.3; // near = where the cuts are, by hand (drawings of very different sizes)
       let best = Math.round(mid);
       for (let i = Math.round(mid - reach); i <= Math.round(mid + reach); i++) if (sm[i] < sm[best]) best = i;
+      // A truly empty gap near there wins: the cut goes through the middle of the widest one (the smoothed darkest place
+      // can land in a hair tip when two rows nearly touch, and the drawing comes out with its top cut off).
+      let run = 0, bestRun = 0;
+      for (let i = Math.round(mid - reach); i <= Math.round(mid + reach) + 1; i++) {
+        if (i <= Math.round(mid + reach) && profile[i] < 0.5) { run++; continue; }
+        if (run > bestRun) { bestRun = run; best = i - 1 - (run >> 1); }
+        run = 0;
+      }
       out.push(best);
     }
     return [lo, ...out, hi + 1];

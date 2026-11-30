@@ -644,7 +644,11 @@ export function moveProjectiles(game, world) {
       if (pr.woke < 0) {
         const dx = d.x - pr.x, dy = d.y + px(90) - pr.y;
         const ended = Wk.endVar && (game.players[pr.owner].vars[Wk.endVar] | 0) <= 0;
-        if (ended || ((dx < 0 ? -dx : dx) <= Wk.range && (dy < 0 ? -dy : dy) <= Wk.reachY)) pr.woke = pr.age;
+        // An opponent lying down or getting up (on the floor, or strike-invincible this frame) does not set it off: it
+        // would go off on a body it cannot touch (owner, Nov 30).
+        const dst = world.chars[d.id].states[d.state];
+        const untouchable = dst.floor || d.state === 'wakeup' || d.state === 'knockdown' || frameOf(world.chars[d.id], d.state, d.frame).invStrike;
+        if (ended || (!untouchable && (dx < 0 ? -dx : dx) <= Wk.range && (dy < 0 ? -dy : dy) <= Wk.reachY)) pr.woke = pr.age;
       } else if (Wk.pull > 0 && pr.age < pr.woke + Wk.delay) {
         const dst = world.chars[d.id].states[d.state];
         if (!dst.throwVictim && d.state !== 'throwHold' && !dst.floor) { const dx = pr.x - d.x; d.x += dx > 0 ? Math.min(Wk.pull, dx) : Math.max(-Wk.pull, dx); }

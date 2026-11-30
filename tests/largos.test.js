@@ -1,6 +1,6 @@
 // Largos, the Vial Brawler (owner, Nov 29; he takes Malik's place in the cast). The vials are his Rite moves, each
 // on its own cooldown; spills stay on the floor and the blast flask sets them off; five vials fill the Fume and 22R
-// drinks the black vial (Feral for 8 seconds, then the Comedown); Feeding Frenzy loops twice; Bottle Service smashes
+// drinks the black vial (Feral for 13 seconds, then the Comedown); Feeding Frenzy loops twice; Bottle Service smashes
 // the last vial he used; Last Call and Primal Overdose are his supers.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -51,6 +51,15 @@ test('the vials: each Rite leaves its own thing on the floor, fills the Fume by 
   }
 });
 
+test('a trap does not go off under an opponent who is lying down or getting up (owner, Nov 30)', () => {
+  const g = setup(700), o = g.players[1];
+  run(g, '2+R', 30);
+  const trap = g.projectiles.find((q) => q.kind === 'frostSlick');
+  o.x = trap.x; o.state = 'wakeup'; o.frame = 0;
+  for (let i = 0; i < 6; i++) step(g, [0, 0], W);
+  assert.ok(trap.woke < 0, 'still waiting');
+});
+
 test('the fire spill burns whoever stands in it, again and again', () => {
   const g = setup(170);
   const hits = run(g, '5+R', 110).filter((m) => m === 'fireSpill');
@@ -96,11 +105,11 @@ test('Bull Rush (214) takes up a spill it runs through: fire launches, frost sli
     assert.equal(g.players[1].state, reaction, el);
     assert.equal(g.projectiles.length, 0, 'the spill is used up');
   }
-  const g = setup(250);
+  const g = setup(200); // L's short charge (hitbox trimmed to the drawn shoulder, Nov 30)
   assert.deepEqual(run(g, '2 1 4+L', 50), ['bullRushL'], 'no spill: the plain charge');
 });
 
-test('Drink the Black: five vials fill the Fume; 22R makes him Feral for 8 seconds, then the Comedown, then himself again', () => {
+test('Drink the Black: five vials fill the Fume; 22R makes him Feral for 13 seconds (owner, Nov 30: 5 more), then the Comedown, then himself again', () => {
   const g = setup(900), p = g.players[0];
   p.vars.fume = 4;
   run(g, '2 5 2+R', 6);
@@ -109,12 +118,12 @@ test('Drink the Black: five vials fill the Fume; 22R makes him Feral for 8 secon
   p.vars.fume = 5;
   run(g, '2 5 2+R', 60);
   assert.equal(p.vars.fume, 0);
-  assert.ok(p.vars.feral > 400);
+  assert.ok(p.vars.feral > 700);
   assert.equal(p.state, 'feralIdle');
   run(g, '5+R', 10);
   assert.ok(!g.projectiles.some((q) => q.kind === 'fireSpill'), 'the belt is sealed while Feral');
   const seen = [];
-  for (let i = 0; i < 560; i++) { step(g, [0, 0], W); if (seen.at(-1) !== p.state) seen.push(p.state); }
+  for (let i = 0; i < 860; i++) { step(g, [0, 0], W); if (seen.at(-1) !== p.state) seen.push(p.state); }
   assert.deepEqual(seen.slice(-3), ['feralIdle', 'comedown', 'idle']);
 });
 
