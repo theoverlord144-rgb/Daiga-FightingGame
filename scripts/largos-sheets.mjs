@@ -63,7 +63,7 @@ export const SHEETS = [
     { name: 'throw-back-hold', frames: [3, 4, 5, 6], anchor: 'upper', holds: [1, 1, 1, 1] },
     { name: 'throw-back-finish', frames: [7, 8, 9, 10, 11, 12], anchor: 'upper', mirror: MIRROR_BACK, holds: [1, 1, 1, 1, 1, 1] },
   ] },
-  { name: '5L', ref: [1, 194.3], bb: true, grid: true, file: R('5L'), n: 12, rows: 3, lines: [364, 741, 1118], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: '5L', ref: [3, 194.3], bb: true, grid: true, file: R('5L_v2'), n: 4, rows: 1, anchor: 'upper', holds: [2, 3, 3, 8] },
   { name: '5M', ref: [1, 190], bb: true, grid: true, file: R('5M_v3'), n: 5, rows: 1, anchor: 'upper', holds: [2, 4, 2, 7, 10] },
   { name: '5H', ref: [1, 192.6], bb: true, grid: true, rowCuts: [280, 576], scraps: 0.12, file: R('5H'), n: 12, rows: 3, lines: [281, 563, 846], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { name: '2H', ref: [1, 185.0], bb: true, grid: true, file: R('2H'), n: 12, rows: 3, lines: [281, 563, 846], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },

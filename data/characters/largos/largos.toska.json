@@ -2973,33 +2973,18 @@
    "guard": "mid",
    "reach": 124,
    "starterProration": 8000,
-   "hitboxes": [
-    [30, 100, 94, 50]
-   ],
+   "hitboxes": [[30, 100, 85, 60]],
    "sprite": {
     "image": "sheets/5L.png",
-    "columns": 12,
+    "columns": 4,
     "rows": 1,
-    "count": 12,
-    "frameW": 419,
-    "frameH": 368,
-    "originX": 188,
-    "originY": 364,
+    "count": 4,
+    "frameW": 361,
+    "frameH": 394,
+    "originX": 173,
+    "originY": 391,
     "scale": 0.5,
-    "holds": [
-     2,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     1,
-     2,
-     2
-    ]
+    "holds": [2, 3, 3, 8]
    }
   },
   {
