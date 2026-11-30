@@ -63,13 +63,13 @@ export const SHEETS = [
     { name: 'throw-back-hold', frames: [3, 4, 5, 6], anchor: 'upper', holds: [1, 1, 1, 1] },
     { name: 'throw-back-finish', frames: [7, 8, 9, 10, 11, 12], anchor: 'upper', mirror: MIRROR_BACK, holds: [1, 1, 1, 1, 1, 1] },
   ] },
-  { name: '5L', ref: [3, 194.3], bb: true, grid: true, file: R('5L_v2'), n: 4, rows: 1, anchor: 'upper', holds: [2, 3, 3, 8] },
+  { name: '5L', noEven: true, ref: [3, 196.3], bb: true, grid: true, file: R('5L_v2'), n: 4, rows: 1, anchor: 'upper', holds: [2, 3, 3, 8] },
   { name: '5M', ref: [1, 190], bb: true, grid: true, file: R('5M_v3'), n: 5, rows: 1, anchor: 'upper', holds: [2, 4, 2, 7, 10] },
-  { name: '5H', ref: [1, 192.6], bb: true, grid: true, rowCuts: [280, 576], scraps: 0.12, file: R('5H'), n: 12, rows: 3, lines: [281, 563, 846], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: '5H', noEven: true, ref: [1, 204.6], bb: true, grid: true, file: R('5H_v2'), n: 5, rows: 1, anchor: 'upper', holds: [3, 4, 6, 8, 15] },
   { name: '2H', ref: [1, 185.0], bb: true, grid: true, file: R('2H'), n: 12, rows: 3, lines: [281, 563, 846], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
-  { name: '5S', ref: [1, 204.8], bb: true, grid: true, rowCuts: [277, 573], file: R('5S'), n: 12, rows: 3, lines: [276, 558, 841], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: '5S', noEven: true, ref: [1, 174], bb: true, grid: true, file: R('5S_v2'), n: 5, rows: 1, anchor: 'upper', holds: [4, 6, 8, 9, 10] },
   { name: '2M', ref: [1, 173.1], bb: true, grid: true, file: R('2M'), n: 8, rows: 2, lines: [410, 834], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
-  { name: '6M', ref: [1, 190], bb: true, grid: true, file: R('6M_v2'), n: 8, rows: 2, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: '6M', noEven: true, keepLift: [3, 4], ref: [1, 153.9], bb: true, grid: true, file: R('6M_v3'), n: 5, rows: 1, anchor: 'upper', holds: [4, 8, 8, 7, 10] },
   { name: 'bear-trap', ref: [1, 207.9], bb: true, grid: true, file: R('4H'), n: 8, rows: 2, lines: [423, 847], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'jL', ref: [1, 202.8], bb: true, grid: true, file: R('jL'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'jM', ref: [1, 205.8], bb: true, grid: true, file: R('jM'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
@@ -121,7 +121,7 @@ export const SHEETS = [
     { name: 'bottle-smash', frames: [5, 6, 7, 8, 9, 10, 11, 12], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   ] },
   { name: 'barrage', ref: [1, 190], bb: true, grid: true, file: R('super3_barrage'), n: 16, rows: 4, anchor: 'upper', holds: Array(16).fill(1) },
-  { name: 'flask-swat', ref: [1, 190], bb: true, grid: true, file: R('6H_FlaskSwat'), n: 8, rows: 2, anchor: 'upper', holds: Array(8).fill(1) }, // 6H (owner, Nov 30)
+  { name: 'flask-swat', noEven: true, ref: [1, 206], bb: true, grid: true, file: R('6S_FlaskSwat_v2'), n: 5, rows: 1, anchor: 'upper', holds: [3, 4, 5, 10, 15] }, // 6S (owner, Nov 30: five single drawings)
   // owner, Nov 30: the air lariat's own drawings, and the lariat dash covered in each element (taken up from a spill)
   { name: 'air-lariat', ref: [1, 190], bb: true, grid: true, file: R('Air_Lariat'), n: 10, rows: 2, cuts: [[234, 495, 780, 1114], [356, 677, 953, 1232]], mode: 'air', holds: Array(10).fill(1) },
   { name: 'bull-rush-fire', ref: [1, 190], bb: true, grid: true, file: R('214_Lariat_Fire'), n: 12, rows: 3, anchor: 'upper', holds: Array(12).fill(1) },
@@ -167,7 +167,7 @@ const isFx = (r, g, b) => {
 // edge, never by more than 40% down or 40% up (the wake-up was drawn 50% too big, the knockdown 25% too small).
 export const EVEN = { stand: 229, feral: 247.5, band: [0.97, 1.03], cap: [0.6, 1.4], single: true, skip: isFx };
 const FERAL_SHEET = (sh) => /feral/.test(sh.file) || /^(primal|maul)/.test(sh.name ?? '');
-for (const sh of SHEETS) sh.even = FERAL_SHEET(sh) && !/super3/.test(sh.file) ? 'feral' : 'stand';
+for (const sh of SHEETS) if (!sh.noEven) sh.even = FERAL_SHEET(sh) && !/super3/.test(sh.file) ? 'feral' : 'stand'; // noEven: drawings already sized to one another by face (single-drawing sets)
 
 // head (owner, Nov 30: "too big when he crouches", "the jump S sprite size is too big"): body area reads a folded body
 // (crouching, tucked in the air) as smaller than it is, so those drawings came out with his head 20-30% bigger than the

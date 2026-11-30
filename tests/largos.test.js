@@ -241,3 +241,12 @@ test('throws: the forward bottle smash and the back suplex land, and the back th
   assert.deepEqual(run(g, '4+H', 70), ['4H']);
   assert.ok(g.players[0].x > g.players[1].x, 'sides swapped');
 });
+
+test('5M is two hits (owner, Nov 30): the elbow on drawing 3, then the hook on drawing 4, one combo', () => {
+  for (const gap of [80, 100, 120]) {
+    const g = setup(gap);
+    const log = run(g, '5+M', 30);
+    assert.deepEqual(log, ['5M', '5M'], `both hits land from ${gap} px`);
+    assert.equal(g.players[1].lastCombo?.hits ?? g.players[1].combo?.hits, 2, 'the hook combos from the elbow');
+  }
+});
