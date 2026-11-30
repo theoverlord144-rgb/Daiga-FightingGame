@@ -65,7 +65,7 @@ export const SHEETS = [
   ] },
   { name: '5L', ref: [1, 194.3], bb: true, grid: true, file: R('5L'), n: 12, rows: 3, lines: [364, 741, 1118], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { name: '5M', ref: [1, 190], bb: true, grid: true, file: R('5M_v2'), n: 8, rows: 2, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
-  { name: '5H', ref: [1, 192.6], bb: true, grid: true, file: R('5H'), n: 12, rows: 3, lines: [281, 563, 846], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: '5H', ref: [1, 192.6], bb: true, grid: true, rowCuts: [280, 576], scraps: 0.12, file: R('5H'), n: 12, rows: 3, lines: [281, 563, 846], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { name: '2H', ref: [1, 185.0], bb: true, grid: true, file: R('2H'), n: 12, rows: 3, lines: [281, 563, 846], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { name: '5S', ref: [1, 204.8], bb: true, grid: true, rowCuts: [277, 573], file: R('5S'), n: 12, rows: 3, lines: [276, 558, 841], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { name: '2M', ref: [1, 173.1], bb: true, grid: true, file: R('2M'), n: 8, rows: 2, lines: [410, 834], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
@@ -191,7 +191,7 @@ for (const sh of SHEETS) {
 // planted (owner, Nov 30: "he stays grounded when he does moves on the ground"): no ground move of his leaves the floor
 // in the game, so every drawing of a ground sheet stands on it (feet on the line), whatever height it was drawn at;
 // keepLift names the drawings that really are off the floor (the wake-up's flip).
-for (const sh of SHEETS) { sh.planted = true; sh.scraps = 0.04; } // and scraps: bits of a neighbour at the cell's edge are dropped
+for (const sh of SHEETS) { sh.planted = true; sh.scraps ??= 0.04; } // and scraps: bits of a neighbour at the cell's edge are dropped
 SHEETS.find((sh) => sh.name === 'wakeup').keepLift = [3, 4];
 
 // owner, Nov 30 (second pass): "his idle, command throw, jump S (way too big, especially when he's hitting the

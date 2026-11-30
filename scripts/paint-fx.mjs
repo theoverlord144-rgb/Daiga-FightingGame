@@ -32,8 +32,8 @@ const TABLE = {
     'ice-spikes': { file: 'raw/Largos_IceSpikes_v2.png', grid: [3, 4], n: 12, anchor: 'ground', sizeW: 300 }, // frozen and misty (owner, Nov 30)
     'imp-bomb': { file: 'raw/Largos_ImpBomb_v2.png', grid: [3, 4], n: 12, anchor: 'ground', size: 210 }, // the pudgy imp blowing up (owner, Nov 30)
     // Feral Rites (owner, Nov 30): the Black Howl's blast (drawings 1-8) and the Ground Rend's wave (9-16)
-    'howl': { file: 'raw/Largos_feral_rite_fx.png', grid: [4, 4], n: 8, from: 0, anchor: 'centre', size: 190 },
-    'rend': { file: 'raw/Largos_feral_rite_fx.png', grid: [4, 4], n: 8, from: 8, anchor: 'ground', sizeW: 190 },
+    'howl': { file: 'raw/Largos_feral_rite_fx.png', grid: [4, 4], n: 8, from: 0, anchor: 'centre', size: 190, rowsAt: [0, 221, 471, 660, 848] },
+    'rend': { file: 'raw/Largos_feral_rite_fx.png', grid: [4, 4], n: 8, from: 8, anchor: 'ground', sizeW: 190, rowsAt: [0, 221, 471, 660, 848] },
     // Flask Swat results, Bull Rush elements, air lariat trail, cannonball shockwave (owner, Nov 30)
     'lava-orb': { file: 'raw/Largos_LavaOrb.png', grid: [2, 5], n: 10, anchor: 'centre', size: 80 },
     'ice-pillar': { file: 'raw/Largos_IcePillar.png', grid: [3, 4], n: 12, anchor: 'ground', size: 215 },
@@ -45,8 +45,8 @@ const TABLE = {
     'lariat-trail': { file: 'raw/Largos_AirLariat_Trail.png', grid: [2, 4], n: 8, anchor: 'centre', size: 280 },
     'cannon-shock': { file: 'raw/Largos_Cannonball_Shockwave.png', grid: [2, 5], n: 10, anchor: 'ground', sizeW: 380, rowsAt: [0, 700, 1131] },
     // the hex aura (owner, Nov 30): the orb's back (rows 1-2, behind him), its front rim (rows 3-4, over him), the circling imps
-    'hex-orb-back': { file: 'raw/Largos_HexAura_Orb.png', grid: [4, 4], n: 8, from: 0, anchor: 'centre', size: 240 },
-    'hex-orb-front': { file: 'raw/Largos_HexAura_Orb.png', grid: [4, 4], n: 8, from: 8, anchor: 'centre', size: 240 },
+    'hex-orb-back': { file: 'raw/Largos_HexAura_Orb.png', grid: [4, 4], n: 8, from: 0, anchor: 'centre', size: 240, colsAt: [123, 437, 751, 1066, 1380] },
+    'hex-orb-front': { file: 'raw/Largos_HexAura_Orb.png', grid: [4, 4], n: 8, from: 8, anchor: 'centre', size: 240, colsAt: [123, 437, 751, 1066, 1380] },
     'hex-imps': { file: 'raw/Largos_HexAura_Imps.png', grid: [3, 4], n: 12, anchor: 'centre', size: 250 },
     'air-blast': { file: 'raw/Largos_AirBlast.png', grid: [2, 5], n: 10, anchor: 'centre', size: 130 }, // a flask or bottle bursting in the air (owner, Nov 30)
     // the level 3 super's giant flask exploding
@@ -60,7 +60,7 @@ const TABLE = {
     'shatter-purple': { file: 'raw/Largos_shatter_fx.png', grid: [4, 6], n: 6, from: 12, anchor: 'centre', size: 120, rowsAt: [0, 153, 304, 465, 636] },
     'shatter-orange': { file: 'raw/Largos_shatter_fx.png', grid: [4, 6], n: 6, from: 18, anchor: 'centre', size: 120, rowsAt: [0, 153, 304, 465, 636] },
     'cocktail': { file: 'raw/Largos_super1_fx.png', grid: [4, 4], n: 16, anchor: 'ground', size: 400, rowsAt: [0, 161, 315, 472, 636] },
-    'primal-roar': { file: 'raw/Largos_super3_roar_fx.png', grid: [2, 5], n: 10, anchor: 'centre', size: 420 },
+    'primal-roar': { file: 'raw/Largos_super3_roar_fx.png', grid: [2, 5], n: 10, anchor: 'centre', size: 420, rowsAt: [0, 440, 848] },
   },
   malik: {
     // Spirit Orb (H), owner Nov 29: the dark swirling core (back) with the spirits' faces and hands painted over it (front).
@@ -83,7 +83,8 @@ function cells(img, [R, C], n, from = 0) {
   const out = [];
   for (let k = from; k < from + n; k++) {
     const r = Math.floor(k / C), c = k % C;
-    const x0 = Math.round((c * img.width) / C), x1 = Math.round(((c + 1) * img.width) / C);
+    // colsAt: [x of each column's left edge, ..., the right edge], for columns not evenly spaced
+    const x0 = spec.colsAt ? spec.colsAt[c] : Math.round((c * img.width) / C), x1 = spec.colsAt ? spec.colsAt[c + 1] : Math.round(((c + 1) * img.width) / C);
     const y0 = spec.rowsAt ? spec.rowsAt[r] : Math.round((r * img.height) / R), y1 = spec.rowsAt ? spec.rowsAt[r + 1] : Math.round(((r + 1) * img.height) / R);
     out.push({ img, x0, y0, w: x1 - x0, h: y1 - y0, row: r });
   }

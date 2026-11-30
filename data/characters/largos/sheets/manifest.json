@@ -2758,9 +2758,9 @@
    "rows": 1,
    "count": 12,
    "frameW": 491,
-   "frameH": 394,
+   "frameH": 388,
    "originX": 253,
-   "originY": 390,
+   "originY": 384,
    "scale": 0.5,
    "holds": [
     1,
@@ -2799,7 +2799,7 @@
    ],
    [
     -1,
-    96
+    87
    ],
    [
     5,
@@ -2811,11 +2811,11 @@
    ],
    [
     19,
-    89
+    90
    ],
    [
-    -8,
-    87
+    -9,
+    90
    ],
    [
     -15,
@@ -2851,9 +2851,9 @@
    ],
    [
     -93,
-    1,
+    0,
     87,
-    194
+    181
    ],
    [
     -81,
@@ -2868,16 +2868,16 @@
     177
    ],
    [
-    -63,
+    -60,
     0,
     117,
-    175
+    185
    ],
    [
     -99,
     0,
     83,
-    179
+    191
    ],
    [
     -125,
@@ -9644,9 +9644,9 @@
    "rows": 1,
    "count": 10,
    "frameW": 440,
-   "frameH": 553,
+   "frameH": 552,
    "originX": 220,
-   "originY": 252,
+   "originY": 263,
    "scale": 0.83333,
    "holds": [
     2,
@@ -10736,9 +10736,9 @@
    "rows": 1,
    "count": 8,
    "frameW": 234,
-   "frameH": 133,
+   "frameH": 95,
    "originX": 116,
-   "originY": 131,
+   "originY": 93,
    "scale": 0.83333,
    "holds": [
     2,
@@ -10800,9 +10800,9 @@
    "rows": 1,
    "count": 8,
    "frameW": 235,
-   "frameH": 140,
+   "frameH": 151,
    "originX": 115,
-   "originY": 70,
+   "originY": 80,
    "scale": 0.83333,
    "holds": [
     2,
@@ -11397,10 +11397,10 @@
    "columns": 8,
    "rows": 1,
    "count": 8,
-   "frameW": 318,
-   "frameH": 182,
-   "originX": 159,
-   "originY": 91,
+   "frameW": 294,
+   "frameH": 250,
+   "originX": 145,
+   "originY": 125,
    "scale": 0.83333,
    "holds": [
     2,
@@ -11425,10 +11425,10 @@
    "columns": 8,
    "rows": 1,
    "count": 8,
-   "frameW": 318,
-   "frameH": 182,
-   "originX": 159,
-   "originY": 91,
+   "frameW": 295,
+   "frameH": 246,
+   "originX": 147,
+   "originY": 123,
    "scale": 0.83333,
    "holds": [
     2,
