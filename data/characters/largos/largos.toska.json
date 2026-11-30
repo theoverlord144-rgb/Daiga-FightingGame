@@ -3018,34 +3018,19 @@
    "selfPushback": 16,
    "guard": "mid",
    "reach": 83,
-   "hitboxes": [
-    [30, 60, 53, 90]
-   ],
-   "timeline": [
-    {
-     "at": 3,
-     "vel": {
-      "x": 4
-     }
-    },
-    {
-     "at": 8,
-     "vel": {
-      "x": 0
-     }
-    }
-   ],
+   "hitboxes": [[35, 105, 80, 50]],
+   "timeline": [{ "at": 4, "vel": { "x": 4 } }, { "at": 8, "vel": { "x": 0 } }],
    "sprite": {
     "image": "sheets/5M.png",
-    "columns": 8,
+    "columns": 5,
     "rows": 1,
-    "count": 8,
-    "frameW": 369,
-    "frameH": 376,
-    "originX": 188,
-    "originY": 373,
+    "count": 5,
+    "frameW": 492,
+    "frameH": 385,
+    "originX": 270,
+    "originY": 382,
     "scale": 0.5,
-    "holds": [2, 2, 3, 1, 2, 3, 5, 6]
+    "holds": [2, 4, 2, 7, 10]
    }
   },
   {
