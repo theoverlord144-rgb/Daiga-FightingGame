@@ -323,6 +323,8 @@ function compileProjectiles(src, meter) {
       lobArt: p.lobArt ?? null, // drawing only: a lobbed projectile's layers
       // fall: px per frame per frame taken off its upward speed each frame (a thrown flask's arc; starts at speedY).
       fall: px(p.fall ?? 0),
+      // aimAt: [projectile kinds]: with one of the owner's lying ahead, an arcing throw lands on it (speed set at spawn).
+      aimAt: p.aimAt ?? null,
       // limit: at most this many of this kind out at once (a new one ends the oldest). Traps keep wake.limit.
       limit: p.limit | 0,
       // burstInto: { name, react: { range, with: { kind: name } } }: when it ends on the ground, on a hit or on a block

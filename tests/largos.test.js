@@ -72,6 +72,13 @@ test('the blast flask bursts where it lands; on a spill it sets the spill off: F
   assert.ok(log.includes('flameGeyser'), log.join(' '));
 });
 
+test('the blast flask is a long toss: it crosses the screen to an opponent 700 px away; with a spill out it lands on the spill', () => {
+  const g = setup(700);
+  assert.ok(run(g, '6+R', 70).includes('blastVial'), 'reaches across the screen');
+  const h = setup(700);
+  assert.ok(run(h, '5+R 5*32 6+R', 70).includes('react:flameGeyser'), 'aims at the spill');
+});
+
 test('Drink the Black: five vials fill the Fume; 22R makes him Feral for 8 seconds, then the Comedown, then himself again', () => {
   const g = setup(900), p = g.players[0];
   p.vars.fume = 4;

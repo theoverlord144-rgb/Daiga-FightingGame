@@ -35,30 +35,9 @@
      150
     ]
    ],
-   "standPush": [
-    [
-     -28,
-     0,
-     56,
-     180
-    ]
-   ],
-   "crouchPush": [
-    [
-     -30,
-     0,
-     60,
-     110
-    ]
-   ],
-   "airPush": [
-    [
-     -26,
-     20,
-     52,
-     130
-    ]
-   ]
+   "standPush": [[-38, 0, 76, 180]],
+   "crouchPush": [[-40, 0, 80, 110]],
+   "airPush": [[-34, 20, 68, 130]]
   }
  },
  "meter": {
@@ -792,9 +771,9 @@
     "rows": 1,
     "count": 12,
     "frameW": 258,
-    "frameH": 192,
+    "frameH": 146,
     "originX": 128,
-    "originY": 190,
+    "originY": 144,
     "scale": 0.83333,
     "ground": true
    },
@@ -926,9 +905,9 @@
     "columns": 16,
     "rows": 1,
     "count": 16,
-    "frameW": 239,
+    "frameW": 244,
     "frameH": 184,
-    "originX": 118,
+    "originX": 120,
     "originY": 182,
     "scale": 0.83333,
     "ground": true
@@ -961,9 +940,9 @@
    }
   },
   "blastVial": {
-   "speed": 4.5,
-   "speedY": 9,
-   "fall": 0.6,
+   "speed": 13,
+   "speedY": 11,
+   "fall": 0.55,
    "spawn": [
     40,
     160
@@ -1002,7 +981,7 @@
     "frameW": 55,
     "frameH": 42,
     "originX": 31,
-    "originY": 22,
+    "originY": 21,
     "scale": 0.83333
    },
    "anim": {
@@ -1012,7 +991,7 @@
      3,
      3
     ]
-   }
+   }, "aimAt": ["fireSpill", "frostSlick", "hexImp"]
   },
   "blastVialJ": {
    "speed": 6,
@@ -1055,7 +1034,7 @@
     "frameW": 55,
     "frameH": 42,
     "originX": 31,
-    "originY": 22,
+    "originY": 21,
     "scale": 0.83333
    },
    "anim": {
@@ -1242,9 +1221,9 @@
     "rows": 1,
     "count": 12,
     "frameW": 367,
-    "frameH": 268,
+    "frameH": 189,
     "originX": 184,
-    "originY": 266,
+    "originY": 187,
     "scale": 0.83333,
     "ground": true
    },
@@ -1375,10 +1354,10 @@
     "columns": 16,
     "rows": 1,
     "count": 16,
-    "frameW": 845,
-    "frameH": 484,
-    "originX": 419,
-    "originY": 482,
+    "frameW": 834,
+    "frameH": 485,
+    "originX": 414,
+    "originY": 483,
     "scale": 0.83333,
     "ground": true
    },
@@ -1491,7 +1470,7 @@
     "frameW": 150,
     "frameH": 123,
     "originX": 72,
-    "originY": 61,
+    "originY": 59,
     "scale": 0.83333
    },
    "holds": [
@@ -1516,7 +1495,7 @@
     "frameW": 151,
     "frameH": 114,
     "originX": 75,
-    "originY": 61,
+    "originY": 53,
     "scale": 0.83333
    },
    "holds": [
@@ -1541,7 +1520,7 @@
     "frameW": 152,
     "frameH": 118,
     "originX": 76,
-    "originY": 63,
+    "originY": 53,
     "scale": 0.83333
    },
    "holds": [
@@ -1566,7 +1545,7 @@
     "frameW": 161,
     "frameH": 120,
     "originX": 80,
-    "originY": 63,
+    "originY": 58,
     "scale": 0.83333
    },
    "holds": [

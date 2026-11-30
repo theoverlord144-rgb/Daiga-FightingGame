@@ -334,6 +334,16 @@ export function fireOnEnter(game, p, def, world) {
           if (out.length >= d.limit) out[0].end = 1; // the oldest goes
         }
         if (d.fall) pr.vy = d.speedY; // an arc: its upward speed falls off each frame
+        if (d.fall && d.aimAt) {
+          // An aimed arc: with one of the owner's listed projectiles lying ahead, it comes down on that one instead.
+          const ahead = game.projectiles.filter((q) => q.owner === p.id && !q.end && d.aimAt.includes(q.kind) && (q.x - pr.x) * p.facing > 0);
+          if (ahead.length) {
+            const t = ahead.reduce((m, q) => (Math.abs(q.x - pr.x) < Math.abs(m.x - pr.x) ? q : m));
+            let y = pr.y, vy = d.speedY, n = 0;
+            while (y > 0 && n < d.lifetime) { y += vy; vy -= d.fall; n++; }
+            if (n > 0) pr.vx = Math.trunc((t.x - pr.x) / n);
+          }
+        }
         if (d.lob) {
           // A lobbed projectile: where it left the hand, and the spot it will come down on (inside the stage).
           const edge = world.battle.halfWidthUnits - d.lob.margin;
