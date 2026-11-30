@@ -329,11 +329,11 @@ function compileProjectiles(src, meter) {
       aimAt: p.aimAt ?? null,
       // limit: at most this many of this kind out at once (a new one ends the oldest). Traps keep wake.limit.
       limit: p.limit | 0,
-      // burstInto: { name, react: { range, with: { kind: name } } }: when it ends on the ground, on a hit or on a block
+      // burstInto: { name, ground, react: { range, with: { kind: name } } } (ground: the burst sits on the floor under where it ended): when it ends on the ground, on a hit or on a block
       // it becomes the projectile `name` where it ended; but if one of its owner's projectiles of a kind listed in
       // react.with lies within react.range px (along x), that one is used up and becomes the listed projectile in its
       // place (a flask thrown onto a spill sets it off).
-      burstInto: p.burstInto ? { name: p.burstInto.name, react: p.burstInto.react ? { range: px(p.burstInto.react.range ?? 60), with: p.burstInto.react.with ?? {} } : null } : null,
+      burstInto: p.burstInto ? { name: p.burstInto.name, ground: !!p.burstInto.ground, react: p.burstInto.react ? { range: px(p.burstInto.react.range ?? 60), with: p.burstInto.react.with ?? {} } : null } : null,
       endFx: p.endFx ?? null, // drawing only: { why: effect name } played where it ended (why = hit, block, ground, edge...)
       lifetime: p.lifetime ?? (p.lob ? Math.max(1, p.lob.rise | 0) + Math.max(0, p.lob.hang | 0) + Math.max(1, p.lob.drop | 0) + Math.max(0, p.lob.impact | 0) + Math.max(0, p.lob.back | 0) : 600),
       move: compileMoveData(p, { kind: 'special', meter }),

@@ -26,11 +26,16 @@ const TABLE = {
     // Largos (owner, Nov 29): every effect is painted on a see-through sheet.
     'fire-spill': { file: 'raw/Largos_fire_fx.png', grid: [3, 4], n: 12, anchor: 'ground', sizeW: 210, rowsAt: [0, 454, 791, 1131] },
     'frost-slick': { file: 'raw/Largos_frost_fx.png', grid: [3, 4], n: 12, anchor: 'ground', sizeW: 290, rowsAt: [0, 571, 871, 1131] }, // its rows are not evenly spaced
-    'hex-imp': { file: 'raw/Largos_imp_fx.png', grid: [4, 4], n: 16, anchor: 'ground', size: 150, rowsAt: [0, 215, 416, 623, 848] },
+    'hex-imp': { file: 'raw/Largos_HexImp_v2.png', grid: [4, 4], n: 16, anchor: 'ground', size: 150 }, // the pudgy imp (owner, Nov 30)
     'blast': { file: 'raw/Largos_blast_fx.png', grid: [2, 5], n: 10, anchor: 'ground', size: 150 },
     'flame-geyser': { file: 'raw/Largos_geyser_fx.png', grid: [3, 4], n: 12, anchor: 'ground', size: 400 },
-    'ice-spikes': { file: 'raw/Largos_spikes_fx.png', grid: [3, 4], n: 12, anchor: 'ground', sizeW: 300, rowsAt: [0, 330, 600, 848] },
-    'imp-bomb': { file: 'raw/Largos_impbomb_fx.png', grid: [3, 4], n: 12, anchor: 'ground', size: 210 },
+    'ice-spikes': { file: 'raw/Largos_IceSpikes_v2.png', grid: [3, 4], n: 12, anchor: 'ground', sizeW: 300 }, // frozen and misty (owner, Nov 30)
+    'imp-bomb': { file: 'raw/Largos_ImpBomb_v2.png', grid: [3, 4], n: 12, anchor: 'ground', size: 210 }, // the pudgy imp blowing up (owner, Nov 30)
+    // Feral Rites (owner, Nov 30): the Black Howl's blast (drawings 1-8) and the Ground Rend's wave (9-16)
+    'howl': { file: 'raw/Largos_feral_rite_fx.png', grid: [4, 4], n: 8, from: 0, anchor: 'centre', size: 190 },
+    'rend': { file: 'raw/Largos_feral_rite_fx.png', grid: [4, 4], n: 8, from: 8, anchor: 'ground', sizeW: 190 },
+    // the level 3 super's giant flask exploding
+    'grand-blast': { file: 'raw/Largos_super3_explosion.png', grid: [4, 4], n: 16, anchor: 'ground', sizeW: 380 },
     'vial-red': { file: 'raw/Largos_vials_fx.png', grid: [4, 4], n: 4, from: 0, anchor: 'centre', size: 34, rowsAt: [0, 204, 415, 624, 848] },
     'vial-blue': { file: 'raw/Largos_vials_fx.png', grid: [4, 4], n: 4, from: 4, anchor: 'centre', size: 34, rowsAt: [0, 204, 415, 624, 848] },
     'vial-purple': { file: 'raw/Largos_vials_fx.png', grid: [4, 4], n: 4, from: 8, anchor: 'centre', size: 34, rowsAt: [0, 204, 415, 624, 848] },

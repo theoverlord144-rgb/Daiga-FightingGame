@@ -155,17 +155,33 @@ test('Bottle Service: the command grab smashes the last vial he broke; Maul is t
   assert.equal(m.filter((x) => x === 'maulSavage').length, 7);
 });
 
-test('supers: Last Call hits five times; Primal Overdose mauls, and makes him Feral for 12 seconds with no Comedown', () => {
+test('supers: Last Call hits five times; Vial Barrage throws four vials then the giant flask, and leaves him Feral with no Comedown', () => {
   let g = setup(80); g.players[0].meter = 40000;
   assert.equal(run(g, '2 3 6 2 3 6+S', 120).filter((x) => x === 'cocktail').length, 5);
-  g = setup(80); const p = g.players[0]; p.meter = 40000;
+  g = setup(250); const p = g.players[0]; p.meter = 40000;
   const log = run(g, '2 1 4 2 1 4+S', 150);
-  assert.equal(log[0], 'primal');
-  assert.ok(log.filter((x) => x === 'primalMaul').length >= 6);
-  assert.ok(p.vars.feral > 600 && p.vars.primal === 1);
+  for (const v of ['barrageRed', 'barrageBlue', 'barragePurple', 'barrageOrange', 'grandFlask']) assert.ok(log.includes(v), `${v}: ${log.join(' ')}`);
+  assert.ok(log.filter((x) => x === 'grandBlast').length >= 3, 'the explosion hits several times');
+  assert.ok(p.vars.feral > 600 && p.vars.primal === 1, 'Feral at the end (owner, Nov 30)');
   for (let i = 0; i < 720; i++) step(g, [0, 0], W);
   assert.equal(p.vars.feral, 0);
-  assert.equal(p.vars.comedownDue, 0, 'no Comedown after the overdose');
+  assert.equal(p.vars.comedownDue, 0, 'no Comedown after the barrage');
+});
+
+test('Feral additions (owner, Nov 30): Black Howl, Ground Rend, Plummet Claw, Skyward Rend 4H, Whirling Rake j.S; his Feral moves work from the first frame of a 13-second Feral', () => {
+  const at = (gap, feral) => { const g = setup(gap); g.players[0].vars.feral = feral; return g; };
+  assert.ok(run(at(120, 780), '5+L', 20).includes('feral5L'), 'a Feral normal right after drinking (780 frames left)');
+  let g = at(200, 700);
+  assert.ok(run(g, '5+R', 40).includes('feralHowl'));
+  assert.ok(g.players[0].vars.cdHowl > 0, 'on its own cooldown');
+  assert.ok(run(at(400, 700), '2+R', 70).includes('rendWave'), 'the rend wave travels along the floor');
+  assert.ok(run(at(260, 700), '9 9*8 5*4 9+R', 60).includes('feralDive'), 'the dive from the air');
+  g = at(120, 700); run(g, '4+H', 5);
+  assert.equal(g.players[0].state, 'feral4H', '4H in Feral is Skyward Rend');
+  g = at(120, 0); run(g, '4+H', 5);
+  assert.equal(g.players[0].state, 'backHeavy', 'and the Bear Trap otherwise');
+  assert.ok(run(at(200, 700), '9 9*8 5*2 5+S', 50).includes('feralJS'));
+  assert.ok(run(at(200, 0), '9 9*8 5*2 5+S', 50).includes('j.S'));
 });
 
 test('throws: the forward bottle smash and the back suplex land, and the back throw swaps sides', () => {

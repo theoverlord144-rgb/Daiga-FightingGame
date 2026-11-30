@@ -784,7 +784,8 @@ export function resolveProjectiles(game, world) {
     if (B.react) spot = list.findIndex((q, j) => !gone[j] && q.owner === pr.owner && B.react.with[q.kind] && Math.abs(q.x - pr.x) <= B.react.range);
     const name = spot >= 0 ? B.react.with[list[spot].kind] : B.name;
     if (!name) return; // a flask with no burst of its own just shatters (nothing is left) unless it found a spill
-    const x = spot >= 0 ? list[spot].x : pr.x, y = spot >= 0 ? 0 : Math.max(0, pr.y);
+    // ground: true puts the burst on the floor under where it ended (a flask that hit someone in the air still blows up on the floor)
+    const x = spot >= 0 ? list[spot].x : pr.x, y = spot >= 0 || B.ground ? 0 : Math.max(0, pr.y);
     if (spot >= 0) {
       gone[spot] = 'react';
       game.cues.push({ type: 'projectileEnd', p: pr.owner, name: list[spot].kind, x: list[spot].x, y: list[spot].y, facing: list[spot].facing, why: 'react' });
