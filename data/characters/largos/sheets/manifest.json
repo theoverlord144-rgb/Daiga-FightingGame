@@ -11008,5 +11008,387 @@
     161
    ]
   ]
+ },
+ "lava-orb": {
+  "sprite": {
+   "image": "sheets/lava-orb.png",
+   "columns": 10,
+   "rows": 1,
+   "count": 10,
+   "frameW": 102,
+   "frameH": 108,
+   "originX": 51,
+   "originY": 55,
+   "scale": 0.83333,
+   "holds": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "from": "raw/Largos_LavaOrb.png",
+  "drawings": null,
+  "lantern": null,
+  "reach": null,
+  "painted": true
+ },
+ "ice-pillar": {
+  "sprite": {
+   "image": "sheets/ice-pillar.png",
+   "columns": 12,
+   "rows": 1,
+   "count": 12,
+   "frameW": 316,
+   "frameH": 262,
+   "originX": 161,
+   "originY": 260,
+   "scale": 0.83333,
+   "holds": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "from": "raw/Largos_IcePillar.png",
+  "drawings": null,
+  "lantern": null,
+  "reach": null,
+  "painted": true
+ },
+ "hex-arms-fx": {
+  "sprite": {
+   "image": "sheets/hex-arms-fx.png",
+   "columns": 8,
+   "rows": 1,
+   "count": 8,
+   "frameW": 119,
+   "frameH": 93,
+   "originX": 60,
+   "originY": 49,
+   "scale": 0.83333,
+   "holds": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "from": "raw/Largos_HexArms.png",
+  "drawings": null,
+  "lantern": null,
+  "reach": null,
+  "painted": true
+ },
+ "double-blast": {
+  "sprite": {
+   "image": "sheets/double-blast.png",
+   "columns": 12,
+   "rows": 1,
+   "count": 12,
+   "frameW": 402,
+   "frameH": 292,
+   "originX": 201,
+   "originY": 290,
+   "scale": 0.83333,
+   "holds": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "from": "raw/Largos_DoubleBlast.png",
+  "drawings": null,
+  "lantern": null,
+  "reach": null,
+  "painted": true
+ },
+ "cannon-shock": {
+  "sprite": {
+   "image": "sheets/cannon-shock.png",
+   "columns": 10,
+   "rows": 1,
+   "count": 10,
+   "frameW": 468,
+   "frameH": 293,
+   "originX": 234,
+   "originY": 291,
+   "scale": 0.83333,
+   "holds": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "from": "raw/Largos_Cannonball_Shockwave.png",
+  "drawings": null,
+  "lantern": null,
+  "reach": null,
+  "painted": true
+ },
+ "flask-swat": {
+  "sprite": {
+   "image": "sheets/flask-swat.png",
+   "columns": 8,
+   "rows": 1,
+   "count": 8,
+   "frameW": 436,
+   "frameH": 433,
+   "originX": 222,
+   "originY": 430,
+   "scale": 0.5,
+   "holds": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "from": "raw/Largos_6H_FlaskSwat.png",
+  "drawings": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "lantern": [
+   [
+    3,
+    93
+   ],
+   [
+    -2,
+    90
+   ],
+   [
+    5,
+    91
+   ],
+   [
+    -8,
+    101
+   ],
+   [
+    -14,
+    104
+   ],
+   [
+    -4,
+    97
+   ],
+   [
+    15,
+    93
+   ],
+   [
+    4,
+    93
+   ]
+  ],
+  "reach": [
+   [
+    -76,
+    0,
+    87,
+    188
+   ],
+   [
+    -95,
+    0,
+    84,
+    188
+   ],
+   [
+    -81,
+    0,
+    89,
+    198
+   ],
+   [
+    -102,
+    0,
+    77,
+    201
+   ],
+   [
+    -110,
+    0,
+    70,
+    214
+   ],
+   [
+    -95,
+    0,
+    81,
+    212
+   ],
+   [
+    -61,
+    0,
+    105,
+    186
+   ],
+   [
+    -75,
+    0,
+    88,
+    188
+   ]
+  ]
+ },
+ "rush-fire": {
+  "sprite": {
+   "image": "sheets/rush-fire.png",
+   "columns": 8,
+   "rows": 1,
+   "count": 8,
+   "frameW": 211,
+   "frameH": 162,
+   "originX": 106,
+   "originY": 36,
+   "scale": 0.83333,
+   "holds": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "from": "raw/Largos_Rush_Elements.png",
+  "drawings": null,
+  "lantern": null,
+  "reach": null,
+  "painted": true
+ },
+ "rush-frost": {
+  "sprite": {
+   "image": "sheets/rush-frost.png",
+   "columns": 8,
+   "rows": 1,
+   "count": 8,
+   "frameW": 210,
+   "frameH": 180,
+   "originX": 105,
+   "originY": 89,
+   "scale": 0.83333,
+   "holds": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "from": "raw/Largos_Rush_Elements.png",
+  "drawings": null,
+  "lantern": null,
+  "reach": null,
+  "painted": true
+ },
+ "rush-hex": {
+  "sprite": {
+   "image": "sheets/rush-hex.png",
+   "columns": 8,
+   "rows": 1,
+   "count": 8,
+   "frameW": 210,
+   "frameH": 186,
+   "originX": 105,
+   "originY": 148,
+   "scale": 0.83333,
+   "holds": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "from": "raw/Largos_Rush_Elements.png",
+  "drawings": null,
+  "lantern": null,
+  "reach": null,
+  "painted": true
+ },
+ "lariat-trail": {
+  "sprite": {
+   "image": "sheets/lariat-trail.png",
+   "columns": 8,
+   "rows": 1,
+   "count": 8,
+   "frameW": 359,
+   "frameH": 321,
+   "originX": 178,
+   "originY": 138,
+   "scale": 0.83333,
+   "holds": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "from": "raw/Largos_AirLariat_Trail.png",
+  "drawings": null,
+  "lantern": null,
+  "reach": null,
+  "painted": true
  }
 }

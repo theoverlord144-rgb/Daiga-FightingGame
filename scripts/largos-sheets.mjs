@@ -121,6 +121,7 @@ export const SHEETS = [
     { name: 'bottle-smash', frames: [5, 6, 7, 8, 9, 10, 11, 12], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   ] },
   { name: 'barrage', ref: [1, 190], bb: true, grid: true, file: R('super3_barrage'), n: 16, rows: 4, anchor: 'upper', holds: Array(16).fill(1) },
+  { name: 'flask-swat', ref: [1, 190], bb: true, grid: true, file: R('6H_FlaskSwat'), n: 8, rows: 2, anchor: 'upper', holds: Array(8).fill(1) }, // 6H (owner, Nov 30)
   { name: 'feral-jS', ref: [1, 200], bb: true, grid: true, file: R('feral_jS'), n: 8, rows: 2, mode: 'air', holds: Array(8).fill(1) },
   { name: 'feral-5R', ref: [1, 200], bb: true, grid: true, file: R('feral_5R'), n: 8, rows: 2, anchor: 'upper', holds: Array(8).fill(1) },
   { name: 'feral-4H', ref: [1, 200], bb: true, grid: true, file: R('feral_4H'), n: 8, rows: 2, anchor: 'upper', holds: Array(8).fill(1) },

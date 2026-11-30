@@ -34,6 +34,16 @@ const TABLE = {
     // Feral Rites (owner, Nov 30): the Black Howl's blast (drawings 1-8) and the Ground Rend's wave (9-16)
     'howl': { file: 'raw/Largos_feral_rite_fx.png', grid: [4, 4], n: 8, from: 0, anchor: 'centre', size: 190 },
     'rend': { file: 'raw/Largos_feral_rite_fx.png', grid: [4, 4], n: 8, from: 8, anchor: 'ground', sizeW: 190 },
+    // Flask Swat results, Bull Rush elements, air lariat trail, cannonball shockwave (owner, Nov 30)
+    'lava-orb': { file: 'raw/Largos_LavaOrb.png', grid: [2, 5], n: 10, anchor: 'centre', size: 80 },
+    'ice-pillar': { file: 'raw/Largos_IcePillar.png', grid: [3, 4], n: 12, anchor: 'ground', size: 215 },
+    'hex-arms-fx': { file: 'raw/Largos_HexArms.png', grid: [3, 4], n: 8, from: 2, anchor: 'centre', size: 95 },
+    'double-blast': { file: 'raw/Largos_DoubleBlast.png', grid: [3, 4], n: 12, anchor: 'ground', sizeW: 330 },
+    'rush-fire': { file: 'raw/Largos_Rush_Elements.png', grid: [3, 8], n: 8, from: 0, anchor: 'centre', size: 170 },
+    'rush-frost': { file: 'raw/Largos_Rush_Elements.png', grid: [3, 8], n: 8, from: 8, anchor: 'centre', size: 170 },
+    'rush-hex': { file: 'raw/Largos_Rush_Elements.png', grid: [3, 8], n: 8, from: 16, anchor: 'centre', size: 170 },
+    'lariat-trail': { file: 'raw/Largos_AirLariat_Trail.png', grid: [2, 4], n: 8, anchor: 'centre', size: 280 },
+    'cannon-shock': { file: 'raw/Largos_Cannonball_Shockwave.png', grid: [2, 5], n: 10, anchor: 'ground', sizeW: 380, rowsAt: [0, 700, 1131] },
     // the level 3 super's giant flask exploding
     'grand-blast': { file: 'raw/Largos_super3_explosion.png', grid: [4, 4], n: 16, anchor: 'ground', sizeW: 380 },
     'vial-red': { file: 'raw/Largos_vials_fx.png', grid: [4, 4], n: 4, from: 0, anchor: 'centre', size: 34, rowsAt: [0, 204, 415, 624, 848] },
