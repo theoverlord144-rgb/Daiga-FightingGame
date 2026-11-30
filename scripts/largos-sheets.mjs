@@ -85,7 +85,11 @@ export const SHEETS = [
   { name: 'rite-6', ref: [1, 190], bb: true, grid: true, file: R('6R_v2'), n: 8, rows: 2, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'rite-j', ref: [1, 190], bb: true, grid: true, file: R('jR_v2'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'last-call', ref: [1, 182.5], bb: true, grid: true, file: R('super1'), n: 16, rows: 4, lines: [211, 423, 635, 847], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
-  { name: 'drink', ref: [1, 191.2], bb: true, grid: true, rowCuts: [212, 425, 634], file: R('drink'), n: 16, rows: 4, lines: [211, 423, 635, 847], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { ref: [1, 191.2], bb: true, grid: true, rowCuts: [212, 425, 634], file: R('drink'), n: 16, rows: 4, lines: [211, 423, 635, 847], parts: [
+    { name: 'drink', frames: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], anchor: 'upper', holds: Array(16).fill(1) },
+    // the turn into Feral alone: the end of the level 3 Vial Barrage (owner, Nov 30)
+    { name: 'feral-turn', frames: [9, 10, 11, 12, 13, 14, 15, 16], anchor: 'upper', holds: Array(8).fill(1) },
+  ] },
   { name: 'comedown', ref: [1, 193.8], bb: true, grid: true, file: R('comedown'), n: 8, rows: 2, lines: [421, 845], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'feral-idle', ref: [1, 202.8], bb: true, grid: true, file: R('feral_idle'), n: 8, rows: 2, lines: [411, 835], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'feral-5L', ref: [1, 210.4], bb: true, grid: true, file: R('feral_5L'), n: 8, rows: 2, lines: [382, 806], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },

@@ -159,7 +159,8 @@ test('supers: Last Call hits five times; Vial Barrage throws four vials then the
   let g = setup(80); g.players[0].meter = 40000;
   assert.equal(run(g, '2 3 6 2 3 6+S', 120).filter((x) => x === 'cocktail').length, 5);
   g = setup(250); const p = g.players[0]; p.meter = 40000;
-  const log = run(g, '2 1 4 2 1 4+S', 150);
+  const log = run(g, '2 1 4 2 1 4+S', 200);
+  assert.equal(p.state, 'feralIdle', 'he turns Feral at the end (barrageTurn), then stands in his Feral stance');
   for (const v of ['barrageRed', 'barrageBlue', 'barragePurple', 'barrageOrange', 'grandFlask']) assert.ok(log.includes(v), `${v}: ${log.join(' ')}`);
   assert.ok(log.filter((x) => x === 'grandBlast').length >= 3, 'the explosion hits several times');
   assert.ok(p.vars.feral > 600 && p.vars.primal === 1, 'Feral at the end (owner, Nov 30)');
