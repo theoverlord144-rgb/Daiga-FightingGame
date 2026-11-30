@@ -85,7 +85,7 @@ export const SHEETS = [
   { name: 'rite-6', ref: [1, 218.6], bb: true, grid: true, file: R('6R'), n: 8, rows: 2, lines: [564, 1129], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'rite-j', ref: [1, 209.5], bb: true, grid: true, file: R('jR'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'last-call', ref: [1, 182.5], bb: true, grid: true, file: R('super1'), n: 16, rows: 4, lines: [211, 423, 635, 847], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
-  { name: 'drink', ref: [1, 191.2], bb: true, grid: true, file: R('drink'), n: 16, rows: 4, lines: [211, 423, 635, 847], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'drink', ref: [1, 191.2], bb: true, grid: true, rowCuts: [212, 425, 634], file: R('drink'), n: 16, rows: 4, lines: [211, 423, 635, 847], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'comedown', ref: [1, 193.8], bb: true, grid: true, file: R('comedown'), n: 8, rows: 2, lines: [421, 845], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'feral-idle', ref: [1, 202.8], bb: true, grid: true, file: R('feral_idle'), n: 8, rows: 2, lines: [411, 835], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'feral-5L', ref: [1, 210.4], bb: true, grid: true, file: R('feral_5L'), n: 8, rows: 2, lines: [382, 806], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
@@ -133,3 +133,19 @@ export const SHEETS = [
     { name: 'feral-land', frames: [11, 12], anchor: 'upper', holds: [1, 1] },
   ] },
 ];
+
+// even (owner, Nov 30: "his idle size is the target size"): every drawing of every sheet is brought to the idle's
+// body size. A drawing's body area (motion swooshes, dust and white sparks left out) is compared with the idle's;
+// stand = his normal body, feral = the Feral body (the idle's x FERAL). Each drawing by itself (single), so one big pose in a move is caught; see avner-prep.mjs.
+const isFx = (r, g, b) => {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  if (mn > 200) return true; // white light, sparks
+  if (mx > 110 && mx - mn < 45) return true; // grey / beige swooshes and dust
+  if (b > r + 20 && mx > 120) return true; // blue light, frost
+  return false;
+};
+// measured: the idle 244-251 (median 246.5), the Feral idle 261-275; a drawing more than 3% off is brought back to that
+// edge, never by more than 40% down or 40% up (the wake-up was drawn 50% too big, the knockdown 25% too small).
+export const EVEN = { stand: 247, feral: 267, band: [0.97, 1.03], cap: [0.6, 1.4], single: true, skip: isFx };
+const FERAL_SHEET = (sh) => /feral/.test(sh.file) || /^(primal|maul)/.test(sh.name ?? '');
+for (const sh of SHEETS) sh.even = FERAL_SHEET(sh) && !/super3/.test(sh.file) ? 'feral' : 'stand';

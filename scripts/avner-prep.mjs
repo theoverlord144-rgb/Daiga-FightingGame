@@ -563,7 +563,7 @@ function drawings(W, H, mask, n, rows) {
 }
 
 /** Effect sheets: cut the sheet into rows and each row into drawings along its darkest lines. */
-function gridDrawings(K, n, rows, hand = null, perRow = null) {
+function gridDrawings(K, n, rows, hand = null, perRow = null, rowCuts = null) {
   const { W, H, a } = K;
   const cuts = (profile, parts, near = null) => {
     // Smooth, then take the parts-1 darkest places that are far enough apart; lit ends are trimmed first.
@@ -587,7 +587,8 @@ function gridDrawings(K, n, rows, hand = null, perRow = null) {
   };
   const rowP = new Float64Array(H);
   for (let y = 0; y < H; y++) { let t = 0; for (let x = 0; x < W; x++) t += a[y * W + x]; rowP[y] = t; }
-  const ys = cuts(rowP, rows);
+  // rowCuts: [y, ..] where the rows meet, by hand (rows drawn so close that the darkest place is in the wrong spot)
+  const ys = rowCuts ? [0, ...rowCuts, H] : cuts(rowP, rows);
   const label = new Int32Array(W * H);
   const boxes = [];
   for (let r = 0; r < rows; r++) {
@@ -814,8 +815,8 @@ function evenScales(spec, K, D, ms, k) {
   if (process.env.EVEN_DEBUG) console.log(`  even ${spec.name ?? spec.file} raw ${q.map((v, i) => (v === null ? '-' : Math.round(v * E[st(i)]))).join(' ')}`);
   return q.map((v0, i) => {
     if (v0 === null) return k;
-    // smoothed over neighbours of the same stance, so a run of drawings moves together
-    const near = [i - 1, i, i + 1].filter((j) => j >= 0 && j < q.length && q[j] !== null && st(j) === st(i)).map((j) => q[j]);
+    // smoothed over neighbours of the same stance, so a run of drawings moves together (EVEN.single: each by itself)
+    const near = (E.single ? [i] : [i - 1, i, i + 1]).filter((j) => j >= 0 && j < q.length && q[j] !== null && st(j) === st(i)).map((j) => q[j]);
     const v = median(near);
     const c = Math.min(E.band[1], Math.max(E.band[0], v)) / v;
     return k * Math.min(E.cap?.[1] ?? 9, Math.max(E.cap?.[0] ?? 0, c));
@@ -885,7 +886,7 @@ function processBody(spec, manifest) {
   if (spec.crop) for (let y = 0; y < K.H; y++) for (let x = 0; x < K.W; x++) if (x < spec.crop[0] || y < spec.crop[1] || x > spec.crop[2] || y > spec.crop[3]) K.a[y * K.W + x] = 0;
   const mask = new Uint8Array(K.W * K.H);
   for (let i = 0; i < mask.length; i++) mask[i] = K.a[i] > 0.5 ? 1 : 0;
-  const D = spec.grid ? gridDrawings(K, spec.n, spec.rows ?? 1, spec.cuts, spec.perRow) : drawings(K.W, K.H, mask, spec.n, spec.rows ?? 1); // grid: drawings packed so tight they touch
+  const D = spec.grid ? gridDrawings(K, spec.n, spec.rows ?? 1, spec.cuts, spec.perRow, spec.rowCuts) : drawings(K.W, K.H, mask, spec.n, spec.rows ?? 1); // grid: drawings packed so tight they touch
   // join: [[keep, loose]]: a shape drawn apart from its body (a slash arc) that was counted as a drawing of its own.
   for (const [keep, loose] of spec.join ?? []) {
     for (let i = 0; i < D.owner.length; i++) if (D.owner[i] === loose - 1) D.owner[i] = keep - 1;
@@ -969,7 +970,7 @@ function processEffect(spec, manifest) {
   const K = keyEffect(readSheet(DIR + spec.file), spec.feather ?? 0);
   // Split on the blobs; a lit sheet on plain black has loose sparks, so join what is close first.
   // Split by the dark gaps: rows first, then the darkest columns between the drawings of each row (glows may touch).
-  const D = gridDrawings(K, spec.n, spec.rows ?? 1, spec.cuts, spec.perRow);
+  const D = gridDrawings(K, spec.n, spec.rows ?? 1, spec.cuts, spec.perRow, spec.rowCuts);
   if (ANALYZE) { console.log(`${(spec.name ?? spec.file).padEnd(14)} ${K.kind}  boxes ${D.boxes.map((b) => `${b.x1 - b.x0}x${b.y1 - b.y0}`).join(' ')}`); return; }
   const pts = D.boxes.map((box, i) => {
     let x0 = K.W, x1 = 0, y0 = K.H, y1 = 0, bx = 0, by = 0, bw = 0, gx0 = K.W, gx1 = 0;
