@@ -74,7 +74,11 @@ export const SHEETS = [
   { name: 'jL', ref: [1, 202.8], bb: true, grid: true, file: R('jL'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'jM', ref: [1, 205.8], bb: true, grid: true, file: R('jM'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'jH', ref: [1, 194.2], bb: true, grid: true, file: R('jH'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
-  { name: 'jS', ref: [1, 218.6], bb: true, grid: true, file: R('jS'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  // j.S Cannonball Drop (owner, Nov 30; replaces the belly flop): the tuck and the drop in the air, then the crash and the get-up on the floor
+  { ref: [1, 190], bb: true, grid: true, file: R('jS_cannonball'), n: 8, rows: 2, parts: [
+    { name: 'jS', frames: [1, 2, 3, 4], mode: 'air', holds: [1, 1, 1, 1] },
+    { name: 'jS-land', frames: [5, 6, 7, 8], anchor: 'upper', holds: [1, 1, 1, 1] },
+  ] },
   { name: 'j2H', ref: [1, 203.1], bb: true, grid: true, file: R('j2H'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'bull-rush', ref: [1, 190], bb: true, grid: true, file: R('214_lariat'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'cork', ref: [1, 192.0], bb: true, grid: true, file: R('cork'), n: 12, rows: 3, lines: [374, 751, 1128], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },

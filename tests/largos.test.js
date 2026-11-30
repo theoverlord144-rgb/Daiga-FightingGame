@@ -169,6 +169,14 @@ test('supers: Last Call hits five times; Vial Barrage throws four vials then the
   assert.equal(p.vars.comedownDue, 0, 'no Comedown after the barrage');
 });
 
+test('j.S Cannonball Drop (owner, Nov 30): falls straight down, hits on the way, then a low shockwave on landing', () => {
+  const g = setup(60);
+  const log = run(g, '8 8*16 5+S', 70);
+  assert.ok(log.includes('j.S'), log.join(' '));
+  assert.ok(log.includes('cannonImpact'), 'the landing shockwave hits too');
+  assert.equal(L.states.cannonImpact.move.guard, 'low');
+});
+
 test('Feral additions (owner, Nov 30): Black Howl, Ground Rend, Plummet Claw, Skyward Rend 4H, Whirling Rake j.S; his Feral moves work from the first frame of a 13-second Feral', () => {
   const at = (gap, feral) => { const g = setup(gap); g.players[0].vars.feral = feral; return g; };
   assert.ok(run(at(120, 780), '5+L', 20).includes('feral5L'), 'a Feral normal right after drinking (780 frames left)');
