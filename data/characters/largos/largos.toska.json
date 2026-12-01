@@ -5867,18 +5867,7 @@
   {
    "id": "idle",
    "name": "Idle",
-   "sprite": {
-    "image": "sheets/idle.png",
-    "columns": 6,
-    "rows": 1,
-    "count": 6,
-    "frameW": 321,
-    "frameH": 419,
-    "originX": 157,
-    "originY": 416,
-    "scale": 0.5,
-    "holds": [10, 8, 10, 10, 8, 8]
-   }
+   "sprite": { "image": "sheets/idle.png", "columns": 12, "rows": 1, "count": 12, "frameW": 352, "frameH": 384, "originX": 169, "originY": 380, "scale": 0.5, "holds": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5] }
   },
   {
    "id": "walkF",

@@ -13,8 +13,7 @@ const R = (f) => `raw/Largos_${f}.png`;
 // the back throw's slam drawings, stored mirrored: the engine turns him round when the hold ends (throwSwap)
 const MIRROR_BACK = [1, 2, 3, 4, 5];
 export const SHEETS = [
-  { name: 'idle-ref', bb: true, scaleRef: true, stand: 190, grid: true, file: R('idle'), n: 12, rows: 3, lines: [365, 742, 1119], anchor: 'upper', holds: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5] },
-  { name: 'idle', noEven: true, ref: [1, 206.9], bb: true, grid: true, file: R('Idle_v2'), n: 6, rows: 1, anchor: 'upper', holds: [10, 8, 10, 10, 8, 8] }, // owner, Dec 1: four drawings played 1-2-3-4-3-2
+  { name: 'idle', bb: true, scaleRef: true, stand: 190, grid: true, file: R('idle'), n: 12, rows: 3, lines: [365, 742, 1119], anchor: 'upper', holds: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5] },
   { name: 'walk', ref: [1, 200.5], bb: true, grid: true, file: R('walk'), n: 12, rows: 3, lines: [273, 555, 838], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'walk-back', ref: [1, 210.4], bb: true, grid: true, file: R('walkback'), n: 12, rows: 3, lines: [368, 745, 1122], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { ref: [1, 154.4], bb: true, grid: true, file: R('dash'), n: 9, rows: 3, lines: [261, 543, 826], parts: [
