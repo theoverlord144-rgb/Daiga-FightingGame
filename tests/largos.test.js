@@ -250,3 +250,12 @@ test('5M is two hits (owner, Nov 30): the elbow on drawing 3, then the hook on d
     assert.equal(g.players[1].lastCombo?.hits ?? g.players[1].combo?.hits, 2, 'the hook combos from the elbow');
   }
 });
+
+test('his S moves set off his spills (owner, Dec 1): the Flask Slam (5S) on a fire spill in front of him makes a Flame Geyser', () => {
+  const g = setup(300);
+  g.projectiles.push({ owner: 0, kind: 'fireSpill', x: g.players[0].x + px(60), y: 0, facing: 1, age: 0, hit: 0 });
+  const log = run(g, '5+S', 20);
+  assert.ok(log.includes('react:flameGeyser'), `the slam set off the spill (${log.join(' ')})`);
+  const g2 = setup(300);
+  assert.ok(!run(g2, '5+S', 20).some((x) => x.startsWith('react:')), 'nothing to set off, nothing happens');
+});
