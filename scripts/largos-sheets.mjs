@@ -67,9 +67,9 @@ export const SHEETS = [
   { name: '5M', ref: [1, 190], bb: true, grid: true, file: R('5M_v3'), n: 5, rows: 1, anchor: 'upper', holds: [2, 4, 2, 7, 10] },
   { name: '5H', noEven: true, ref: [1, 204.6], bb: true, grid: true, file: R('5H_v2'), n: 5, rows: 1, anchor: 'upper', holds: [3, 4, 6, 8, 15] },
   { name: '2H', noEven: true, ref: [1, 133.6], bb: true, grid: true, file: R('2H_v2'), n: 5, rows: 1, anchor: 'upper', holds: [3, 4, 3, 12, 17] },
-  { name: '5S', noEven: true, ref: [1, 174], bb: true, grid: true, file: R('5S_v2'), n: 5, rows: 1, anchor: 'upper', holds: [4, 6, 8, 9, 10] },
+  { name: '5S', noEven: true, ref: [1, 190], bb: true, grid: true, file: R('5S_v3'), n: 7, rows: 1, anchor: 'upper', holds: [1, 2, 1, 6, 8, 8, 5] }, // owner, Dec 1: flask slam launcher
   { name: '2M', noEven: true, ref: [1, 142.4], bb: true, grid: true, file: R('2M_v2'), n: 5, rows: 1, anchor: 'upper', holds: [2, 3, 2, 6, 13] },
-  { name: '6M', noEven: true, keepLift: [3, 4], ref: [1, 153.9], bb: true, grid: true, file: R('6M_v3'), n: 5, rows: 1, anchor: 'upper', holds: [4, 8, 8, 7, 10] },
+  { name: '6M', noEven: true, ref: [1, 190], bb: true, grid: true, file: R('6M_v4'), n: 7, rows: 1, anchor: 'upper', holds: [4, 5, 6, 4, 5, 6, 7] }, // owner, Dec 1: overhead chop
   { name: 'bear-trap', ref: [1, 207.9], bb: true, grid: true, file: R('4H'), n: 8, rows: 2, lines: [423, 847], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'jL', ref: [1, 202.8], bb: true, grid: true, file: R('jL'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'jM', ref: [1, 205.8], bb: true, grid: true, file: R('jM'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
@@ -82,7 +82,7 @@ export const SHEETS = [
   { name: 'j2H', ref: [1, 203.1], bb: true, grid: true, file: R('j2H'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'bull-rush', ref: [1, 190], bb: true, grid: true, file: R('214_lariat'), n: 12, rows: 3, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'cork', ref: [1, 192.0], bb: true, grid: true, file: R('cork'), n: 12, rows: 3, lines: [374, 751, 1128], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
-  { name: 'toss', ref: [1, 191.4], bb: true, grid: true, file: R('toss'), n: 12, rows: 3, lines: [371, 748, 1125], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: 'toss', noEven: true, ref: [1, 185], bb: true, grid: true, file: R('toss_v3'), n: 7, rows: 1, anchor: 'upper', holds: [2, 3, 3, 3, 6, 12, 13] }, // owner, Dec 1: underhand lob
   { name: 'rite-5', ref: [1, 190], bb: true, grid: true, file: R('5R_v2'), n: 8, rows: 2, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'rite-2', ref: [1, 190], bb: true, grid: true, file: R('2R_v2'), n: 8, rows: 2, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'rite-4', ref: [1, 190], bb: true, grid: true, file: R('4R_v2'), n: 8, rows: 2, anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
