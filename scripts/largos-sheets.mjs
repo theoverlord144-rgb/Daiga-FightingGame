@@ -66,7 +66,7 @@ export const SHEETS = [
   { name: '5L', noEven: true, ref: [3, 196.3], bb: true, grid: true, file: R('5L_v2'), n: 4, rows: 1, anchor: 'upper', holds: [2, 3, 3, 8] },
   { name: '5M', ref: [1, 190], bb: true, grid: true, file: R('5M_v3'), n: 5, rows: 1, anchor: 'upper', holds: [2, 4, 2, 7, 10] },
   { name: '5H', noEven: true, ref: [1, 204.6], bb: true, grid: true, file: R('5H_v2'), n: 5, rows: 1, anchor: 'upper', holds: [3, 4, 6, 8, 15] },
-  { name: '2H', ref: [1, 185.0], bb: true, grid: true, file: R('2H'), n: 12, rows: 3, lines: [281, 563, 846], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: '2H', noEven: true, ref: [1, 133.6], bb: true, grid: true, file: R('2H_v2'), n: 5, rows: 1, anchor: 'upper', holds: [3, 4, 3, 12, 17] },
   { name: '5S', noEven: true, ref: [1, 174], bb: true, grid: true, file: R('5S_v2'), n: 5, rows: 1, anchor: 'upper', holds: [4, 6, 8, 9, 10] },
   { name: '2M', noEven: true, ref: [1, 142.4], bb: true, grid: true, file: R('2M_v2'), n: 5, rows: 1, anchor: 'upper', holds: [2, 3, 2, 6, 13] },
   { name: '6M', noEven: true, keepLift: [3, 4], ref: [1, 153.9], bb: true, grid: true, file: R('6M_v3'), n: 5, rows: 1, anchor: 'upper', holds: [4, 8, 8, 7, 10] },
