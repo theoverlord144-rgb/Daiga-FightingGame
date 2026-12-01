@@ -234,15 +234,17 @@ test('Feral additions (owner, Nov 30): Black Howl, Ground Rend, Plummet Claw, Sk
   assert.ok(run(at(60, 0), '8 8*16 5+S', 50).includes('j.S'), 'and the Cannonball otherwise (it drops straight down)');
 });
 
-test('throws: the forward bottle smash and the back suplex land, and the back throw swaps sides', () => {
+test('throws: the forward throw hits twice (owner, Dec 1: the bottle smash, then the kick), the back suplex lands, and the back throw swaps sides', () => {
   let g = setup(60);
-  assert.deepEqual(run(g, '6+H', 70), ['6H']);
+  const hp = g.players[1].health;
+  assert.deepEqual(run(g, '6+H', 70), ['6H', '6H'], 'the bottle smash, then the kick');
+  assert.ok(g.players[1].health < hp, 'the throw did damage');
   g = setup(60);
   assert.deepEqual(run(g, '4+H', 70), ['4H']);
   assert.ok(g.players[0].x > g.players[1].x, 'sides swapped');
 });
 
-test('5M is two hits (owner, Nov 30): the elbow on drawing 3, then the hook on drawing 4, one combo', () => {
+test('5M is two hits (owner, Nov 30), both on the punch drawing (Dec 1: no elbow drawing exists), one combo', () => {
   for (const gap of [80, 100, 120]) {
     const g = setup(gap);
     const log = run(g, '5+M', 30);
@@ -258,4 +260,20 @@ test('his S moves set off his spills (owner, Dec 1): the Flask Slam (5S) on a fi
   assert.ok(log.includes('react:flameGeyser'), `the slam set off the spill (${log.join(' ')})`);
   const g2 = setup(300);
   assert.ok(!run(g2, '5+S', 20).some((x) => x.startsWith('react:')), 'nothing to set off, nothing happens');
+});
+
+test('236H cancels into 6S (owner, Dec 1): the snatch catches his own tossed bottle and turns it into the last vial used', () => {
+  const g = setup(400);
+  g.players[0].vars.lastVial = 1; // fire
+  const a = script('2 3 6+H');
+  const log = [];
+  for (let i = 0; i < 60; i++) {
+    const t = i - a.length;
+    const raw = i < a.length ? a[i] : t === 14 ? script('6+S')[0] : 0; // 6S once the bottle is out and rising
+    step(g, [raw, 0], W);
+    if (g.players[0].state === 'flaskSwat') log.push('swat');
+    if (g.projectiles.some((p) => p.owner === 0 && p.kind === 'lavaOrb')) log.push('lava');
+  }
+  assert.ok(log.includes('swat'), '6S came out of the toss');
+  assert.ok(log.includes('lava'), 'the snatched bottle became the fire vial\'s Lava Orb');
 });

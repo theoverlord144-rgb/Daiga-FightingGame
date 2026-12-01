@@ -96,5 +96,27 @@ FX = {
     'launch-blast': ('Largos_Effect_LauncherBlast.png', (4, 2), 'floorcell', (3, 'h', 200), True, [
         ('holds', [D(0, 1), D(1, 1), T(1, 2, 1), D(2, 3), T(2, 3), D(3, 3), T(3, 4), D(4, 3), T(4, 5), D(5, 3), T(5, 6), D(6, 3), T(6, 7), D(7, 4)])]),
 }
+
+# Dec 1 redraws (owner): no glow, drawn in his own style
+FX.update({
+    'fire-spill-v3': ('Largos_Effect_FireSpill_v4.png', (4, 2), 'floor', (3, 'w', 190), True, FX['fire-spill-v3'][5]),
+    'frost-slick-v3': ('Largos_Effect_FrostSlick_v4.png', (4, 2), 'floor', (2, 'w', 250), True, FX['frost-slick-v3'][5]),
+    'hex-imp-v3': ('Largos_Effect_HexImp_v4.png', (4, 2), 'floor', (5, 'h', 190), True, FX['hex-imp-v3'][5]),
+    'blast-v3': ('Largos_Effect_BlastFlask_v4.png', (4, 2), 'floorcell', (2, 'w', 170), True, [
+        ('release', [D(0, 2), T(0, 1), D(1, 2), T(1, 2), D(2, 3), T(2, 3), D(3, 2), T(3, 4), D(4, 2), T(4, 5), D(5, 2), T(5, 6), D(6, 2), T(6, 7)]),
+        ('loop', [D(7, 1)])]),
+    'bottle-burst': ('Largos_Effect_BottleBurst_v2.png', (6, 1), 'cell', (1, 'w', 110), False, FX['bottle-burst'][5]),
+    'launch-blast': ('Largos_Effect_LauncherBlast_v2.png', (4, 2), 'floorcell', (3, 'h', 210), True, FX['launch-blast'][5]),
+    'flame-geyser-v2': ('Largos_Effect_FlameGeyser_v2.png', (4, 2), 'floorcell', (2, 'h', 380), True, [
+        ('release', [D(0, 2), T(0, 1, 1), D(1, 2), T(1, 2, 1), D(2, 4), T(2, 3), D(3, 4), T(3, 4), D(4, 3), T(4, 5), D(5, 3), T(5, 6), D(6, 2), T(6, 7)]),
+        ('loop', [D(7, 1)])]),
+    'ice-spikes-v2': ('Largos_Effect_IceSpikes_v2.png', (4, 2), 'floor', (2, 'w', 300), True, [
+        ('release', [D(0, 2), T(0, 1, 1), D(1, 2), T(1, 2, 1), D(2, 4), T(2, 3), D(3, 4), T(3, 4), D(4, 3), T(4, 5), D(5, 3), T(5, 6), D(6, 2), T(6, 7)]),
+        ('loop', [D(7, 1)])]),
+    'lava-orb-v2': ('Largos_Effect_LavaOrb_v2.png', (4, 2), 'cell', (3, 'w', 64), False, [
+        ('release', [D(0, 2), T(0, 1), D(1, 2), T(1, 2)]),
+        ('loop', [D(2, 3), T(2, 3, 2, 1), D(3, 3), T(3, 4, 2, 1), D(4, 3), T(4, 5, 2, 1), D(5, 3), T(5, 2, 2, 1)]),
+        ('impact', [D(6, 3), T(6, 7), D(7, 4)])]),
+})
 for n in (sys.argv[1:] or FX):
     src, grid, mode, size, ground, parts = FX[n]; build(n, src, grid, mode, size, parts, ground)

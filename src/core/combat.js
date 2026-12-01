@@ -971,6 +971,24 @@ export function throwTurns(game, world, d) {
   if (move?.throwSwap) throwSwaps(a, d, move);
 }
 
+/** A throw's extra hits (move throwHits) while its victim is still held after the hold: damage only, no knockdown. */
+export function throwStrikes(game, world, d) {
+  const a = game.players[d.throwBy];
+  if (!a) return;
+  const adef = world.chars[a.id], ddef = world.chars[d.id];
+  const move = adef.states[d.throwMove]?.move;
+  if (!move?.throwHits?.length) return;
+  const t = d.throwWait - d.stun; // frames since the hold ended
+  for (const h of move.throwHits) {
+    if (h.at !== t || !h.damage) continue;
+    const dmg = gutsDamage(pct(h.damage, damageMod(world, a)), d.health, ddef.stats.health, world.battle);
+    applyDamage(d, ddef, dmg);
+    gains(game, world, a, d, move, 'hit', dmg, { fresh: false });
+    const fx = h.fx && [a.x + a.facing * h.fx[0], a.y + h.fx[1]];
+    cue(game, 'hit', a, fx ? [fx[0], fx[1], fx[0], fx[1]] : null, { move: d.throwMove, damage: dmg, throw: true });
+  }
+}
+
 /** Called when a thrown fighter's hold (and the wait for the hit drawing) ends unbroken: the throw lands. */
 export function throwLands(game, world, d) {
   const a = game.players[d.throwBy];

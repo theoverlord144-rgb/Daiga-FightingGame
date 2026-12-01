@@ -7,7 +7,7 @@
 import { createInputState, pushInput, BTN } from './input.js';
 import { compileMatch, createMatch, matchBefore, matchAfter, controlsLive } from './match.js';
 import { createFighter, advanceAndDecide, move, land, resolveGuardActions, tickRite, tickDrains } from './fighter.js';
-import { separate, holdTogether, holdVictims, resolveHits, checkThrowBreaks, throwLands, throwTurns, moveProjectiles, resolveProjectiles, pickUps, swats } from './combat.js';
+import { separate, holdTogether, holdVictims, resolveHits, checkThrowBreaks, throwLands, throwTurns, throwStrikes, moveProjectiles, resolveProjectiles, pickUps, swats } from './combat.js';
 import { moveRelics, resolveRelics } from './relic.js';
 import { px } from './fixed.js';
 import { compileSystems, compileHitStates } from './systems.js';
@@ -126,7 +126,7 @@ export function step(state, rawInputs, world) {
 
   checkThrowBreaks(state, world, frozen);
 
-  const hooks = { throwLands: (p) => throwLands(state, world, p), throwTurns: (p) => throwTurns(state, world, p) };
+  const hooks = { throwLands: (p) => throwLands(state, world, p), throwTurns: (p) => throwTurns(state, world, p), throwStrikes: (p) => throwStrikes(state, world, p) };
   for (const p of ps) if (!frozen[p.id]) advanceAndDecide(state, p, ps[1 - p.id], world.chars[p.id], world, hooks);
   resolveGuardActions(state, world);
   // Remember when each fighter was last in an attack's active or recovery frames ("mid-string", for Vow's strike).

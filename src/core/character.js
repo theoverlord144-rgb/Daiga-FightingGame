@@ -194,6 +194,9 @@ function compileMoveData(m, ctx = {}) {
     throwDistance: px(m.throwDistance ?? 70),
     throwHit: m.throwHit ?? 0, // frames after the hold ends before the throw's damage and knockdown (the hit drawing)
     throwFx: m.throwFx ? [px(m.throwFx[0]), px(m.throwFx[1])] : null, // where its hit spark shows: [forward, up] from the thrower
+    // extra damage-only hits while the thrown fighter is still held, before the throw lands: [{ at, damage, fx }] (at = frames
+    // after the hold ends, like throwHit; the throw's own hit at throwHit carries the knockdown)
+    throwHits: (m.throwHits || []).map((h) => ({ at: h.at, damage: h.damage ?? 0, fx: h.fx ? [px(h.fx[0]), px(h.fx[1])] : null })),
     // Combo (Phase 5). null = use the default in data/system/combo.json.
     starterProration: m.starterProration ?? null,
     comboProration: m.comboProration ?? null,

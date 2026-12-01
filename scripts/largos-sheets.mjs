@@ -66,10 +66,10 @@ export const SHEETS = [
   { name: '5L', noEven: true, ref: [3, 196.3], bb: true, grid: true, file: R('5L_v2'), n: 4, rows: 1, anchor: 'upper', holds: [2, 3, 3, 8] },
   { name: '5M', ref: [1, 190], bb: true, grid: true, file: R('5M_v3'), n: 5, rows: 1, anchor: 'upper', holds: [2, 4, 2, 7, 10] },
   { name: '5H', noEven: true, ref: [1, 204.6], bb: true, grid: true, file: R('5H_v2'), n: 5, rows: 1, anchor: 'upper', holds: [3, 4, 6, 8, 15] },
-  { name: '2H', noEven: true, ref: [1, 133.6], bb: true, grid: true, file: R('2H_v2'), n: 5, rows: 1, anchor: 'upper', holds: [3, 4, 3, 12, 17] },
+  { name: '2H', noEven: true, ref: [1, 150], bb: true, grid: true, file: R('2H_v4'), n: 7, rows: 1, anchor: 'upper', holds: [3, 3, 2, 2, 8, 10, 10] }, // owner, Dec 1: sweep on 5
   { name: '5S', noEven: true, ref: [1, 190], bb: true, grid: true, file: R('5S_v3'), n: 7, rows: 1, anchor: 'upper', holds: [1, 2, 1, 6, 8, 8, 5] }, // owner, Dec 1: flask slam launcher
   { name: '2M', noEven: true, ref: [1, 142.4], bb: true, grid: true, file: R('2M_v2'), n: 5, rows: 1, anchor: 'upper', holds: [2, 3, 2, 6, 13] },
-  { name: '6M', noEven: true, ref: [1, 190], bb: true, grid: true, file: R('6M_v4'), n: 7, rows: 1, anchor: 'upper', holds: [4, 5, 6, 4, 5, 6, 7] }, // owner, Dec 1: overhead chop
+  { name: '6M', noEven: true, ref: [1, 206], bb: true, grid: true, file: R('6M_v4'), n: 7, rows: 1, anchor: 'upper', holds: [4, 5, 6, 4, 5, 6, 7] }, // owner, Dec 1: overhead chop
   { name: 'bear-trap', ref: [1, 207.9], bb: true, grid: true, file: R('4H'), n: 8, rows: 2, lines: [423, 847], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'jL', ref: [1, 202.8], bb: true, grid: true, file: R('jL'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'jM', ref: [1, 205.8], bb: true, grid: true, file: R('jM'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
@@ -114,12 +114,12 @@ export const SHEETS = [
     { name: 'maul-savage', frames: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   ] },
   { name: '2L', noEven: true, ref: [1, 148.8], bb: true, grid: true, file: R('2L_v2'), n: 4, rows: 1, anchor: 'upper', holds: [2, 2, 3, 9] },
-  { ref: [1, 196.2], bb: true, grid: true, file: R('bottle'), n: 12, rows: 3, lines: [281, 563, 846], parts: [
+  { noEven: true, ref: [1, 166], bb: true, grid: true, file: R('bottle_v2'), n: 12, rows: 1, parts: [ // owner, Dec 1: split by ownership (the hair had been cut off)
     { name: 'bottle-grab', frames: [1, 2, 3, 4], anchor: 'upper', holds: [1, 1, 1, 1] },
     { name: 'bottle-smash', frames: [5, 6, 7, 8, 9, 10, 11, 12], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   ] },
   { name: 'barrage', ref: [1, 190], bb: true, grid: true, file: R('super3_barrage'), n: 16, rows: 4, anchor: 'upper', holds: Array(16).fill(1) },
-  { name: 'flask-swat', noEven: true, ref: [1, 206], bb: true, grid: true, file: R('6S_FlaskSwat_v2'), n: 5, rows: 1, anchor: 'upper', holds: [3, 4, 5, 10, 15] }, // 6S (owner, Nov 30: five single drawings)
+  { name: 'flask-swat', noEven: true, ref: [1, 200], bb: true, grid: true, file: R('6S_v3'), n: 8, rows: 1, anchor: 'upper', holds: [3, 4, 4, 5, 5, 5, 3, 3] }, // owner, Dec 1: snatch, grab, break
   // owner, Nov 30: the air lariat's own drawings, and the lariat dash covered in each element (taken up from a spill)
   { name: 'air-lariat', ref: [1, 190], bb: true, grid: true, file: R('Air_Lariat'), n: 10, rows: 2, cuts: [[234, 495, 780, 1114], [356, 677, 953, 1232]], mode: 'air', holds: Array(10).fill(1) },
   { name: 'bull-rush-fire', ref: [1, 190], bb: true, grid: true, file: R('214_Lariat_Fire'), n: 12, rows: 3, anchor: 'upper', holds: Array(12).fill(1) },
@@ -196,7 +196,7 @@ SHEETS.find((sh) => sh.name === 'wakeup').keepLift = [3, 4];
 // opponent), walk forward and back, jump, air dash forward and back, crouching heavy and launcher are too big": the
 // whole of him is 190 px standing now (was 205, the idle's stand above), and these sheets come down further against
 // the idle, set by eye on the line-up.
-const SMALLER = { '214_Lariat_Frost': 0.8, walk: 0.95, walkback: 0.95, bottle: 0.9, jS: [0.92, 0.9, 0.82, 0.82, 0.82, 0.9, 0.92, 0.92], jump: 0.92, airdash: 0.92, '2H': 0.94, '5S': 0.94 };
+const SMALLER = { '214_Lariat_Frost': 0.8, walk: 0.95, walkback: 0.95, jS: [0.92, 0.9, 0.82, 0.82, 0.82, 0.9, 0.92, 0.92], jump: 0.92, airdash: 0.92, '2H': 0.94, '5S': 0.94 };
 for (const sh of SHEETS) {
   const f = SMALLER[sh.file.replace('raw/Largos_', '').replace('.png', '')];
   if (f === undefined) continue;

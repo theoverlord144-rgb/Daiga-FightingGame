@@ -828,6 +828,7 @@ export function advanceAndDecide(game, p, opp, def, world, hooks) {
       p.stun--; p.frame++;
       // The hold has just ended and the throw's hit is still to come: a back throw turns the fighters round now.
       if (st.throwVictim && p.throwWait > 0 && p.stun === p.throwWait - 1) hooks.throwTurns(p);
+      if (st.throwVictim && p.throwWait > 0 && hooks.throwStrikes) hooks.throwStrikes(p); // the throw's extra hits (throwHits)
     } else {
       if (st.throwVictim) hooks.throwLands(p);
       enterState(p, def, st.next === 'knockdown' ? fallState(p, world) : st.next);
