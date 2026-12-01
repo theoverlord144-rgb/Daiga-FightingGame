@@ -13,7 +13,8 @@ const R = (f) => `raw/Largos_${f}.png`;
 // the back throw's slam drawings, stored mirrored: the engine turns him round when the hold ends (throwSwap)
 const MIRROR_BACK = [1, 2, 3, 4, 5];
 export const SHEETS = [
-  { name: 'idle', bb: true, scaleRef: true, stand: 190, grid: true, file: R('idle'), n: 12, rows: 3, lines: [365, 742, 1119], anchor: 'upper', holds: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5] },
+  { name: 'idle-ref', bb: true, scaleRef: true, stand: 190, grid: true, file: R('idle'), n: 12, rows: 3, lines: [365, 742, 1119], anchor: 'upper', holds: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5] },
+  { name: 'idle', noEven: true, ref: [1, 206.9], bb: true, grid: true, file: R('Idle_v2'), n: 6, rows: 1, anchor: 'upper', holds: [10, 8, 10, 10, 8, 8] }, // owner, Dec 1: four drawings played 1-2-3-4-3-2
   { name: 'walk', ref: [1, 200.5], bb: true, grid: true, file: R('walk'), n: 12, rows: 3, lines: [273, 555, 838], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'walk-back', ref: [1, 210.4], bb: true, grid: true, file: R('walkback'), n: 12, rows: 3, lines: [368, 745, 1122], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { ref: [1, 154.4], bb: true, grid: true, file: R('dash'), n: 9, rows: 3, lines: [261, 543, 826], parts: [
@@ -68,7 +69,7 @@ export const SHEETS = [
   { name: '5H', noEven: true, ref: [1, 204.6], bb: true, grid: true, file: R('5H_v2'), n: 5, rows: 1, anchor: 'upper', holds: [3, 4, 6, 8, 15] },
   { name: '2H', ref: [1, 185.0], bb: true, grid: true, file: R('2H'), n: 12, rows: 3, lines: [281, 563, 846], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   { name: '5S', noEven: true, ref: [1, 174], bb: true, grid: true, file: R('5S_v2'), n: 5, rows: 1, anchor: 'upper', holds: [4, 6, 8, 9, 10] },
-  { name: '2M', ref: [1, 173.1], bb: true, grid: true, file: R('2M'), n: 8, rows: 2, lines: [410, 834], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
+  { name: '2M', noEven: true, ref: [1, 142.4], bb: true, grid: true, file: R('2M_v2'), n: 5, rows: 1, anchor: 'upper', holds: [2, 3, 2, 6, 13] },
   { name: '6M', noEven: true, keepLift: [3, 4], ref: [1, 153.9], bb: true, grid: true, file: R('6M_v3'), n: 5, rows: 1, anchor: 'upper', holds: [4, 8, 8, 7, 10] },
   { name: 'bear-trap', ref: [1, 207.9], bb: true, grid: true, file: R('4H'), n: 8, rows: 2, lines: [423, 847], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'jL', ref: [1, 202.8], bb: true, grid: true, file: R('jL'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
@@ -113,9 +114,7 @@ export const SHEETS = [
     { name: 'maul-grab', frames: [1, 2, 3, 4], anchor: 'upper', holds: [1, 1, 1, 1] },
     { name: 'maul-savage', frames: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
   ] },
-  { ref: [1, 170.5], bb: true, grid: true, file: R('2L'), n: 12, rows: 3, lines: [363, 740, 1117], parts: [
-    { name: '2L', frames: [1, 2, 3, 4, 5, 6, 7, 8], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
-  ] },
+  { name: '2L', noEven: true, ref: [1, 148.8], bb: true, grid: true, file: R('2L_v2'), n: 4, rows: 1, anchor: 'upper', holds: [2, 2, 3, 9] },
   { ref: [1, 196.2], bb: true, grid: true, file: R('bottle'), n: 12, rows: 3, lines: [281, 563, 846], parts: [
     { name: 'bottle-grab', frames: [1, 2, 3, 4], anchor: 'upper', holds: [1, 1, 1, 1] },
     { name: 'bottle-smash', frames: [5, 6, 7, 8, 9, 10, 11, 12], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
