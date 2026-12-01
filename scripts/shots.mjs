@@ -564,5 +564,10 @@ try {
   scene('lant-pulse', 'avner', 'malik', 600, (s) => { s.go('', '', 10); s.go('R', '', 1); s.go('', '', 24); s.game.players[1].x = s.game.players[0].relic.x + 4000; lantAct(s, QCB('L'), 'pulseL', true); lantFilm(s, 40); });
   scene('lant-struck', 'avner', 'malik', 300, (s) => { s.go('', '', 10); s.go('R', '', 1); s.go('', '', 24); s.game.players[1].x = s.game.players[0].relic.x + 6000; s.go('', 'H', 1); lantFilm(s, 30); });
   scene('lant-dark', 'avner', 'malik', 600, (s) => { s.go('', '', 10); s.go('FR', '', 1); s.go('', '', 30); s.game.players[0].vars.flames = 0; lantFilm(s, 40); s.go('', '', 120); s.shot('relit'); });
+  // ----- Largos (node scripts/shots.mjs <folder> lg-) -----
+  const lgFilm = (s, n, every = 2) => { for (let i = 0; i < n; i += every) { s.go('', '', every); s.shot('f' + s.game.players[0].frame); } };
+  scene('lg-5S', 'largos', 'avner', 160, (s) => { s.go('', '', 10); s.go('S', '', 1); lgFilm(s, 40); });
+  scene('lg-6R-air', 'largos', 'avner', 240, (s) => { s.go('', '', 10); s.go('', 'U', 1); s.go('', '', 6); s.go('FR', '', 1); lgFilm(s, 50); });
+  scene('lg-6R-far', 'largos', 'avner', 600, (s) => { s.go('', '', 10); s.go('FR', '', 1); lgFilm(s, 90, 3); });
 } catch (e) { console.log('ERROR', e.stack.split('\n').slice(0, 8).join('\n')); }
 await server.close();
