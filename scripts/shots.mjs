@@ -569,5 +569,9 @@ try {
   scene('lg-5S', 'largos', 'avner', 160, (s) => { s.go('', '', 10); s.go('S', '', 1); lgFilm(s, 40); });
   scene('lg-6R-air', 'largos', 'avner', 240, (s) => { s.go('', '', 10); s.go('', 'U', 1); s.go('', '', 6); s.go('FR', '', 1); lgFilm(s, 50); });
   scene('lg-6R-far', 'largos', 'avner', 600, (s) => { s.go('', '', 10); s.go('FR', '', 1); lgFilm(s, 90, 3); });
+  scene('lg-6M', 'largos', 'avner', 400, (s) => { s.go('', '', 10); s.shot('idle'); s.go('FM', '', 1); lgFilm(s, 34); });
+  scene('lg-5M', 'largos', 'avner', 150, (s) => { s.go('', '', 10); s.go('M', '', 1); lgFilm(s, 26, 1); });
+  scene('lg-4H', 'largos', 'avner', 70, (s) => { s.go('', '', 10); s.go('KH', '', 1); lgFilm(s, 56); });
+  scene('lg-4H-left', 'avner', 'largos', 70, (s) => { s.go('', '', 10); s.go('', 'FH', 1); for (let i = 0; i < 56; i += 2) { s.go('', '', 2); s.shot('f' + s.game.players[1].frame); } });
 } catch (e) { console.log('ERROR', e.stack.split('\n').slice(0, 8).join('\n')); }
 await server.close();

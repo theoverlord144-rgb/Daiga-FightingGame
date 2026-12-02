@@ -69,7 +69,7 @@ export const SHEETS = [
   { name: '2H', noEven: true, ref: [1, 150], bb: true, grid: true, file: R('2H_v4'), n: 7, rows: 1, anchor: 'upper', holds: [3, 3, 2, 2, 8, 10, 10] }, // owner, Dec 1: sweep on 5
   { name: '5S', noEven: true, ref: [1, 190], bb: true, grid: true, file: R('5S_v3'), n: 7, rows: 1, anchor: 'upper', holds: [1, 2, 1, 6, 8, 8, 5] }, // owner, Dec 1: flask slam launcher
   { name: '2M', noEven: true, ref: [1, 142.4], bb: true, grid: true, file: R('2M_v2'), n: 5, rows: 1, anchor: 'upper', holds: [2, 3, 2, 6, 13] },
-  { name: '6M', noEven: true, ref: [1, 206], bb: true, grid: true, file: R('6M_v4'), n: 7, rows: 1, anchor: 'upper', holds: [4, 5, 6, 4, 5, 6, 7] }, // owner, Dec 1: overhead chop
+  { name: '6M', noEven: true, ref: [1, 224], bb: true, grid: true, file: R('6M_v4'), n: 7, rows: 1, anchor: 'upper', holds: [4, 5, 6, 4, 5, 6, 7] }, // owner, Dec 1: overhead chop
   { name: 'bear-trap', ref: [1, 207.9], bb: true, grid: true, file: R('4H'), n: 8, rows: 2, lines: [423, 847], anchor: 'upper', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'jL', ref: [1, 202.8], bb: true, grid: true, file: R('jL'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },
   { name: 'jM', ref: [1, 205.8], bb: true, grid: true, file: R('jM'), n: 8, rows: 2, mode: 'air', holds: [1, 1, 1, 1, 1, 1, 1, 1] },

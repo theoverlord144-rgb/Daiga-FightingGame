@@ -1436,7 +1436,7 @@ export function createFightRenderer(ctx, W, H) {
       const ownFx = (c.type === 'hit' || c.type === 'counter' || c.type === 'witness') && ((src?.states[c.move]?.move ?? src?.projectiles[c.move]?.move)?.hitFx
         ?? (String(c.move).startsWith('relic:') ? src?.art?.relic?.hitFx?.[String(c.move).slice(6)] : null)); // a set object's own hit art, per action (art.relic.hitFx)
       const fx = ownFx && typeof ownFx === 'object' ? ownFx : null;
-      if (fx) effects.push({ sheet: fx, def: world.chars[c.p], x: c.x, y: c.y, age: 0, life: lifeOf(fx) });
+      if (fx) effects.push({ sheet: fx, def: world.chars[c.p], x: c.x, y: c.y, age: 0, life: lifeOf(fx), facing: fx.faces ? game.players[c.p].facing * fx.faces : undefined }); // faces: 1 / -1 = the art points forward / back, so it turns with the attacker
       // The universal effects: a Witness counter, a counter hit and a projectile's hit have their own strips, a move
       // can name one (a slash), and every other hit is sized by the move's base damage. A block is the block flash,
       // which curves toward the attacker.

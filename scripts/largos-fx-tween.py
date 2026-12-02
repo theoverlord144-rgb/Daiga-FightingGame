@@ -117,6 +117,14 @@ FX.update({
         ('release', [D(0, 2), T(0, 1), D(1, 2), T(1, 2)]),
         ('loop', [D(2, 3), T(2, 3, 2, 1), D(3, 3), T(3, 4, 2, 1), D(4, 3), T(4, 5, 2, 1), D(5, 3), T(5, 2, 2, 1)]),
         ('impact', [D(6, 3), T(6, 7), D(7, 4)])]),
+    # Imp Bomb (owner's v2 sheet): the small imp, then the smoke bursts; the round balloon imp (drawings 2-3) and the
+    # grinning face in the smoke (drawing 6) are left out (too close to an existing franchise creature).
+    'imp-bomb-v2': ('Largos_Effect_ImpBomb_v2.png', (4, 2), 'floorcell', (4, 'w', 250), True, [
+        ('release', [D(0, 3), T(0, 3, 2, 2), D(3, 3), T(3, 4, 2, 2), D(4, 4), T(4, 6, 2, 2), D(6, 4), T(6, 7, 2, 2), D(7, 3), F(7, 0.4, 3)]),
+        ('loop', [D(7, 1)])]),
+    # Hex Kiss (back throw, owner Dec 1): the imp vial shoved into their face bursts into the fanged hex cloud.
+    'hex-kiss': ('Largos_Effect_HexKissBurst.png', (4, 2), 'cell', (2, 'w', 190), False, [
+        ('holds', [D(0, 2), T(0, 1), D(1, 2), T(1, 2, 2, 1), D(2, 6), T(2, 3), D(3, 3), T(3, 4), D(4, 4), T(4, 5), D(5, 3), T(5, 6), D(6, 3), T(6, 7), D(7, 3), F(7, 0.4, 3)])]),
 })
 for n in (sys.argv[1:] or FX):
     src, grid, mode, size, ground, parts = FX[n]; build(n, src, grid, mode, size, parts, ground)

@@ -30,3 +30,16 @@ test('old saves (no record) to a move listed in editsSuperseded are dropped; oth
   assert.deepEqual(f.moves[0].holds, [1, 2], 'the rebuilt move keeps the build');
   assert.equal(f.moves[1].startup, 4, 'a save to another move still applies');
 });
+
+test('raising editsReset drops stamped saves to the rebuilt moves made under a lower number (owner, Dec 2)', () => {
+  const v2 = JSON.stringify({ editsSuperseded: ['5H'], ...JSON.parse(v1) }, null, 2);
+  const ops = stampEdits(JSON.parse(v2), [{ op: 'set', path: ['moves', 0, 'holds'], value: [3, 0] }, { op: 'set', path: ['moves', 1, 'startup'], value: 4 }]);
+  const kept = applySavedEdits(v2, ops, editJSON);
+  assert.deepEqual(JSON.parse(kept.text).moves[0].holds, [3, 0], 'before the reset the save sticks');
+  const v3 = JSON.stringify({ editsReset: 1, ...JSON.parse(v2) }, null, 2);
+  const f = JSON.parse(applySavedEdits(v3, ops, editJSON).text);
+  assert.deepEqual(f.moves[0].holds, [1, 2], 'the reset drops it');
+  assert.equal(f.moves[1].startup, 4, 'a move not rebuilt keeps its save');
+  const fresh = stampEdits(JSON.parse(v3), [{ op: 'set', path: ['moves', 0, 'holds'], value: [2, 1] }]);
+  assert.deepEqual(JSON.parse(applySavedEdits(v3, fresh, editJSON).text).moves[0].holds, [2, 1], 'a save made after the reset sticks');
+});
