@@ -126,5 +126,12 @@ FX.update({
     'hex-kiss': ('Largos_Effect_HexKissBurst.png', (4, 2), 'cell', (2, 'w', 190), False, [
         ('holds', [D(0, 2), T(0, 1), D(1, 2), T(1, 2, 2, 1), D(2, 6), T(2, 3), D(3, 3), T(3, 4), D(4, 4), T(4, 5), D(5, 3), T(5, 6), D(6, 3), T(6, 7), D(7, 3), F(7, 0.4, 3)])]),
 })
+# New design (owner, Dec 2): his effects redrawn in the new style, same parts and sizes
+FX.update({
+    'fire-spill-v3': ('Largos_N_FX_FireSpill.png', (4, 2), 'floor', (3, 'w', 190), True, FX['fire-spill-v3'][5]),
+    'frost-slick-v3': ('Largos_N_FX_FrostSlick.png', (4, 2), 'floor', (2, 'w', 250), True, FX['frost-slick-v3'][5]),
+    'blast-v3': ('Largos_N_FX_Blast.png', (4, 2), 'floorcell', (2, 'w', 170), True, FX['blast-v3'][5]),
+    'flame-geyser-v2': ('Largos_N_FX_FlameGeyser.png', (4, 2), 'floorcell', (3, 'h', 380), True, FX['flame-geyser-v2'][5]),
+})
 for n in (sys.argv[1:] or FX):
     src, grid, mode, size, ground, parts = FX[n]; build(n, src, grid, mode, size, parts, ground)

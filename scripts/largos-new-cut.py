@@ -1,0 +1,151 @@
+# Largos's new design (owner, Dec 2): cut the owner's new sheets into game sheets, all at one size.
+# Each raw sheet is first split by ownership (split-owned.py: every ink piece goes to the drawing whose cell holds most of
+# it), then every drawing is scaled by one factor per raw sheet and placed on a common origin:
+#   ground sheets: the floor (the lowest body row shared by most drawings of that raw row) on the origin line, the middle
+#                  of his feet on the origin column, so the art never slides; air sheets: his body's centre AIR_Y game px
+#                  above the origin.
+# Size: the raw sheets were drawn at different resolutions, so each carries F = how big his vials are drawn there,
+# relative to the confident idle (measured: the four coloured vials' height and the vial row's width), then evened so
+# every sheet that opens on his battle stance shows it at the walk's height (132 game px). The confident idle stands IDLE_H game px tall. Sheets are stored at RES sheet px per game px (sprite scale 1/RES).
+# Writes data/characters/largos/sheets/<name>.png and scratch JSON of sprite blocks (printed path).
+# python3 scripts/largos-new-cut.py [name ...]
+import sys, json, os, subprocess, tempfile
+import numpy as np, cv2
+from PIL import Image
+from scipy import ndimage
+
+RAW = 'data/characters/largos/raw/'
+OUT = 'data/characters/largos/sheets/'
+RES = 2.0
+IDLE_H = 210.0                 # game px, feet to the top of his hair, confident idle
+IDLE_SRC_H = 712.0             # the confident idle's height in its raw sheet
+AIR_Y = 95.0                   # air sheets: body centre this many game px above the origin
+PAD = 6
+
+# name: (raw file, grid, F (vial size vs the idle sheet) or ('h', drawing, game px), mode, drawings (0-based, in order))
+R = lambda a, b: list(range(a, b))
+TABLE = {
+    'n-idle':        ('Largos_N_IdleConfident.png', '8', 1.0, 'ground', R(0, 8)),
+    'n-walk':        ('Largos_Walk_v4.png', '8', 0.58, 'ground', R(0, 8)),
+    'n-walk-back':   ('Largos_N_StanceLoop_A.png', '8', 0.542, 'ground', R(0, 8)),
+    'n-dash':        ('Largos_N_DashForward.png', '6', 0.317, 'ground', R(0, 4)),
+    'n-dash-stop':   ('Largos_N_DashForward.png', '6', 0.317, 'ground', R(4, 6)),
+    'n-5L':          ('Largos_N_5L.png', '5', 0.84, 'ground', R(0, 5)),
+    'n-5M':          ('Largos_N_5M.png', '7', 0.74, 'ground', R(0, 7)),
+    'n-2M':          ('Largos_N_2M.png', '6', 0.57, 'ground', R(0, 6)),
+    'n-2H':          ('Largos_N_2H.png', '7', 0.49, 'ground', R(0, 7)),
+    'n-bull-rush':   ('Largos_N_BullRush.png', '8', 0.641, 'ground', [0, 1, 2, 3, 2, 3, 4, 5, 6, 7]),
+    'n-toss':        ('Largos_N_Toss.png', '7', 0.807, 'ground', R(0, 7)),
+    'n-rite-5':      ('Largos_N_Rites.png', '6x4', 0.447, 'ground', R(0, 6)),
+    'n-rite-2':      ('Largos_N_Rites.png', '6x4', 0.447, 'ground', R(6, 12)),
+    'n-rite-4':      ('Largos_N_Rites.png', '6x4', 0.447, 'ground', R(12, 18)),
+    'n-rite-6':      ('Largos_N_Rites.png', '6x4', 0.447, 'ground', R(18, 24)),
+    'n-bottle-grab': ('Largos_N_BottleService.png', '6x2', 0.508, 'ground', R(0, 4)),
+    'n-bottle-smash':('Largos_N_BottleService.png', '6x2', 0.508, 'ground', R(4, 12)),
+    'n-cork':        ('Largos_N_CorkPopper.png', '8', 0.37, 'ground', R(0, 8)),
+    'n-feral-idle':  ('Largos_N_FeralIdle.png', '9', 0.527, 'ground', R(0, 9)),   # the shadow wolf, 150 game px
+    'n-rite-j':      ('Largos_N_AirSpecials.png', '6x3', 0.467, 'air', R(0, 6)),
+    'n-air-toss':    ('Largos_N_AirSpecials.png', '6x3', 0.467, 'air', R(6, 12)),
+    'n-air-lariat':  ('Largos_N_AirSpecials.png', '6x3', 0.467, 'air', [12, 13, 14, 15, 14, 15, 16, 17]),
+}
+# the flying bottle drawn in the toss's release drawing: the game draws its own, so it is left out
+DROP_TOP = {('n-toss', 4): 0.2}
+
+def split(src, grid):
+    tmp = tempfile.mkdtemp()
+    out = os.path.join(tmp, 's.png')
+    subprocess.run(['python3', 'scripts/split-owned.py', RAW + src, grid, out], check=True, capture_output=True)
+    a = np.array(Image.open(out).convert('RGBA')).astype(np.float32)
+    cols, rows = (int(grid.split('x')[0]), int(grid.split('x')[1])) if 'x' in grid else (int(grid), 1)
+    n = cols * rows; cw = a.shape[1] // n
+    return [a[:, i * cw:(i + 1) * cw] for i in range(n)], cols
+
+def body(c):
+    """Solid body pixels: opaque, and not the grey / brown see-through swooshes and dust."""
+    r, g, b, al = c[..., 0], c[..., 1], c[..., 2], c[..., 3]
+    mx, mn = np.maximum(np.maximum(r, g), b), np.minimum(np.minimum(r, g), b)
+    light = (mx + mn) / 2
+    smoke = (mx - mn < 45) & (light > 90) & (light < 200)
+    return (al > 200) & ~smoke
+
+def floor_of(vals):
+    vals = sorted(vals, reverse=True)
+    best, bv = -1, vals[0]
+    for v in vals:
+        k = sum(1 for w in vals if abs(w - v) <= 8)
+        if k > best: best, bv = k, v
+    return bv
+
+def drop_top(c, share):
+    m = c[..., 3] > 30; lab, n = ndimage.label(m)
+    ys = np.where(m.any(1))[0]; top = ys.min() + (ys.max() - ys.min()) * share
+    sizes = ndimage.sum(m, lab, range(1, n + 1)); big = int(np.argmax(sizes)) + 1
+    for j in range(1, n + 1):
+        if j == big: continue
+        yy, _ = np.where(lab == j)
+        if yy.max() < top + 40: c[lab == j] = 0
+    return c
+
+def pm(c): d = c.copy(); d[..., :3] *= d[..., 3:4] / 255; return d
+def unpm(d): c = d.copy(); al = np.maximum(c[..., 3:4], 1e-3) / 255; c[..., :3] = np.where(c[..., 3:4] > 0.5, c[..., :3] / al, 0); return c
+
+def scaled(c, s):
+    interp = cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC
+    return np.clip(unpm(cv2.resize(pm(c), None, fx=s, fy=s, interpolation=interp)), 0, 255)
+
+def anchors(cells, cols, idx, mode):
+    """Per drawing: (x, y) in its cell's px that goes on the origin."""
+    out = {}
+    if mode == 'air':
+        for i in idx:
+            m = body(cells[i]); ys, xs = np.where(m)
+            out[i] = ((xs.min() + xs.max()) / 2, ys.mean())
+        return out
+    lows = {i: np.where(body(cells[i]).any(1))[0].max() for i in idx}
+    rows = {}
+    for i in idx: rows.setdefault(i // cols, []).append(i)
+    for row, ii in rows.items():
+        fl = floor_of([lows[i] for i in ii])
+        for i in ii:
+            m = body(cells[i]); ys, xs = np.where(m)
+            h = ys.max() - ys.min(); band = m[max(0, int(lows[i] - 0.15 * h)):lows[i] + 1]
+            bx = np.where(band.any(0))[0]
+            out[i] = ((bx.min() + bx.max()) / 2, fl)
+    return out
+
+def build(name):
+    src, grid, F, mode, idx = TABLE[name]
+    cells, cols = split(src, grid)
+    for (nm, i), share in DROP_TOP.items():
+        if nm == name: cells[idx[i]] = drop_top(cells[idx[i]], share)
+    s = IDLE_H / IDLE_SRC_H / F * RES
+    anc = anchors(cells, cols, sorted(set(idx)), mode)
+    placed = []
+    for i in idx:
+        c = cells[i]; ys, xs = np.where(c[..., 3] > 8)
+        x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+        ax, ay = anc[i]
+        img = scaled(c[y0:y1, x0:x1], s)
+        oy = (ay - y0) * s - (0 if mode == 'ground' else -AIR_Y * RES)
+        placed.append((img, (ax - x0) * s, oy))
+    L = max(p[1] for p in placed); Rr = max(p[0].shape[1] - p[1] for p in placed)
+    T = max(p[2] for p in placed); B = max(p[0].shape[0] - p[2] for p in placed)
+    fw, fh = int(np.ceil(L + Rr)) + 2 * PAD, int(np.ceil(T + B)) + 2 * PAD
+    ox, oy = int(round(L)) + PAD, int(round(T)) + PAD
+    sheet = np.zeros((fh, fw * len(placed), 4), np.float32)
+    for k, (img, px, py) in enumerate(placed):
+        x, y = k * fw + ox - int(round(px)), oy - int(round(py))
+        h, w = img.shape[:2]
+        sheet[y:y + h, x:x + w] = img
+    Image.fromarray(sheet.astype(np.uint8)).save(OUT + name + '.png')
+    return {'image': f'sheets/{name}.png', 'columns': len(placed), 'rows': 1, 'count': len(placed),
+            'frameW': fw, 'frameH': fh, 'originX': ox, 'originY': oy, 'scale': round(1 / RES, 5)}
+
+if __name__ == '__main__':
+    names = sys.argv[1:] or list(TABLE)
+    res = {}
+    for n in names:
+        res[n] = build(n); print(n, res[n]['count'], 'drawings', res[n]['frameW'], 'x', res[n]['frameH'])
+    path = '/tmp/claude-0/-home-user/5e191edc-b6bb-5030-948f-7464ea6e7c76/scratchpad/newcut/sprites.json'
+    old = json.load(open(path)) if os.path.exists(path) else {}
+    old.update(res); json.dump(old, open(path, 'w'), indent=1)

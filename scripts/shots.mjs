@@ -573,5 +573,24 @@ try {
   scene('lg-5M', 'largos', 'avner', 150, (s) => { s.go('', '', 10); s.go('M', '', 1); lgFilm(s, 26, 1); });
   scene('lg-4H', 'largos', 'avner', 70, (s) => { s.go('', '', 10); s.go('KH', '', 1); lgFilm(s, 56); });
   scene('lg-4H-left', 'avner', 'largos', 70, (s) => { s.go('', '', 10); s.go('', 'FH', 1); for (let i = 0; i < 56; i += 2) { s.go('', '', 2); s.shot('f' + s.game.players[1].frame); } });
+  // New design (Dec 2): node scripts/shots.mjs <folder> lgn-
+  const lgn = (name, gap, setup, inputs, n, every) => scene('lgn-' + name, 'largos', 'avner', gap, (s) => {
+    s.go('', '', 10); setup(s.game.players[0]); for (const k of inputs) s.go(k, '', 1);
+    for (let i = 0; i < n; i += every) { s.go(inputs.hold ?? '', '', every); s.shot(s.game.players[0].state + '-' + s.game.players[0].frame); }
+  });
+  const none = () => {};
+  lgn('idle', 300, none, [], 64, 8);
+  lgn('walk', 400, none, Object.assign([], { hold: 'F' }), 48, 6);
+  lgn('back', 300, none, Object.assign([], { hold: 'K' }), 48, 6);
+  lgn('5L', 140, none, ['L'], 16, 2);
+  lgn('5M', 140, none, ['M'], 26, 2);
+  lgn('2M', 140, none, ['DM'], 26, 2);
+  lgn('2H', 160, none, ['DH'], 40, 3);
+  lgn('bull', 300, none, ['D', 'DK', 'KL'], 36, 3);
+  lgn('cork', 140, none, ['F', 'D', 'DFL'], 44, 3);
+  lgn('toss', 300, none, ['D', 'DF', 'FL'], 42, 3);
+  lgn('rite5', 300, none, ['R'], 30, 3);
+  lgn('drink', 300, (p) => { p.vars.fume = 5; }, ['D', '', 'DR'], 140, 6);
+  lgn('feral', 300, (p) => { p.vars.feral = 600; }, [], 64, 8);
 } catch (e) { console.log('ERROR', e.stack.split('\n').slice(0, 8).join('\n')); }
 await server.close();

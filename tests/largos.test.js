@@ -136,7 +136,7 @@ test('Drink the Black: five vials fill the Fume; 22R makes him Feral for 13 seco
   assert.notEqual(p.state, 'drink', 'not before the Fume is full');
   run(g, '', 40);
   p.vars.fume = 5;
-  run(g, '2 5 2+R', 60);
+  run(g, '2 5 2+R', 140); // the transformation plays 134 frames (owner, Dec 2: the imp swallows him, he bursts out howling)
   assert.equal(p.vars.fume, 0);
   assert.ok(p.vars.feral > 700);
   assert.equal(p.state, 'feralIdle');
@@ -276,4 +276,19 @@ test('236H cancels into 6S (owner, Dec 1): the snatch catches his own tossed bot
   }
   assert.ok(log.includes('swat'), '6S came out of the toss');
   assert.ok(log.includes('lava'), 'the snatched bottle became the fire vial\'s Lava Orb');
+});
+
+test('Drink the Black (new design, Dec 2): Feral turns on at the howl, and he cannot be hit from when the pool spreads to the end', () => {
+  const g = setup(900), p = g.players[0];
+  const def = W.chars[0], m = def.states.drink.move;
+  p.vars.fume = 5;
+  run(g, '2 5 2+R', 1);
+  let feralAt = -1;
+  for (let i = 0; i < 160 && p.state === 'drink'; i++) {
+    if (feralAt < 0 && p.vars.feral > 0) feralAt = p.frame;
+    const f = def.states.drink.frames[p.frame];
+    if (p.frame >= 28) assert.ok(f.invStrike && f.invThrow, `invulnerable on frame ${p.frame}`);
+    step(g, [0, 0], W);
+  }
+  assert.ok(feralAt >= m.startup && feralAt <= m.startup + 1, `Feral on the howl (frame ${feralAt}, howl ${m.startup})`);
 });
