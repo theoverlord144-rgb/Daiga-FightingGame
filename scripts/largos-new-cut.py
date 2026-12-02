@@ -63,26 +63,68 @@ TABLE = {
     'n-air-lariat':  ('Largos_N_AirSpecials.png', '6x3', 0.467, 'air', [12, 13, 14, 15, 14, 15, 16, 17]),
     # v7 design (owner, Dec 2: maroon coat). Standing sheets evened by their opening battle stance; crouching sheets by
     # their opening crouch, shown at the crouch loop's height (133 game px = STANCE_H x 0.775).
-    'n7-5H':         ('Largos_V7_5H.png', '6', ('h', 0), 'ground', R(0, 6)),         # double claw rake, hit on 4
-    'n7-4H':         ('Largos_V7_4H.png', '6', ('h', 0), 'ground', R(0, 6)),         # Bear Trap clap overhead, hit on 4
-    'n7-2L':         ('Largos_V7_2L.png', '5', ('h', 0, 0.775), 'ground', R(0, 5)),  # low kick, hit on 3
-    'n7-2M':         ('Largos_V7_2M_even.png', '5', ('h', 0, 0.775), 'ground', R(0, 5)),  # lunging low claw, hit on 3
-    'n7-2H':         ('Largos_V7_2H_even.png', '6', ('h', 0, 0.775), 'ground', R(0, 6)),  # spinning sweep, hit on 4
-    # the confident upright strut, shown at the upright idle's height (218.5 game px = STANCE_H x 1.273); back = reversed
-    'n7-walk':       ('Largos_V7_WalkConfident.png', '8', ('h', 0, 1.273), 'ground', R(0, 8)),
-    'n7-walk-back':  ('Largos_V7_WalkConfident.png', '8', ('h', 0, 1.273), 'ground', [7, 6, 5, 4, 3, 2, 1, 0]),
+    # v7 design (owner, Dec 2-3: maroon coat). Every v7 sheet is split by its ink pieces ('p': split-pieces.py), so no
+    # piece of a neighbouring drawing (smear, cape tip, toe) bleeds into a frame. Sizes: standing sheets by their opening
+    # battle stance (STANCE_H); crouching ones by their opening crouch at the crouch loop's height (x 0.775); upright ones
+    # (idle, walk) at the upright height (x 1.273 to 1.31); air sheets by their tucked drawing at the jump's tuck (x 0.99).
+    'n7-5L':         ('Largos_V7_5L.png', 'p5', ('h', 0), 'ground', R(0, 5)),        # jab, hit on 3
+    'n7-5M':         ('Largos_V7_5M.png', 'p6', ('h', 0), 'ground', R(0, 6)),        # thrust kick, hit on 5
+    'n7-5H':         ('Largos_V7_5H.png', 'p6', ('h', 0), 'ground', R(0, 6)),        # double claw rake, hit on 4
+    'n7-4H':         ('Largos_V7_4H.png', 'p6', ('h', 0), 'ground', R(0, 6)),        # Bear Trap clap overhead, hit on 4
+    'n7-5S':         ('Largos_V7_5S.png', 'p6', ('h', 0), 'ground', R(0, 6)),        # vial floor smash, hit on 4
+    'n7-6M':         ('Largos_V7_6M.png', 'p6', ('h', 0), 'ground', R(0, 6)),        # jumping axe-handle, hit on 4
+    'n7-6S':         ('Largos_V7_6S.png', 'p6', ('h', 0), 'ground', R(0, 6)),        # bottle catch and crush, catch on 3
+    'n7-4S':         ('Largos_V7_4S.png', 'p8x2', ('h', 0), 'ground', R(0, 8)),      # Gatekeeper's Guard, lash on 6
+    'n7-2L':         ('Largos_V7_2L.png', 'p5', ('h', 0, 0.775), 'ground', R(0, 5)),  # low kick, hit on 3
+    'n7-2M':         ('Largos_V7_2M.png', 'p5', ('h', 0, 0.775), 'ground', R(0, 5)),  # lunging low claw, hit on 3
+    'n7-2H':         ('Largos_V7_2H.png', 'p6', ('h', 0, 0.775), 'ground', R(0, 6)),  # spinning sweep, hit on 4
+    'n7-idle':       ('Largos_V7_Idle.png', 'p8', ('h', 0, 1.31), 'ground', R(0, 8)),
+    'n7-walk':       ('Largos_V7_WalkConfident.png', 'p8', ('h', 0, 1.273), 'ground', R(0, 8)),
+    'n7-walk-back':  ('Largos_V7_WalkConfident.png', 'p8', ('h', 0, 1.273), 'ground', [7, 6, 5, 4, 3, 2, 1, 0]),
+    'n7-block-stand':  ('Largos_V7_Blocks.png', 'p9x3', ('h', 0), 'ground', [0, 1, 2]),
+    'n7-block-crouch': ('Largos_V7_Blocks.png', 'p9x3', ('h', 0), 'ground', [3, 4, 5]),
+    'n7-block-air':    ('Largos_V7_Blocks.png', 'p9x3', ('h', 0), 'air', [6, 7, 8]),
+    'n7-dash':       ('Largos_V7_Dash.png', 'p12x2', ('h', 0, 0.85), 'ground', [0, 1, 2, 3]),
+    'n7-dash-stop':  ('Largos_V7_Dash.png', 'p12x2', ('h', 0, 0.85), 'ground', [4, 5]),
+    'n7-backdash':   ('Largos_V7_Dash.png', 'p12x2', ('h', 0, 0.85), 'ground', [6, 7, 8, 9]),
+    'n7-backdash-stop': ('Largos_V7_Dash.png', 'p12x2', ('h', 0, 0.85), 'ground', [10, 11]),
+    'n7-jumpsquat':  ('Largos_V7_Jump.png', 'p8', ('h', 0, 0.775), 'ground', [0]),
+    'n7-jump':       ('Largos_V7_Jump.png', 'p8', ('h', 0, 0.775), 'feet', [1, 2, 3]),
+    'n7-fall':       ('Largos_V7_Jump.png', 'p8', ('h', 0, 0.775), 'feet', [4, 5, 6]),
+    'n7-land':       ('Largos_V7_Jump.png', 'p8', ('h', 0, 0.775), 'ground', [7, 7]),
+    'n7-jL':         ('Largos_V7_AirKnee.png', 'p5', ('h', 0, 0.99), 'air', R(0, 5)),   # air knee, hit on 3
+    'n7-jM':         ('Largos_V7_AirSpin.png', 'p6x2', ('h', 0, 0.99), 'air', R(0, 6)), # air spin claw, hit on 3
+    'n7-jH':         ('Largos_V7_jH.png', 'p5', ('h', 0, 0.99), 'air', R(0, 5)),        # double claw, hit on 3
+    'n7-j2H':        ('Largos_V7_Dive.png', 'p6', ('h', 0, 0.99), 'air', R(0, 6)),      # diagonal dive, hit on 3
+    'n7-jS':         ('Largos_V7_Cannonball.png', 'p6', ('h', 5), 'air', [0, 1, 2]),    # cannonball: spread, tuck, drop
+    'n7-jS-land':    ('Largos_V7_Cannonball.png', 'p6', ('h', 5), 'ground', [3, 4, 5]),
+    'n7-airdash':    ('Largos_V7_AirDash.png', 'p8x2', ('h', 3, 0.99), 'air', [0, 1, 2, 3]),
+    'n7-airdash-back': ('Largos_V7_AirDash.png', 'p8x2', ('h', 3, 0.99), 'air', [4, 5, 6, 7]),
+    'n7-airdash-end':  ('Largos_V7_AirDash.png', 'p8x2', ('h', 3, 0.99), 'air', [3, 3]),
+    'n7-heavy-slash':  ('Largos_V7_HeavySlashFx.png', '6', 0.782, 'fx', R(0, 6)),      # effect: 5H / 2H / j.H / 4S
 }
 # the flying bottle drawn in the toss's release drawing: the game draws its own, so it is left out
 DROP_TOP = {('n-toss', 4): 0.2}
 
+_PIECES = {}
+
 def split(src, grid):
+    if grid.startswith('p'):    # by ink pieces (split-pieces.py): 'pN' one row, 'pNxR' N drawings in R rows
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('sp', os.path.join(os.path.dirname(__file__), 'split-pieces.py'))
+        sp = importlib.util.module_from_spec(spec); spec.loader.exec_module(sp)
+        n, rows = (int(v) for v in grid[1:].split('x')) if 'x' in grid else (int(grid[1:]), 1)
+        key = (src, grid)
+        if key not in _PIECES: _PIECES[key] = sp.pieces(RAW + src, n, rows)
+        cells, rws = _PIECES[key]
+        return [c.copy() for c in cells], rws
     tmp = tempfile.mkdtemp()
     out = os.path.join(tmp, 's.png')
     subprocess.run(['python3', 'scripts/split-owned.py', RAW + src, grid, out], check=True, capture_output=True)
     a = np.array(Image.open(out).convert('RGBA')).astype(np.float32)
     cols, rows = (int(grid.split('x')[0]), int(grid.split('x')[1])) if 'x' in grid else (int(grid), 1)
     n = cols * rows; cw = a.shape[1] // n
-    return [a[:, i * cw:(i + 1) * cw] for i in range(n)], cols
+    return [a[:, i * cw:(i + 1) * cw] for i in range(n)], [i // cols for i in range(n)]
 
 def body(c):
     """Solid body pixels: opaque, and not the grey / brown see-through swooshes and dust."""
@@ -117,9 +159,12 @@ def scaled(c, s):
     interp = cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC
     return np.clip(unpm(cv2.resize(pm(c), None, fx=s, fy=s, interpolation=interp)), 0, 255)
 
-def anchors(cells, cols, idx, mode):
+def anchors(cells, rowof, idx, mode):
     """Per drawing: (x, y) in its cell's px that goes on the origin."""
     out = {}
+    if mode == 'fx':            # an effect: every drawing keeps its place in its cell (cell centre on the origin)
+        for i in idx: out[i] = (cells[i].shape[1] / 2, cells[i].shape[0] / 2)
+        return out
     if mode == 'feet':          # in the air: his own lowest body row on the origin (the game lifts him, not the art)
         for i in idx:
             m = body(cells[i]); ys, xs = np.where(m); low = ys.max(); band = m[max(0, low - 30):low + 1]
@@ -132,7 +177,7 @@ def anchors(cells, cols, idx, mode):
         return out
     lows = {i: np.where(body(cells[i]).any(1))[0].max() for i in idx}
     rows = {}
-    for i in idx: rows.setdefault(i // cols, []).append(i)
+    for i in idx: rows.setdefault(rowof[i], []).append(i)
     for row, ii in rows.items():
         fl = floor_of([lows[i] for i in ii])
         for i in ii:
@@ -144,20 +189,20 @@ def anchors(cells, cols, idx, mode):
 
 def build(name):
     src, grid, F, mode, idx = TABLE[name]
-    cells, cols = split(src, grid)
+    cells, rowof = split(src, grid)
     for (nm, i), share in DROP_TOP.items():
         if nm == name: cells[idx[i]] = drop_top(cells[idx[i]], share)
     if isinstance(F, tuple):    # ('h', drawing): that drawing (his battle stance) shown at STANCE_H
         m = body(cells[F[1]]); ys = np.where(m.any(1))[0]; F = (ys.max() - ys.min()) * IDLE_H / IDLE_SRC_H / STANCE_H / (F[2] if len(F) > 2 else 1)
     s = IDLE_H / IDLE_SRC_H / F * RES   # (the idle's F 1.25: owner, Dec 2, the upright idle drawn 20% smaller so it fits beside his stance)
-    anc = anchors(cells, cols, sorted(set(idx)), mode)
+    anc = anchors(cells, rowof, sorted(set(idx)), mode)
     placed = []
     for i in idx:
         c = cells[i]; ys, xs = np.where(c[..., 3] > 8)
         x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
         ax, ay = anc[i]
         img = scaled(c[y0:y1, x0:x1], s)
-        oy = (ay - y0) * s - (0 if mode == 'ground' else -AIR_Y * RES)
+        oy = (ay - y0) * s - (0 if mode in ('ground', 'fx') else -AIR_Y * RES)
         placed.append((img, (ax - x0) * s, oy))
     L = max(p[1] for p in placed); Rr = max(p[0].shape[1] - p[1] for p in placed)
     T = max(p[2] for p in placed); B = max(p[0].shape[0] - p[2] for p in placed)

@@ -601,5 +601,14 @@ try {
   lgn('jL', 200, none, ['U', '', '', '', '', '', '', '', '', '', 'L'], 18, 2);
   lgn('jM', 200, none, ['U', '', '', '', '', '', '', '', '', '', 'M'], 24, 2);
   lgn('j2H', 260, none, ['U', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'DH'], 30, 3);
+  // v7 (Dec 3)
+  const up10 = ['U', '', '', '', '', '', '', '', '', ''];
+  lgn('2L', 140, none, ['DL'], 16, 2);
+  lgn('6M', 300, none, ['FM'], 38, 3);
+  lgn('4S', 200, none, ['KS'], 40, 3);
+  lgn('jH', 200, none, [...up10, 'H'], 26, 2);
+  lgn('jS', 300, none, [...up10, 'S'], 60, 4);
+  lgn('dash', 400, none, ['F', '', 'F'], 22, 2);
+  lgn('backdash', 400, none, ['K', '', 'K'], 22, 2);
 } catch (e) { console.log('ERROR', e.stack.split('\n').slice(0, 8).join('\n')); }
 await server.close();
