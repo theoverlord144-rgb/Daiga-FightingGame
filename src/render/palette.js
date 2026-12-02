@@ -29,15 +29,70 @@ export function recolorPixels(data, base, colors) {
   return stray;
 }
 
+// Painted sheets (thousands of colours) are recoloured by colour range instead: `palettes.regions` names hue ranges
+// (the coat, the pants), and a colour set's `shift` turns each region to a new hue and scales its saturation and
+// brightness. Every pixel keeps its own light and dark; pixels at a range's edge are blended (`feather`).
+//   region: { name, hue: [from, to] (degrees, may wrap past 360), feather (degrees, default 10), minSat, minVal, maxVal }
+//   shift:  { <region name>: { hue (degrees), sat (x), val (x) } }
+
+function rgb2hsv(r, g, b) {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0;
+  if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, mx ? d / mx : 0, mx];
+}
+function hsv2rgb(h, s, v) {
+  const c = v * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = v - c;
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+  return [r + m, g + m, b + m];
+}
+const hueDist = (h, [a, b]) => { // 0 inside the range, else degrees outside it
+  if (a <= b ? h >= a && h <= b : h >= a || h <= b) return 0;
+  const d = (x, y) => Math.min(Math.abs(x - y), 360 - Math.abs(x - y));
+  return Math.min(d(h, a), d(h, b));
+};
+const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+const centre = ([a, b]) => (a <= b ? (a + b) / 2 : ((a + b + 360) / 2) % 360);
+/** How much a pixel belongs to a region, 0 to 1. */
+const weightOf = (r, h, s, v) => (1 - smooth(hueDist(h, r.hue) / (r.feather ?? 10))) * smooth((s - (r.minSat ?? 0.15)) / 0.08 + 0.5)
+  * smooth((v - (r.minVal ?? 0.08)) / 0.06 + 0.5) * (r.maxVal ? 1 - smooth((v - r.maxVal) / 0.06 + 0.5) : 1);
+
+/** Recolour RGBA pixel data in place by region (first region a pixel belongs to wins). Returns pixels changed. */
+export function recolorRegions(data, regions, shift) {
+  let changed = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    if (!data[i + 3]) continue;
+    const [h, s, v] = rgb2hsv(data[i] / 255, data[i + 1] / 255, data[i + 2] / 255);
+    for (const r of regions) {
+      const want = shift[r.name];
+      if (!want) continue;
+      const w = weightOf(r, h, s, v);
+      if (w <= 0.001) continue;
+      const nh = (h + ((want.hue ?? centre(r.hue)) - centre(r.hue)) + 720) % 360;
+      const [R, G, B] = hsv2rgb(nh, Math.min(1, s * (want.sat ?? 1)), Math.min(1, v * (want.val ?? 1)));
+      data[i] = Math.round(data[i] * (1 - w) + R * 255 * w);
+      data[i + 1] = Math.round(data[i + 1] * (1 - w) + G * 255 * w);
+      data[i + 2] = Math.round(data[i + 2] * (1 - w) + B * 255 * w);
+      changed++;
+      break;
+    }
+  }
+  return changed;
+}
+
 const cache = new WeakMap(); // image -> Map(paletteKey -> canvas)
 
-/** The sheet recoloured to a palette (made once, then cached). Palette 0 is the sheet itself. */
-export function paletteSheet(img, palettes, index) {
+/**
+ * The sheet recoloured to a palette (made once, then cached). Palette 0 is the sheet itself. `image` is the sheet's
+ * path in the character file: a set with `shift` recolours only the sheets in `palettes.regionSheets` (when given).
+ */
+export function paletteSheet(img, palettes, index, image) {
   if (!index) return img;
   const set = palettes.colors[index % palettes.colors.length];
+  if (set.shift && palettes.regionSheets && !palettes.regionSheets.includes(image)) return img;
   let perImg = cache.get(img);
   if (!perImg) { perImg = new Map(); cache.set(img, perImg); }
-  const key = set.colors.join();
+  const key = set.shift ? JSON.stringify(set.shift) : set.colors.join();
   let c = perImg.get(key);
   if (!c) {
     c = document.createElement('canvas');
@@ -46,8 +101,11 @@ export function paletteSheet(img, palettes, index) {
     const x = c.getContext('2d');
     x.drawImage(img, 0, 0);
     const d = x.getImageData(0, 0, c.width, c.height);
-    const stray = recolorPixels(d.data, palettes.base, set.colors);
-    if (stray) console.warn(`palette: ${stray} pixels in a sheet are not in the character's base palette (left as they are)`);
+    if (set.shift) recolorRegions(d.data, palettes.regions ?? [], set.shift);
+    else {
+      const stray = recolorPixels(d.data, palettes.base, set.colors);
+      if (stray) console.warn(`palette: ${stray} pixels in a sheet are not in the character's base palette (left as they are)`);
+    }
     x.putImageData(d, 0, 0);
     perImg.set(key, c);
   }

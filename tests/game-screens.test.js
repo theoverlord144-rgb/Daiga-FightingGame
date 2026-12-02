@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, existsSync } from 'node:fs';
 import { compileCharacter } from '../src/core/character.js';
-import { recolorPixels, hexToRgb, placeholderColors } from '../src/render/palette.js';
+import { recolorPixels, recolorRegions, hexToRgb, placeholderColors } from '../src/render/palette.js';
 import { createSelectScreen } from '../src/ui/screens/select.js';
 import { createStageSelectScreen } from '../src/ui/screens/stage-select.js';
 import { loadChar, loadJSON, SYSTEM } from './helpers.js';
@@ -22,6 +22,42 @@ test('a palette swap recolours exactly the base colours and leaves everything el
   assert.deepEqual([...data.slice(8, 12)], px('#000000', 0), 'transparent untouched');
   assert.deepEqual([...data.slice(12, 16)], px('#123456'), 'a colour outside the palette is left alone');
   assert.equal(stray, 1, 'and reported');
+});
+
+test('a region recolour turns the coat to the new hue, keeps its light and dark, and leaves skin alone', () => {
+  const regions = [{ name: 'coat', hue: [175, 228], feather: 10, minSat: 0.12 }];
+  const hueOf = ([r, g, b]) => { // degrees, as the recolour reads them
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return (h * 60 + 360) % 360;
+  };
+  const teal = [40, 150, 170], darkTeal = [12, 60, 70], skin = [196, 140, 100];
+  const data = new Uint8ClampedArray([...teal, 255, ...darkTeal, 255, ...skin, 255, 0, 0, 0, 0]);
+  const changed = recolorRegions(data, regions, { coat: { hue: 356 } });
+  assert.equal(changed, 2, 'the two coat pixels');
+  const lit = [...data.slice(0, 3)], dark = [...data.slice(4, 7)];
+  const turn = 356 - (175 + 228) / 2; // the region's centre goes to the new hue; every pixel turns by the same amount
+  const near = (a, b) => Math.min(Math.abs(a - b), 360 - Math.abs(a - b)) < 3;
+  assert.ok(near(hueOf(lit), (hueOf(teal) + turn + 360) % 360), `turned: ${lit}`);
+  assert.ok(near(hueOf(dark), (hueOf(darkTeal) + turn + 360) % 360), `turned: ${dark}`);
+  assert.ok(lit[0] > lit[1] && lit[0] > lit[2], `red now: ${lit}`);
+  assert.equal(Math.max(...lit), Math.max(...teal), 'brightness kept');
+  assert.equal(Math.max(...dark), Math.max(...darkTeal), 'the shadow stays a shadow');
+  assert.deepEqual([...data.slice(8, 12)], [...skin, 255], 'skin untouched');
+  assert.deepEqual([...data.slice(12, 16)], [0, 0, 0, 0], 'transparent untouched');
+});
+
+test("Avner's alternate colours shift regions of his idle only; a shift naming no region is an error", () => {
+  const p = AVNER.palettes;
+  assert.equal(p.colors[0].shift, undefined, 'colour 1 is his drawing as painted');
+  assert.ok(p.colors.slice(1).every((s) => s.shift), 'the alternates recolour by region');
+  assert.deepEqual(p.regionSheets, ['sheets/idle.png']);
+  const file = (palettes) => ({ engine: 'Toska', version: 2, character: { id: 'p', stats: {} }, palettes,
+    moves: [{ id: '5L', input: '5L', startup: 3, active: 2, recovery: 5 }] });
+  const pal = (shift) => ({ base: ['#ffffff'], regions: [{ name: 'coat', hue: [175, 228] }], colors: [{ colors: ['#ffffff'] }, { name: 'Bad', colors: ['#000000'], shift }] });
+  assert.ok(compileCharacter(file(pal({ coat: { hue: 10 } })), SYSTEM).palettes.colors[1].shift);
+  assert.throws(() => compileCharacter(file(pal({ hat: { hue: 10 } })), SYSTEM), /Bad.*hat/);
+  assert.throws(() => compileCharacter(file(pal({ coat: { hue: 'red' } })), SYSTEM), /hue/);
 });
 
 test('every character has at least four colour sets matching its base palette', () => {

@@ -12,6 +12,7 @@ import { POLISH } from './polish.js';
 import { FXO } from './fx-opacity.js'; // FXOPACITY
 import { markLive, markFrame } from './mark-live.js'; // MARK
 import { lobRise, lobAges } from '../core/lob.js'; // LOB (a pure path function, read here to draw the trail)
+import { moonSpot, moonBox } from '../core/moon.js'; // MOON (pure: where a Rite puts it, its box)
 import CAMERA from '../../data/system/camera.json';
 
 // Game-ready sheets only (data/characters/<id>/sheets/): raw art dropped elsewhere in a character's folder is not
@@ -71,6 +72,7 @@ export function createFightRenderer(ctx, W, H) {
   // x, y: where the view looks, in px. z: how much the fight is enlarged (data/system/camera.json), about the ground line.
   const cam = { x: 0, y: 0, z: 0 };
   const effects = []; // visual only: spawned from the game's cues, never fed back into the game
+  const fxOnHit = []; // named effects with `onHit` waiting for their move to hit: { e, p, state, born } (dropped when the move ends)
   let lastFrame = -1;
   let front = 1; // which fighter is drawn in front (presentation only; P2 until someone attacks)
   const comboShow = [null, null]; // per victim: { combo, hold } - keeps the finished combo on screen a moment
@@ -293,6 +295,173 @@ export function createFightRenderer(ctx, W, H) {
     for (const e of relicFx) if (e.p === p.id) drawSheetFrame(def, e.sheet, heldFrame(e.sheet.holds, e.age, false)[0], at[0], at[1], 1, 0);
   }
   // RELIC END
+
+  // MOON BEGIN (drawing only): the Moon (src/core/moon.js) drawn from its state, and the Rite's circle before it.
+  // art.moon: { diameter (the Moon's width in its sheets, px), core (the light's second pass, 0-1), form / crescent /
+  // fill / full / shatter: { A, B, C (sprites; C optional), holds, loop }, fade: { B, drawings, holds } }. Every effect
+  // is layered on one anchor (owner's brief, section 7): B (light, additive), A (body, normal), B again additive at
+  // `core` strength so the core shines, then C (glints, additive). Its size: the character's moonScale (times an
+  // effect's own `scale`, for sheets drawn smaller). Moon Trace + Waxing (Jay, Nov 29): trace (a heavy's smear tracing
+  // the Moon before it appears), half (the Half Moon loop), pulse (on every wax and every phase change; the loop
+  // swaps to the new phase on its drawing `swap`, the flash): all one light layer (B).
+  const moonFx = []; // { p, kind: 'shatter' | 'fade' | 'trace' | 'pulse', def, x, y, facing, age, to }
+  const moonShown = [0, 0]; // per player: the phase whose loop is drawn (1 Crescent, 2 Half, 3 Full): it lags the
+  // game's phase until the pulse's flash
+  const riteAt = new Map(); // def → { state: { at, key } }: the frame each Rite draws its Moon
+  const moonLife = (A, kind) => sumOf(kind === 'fade' ? A.fade.holds : A[kind].holds);
+  /** The frames of a pulse before its swap drawing. */
+  const swapAt = (A) => sumOf(A.pulse.holds.slice(0, A.pulse.swap ?? 3));
+  function moonTrack(game, world) {
+    for (let i = moonFx.length - 1; i >= 0; i--) {
+      const e = moonFx[i], A = e.def.art.moon;
+      ++e.age;
+      if (e.kind === 'pulse' && e.to && e.age === swapAt(A)) moonShown[e.p] = Math.max(moonShown[e.p], e.to);
+      if (e.age >= moonLife(A, e.kind)) moonFx.splice(i, 1);
+    }
+    for (const c of game.cues) {
+      const def = world.chars[c.p];
+      if (!def?.art?.moon) continue;
+      const A = def.art.moon;
+      // A Moon knocked forward (214M) shatters where it ends: on hit, on block, at the edge.
+      if (c.type === 'projectileEnd' && def.projectiles[c.name]?.layered?.moon) {
+        moonFx.push({ p: c.p, kind: 'shatter', def, x: c.x, y: c.y, facing: c.facing, age: 0 });
+        continue;
+      }
+      if (c.type === 'moonSpawn') { moonShown[c.p] = 1; continue; }
+      if (c.type === 'moonTrace' && A.trace) { moonFx.push({ p: c.p, kind: 'trace', def, x: c.x, y: c.y, facing: c.facing, age: 0 }); continue; }
+      // A pulse on every wax; a phase change on the timer gets one too (a change by wax already has its wax's pulse).
+      const pulse = (to) => { if (A.pulse) moonFx.push({ p: c.p, kind: 'pulse', def, x: c.x, y: c.y, facing: game.players[c.p].moon?.facing ?? 1, age: 0, to }); else moonShown[c.p] = Math.max(moonShown[c.p], to); };
+      if (c.type === 'moonWax') { pulse(c.changed ? c.phase : 0); continue; }
+      if ((c.type === 'moonHalf' || c.type === 'moonFull') && c.by === 'time') { pulse(c.type === 'moonFull' ? 3 : 2); continue; }
+      if (c.type !== 'moonShatter' && c.type !== 'moonFade') continue;
+      moonShown[c.p] = 0;
+      for (let i = moonFx.length - 1; i >= 0; i--) if (moonFx[i].p === c.p && moonFx[i].kind === 'pulse') moonFx.splice(i, 1);
+      if (c.quiet) continue; // its own effect (the burst, the flying Moon, Moonstep) plays instead
+      moonFx.push({ p: c.p, kind: c.type === 'moonFade' ? 'fade' : 'shatter', def, x: c.x, y: c.y, facing: game.players[c.p].moon?.facing ?? 1, age: 0 });
+    }
+  }
+  /** The Moon's size on screen: its sheets are drawn so the Moon is moonScale px across. */
+  // (no placed Moon, as Avner since Dec 1: art.moon.size = the px his Moon-drawn effects, j.236's crescents, are sized by)
+  const moonK = (def) => (def.moon ? def.moon.size / UNIT : def.art.moon.size) / def.art.moon.diameter;
+  /** One drawing of a layered Moon effect at screen x, y (back to front: B, A, B at `core`, C). */
+  function drawMoonLayers(def, E, index, x, y, facing, k) {
+    const core = def.art.moon.core ?? 0.5;
+    k *= E.scale ?? 1;
+    const pass = (s, add, a) => {
+      if (!s) return;
+      ctx.save();
+      ctx.globalAlpha *= a;
+      drawSheetFrame(def, { ...s, scale: k, additive: add }, index, x, y, facing, 0);
+      ctx.restore();
+    };
+    pass(E.B, true, 1);
+    pass(E.A, false, 1);
+    pass(E.B, true, core);
+    pass(E.C, true, 1);
+  }
+  /** The frame each of a character's Rites draws its Moon ({ at, key }), read once from the states' timelines. */
+  function riteFrames(def) {
+    let m = riteAt.get(def);
+    if (m) return m;
+    m = {};
+    for (const [name, st] of Object.entries(def.states)) st.onEnter.forEach((shots, f) => { for (const s of shots) if (s.type === 'moon') m[name] = { at: f, key: s.value }; });
+    riteAt.set(def, m);
+    return m;
+  }
+  /** Moonstep (art.moon.step.states): the frame each such state warps on, read once from its timeline. */
+  const stepAt = new Map();
+  function stepFrame(def, state) {
+    let m = stepAt.get(def);
+    if (!m) {
+      m = {};
+      for (const name of def.art?.moon?.step?.states ?? []) def.states[name]?.onEnter.forEach((shots, f) => { for (const s of shots) if (s.type === 'warp') m[name] = f; });
+      stepAt.set(def, m);
+    }
+    return m[state] ?? null;
+  }
+  /**
+   * Moonstep (brief section 7): VANISH plays forward where he stands, 1 frame a drawing, ending as he warps; REAPPEAR
+   * plays it reversed where he comes out. His body is hidden from the vanish's drawing 3 until the reversed play's
+   * drawing 6. Returns whether his body is hidden now; with draw, draws the effect.
+   */
+  function moonStep(p, def, draw) {
+    const S = def.art?.moon?.step, w = S ? stepFrame(def, p.state) : null;
+    if (w === null) return false;
+    const n = S.A.count, t = p.frame - (w - n);
+    if (draw && t >= 0 && t < 2 * n) {
+      const [x, y] = toScreen(p.x, p.y);
+      drawMoonLayers(def, S, t < n ? t : 2 * n - 1 - t, x, y, p.facing, S.scale ?? 1);
+    }
+    return t >= 2 && t < n + 5;
+  }
+  /** A projectile drawn as a layered Moon effect (projectile `layered`): the beam, the burst, the flying Moon, a crescent. */
+  function drawLayeredProjectile(pr, d, def) {
+    const L = d.layered, A = def.art.moon, k = moonK(def) * (L.scale ?? 1);
+    const [x, y] = toScreen(pr.x, pr.y);
+    if (L.moon) { // the Moon itself, flying: its trail behind, then its loop
+      const T = A.trail;
+      if (L.trail && T) drawMoonLayers(def, T, Math.floor(pr.age / 3) % T.A.count, x, y, pr.facing, k);
+      const E = A[L.moon];
+      drawMoonLayers(def, E, heldFrame(E.holds, pr.age, true)[0], x, y, pr.facing, k);
+      return;
+    }
+    const E = A[L.effect];
+    if (!E) return;
+    const i = L.every ? Math.floor(pr.age / L.every) % E.A.count : heldFrame(L.holds ?? E.holds, pr.age, !!L.loop)[0];
+    drawMoonLayers(def, E, i, x, y, pr.facing, k);
+    if (L.glints && A.full?.C) drawMoonLayers(def, { C: A.full.C }, Math.floor(pr.age / 6) % A.full.C.count, x, y, pr.facing, k * (L.glints === true ? 1 : L.glints));
+  }
+  function drawMoon(p, def, world, game) {
+    const A = def.art?.moon;
+    if (!A || !def.moon || !p.moon) return;
+    const k = moonK(def);
+    const M = def.moon, m = p.moon;
+    // The Rite tracing its circle: Form plays where the Moon will appear, its last drawing just before it does.
+    const R = riteFrames(def)[p.state];
+    const T = sumOf(A.form.holds);
+    if (R && p.frame >= R.at - T && p.frame < R.at) {
+      const [x, y] = toScreen(...moonSpot(p, M, world, R.key, game.players[1 - p.id]));
+      drawMoonLayers(def, A.form, heldFrame(A.form.holds, p.frame - (R.at - T), false)[0], x, y, p.facing, k);
+    }
+    for (const e of moonFx) {
+      if (e.p !== p.id || e.kind === 'pulse') continue;
+      const [x, y] = toScreen(e.x, e.y);
+      if (e.kind === 'fade') drawMoonLayers(def, { B: A.fade.B }, A.fade.drawings[heldFrame(A.fade.holds, e.age, false)[0]] - 1, x, y, e.facing, k);
+      else drawMoonLayers(def, A[e.kind], heldFrame(A[e.kind].holds, e.age, false)[0], x, y, e.facing, k);
+    }
+    if (!m.on) return;
+    const [x, y] = toScreen(m.x, m.y);
+    const age = Math.max(0, m.age);
+    // The loop of the phase shown (it changes on a pulse's flash); a Half Moon with no art of its own shows the Crescent.
+    const shown = moonShown[p.id] || m.ph || 1;
+    const loop = shown === 3 ? A.full : shown === 2 ? (A.half ?? A.crescent) : A.crescent;
+    drawMoonLayers(def, loop, heldFrame(loop.holds, age, true)[0], x, y, m.facing, k);
+    for (const e of moonFx) if (e.p === p.id && e.kind === 'pulse') drawMoonLayers(def, A.pulse, heldFrame(A.pulse.holds, e.age, false)[0], x, y, m.facing, k);
+  }
+  /** Hitbox view: the Moon's box, its phase and the frames it has left; or the cooldown while there is none. */
+  function drawMoonDebug(p, def) {
+    const M = def.moon, m = p.moon;
+    if (!M || !m) return;
+    ctx.font = '12px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    if (m.on) {
+      const b = moonBox(m, M);
+      const [x0, y0] = toScreen(b[0], b[3]), [x1, y1] = toScreen(b[2], b[1]);
+      const full = m.ph === 3;
+      ctx.strokeStyle = full ? '#ffe08a' : m.ph === 2 ? '#c9b8ff' : '#9fb4ff';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, y1 - y0 - 1);
+      ctx.fillStyle = ctx.strokeStyle;
+      const next = m.ph === 1 ? `half in ${Math.max(0, M.halfAt - m.age)}` : `full in ${Math.max(0, M.fullAt - m.age)}`;
+      const name = full ? 'FULL' : `${m.ph === 2 ? 'HALF' : 'CRESCENT'} (${next})`;
+      ctx.fillText(`${name} · wax ${m.wax} · ${m.left} left${m.dmg ? ` · hit ${m.dmg}` : ''}`, (x0 + x1) / 2, y0 - 6);
+    } else if (m.cool > 0) {
+      const [x, y] = toScreen(p.x, p.y + 21000);
+      ctx.fillStyle = '#ff9a6b';
+      ctx.fillText(`Moon cooldown ${m.cool}`, x, y);
+    }
+  }
+  // MOON END
   function drawOpponentMarks(p, opp, oppDef, frame, pDef) {
     for (const [k, v] of Object.entries(oppDef.mechanic?.vars || {})) {
       const n = opp.vars[k];
@@ -662,7 +831,7 @@ export function createFightRenderer(ctx, W, H) {
     const found = sheetOf(def, fr);
     if (!found) return false;
     const { sheet, raw } = found;
-    const img = paletteSheet(raw, def.palettes, pal);
+    const img = paletteSheet(raw, def.palettes, pal, sheet.image);
     const fw = sheet.frameW ?? img.naturalWidth / sheet.columns;
     const fh = sheet.frameH ?? img.naturalHeight / sheet.rows;
     const ox = sheet.originX ?? fw / 2;
@@ -817,6 +986,37 @@ export function createFightRenderer(ctx, W, H) {
   }
 
   /** A sheet frame for an animation given as hold lengths, at age t: [index into the holds, finished?]. */
+  // MOONRISE BEGIN (Jay's Dec 1 22R brief): a projectile's riseArt, drawn by its age (negative while it waits).
+  //   warning: cell 1 for `every`, cells 2-7 looped at `every` while it waits, cell 8 for `every` as the moon comes up;
+  //   moon: cells 1-4 at `rise` each, cell 5 for `hold`, then cells 6-8 looped at `loop` while it lifts `lift` px over
+  //   `liftFrames`; eruption: from the rise, `every` a cell; break: after the lift, `every` a cell, centred on the
+  //   lifted moon (`centre` px above the ground at rest). Every layer's sprite carries its own scale.
+  function drawRise(pr, d, def) {
+    const A = d.riseArt, a = pr.age;
+    const layer = (L, index, lift) => {
+      if (!L || index < 0) return;
+      const [x, y] = toScreen(pr.x, pr.y + lift * UNIT);
+      ctx.save();
+      if (L.sprite.additive) ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha *= L.opacity ?? 1;
+      drawSheetFrame(def, L.sprite, index, x, y, pr.facing);
+      ctx.restore();
+    };
+    const W = A.warning, M = A.moon, E = A.eruption, B = A.break;
+    if (W) {
+      const e = W.every ?? 2, w = a + (pr.wait | 0);
+      layer(W, a < 0 ? (w < e ? 0 : 1 + (Math.floor((w - e) / e) % 6)) : a < e ? 7 : -1, 0);
+    }
+    if (a < 0) return;
+    if (E) { const e = E.every ?? 2; layer(E, a < 8 * e ? Math.floor(a / e) : -1, 0); }
+    const up = 4 * M.rise + M.hold, t = a - up;
+    if (a < 4 * M.rise) layer(M, Math.floor(a / M.rise), 0);
+    else if (t < 0) layer(M, 4, 0);
+    else if (t < M.liftFrames) layer(M, 5 + (Math.floor(t / M.loop) % 3), (M.lift * t) / M.liftFrames);
+    else if (B) { const b = t - M.liftFrames, e = B.every ?? 3; layer(B, b < 8 * e ? Math.floor(b / e) : -1, B.centre + M.lift); }
+  }
+  // MOONRISE END
+
   function heldFrame(holds, t, loop) {
     const total = holds.reduce((a, b) => a + b, 0);
     if (t >= total) { if (!loop) return [holds.length - 1, true]; t %= total; }
@@ -831,7 +1031,17 @@ export function createFightRenderer(ctx, W, H) {
     if (e.sheet.follow && e.owner !== undefined) { const o = game.players[e.owner]; x = o.x + e.facing * e.off[0] * UNIT; y = o.y + e.off[1] * UNIT; }
     const [sx, sy] = toScreen(x, y);
     fxOp = opNamed(e); // FXOPACITY
-    drawSheetFrame(e.def, e.sheet.sprite, e.sheet.holds ? heldFrame(e.sheet.holds, e.age, false)[0] : Math.min(e.sheet.sprite.count - 1, Math.floor(e.age / (e.sheet.hold ?? 3))), sx, sy, e.facing ?? 1);
+    const idx = e.sheet.holds ? heldFrame(e.sheet.holds, e.age, !!e.sheet.loop)[0] : e.sheet.loop ? Math.floor(e.age / (e.sheet.hold ?? 3)) % e.sheet.sprite.count : Math.min(e.sheet.sprite.count - 1, Math.floor(e.age / (e.sheet.hold ?? 3)));
+    // shrink: { from, to, over, pow } (Jay's Dec 1 charge ring): drawn at its sprite's size x r / from, where
+    // r = from - (from - to) * p^pow and p runs 0 to 1 over `over` frames (slow at first, snapping in at the end);
+    // it fades in over its first 4 frames, then brightens from 75% as it tightens.
+    const S = e.sheet.shrink;
+    if (!S) { drawSheetFrame(e.def, e.sheet.sprite, idx, sx, sy, e.facing ?? 1); return; }
+    const p = Math.min(1, e.age / Math.max(1, S.over)), r = S.from - (S.from - S.to) * Math.pow(p, S.pow ?? 1.6);
+    ctx.save();
+    ctx.globalAlpha *= Math.min(1, (e.age + 1) / 4) * Math.min(1, 0.75 + 0.5 * p);
+    drawSheetFrame(e.def, { ...e.sheet.sprite, scale: (e.sheet.sprite.scale ?? 1) * (r / S.from) }, idx, sx, sy, e.facing ?? 1);
+    ctx.restore();
   }
 
   /**
@@ -966,6 +1176,8 @@ export function createFightRenderer(ctx, W, H) {
     for (const pr of game.projectiles) {
       const def = world.chars[pr.owner];
       const d = def.projectiles[pr.kind];
+      if (d?.layered && def.art?.moon) { drawLayeredProjectile(pr, d, def); continue; } // MOON
+      if (d?.riseArt) { drawRise(pr, d, def); continue; } // MOONRISE
       if (!d?.sprite) continue;
       if (d.burst && d.burstArt) { drawBurst(pr, d, def); continue; }
       const rel = d.anim?.release ?? [], loop = d.anim?.loop ?? [1];
@@ -975,6 +1187,17 @@ export function createFightRenderer(ctx, W, H) {
       const index = Math.min(d.sprite.count - 1, wk ? rel.length + loop.length + heldFrame(wk, pr.age - pr.woke, false)[0]
         : pr.age < relLen ? heldFrame(rel, pr.age, false)[0] : rel.length + heldFrame(loop, pr.age - relLen, true)[0]);
       const [x, y] = toScreen(...rootOf(pr, d));
+      // echoes: [{ lag, alpha, tint }] (Jay's Dec 1 Crescent Throw): copies where a curling projectile (arc) was `lag`
+      // frames ago, showing the drawing it had then, see-through and tinted, under it.
+      if (d.echoes && d.path) for (const o of d.echoes) {
+        const a = pr.age - o.lag;
+        if (a < 0) continue;
+        const q = d.path[Math.min(a, d.path.length - 1)], [ex, ey] = toScreen(pr.x0 + pr.facing * q[0], pr.y0 + q[1]);
+        ctx.save();
+        ctx.globalAlpha *= o.alpha ?? 0.3;
+        drawSheetFrame(def, { ...d.sprite, tint: o.tint }, rel.length + heldFrame(loop, Math.max(0, a - relLen), true)[0], ex, ey, pr.facing, tiltOf(d, pr.facing));
+        ctx.restore();
+      }
       ctx.save();
       if (d.sprite.additive) ctx.globalCompositeOperation = 'lighter';
       fxOp = opOf(d, def, pr.kind, d.zone ? 'zone' : 'projectile'); // FXOPACITY
@@ -1251,6 +1474,33 @@ export function createFightRenderer(ctx, W, H) {
     }
   }
   // SHOCKWAVE END
+  // SUPERJUMP ECHO (drawing only; data/system/effects.json "superJumpEcho", Jay Dec 1): from a super jump until the
+  // fighter lands, one faint copy of them follows `lag` frames behind. Each fighter's recent positions and states are
+  // kept here (recorded by notice(), once per game frame, not during hit freeze, so the echo holds still with them);
+  // the copy's drawing is picked from that snapshot when it is drawn.
+  const SJE = FX.superJumpEcho || { on: false };
+  const sjEcho = [{ on: false, hist: [] }, { on: false, hist: [] }];
+  function echoTrack(game, world) {
+    for (const p of game.players) {
+      const E = sjEcho[p.id];
+      if (p.state === 'superJump') E.on = true;
+      else if (E.on && p.y <= 0 && world.chars[p.id].states[p.state]?.stance !== 'air') { E.on = false; E.hist = []; }
+      if (!E.on || p.hitstop > 0) continue;
+      E.hist.push({ id: p.id, x: p.x, y: p.y, vy: p.vy, facing: p.facing, state: p.state, frame: p.frame, vars: p.vars, input: p.input });
+      if (E.hist.length > SJE.lag + 1) E.hist.shift();
+    }
+  }
+  function echoDraw(p, def, pal, game, world) {
+    const E = sjEcho[p.id];
+    if (!SJE.on || !E.on || E.hist.length <= SJE.lag) return;
+    const e = E.hist[0];
+    const shown = ruleFrame(e, def, artFrame(e, def, timed(e, def, frameOf(def, e.state, e.frame)).fr), game, world);
+    ctx.save();
+    ctx.globalAlpha *= SJE.alpha;
+    drawSprite(e, def, shown, pal);
+    ctx.restore();
+  }
+
   // The universal systems' effect slots (data/system/effects.json "slots").
   const SLOTS = FX.slots || { sheets: {}, absorbPoseFrames: 8, exTint: 0.45 };
   // GROUNDFX BEGIN (drawing only). art.groundFx: { <move>: { play: <effect>, ring: { frame, set } } } in a character's
@@ -1375,6 +1625,7 @@ export function createFightRenderer(ctx, W, H) {
     if (game.frame === collected) return;
     collected = game.frame;
     hud.notice(game);
+    if (world) echoTrack(game, world); // SUPERJUMP ECHO
     if (shake.left > 0) shake.left--;
     for (const i of [0, 1]) if (hitFlash[i] > 0) hitFlash[i]--;
     if (impactLeft > 0) impactLeft--;
@@ -1383,6 +1634,7 @@ export function createFightRenderer(ctx, W, H) {
     shockAge(game); // SHOCKWAVE
     markTrack(game, world); // MARK
     relicTrack(game, world); // RELIC
+    moonTrack(game, world); // MOON
     for (let i = burstShakes.length - 1; i >= 0; i--) if (--burstShakes[i].left <= 0) { jolt(burstShakes[i].amp); burstShakes.splice(i, 1); }
     for (const c of game.cues) {
       shockCue(c, game, world); // SHOCKWAVE
@@ -1410,8 +1662,16 @@ export function createFightRenderer(ctx, W, H) {
       if (named) {
         const at = named.at ?? [0, 0];
         // `follow: true` keeps it on the fighter as they move; `behind: true` draws it behind their body.
-        effects.push({ sheet: named, def: world.chars[c.p], x: c.x + c.facing * at[0] * UNIT, y: c.y + at[1] * UNIT, facing: c.facing, age: 0, life: lifeOf(named), owner: named.follow || named.behind ? c.p : undefined, off: at });
-        ringOf(named, c.x + c.facing * at[0] * UNIT, c.y + at[1] * UNIT, undefined); // GROUNDFX: a move's effect can bring a ring
+        const e = { sheet: named, def: world.chars[c.p], x: c.x + c.facing * at[0] * UNIT, y: c.y + at[1] * UNIT, facing: c.facing, age: 0, life: named.life ?? lifeOf(named), owner: named.follow || named.behind ? c.p : undefined, off: at, by: c.p, state: game.players[c.p].state };
+        // `onHit: true` (214's crescent and shards): only if this move hits; then it plays from where and when it was
+        // called, as if it had started with the rest (fxOnHit, below).
+        if (named.onHit) fxOnHit.push({ e, p: c.p, state: game.players[c.p].state, born: game.frame });
+        else effects.push(e);
+        if (!named.onHit) ringOf(named, c.x + c.facing * at[0] * UNIT, c.y + at[1] * UNIT, undefined); // GROUNDFX: a move's effect can bring a ring
+      }
+      if (c.type === 'hit' || c.type === 'counter' || c.type === 'witness') {
+        for (const w of fxOnHit) if (w.p === c.p) { w.e.age = game.frame - w.born; effects.push(w.e); } // in call order (draw order)
+        for (let i = fxOnHit.length - 1; i >= 0; i--) if (fxOnHit[i].p === c.p) fxOnHit.splice(i, 1);
       }
       if (c.type === 'lobLand') { // LOB: the slam and the dust play out where it fell, and the screen jolts
         const A = world.chars[c.p]?.projectiles[c.name]?.lobArt;
@@ -1515,7 +1775,12 @@ export function createFightRenderer(ctx, W, H) {
       const p = game.players[e.follow];
       if (p.state === e.state) { e.x = p.x; e.y = p.y + e.dy; e.life = e.age + 1; }
     }
-    for (const e of effects) e.age++;
+    // freeze: true (a named effect: Avner's crescents, Jay Dec 1): it pauses while the fighter who played it is in a hit
+    // pause, as his body does, so a crescent that hits a second time is still there when play resumes.
+    for (const e of effects) if (!(e.sheet?.freeze && e.by !== undefined && game.players[e.by].hitstop > 0)) e.age++;
+    // keep: [states] (a charge ring): it goes as soon as its fighter is in neither the state it was played in nor one of these.
+    for (let i = effects.length - 1; i >= 0; i--) { const e = effects[i], K = e.sheet?.keep; if (K && e.by !== undefined && game.players[e.by].state !== e.state && !K.includes(game.players[e.by].state)) effects.splice(i, 1); }
+    for (let i = fxOnHit.length - 1; i >= 0; i--) if (game.players[fxOnHit[i].p].state !== fxOnHit[i].state) fxOnHit.splice(i, 1); // the move ended without a hit
     for (let i = lobEnds.length - 1; i >= 0; i--) if (++lobEnds[i].age > 40) lobEnds.splice(i, 1); // LOB
     for (let i = effects.length - 1; i >= 0; i--) if (effects[i].age > effects[i].life) effects.splice(i, 1);
   }
@@ -1543,6 +1808,26 @@ export function createFightRenderer(ctx, W, H) {
       drawChain(p, def, { x: 0, y: 0, slideLeft: 0 });
       ctx.restore();
       [cam.x, cam.y] = keep;
+    },
+    /**
+     * The box editor's onion skin: one drawing of a state, see-through (alpha) and washed with a colour, placed like
+     * pose(). The sprite only (no layers, no chain). Returns false when that frame has no drawing.
+     */
+    ghost(def, state, frame, x, y, zoom, color, alpha) {
+      const keep = [cam.x, cam.y];
+      cam.x = 0;
+      cam.y = 0;
+      const p = { id: 0, x: 0, y: 0, facing: 1, state, frame, contact: 0, vars: {} };
+      const fr = frameOf(def, state, frame);
+      ctx.save();
+      ctx.translate(x - (zoom * W) / 2, y - zoom * GROUND);
+      ctx.scale(zoom, zoom);
+      ctx.globalAlpha = alpha;
+      const drawn = drawSprite(p, def, fr, 0);
+      if (drawn) { ctx.globalAlpha = alpha * 0.6; drawSprite(p, def, fr, 0, color); }
+      ctx.restore();
+      [cam.x, cam.y] = keep;
+      return drawn;
     },
     /** One frame of one of a character's sheets (a projectile, an effect) with its origin at screen x, y. For the box editor. */
     poseSheet(def, sheet, index, x, y, zoom = 1) {
@@ -1661,8 +1946,10 @@ export function createFightRenderer(ctx, W, H) {
       if (r0 !== r1) front = r0 > r1 ? 0 : 1;
       const order = [game.players[1 - front], game.players[front]];
       for (const p of game.players) drawRelic(p, world.chars[p.id], game.frame); // RELIC: set lanterns hang behind the fighters
+      for (const p of game.players) drawMoon(p, world.chars[p.id], world, game); // MOON: behind the fighters too
       bodies = game.players.map((q) => bodyRect(q, world)); fxPlain = opts.effectsOpacity === false; // FXOPACITY
       for (const p of order) {
+        if (moonStep(p, world.chars[p.id], true)) continue; // MOON: Moonstep hides his body between vanishing and coming out
         const def = world.chars[p.id];
         const fr = frameOf(def, p.state, p.frame);
         // Shadow.
@@ -1689,6 +1976,7 @@ export function createFightRenderer(ctx, W, H) {
         drawLayers(p, def, fr, true);
         for (const e of effects) if (e.sheet?.behind && e.owner === p.id) drawNamed(e, game);
         let shown = ruleFrame(p, def, artFrame(p, def, timed(p, def, fr).fr), game, world);
+        echoDraw(p, def, pal, game, world); // SUPERJUMP ECHO
         // GRABBED (drawing only): a held fighter with no drawing of their own for it shows their air hit drawing, turned
         // about the middle of their body by the angle the holder's frame gives (`hold.rot`, degrees).
         let turn = 0;
@@ -1751,6 +2039,7 @@ export function createFightRenderer(ctx, W, H) {
         }
       }
       drawProjectiles(game, world);
+      if (opts.boxes) for (const p of game.players) drawMoonDebug(p, world.chars[p.id]); // MOON
       if (opts.boxes) {
         for (const pr of game.projectiles) {
           const pd = world.chars[pr.owner].projectiles[pr.kind];

@@ -1,5 +1,5 @@
 {
-  "notes": "Defaults for every character stat. Pixels, pixels per frame, and frames. meterBars is how many bars of super meter the character can hold (a bar is 100 Devotion, see systems.json). airdashKeep is a percentage out of 10000 of the airdash speed kept after it ends. A character's own stats override these.",
+  "notes": "Defaults for every character stat. Pixels, pixels per frame, and frames. meterBars is how many bars of super meter the character can hold (a bar is 100 Devotion, see systems.json). airdashKeep is a percentage out of 10000 of the airdash speed kept after it ends. dashSkid: the speed (px/frame) a forward dash still has when it ends, or when a ground normal is cancelled out of it; it is lost at dashSkidKeep (out of 10000 kept per frame), carries into idle, crouch and ground normals that don't move by themselves, and normals can be pressed during dashStop (0 = the old dead stop). A character's own stats override these.",
   "stats": {
     "health": 10000,
     "walkForward": 5,
@@ -23,6 +23,8 @@
     "dashFrames": 12,
     "dashCancel": 4,
     "dashRecovery": 3,
+    "dashSkid": 4,
+    "dashSkidKeep": 8000,
     "backdashSpeed": 13,
     "backdashFrames": 14,
     "backdashInvuln": 8,

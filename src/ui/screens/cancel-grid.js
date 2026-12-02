@@ -3,6 +3,7 @@
 // file, undo and save, and passes them in.
 import { COMBO } from '../boot.js';
 import { cancelMoves, cancelTargets, readCancels, reachedFrom, chainMakesSense, toggleChain, setChainOn, setGroup, setWindow, WHEN, WHEN_NAMES } from '../../editor/cancel-model.js';
+import { sheetFilter, stateShown, keepSome } from '../../editor/editor-filter.js';
 
 const INK = '#e8e3f0';
 const DIM = '#8d84a1';
@@ -13,18 +14,24 @@ const X0 = 268; // the grid's left edge (move names sit to its left)
 const Y0 = 88; // the grid's top edge (column names sit above it)
 const GROUP_W = 50;
 const NEXT_ON = { both: 'hit', hit: 'block', block: 'both' };
+const MIN_ROW = 14; // a row is never shorter than this (its name stays readable); more moves than fit scroll
 
 export function createCancelGrid(env) {
   const { ctx, W, H, text, button } = env;
   let cache = null; // { version, moves, targets, rows: Map(id → readCancels) }
   let cells = []; // this frame's clickable squares: { x, y, w, h, on, hint }
+  let scroll = 0; // the first row shown
+  let follow = false; // the next draw scrolls the selected move into view (set when ↑ ↓ step the selection)
 
   function data() {
     if (cache?.version === env.version()) return cache;
     const raw = env.raw();
     const def = env.def();
-    const moves = cancelMoves(raw, def);
-    cache = { version: env.version(), moves, targets: cancelTargets(raw, def), rows: new Map(moves.map((m) => [m.id, readCancels(raw, def, m.id)])) };
+    // A character file's `editor.sheets` limits rows and columns to moves drawn from those sheets (editor-filter.js).
+    const keep = sheetFilter(raw);
+    const shownMove = (m) => stateShown(def, m.id, keep);
+    const moves = keepSome(cancelMoves(raw, def), shownMove);
+    cache = { version: env.version(), moves, targets: keepSome(cancelTargets(raw, def), shownMove), rows: new Map(moves.map((m) => [m.id, readCancels(raw, def, m.id)])) };
     return cache;
   }
   /** The move the page is about: the list's selection if it is a move, else the first. */
@@ -46,12 +53,22 @@ export function createCancelGrid(env) {
     const raw = env.raw();
     const def = env.def();
     const sel = current(d);
-    const rowH = Math.min(15, Math.floor((H - 122 - Y0) / d.moves.length));
+    const avail = H - 122 - Y0;
+    const rowH = Math.max(MIN_ROW, Math.min(15, Math.floor(avail / d.moves.length)));
+    const shown = Math.min(d.moves.length, Math.floor(avail / rowH));
+    if (follow && sel) {
+      const at = d.moves.indexOf(sel);
+      if (at < scroll) scroll = at;
+      else if (at >= scroll + shown) scroll = at - shown + 1;
+    }
+    follow = false;
+    scroll = Math.max(0, Math.min(d.moves.length - shown, scroll));
+    const rows = d.moves.slice(scroll, scroll + shown);
     const colW = Math.min(36, Math.floor((W - 12 - X0 - GROUPS.length * GROUP_W - 10) / d.targets.length));
     const gx = X0 + d.targets.length * colW + 10; // where the group columns start
     const mouse = env.mouse;
     const hover = { row: -1, col: -1 };
-    if (mouse.y >= Y0 && mouse.y < Y0 + d.moves.length * rowH && mouse.x >= 184) {
+    if (mouse.y >= Y0 && mouse.y < Y0 + rows.length * rowH && mouse.x >= 184) {
       hover.row = Math.floor((mouse.y - Y0) / rowH);
       if (mouse.x >= X0 && mouse.x < X0 + d.targets.length * colW) hover.col = Math.floor((mouse.x - X0) / colW);
       else if (mouse.x >= gx && mouse.x < gx + GROUPS.length * GROUP_W) hover.col = d.targets.length + Math.floor((mouse.x - gx) / GROUP_W);
@@ -73,7 +90,7 @@ export function createCancelGrid(env) {
     });
     GROUPS.forEach(([, label], i) => text(label, gx + i * GROUP_W + GROUP_W / 2, Y0 - 6, { color: hover.col === d.targets.length + i ? INK : DIM, size: 10, weight: 700, align: 'center' }));
 
-    d.moves.forEach((m, r) => {
+    rows.forEach((m, r) => {
       const y = Y0 + r * rowH;
       const c = d.rows.get(m.id);
       const isSel = sel?.id === m.id;
@@ -119,14 +136,22 @@ export function createCancelGrid(env) {
       const x = hover.col < d.targets.length ? X0 + hover.col * colW : gx + (hover.col - d.targets.length) * GROUP_W;
       ctx.strokeStyle = '#ffffff55';
       ctx.lineWidth = 1;
-      ctx.strokeRect(x + 0.5, Y0 + 0.5, (hover.col < d.targets.length ? colW : GROUP_W) - 1, d.moves.length * rowH - 1);
+      ctx.strokeRect(x + 0.5, Y0 + 0.5, (hover.col < d.targets.length ? colW : GROUP_W) - 1, rows.length * rowH - 1);
+    }
+    // More moves than fit: a thin bar at the right edge shows which part of the list is on screen.
+    if (shown < d.moves.length) {
+      const trackH = shown * rowH;
+      ctx.fillStyle = '#201a2c';
+      ctx.fillRect(W - 5, Y0, 3, trackH);
+      ctx.fillStyle = DIM;
+      ctx.fillRect(W - 5, Y0 + Math.round((trackH * scroll) / d.moves.length), 3, Math.max(8, Math.round((trackH * shown) / d.moves.length)));
     }
     const hot = cells.find((b) => inside(mouse, b));
     if (hot?.hint) env.hint(hot.hint);
 
     // The key.
     let kx = 190;
-    const ky = Y0 + d.moves.length * rowH + 6;
+    const ky = Y0 + rows.length * rowH + 6;
     for (const [when, label] of [['both', 'on hit or block'], ['hit', 'on hit only'], ['block', 'on block only']]) {
       ctx.fillStyle = PAINT[when];
       ctx.fillRect(kx, ky, 10, 10);
@@ -134,6 +159,7 @@ export function createCancelGrid(env) {
       kx += 30 + ctx.measureText(label).width;
     }
     text('paler = the default, nothing written in the file', kx + 6, ky + 9, { color: '#5a516b', size: 10 });
+    if (shown < d.moves.length) text(`moves ${scroll + 1}–${scroll + shown} of ${d.moves.length} · scroll for more`, W - 10, ky + 9, { color: DIM, size: 10, align: 'right' });
 
     // The move being worked on.
     const py = H - 96;
@@ -177,8 +203,12 @@ export function createCancelGrid(env) {
   }
 
   return {
-    help: 'T: next page · Click a square: add or remove a route · click a move name to work on it · ↑ ↓ move · Ctrl+Z undo · Ctrl+S save · Esc back',
+    help: 'T: next page · Click a square: add or remove a route · click a move name to work on it · ↑ ↓ move · wheel scrolls · Ctrl+Z undo · Ctrl+S save · Esc back',
     draw,
+    /** The mouse wheel over the grid: scroll the rows (the next draw keeps it in range). */
+    onWheel(e) {
+      scroll += Math.sign(e.deltaY) * 3;
+    },
     onDown(p) {
       const b = cells.find((c) => inside(p, c));
       if (!b) return;
@@ -190,7 +220,7 @@ export function createCancelGrid(env) {
       const d = data();
       const at = d.moves.findIndex((m) => m.id === env.entry());
       const next = d.moves[Math.max(0, Math.min(d.moves.length - 1, at < 0 ? 0 : at + dir))];
-      if (next) env.select(next.id);
+      if (next) { env.select(next.id); follow = true; }
     },
   };
 }

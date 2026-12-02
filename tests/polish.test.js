@@ -54,7 +54,12 @@ test('Snap: every move keeps its length and its startup, active and recovery fra
       moves++; if (e.snap.join() !== e.holds.join()) retimed++;
     }
   }
-  assert.ok(moves >= 60 && retimed >= 40, `checked ${moves} moves, ${retimed} re-timed`);
+  // 60 again since Nov 29: his Moon kit specials (Phase 2) brought the count back past where the lantern kit left it (66 / 52).
+  // Dec 1 (Jay's brief): the placing Rites, 236's dash-in, Moonstep and Lunar R went (all re-timed); the new Rites keep
+  // Jay's own holds (entries with snap = holds, "hand"), so fewer are re-timed: 62 / 36.
+  // Dec 1 late (Jay's 22R Moonrise brief): the Lunar Stance went, and its three re-timed follow-ups' entries with it;
+  // Moonrise keeps Jay's holds (three hand entries): 61 / 33.
+  assert.ok(moves >= 60 && retimed >= 33, `checked ${moves} moves, ${retimed} re-timed`);
 });
 
 test('Snap rules: any holds keep their totals per phase, a smear gets one frame', () => {

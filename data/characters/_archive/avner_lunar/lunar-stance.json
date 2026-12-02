@@ -1,0 +1,348 @@
+{
+ "notes": "Avner's Lunar Stance (22R, Dec 1), removed the same night by Jay's 22R Moonrise brief (data/characters/avner/Avner_22R_Moonrise_Brief.md): \"Replaces the Lunar Stance ... keep its art files in case they're reused.\" Kept whole here (moves, states, effects) so it can come back; its sheets stay in data/characters/avner/sheets/ (236-stance-new, 236-feint-new, the stance effects). Not loaded by the game.",
+ "moves": [
+  {
+   "id": "lunarEnter",
+   "name": "Lunar Stance",
+   "input": "22R",
+   "kind": "special",
+   "startup": 1,
+   "active": 0,
+   "recovery": 6,
+   "sprite": {
+    "image": "sheets/236-stance-new.png",
+    "columns": 1,
+    "rows": 1,
+    "count": 1,
+    "frameW": 432,
+    "frameH": 284,
+    "originX": 224,
+    "originY": 282,
+    "scale": 0.5,
+    "holds": [
+     6
+    ]
+   },
+   "next": "lunarStance"
+  },
+  {
+   "id": "lunarStab",
+   "name": "Lunar Stance: stab (L)",
+   "input": "L",
+   "kind": "special",
+   "neutral": false,
+   "anyDir": true,
+   "specialCancel": false,
+   "startup": 8,
+   "active": 3,
+   "recovery": 12,
+   "damage": 500,
+   "hitstun": 20,
+   "blockstun": 16,
+   "hitstop": 13,
+   "pushbackHit": 8,
+   "pushbackBlock": 18,
+   "guard": "mid",
+   "reach": 135,
+   "hitReaction": "slide",
+   "hitboxes": [
+    [
+     30,
+     20,
+     105,
+     40
+    ]
+   ],
+   "sprite": {
+    "image": "sheets/236L-new.png",
+    "columns": 7,
+    "rows": 1,
+    "count": 7,
+    "frameW": 504,
+    "frameH": 401,
+    "originX": 230,
+    "originY": 383,
+    "scale": 0.5,
+    "holds": [
+     4,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ]
+   },
+   "timeline": [
+    {
+     "at": 3,
+     "vel": {
+      "x": 5
+     }
+    },
+    {
+     "at": 9,
+     "vel": {
+      "x": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "lunarRise",
+   "name": "Lunar Stance: rising launch (M)",
+   "input": "M",
+   "kind": "special",
+   "neutral": false,
+   "anyDir": true,
+   "specialCancel": false,
+   "stance": "air",
+   "startup": 10,
+   "active": 4,
+   "recovery": 12,
+   "damage": 700,
+   "hitstun": 24,
+   "untech": 40,
+   "blockstun": 12,
+   "hitstop": 14,
+   "pushbackHit": 0,
+   "pushbackBlock": 8,
+   "guard": "mid",
+   "reach": 80,
+   "launch": "hard",
+   "hitboxes": [
+    [
+     0,
+     60,
+     80,
+     140
+    ]
+   ],
+   "sprite": {
+    "image": "sheets/236M-new.png",
+    "columns": 5,
+    "rows": 1,
+    "count": 5,
+    "frameW": 402,
+    "frameH": 448,
+    "originX": 237,
+    "originY": 406,
+    "scale": 0.5,
+    "holds": [
+     9,
+     2,
+     3,
+     5,
+     6
+    ]
+   },
+   "timeline": [
+    {
+     "at": 0,
+     "gravity": false
+    },
+    {
+     "at": 9,
+     "vel": {
+      "x": 2,
+      "y": 12
+     }
+    },
+    {
+     "at": 16,
+     "gravity": true
+    }
+   ]
+  },
+  {
+   "id": "lunarOverhead",
+   "name": "Lunar Stance: overhead (H, no Moon)",
+   "input": "H",
+   "kind": "special",
+   "neutral": false,
+   "anyDir": true,
+   "specialCancel": false,
+   "startup": 24,
+   "active": 3,
+   "recovery": 16,
+   "damage": 700,
+   "hitstun": 20,
+   "blockstun": 12,
+   "hitstop": 15,
+   "pushbackHit": 12,
+   "pushbackBlock": 16,
+   "guard": "high",
+   "reach": 105,
+   "hitboxes": [
+    [
+     10,
+     20,
+     95,
+     140
+    ]
+   ],
+   "sprite": {
+    "image": "sheets/236H-new.png",
+    "columns": 7,
+    "rows": 1,
+    "count": 7,
+    "frameW": 450,
+    "frameH": 380,
+    "originX": 207,
+    "originY": 378,
+    "scale": 0.5,
+    "holds": [
+     7,
+     7,
+     9,
+     3,
+     5,
+     5,
+     6
+    ]
+   },
+   "timeline": [
+    {
+     "at": 7,
+     "vel": {
+      "x": 4
+     }
+    },
+    {
+     "at": 14,
+     "vel": {
+      "x": 0
+     }
+    }
+   ]
+  }
+ ],
+ "states": {
+  "lunarStance": {
+   "duration": 40,
+   "next": "lunarFeint",
+   "cancels": [
+    {
+     "from": 0,
+     "to": 39,
+     "into": [
+      "lunarStab",
+      "lunarRise",
+      "lunarOverhead"
+     ],
+     "on": [
+      "whiff",
+      "hit",
+      "block"
+     ]
+    }
+   ],
+   "sprite": {
+    "image": "sheets/236-stance-new.png",
+    "columns": 1,
+    "rows": 1,
+    "count": 1,
+    "frameW": 432,
+    "frameH": 284,
+    "originX": 224,
+    "originY": 282,
+    "scale": 0.5,
+    "holds": [
+     40
+    ]
+   },
+   "layers": [
+    {
+     "effect": "stanceHalo",
+     "behind": true
+    },
+    {
+     "effect": "stanceMotes"
+    },
+    {
+     "effect": "stanceGlint"
+    }
+   ]
+  },
+  "lunarFeint": {
+   "duration": 10,
+   "guardFrom": 3,
+   "next": "idle",
+   "sprite": {
+    "image": "sheets/236-feint-new.png",
+    "columns": 3,
+    "rows": 1,
+    "count": 3,
+    "frameW": 298,
+    "frameH": 367,
+    "originX": 130,
+    "originY": 365,
+    "scale": 0.5,
+    "holds": [
+     3,
+     3,
+     4
+    ]
+   }
+  }
+ },
+ "effects": {
+  "stanceHalo": {
+   "at": [
+    0,
+    95
+   ],
+   "hold": 4,
+   "sprite": {
+    "image": "sheets/stance-halo.png",
+    "columns": 8,
+    "rows": 1,
+    "count": 8,
+    "frameW": 245,
+    "frameH": 356,
+    "originX": 122,
+    "originY": 178,
+    "scale": 0.62,
+    "additive": true
+   }
+  },
+  "stanceMotes": {
+   "at": [
+    0,
+    80
+   ],
+   "hold": 4,
+   "sprite": {
+    "image": "sheets/stance-motes.png",
+    "columns": 8,
+    "rows": 1,
+    "count": 8,
+    "frameW": 210,
+    "frameH": 356,
+    "originX": 105,
+    "originY": 178,
+    "scale": 0.55,
+    "additive": true
+   }
+  },
+  "stanceGlint": {
+   "at": [
+    20,
+    110
+   ],
+   "hold": 4,
+   "sprite": {
+    "image": "sheets/stance-glint.png",
+    "columns": 8,
+    "rows": 1,
+    "count": 8,
+    "frameW": 374,
+    "frameH": 356,
+    "originX": 187,
+    "originY": 178,
+    "scale": 0.35,
+    "additive": true
+   }
+  }
+ }
+}

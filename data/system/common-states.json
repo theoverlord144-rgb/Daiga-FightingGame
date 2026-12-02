@@ -10,7 +10,7 @@
     "fall": {"stance": "air", "free": true, "loop": true, "duration": 60},
     "land": {"stance": "stand", "duration": "@landing", "next": "idle"},
     "dashF": {"stance": "stand", "duration": "@dashFrames", "next": "dashStop", "timeline": [{"at": 0, "vel": {"x": "@dashSpeed"}}], "cancels": [{"from": "@dashCancel", "into": ["#normal", "#special", "#super", "#jump"], "on": ["whiff", "hit", "block"]}]},
-    "dashStop": {"stance": "stand", "duration": "@dashRecovery", "next": "idle"},
+    "dashStop": {"stance": "stand", "duration": "@dashRecovery", "next": "idle", "cancels": [{"from": 0, "into": ["#normal"], "on": ["whiff", "hit", "block"]}]},
     "backdash": {"stance": "stand", "duration": "@backdashFrames", "next": "backdashStop", "timeline": [{"at": 0, "vel": {"x": "-@backdashSpeed"}},{"from": 0, "for": "@backdashInvuln", "invuln": {"strike": true, "throw": true}}]},
     "backdashStop": {"stance": "stand", "duration": "@backdashRecovery", "next": "idle"},
     "airdashF": {"stance": "air", "duration": "@airdashFrames", "next": "airdashEnd", "timeline": [{"at": 0, "vel": {"x": "@airdashSpeed", "y": 0}, "gravity": false}], "cancels": [{"from": "@airdashCancel", "into": ["#normal", "#special", "#super"], "on": ["whiff", "hit", "block"]}]},

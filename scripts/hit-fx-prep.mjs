@@ -16,25 +16,50 @@ const PREVIEW = process.argv[2] || null;
 const RES = 2; // sheet px per game px
 // name, file, how many drawings, size (game px across the largest drawing), and the cuts by hand where the emptiest
 // columns are not between drawings (the projectile burst: its first two glows touch, its last ones scatter; the heavy).
+// An optional sixth entry is { grid: [columns, rows], layer }: `grid` reads a sheet drawn on an even grid (its rows
+// are laid side by side into one row and cut on the grid lines); `layer` names a second sheet on the same grid whose
+// drawings are added on top, drawing for drawing, each with its own bright core on the same point as the first
+// sheet's (the slash: the star flash plus the spray that bursts forward from it; the game flips a spark to face the
+// way the attacker faces, so a layer drawn pointing right always points forward). `size` then covers both.
 const SHEETS = [
   ['light', 'Game_HitEffect_Light.png', 5, 130],
   ['medium', 'Game_HitEffect_Medium.png', 6, 170],
   ['heavy', 'Game_HitEffect_Heavy.png', 8, 210, [393, 747, 1104, 1440, 1747, 2064, 2375]], // redrawn Nov 27: the big first glows touch
-  ['slash', 'Game_HitEffect_Slash.png', 6, 190],
+  // Redrawn Nov 29 (Jay): the star flash, 8 drawings 4 x 2, plus its spray (Game_HitEffect_Slash_Effect1.png, same
+  // grid). Size 380 keeps the star as large as the earlier slash (190 across); the spray reaches about 190 forward.
+  ['slash', 'Game_HitEffect_Slash.png', 8, 380, null, { grid: [4, 2], layer: 'Game_HitEffect_Slash_Effect1.png' }],
   ['counter', 'Game_HitEffect_Counter.png', 6, 220],
   ['witness', 'Game_HitEffect_WitnessCounter.png', 6, 230],
   ['projectile', 'Game_HitEffect_Projectile.png', 6, 150, [457, 902, 1397, 1836, 2281]],
 ];
 
-const blocks = {};
-for (const [name, file, n, size, byHand] of SHEETS) {
-  const im = decodePng(readFileSync(SRC + file));
+/** A sheet on an even grid of `cols` x `rows`, its rows laid side by side into one row. */
+function gridToRow(im, cols, rows) {
+  const cw = Math.floor(im.width / cols), ch = Math.floor(im.height / rows), W = cw * cols * rows;
+  const data = Buffer.alloc(W * ch * 4);
+  for (let r = 0; r < rows; r++) for (let y = 0; y < ch; y++) {
+    const from = ((r * ch + y) * im.width) * 4;
+    data.set(im.data.subarray(from, from + cols * cw * 4), (y * W + r * cols * cw) * 4);
+  }
+  return { width: W, height: ch, data, cell: cw };
+}
+
+/** Reads a sheet: its brightness map, the band of rows the drawings live in, and its cuts into n drawings. */
+function readSheet(file, n, handCuts, grid, freeCuts) {
+  let im = decodePng(readFileSync(SRC + file));
+  let byHand = handCuts;
+  if (grid) {
+    im = gridToRow(im, grid[0], grid[1]);
+    // On the grid lines, unless the drawings spill over them (`freeCuts`: cut at the darkest gaps instead).
+    if (!freeCuts) byHand = Array.from({ length: n - 1 }, (_, i) => (i + 1) * im.cell);
+  }
   const { width: W, height: H, data: D } = im;
   const lum = new Float32Array(W * H);
   for (let i = 0; i < W * H; i++) { const m = Math.max(D[i * 4], D[i * 4 + 1], D[i * 4 + 2]) * (D[i * 4 + 3] / 255); lum[i] = m < 6 ? 0 : m; }
   // The band of rows the drawings live in.
   let y0 = H, y1 = 0;
   for (let y = 0; y < H; y++) { let s = 0; for (let x = 0; x < W; x++) s += lum[y * W + x]; if (s > 0) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+  if (byHand) return { W, H, D, lum, y0, y1, cuts: [0, ...byHand, W], byHand: true };
   // How much of each column is lit (faint debris counts as much as a bright core), smoothed. The cuts are the n - 1
   // columns with the least in them, no two closer than a little over half an even share of the row.
   const col = new Float32Array(W);
@@ -62,49 +87,90 @@ for (const [name, file, n, size, byHand] of SHEETS) {
   if (end < 0) throw new Error(`${file}: could not place ${n - 1} cuts`);
   const mid = [end];
   for (let j = from.length - 1; j >= 0; j--) mid.unshift(from[j][mid[0]]);
-  const cuts = [0, ...(byHand ?? mid), W];
-  // Each drawing: its lit box and the middle of its bright core (weighted by brightness squared).
+  return { W, H, D, lum, y0, y1, cuts: [0, ...mid, W], byHand: false };
+}
+
+/** Each drawing: its lit box and the middle of its bright core (weighted by brightness squared). With `tight`, the
+ *  middle is then pulled onto the densest bright spot (a spray's knot, not the middle of its streaks). */
+function drawingsOf(s, n, tight) {
+  const { W, lum, y0, y1, cuts } = s;
   const frames = [];
   for (let i = 0; i < n; i++) {
-    let sx = 0, sy = 0, sw = 0, bx0 = W, bx1 = 0, by0 = H, by1 = 0;
+    let sx = 0, sy = 0, sw = 0, bx0 = W, bx1 = 0, by0 = s.H, by1 = 0;
     for (let y = y0; y <= y1; y++) for (let x = cuts[i]; x < cuts[i + 1]; x++) {
       const l = lum[y * W + x];
       if (!l) continue;
       const w = l * l; sx += x * w; sy += y * w; sw += w;
       bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); by0 = Math.min(by0, y); by1 = Math.max(by1, y);
     }
-    frames.push({ cx: sx / sw, cy: sy / sw, bx0, bx1, by0, by1, x0: cuts[i], x1: cuts[i + 1] });
+    let cx = sx / sw, cy = sy / sw;
+    if (tight) for (let it = 0, R = 60; it < 20; it++) {
+      let tx = 0, ty = 0, tw = 0;
+      for (let y = Math.max(y0, Math.floor(cy - R)); y <= Math.min(y1, cy + R); y++) for (let x = Math.max(cuts[i], Math.floor(cx - R)); x < Math.min(cuts[i + 1], cx + R); x++) {
+        const l = lum[y * W + x];
+        if (!l || (x - cx) ** 2 + (y - cy) ** 2 > R * R) continue;
+        const w = l ** 4; tx += x * w; ty += y * w; tw += w;
+      }
+      if (!tw) break;
+      cx = tx / tw; cy = ty / tw;
+    }
+    frames.push({ cx, cy, bx0, bx1, by0, by1, x0: cuts[i], x1: cuts[i + 1] });
   }
+  return frames;
+}
+
+/** Light at sheet pixel (ox, oy) of a cell of `cell` px for drawing f, centred on (cx, cy), at k sheet px per drawn
+ *  px: premultiplied colour, averaged over the drawn area it covers. */
+function sample(s, f, cx, cy, k, cell, ox, oy) {
+  const { W, H, D, lum } = s;
+  const ax = cx + (ox - cell / 2) / k, ay = cy + (oy - cell / 2) / k;
+  let r = 0, g = 0, b = 0, a = 0, c = 0;
+  for (let yy = Math.floor(ay); yy < ay + 1 / k; yy++) for (let xx = Math.floor(ax); xx < ax + 1 / k; xx++) {
+    c++;
+    if (xx < f.x0 || xx >= f.x1 || yy < 0 || yy >= H) continue;
+    const l = lum[yy * W + xx];
+    if (!l) continue;
+    const j = (yy * W + xx) * 4;
+    // Over black a colour c at opacity a looks like c * a: that is the light this pixel adds.
+    r += D[j] * (D[j + 3] / 255); g += D[j + 1] * (D[j + 3] / 255); b += D[j + 2] * (D[j + 3] / 255); a += l / 255;
+  }
+  return c ? [r / c, g / c, b / c, a / c] : [0, 0, 0, 0];
+}
+
+const blocks = {};
+for (const [name, file, n, size, handCuts, opt = {}] of SHEETS) {
+  const s = readSheet(file, n, handCuts, opt.grid);
+  const frames = drawingsOf(s, n, false);
   // The sparks fly from one point of impact: every drawing shares the height of the first (the flash).
   const cy = frames[0].cy;
-  // One cell size for the strip: big enough for the widest reach from the centre.
+  // (The spray's spikes cross the grid lines here and there, so the layer is cut at its darkest gaps.)
+  const layer = opt.layer ? readSheet(opt.layer, n, null, opt.grid, true) : null;
+  if (layer) console.log(`  layer cuts at ${layer.cuts.slice(1, -1).join(', ')}`);
+  const lframes = layer ? drawingsOf(layer, n, true) : [];
+  // One cell size for the strip: big enough for the widest reach from the centre (of either sheet).
   let half = 0;
   for (const f of frames) half = Math.max(half, f.cx - f.bx0, f.bx1 - f.cx, cy - f.by0, f.by1 - cy);
+  for (const f of lframes) half = Math.max(half, f.cx - f.bx0, f.bx1 - f.cx, f.cy - f.by0, f.by1 - f.cy);
   const cell = size * RES + 4;
   const k = (size * RES) / (2 * half); // sheet px per drawn px
   const out = new Uint8Array(cell * n * cell * 4);
   frames.forEach((f, i) => {
     for (let oy = 0; oy < cell; oy++) for (let ox = 0; ox < cell; ox++) {
-      // The drawn area this sheet pixel covers, averaged (colour weighted by brightness).
-      const ax = f.cx + (ox - cell / 2) / k, ay = cy + (oy - cell / 2) / k;
-      let r = 0, g = 0, b = 0, a = 0, c = 0;
-      for (let yy = Math.floor(ay); yy < ay + 1 / k; yy++) for (let xx = Math.floor(ax); xx < ax + 1 / k; xx++) {
-        c++;
-        if (xx < f.x0 || xx >= f.x1 || yy < 0 || yy >= H) continue;
-        const l = lum[yy * W + xx];
-        if (!l) continue;
-        const j = (yy * W + xx) * 4, al = l / 255;
-        // Over black a colour c at opacity a looks like c * a: take the opacity back out of the colour.
-        r += D[j] * (D[j + 3] / 255); g += D[j + 1] * (D[j + 3] / 255); b += D[j + 2] * (D[j + 3] / 255); a += al;
-      }
-      if (!a) continue;
-      const o = (oy * cell * n + i * cell + ox) * 4, al = a / c;
-      out[o] = Math.min(255, r / c / al); out[o + 1] = Math.min(255, g / c / al); out[o + 2] = Math.min(255, b / c / al); out[o + 3] = Math.round(al * 255);
+      let [r, g, b, al] = sample(s, f, f.cx, cy, k, cell, ox, oy);
+      if (layer) {
+        // Two layers add as light: opacity = the brightest channel of the sum, colour = the light taken back out of it.
+        const [r2, g2, b2] = sample(layer, lframes[i], lframes[i].cx, lframes[i].cy, k, cell, ox, oy);
+        r += r2; g += g2; b += b2;
+        al = Math.min(1, Math.max(r, g, b) / 255);
+        if (al * 255 < 1) continue;
+      } else if (!al) continue;
+      const o = (oy * cell * n + i * cell + ox) * 4;
+      out[o] = Math.min(255, r / al); out[o + 1] = Math.min(255, g / al); out[o + 2] = Math.min(255, b / al); out[o + 3] = Math.round(al * 255);
     }
   });
   writeFileSync(`${OUT}hit-${name}.png`, encodePng({ width: cell * n, height: cell, data: Buffer.from(out) }));
   blocks[name] = { image: `hit-${name}.png`, columns: n, rows: 1, count: n, frameW: cell, frameH: cell, originX: cell / 2, originY: cell / 2, scale: 1 / RES };
-  console.log(`${name}: ${n} drawings, ${size} game px, cuts at ${cuts.slice(1, -1).join(', ')}${byHand ? ' (by hand)' : ''}`);
+  console.log(`${name}: ${n} drawings, ${size} game px, cuts at ${s.cuts.slice(1, -1).join(', ')}${s.byHand ? ' (by hand)' : ''}${layer ? ` + layer ${opt.layer}` : ''}`);
   if (PREVIEW) {
     // The strip over a dark stage colour, as the game shows it (light added on top).
     mkdirSync(PREVIEW, { recursive: true });

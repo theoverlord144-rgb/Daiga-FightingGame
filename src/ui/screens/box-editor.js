@@ -16,8 +16,9 @@ import { sourcesAt, boxesOf, setBoxes, editable, overrideMove, overrideFromFrame
 import { FONT, INK, DIM, GOLD } from './common.js';
 import { createTuner } from './move-tuner.js';
 import { createCancelGrid } from './cancel-grid.js';
+import { sheetFilter, stateShown, keepSome } from '../../editor/editor-filter.js';
 import { createFxPage } from './fx-page.js';
-import { drawingRuns, timingPlan, moveChange, snapApplies } from '../../editor/timing-model.js';
+import { drawingRuns, timingPlan, moveChange, snapApplies, onionOf } from '../../editor/timing-model.js';
 
 // Snap timing per character (data/snap/<id>.json): the game re-times some moves with it (drawing only).
 const SNAP = Object.fromEntries(Object.entries(import.meta.glob('../../../data/snap/*.json', { eager: true, import: 'default' }))
@@ -33,6 +34,7 @@ const ROW = 15;
 const LIST_TOP = 56;
 const COLORS = { hurt: '#36d27a', hit: '#ff3b3b', push: '#ffffff', throw: '#e0d050' };
 const NAMES = { hurt: 'Hurtbox', hit: 'Hitbox' };
+const ONION = { before: '#4aa3ff', after: '#ff9a3c' }; // onion skin washes
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const PROJ = 'proj:'; // list entries for projectiles
 const isProj = (name) => name.startsWith(PROJ);
@@ -47,6 +49,7 @@ export function createBoxEditorScreen(app, { char, state, frame: startFrame = 0,
   let charId, raw, saved, def, names, sel, frame, listScroll;
   let playing = false;
   let slow = false; // PLAY at half speed
+  let onion = false; // onion skin: the drawings before (blue) and after (orange) the one on screen, faint behind it
   let picked = null; // the selected box: { kind: 'hurt' | 'hit', i }
   let drag = null;
   let undo = [];
@@ -78,6 +81,9 @@ export function createBoxEditorScreen(app, { char, state, frame: startFrame = 0,
     // Projectiles go right after the moves.
     const firstOther = names.findIndex((n) => rank[stateInfo(raw, SYSTEM, n).type] !== 0);
     names.splice(firstOther < 0 ? names.length : firstOther, 0, ...projectileNames(raw).map((id) => PROJ + id));
+    // A character file's `editor.sheets` limits the list to what is drawn from those sheets (editor-filter.js).
+    const keep = sheetFilter(raw);
+    names = keepSome(names, (n) => (isProj(n) ? keep(raw.projectiles[n.slice(PROJ.length)]?.sprite?.image) : stateShown(def, n, keep)));
     sel = Math.max(0, names.indexOf(wantState ?? '5L'));
     frame = 0;
     listScroll = 0;
@@ -462,6 +468,8 @@ export function createBoxEditorScreen(app, { char, state, frame: startFrame = 0,
       listScroll = Math.max(0, Math.min(Math.max(0, names.length - rows), listScroll + Math.sign(e.deltaY) * 3));
     } else if (inside(p, PAGE_STAGE) && mode === 'fx') {
       fxPage.onWheel(e);
+    } else if (mode === 'cancel') {
+      grid.onWheel(e);
     } else if (inside(p, PAGE_STAGE) && mode === 'hit') {
       tuner.onWheel(e);
     } else if (inside(p, STAGE)) {
@@ -595,7 +603,14 @@ export function createBoxEditorScreen(app, { char, state, frame: startFrame = 0,
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(Math.round(px0) - 5, Math.round(py0), 11, 1);
       ctx.fillRect(Math.round(px0), Math.round(py0) - 5, 1, 11);
-    } else renderer.pose(def, c.name, c.f, v.ox, GY, v.z, 0);
+    } else {
+      if (onion) {
+        const o = onionOf(def, c.name, c.f);
+        if (o.before) renderer.ghost(def, o.before.state, o.before.frame, v.ox, GY, v.z, ONION.before, 0.4);
+        if (o.after) renderer.ghost(def, o.after.state, o.after.frame, v.ox, GY, v.z, ONION.after, 0.4);
+      }
+      renderer.pose(def, c.name, c.f, v.ox, GY, v.z, 0);
+    }
 
     // Boxes: the ones you can't edit here are faint; hurt green, hit red.
     const faint = [[c.fr.push, COLORS.push, 0.05, [3, 3]], [c.fr.throw, COLORS.throw, 0.15, [3, 3]]];
@@ -642,6 +657,15 @@ export function createBoxEditorScreen(app, { char, state, frame: startFrame = 0,
     const about = pd ? `projectile · speed ${pd.speed / UNIT} · lasts ${pd.lifetime} frames · released at forward ${offsetOf(c.name)[0]}, up ${offsetOf(c.name)[1]}`
       : m ? `startup ${m.startup} · active ${m.active} · recovery ${m.recovery} · ${c.st.stance}` : `${c.st.stance}${c.st.loop ? ' · loops' : ''}`;
     text(about, STAGE.x + 6 + ctx.measureText(title).width + 22, 20, { color: DIM, size: 11 });
+    if (onion && c.info.type !== 'projectile') {
+      const o = onionOf(def, c.name, c.f);
+      const what = (g) => (!g ? 'none' : g.state === c.name ? 'drawing' : g.state);
+      text('ONION', STAGE.x + 6, 40, { color: GOLD, size: 10, weight: 700 });
+      let ox = STAGE.x + 46;
+      text(`before: ${what(o.before)}`, ox, 40, { color: ONION.before, size: 10, weight: 600 });
+      ox += ctx.measureText(`before: ${what(o.before)}`).width + 12;
+      text(`after: ${what(o.after)}`, ox, 40, { color: ONION.after, size: 10, weight: 600 });
+    }
     text(`zoom ${v.z.toFixed(2)}×`, W - 210, 20, { color: '#5a516b', size: 10, align: 'right' });
     const legend = [['hurtbox', COLORS.hurt], ['hitbox', COLORS.hit], ['push / throw (not editable)', '#8f86a3']];
     let lx = W - 10;
@@ -744,6 +768,7 @@ export function createBoxEditorScreen(app, { char, state, frame: startFrame = 0,
     text('Drawing:', 190, ty + 14, { color: GOLD, size: 11, weight: 700 });
     x = button('−1 FRAME', 246, ty, t.plan.ok ? { on: () => holdStep(-1) } : { why: t.plan.why });
     x = button('+1 FRAME', x, ty, t.plan.ok ? { on: () => holdStep(1) } : { why: t.plan.why });
+    x = button('ONION', x + 6, ty, { on: () => { onion = !onion; }, lit: onion });
     const snap = SNAP[charId];
     const snapNote = !t.plan.ok ? t.plan.why
       : snapApplies(snap, def, c.name) ? 'In the fight, snap timing (a polish switch) plays this move re-timed until you change its timing here.'
@@ -804,7 +829,7 @@ export function createBoxEditorScreen(app, { char, state, frame: startFrame = 0,
     get help() {
       return mode === 'hit' ? tuner.help : mode === 'cancel' ? grid.help : mode === 'fx' ? fxPage.help : this.boxHelp;
     },
-    boxHelp: 'T page · drag a box · arrows nudge (Shift size, Ctrl ×10) · , . frame · [ ] move · gold line or - = : drawing timing · Space play · S slow · Ctrl+Z / Ctrl+S · Esc',
+    boxHelp: 'T page · drag a box · arrows nudge (Shift size, Ctrl ×10) · , . frame · [ ] move · gold line or - = : drawing timing · Space play · S slow · O onion · Ctrl+Z / Ctrl+S · Esc',
     /** Ctrl+S (main.js sends it to the current screen under this name). */
     saveReplay: save,
     close() {
@@ -876,6 +901,7 @@ export function createBoxEditorScreen(app, { char, state, frame: startFrame = 0,
       else if (e.repeat) return;
       else if (e.code === 'Space') { e.preventDefault(); playing = !playing; }
       else if (e.code === 'KeyS') slow = !slow;
+      else if (e.code === 'KeyO') onion = !onion;
       else if (e.code === 'Delete' || e.code === 'KeyX') deleteBox();
       else if (e.code === 'KeyH') addBox('hit');
       else if (e.code === 'KeyU') addBox('hurt');

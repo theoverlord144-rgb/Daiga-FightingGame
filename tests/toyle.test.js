@@ -90,7 +90,8 @@ test('Toyle: 6H\'s spin hits first (owner, Nov 27), mid, and on hit the elbow dr
   }
   assert.deepEqual(hits.map((h) => h.frame), [7, 22], 'the spin on frame 7, the elbow on frame 22');
   assert.equal(hits[0].damage, 300);
-  assert.equal(hits[1].before, 'hitStand', 'still in the spin\'s hitstun when the elbow lands');
+  // 6H is a heavy normal and Avner has a heavy hit reaction (Nov 29), so the spin's hitstun is that one.
+  assert.equal(hits[1].before, 'hitStandHeavy', 'still in the spin\'s hitstun when the elbow lands');
   assert.equal(g.players[1].state === 'knockdown' || g.players[1].state === 'wakeup', true, 'the elbow still knocks down');
   // Crouch-blocking the spin (it is mid) leaves him open to the overhead elbow.
   const w2 = loadWorld(PATH, AVNER), g2 = createGame(w2);

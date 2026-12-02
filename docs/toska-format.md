@@ -23,7 +23,11 @@ real export arrives, the importer maps its fields; any field this page doesn't k
 ```
 `stats` (version 2; every value has a default in `data/system/fighter-defaults.json`): health, movement speeds,
 gravity, jump, landing, standing/crouching/air hurtboxes and pushboxes. A value in a timeline can name a stat with
-`"@statName"`.
+`"@statName"`. The dash skid (Nov 29): `dashSkid` (px/frame, default 4) is the speed a forward dash keeps when it
+ends, or when a ground normal is cancelled out of it; `dashSkidKeep` (out of 10000, default 8000) is how much of it
+is left each frame. It carries through `dashStop` (where normals can now be pressed) into idle, crouch and ground
+normals; a state with its own `vel` / `addVel` (walking, a move with a step) or anything else ends it. 0 = the old
+dead stop. A teleporting dash (no velocity) has none.
 
 ## `moves[]`
 
@@ -56,7 +60,9 @@ gravity, jump, landing, standing/crouching/air hurtboxes and pushboxes. A value 
 | `hitReaction` | The hit state the defender goes into: `normal` (default), `slide`, `spin`, `tumble`, `crumple`, `softKD`, `hardKD`. Each one's numbers are in `data/system/combo.json` under `hitStates` (a move's own `launch`, `airHit` and `untech` win). `spin` and `tumble` on a move with no `launch` pop a grounded defender up as a soft launch. `crumple` and `slide` are limited per combo; past the juggle limit every reaction is plain hitstun. |
 | `airReaction` | The reaction when the defender is already in the air (default: the same as `hitReaction`). A jumping slam: `airReaction: "hardKD"`. |
 | `inZone` | `{ hitReaction, airReaction, juggleCost }`: what the hit does instead while the fighter it lands on is standing in a zone of the attacker's (a projectile with `zone`, like Avner's moonlight). Anything left out stays the move's own. Works on moves and projectiles. A counter-hit reaction still comes first. |
+| `moonTrace` | `{ after, at: [forward, up] }` (a character with a `moon` block): when this move hits, with no Moon out, no Moon cooldown and none traced yet in the combo, a Moon Trace starts once the move is past frame `after` (the end of its smear drawing), at `at` px from his feet, and plays the `moon` block's `traceFrames`; then a Crescent appears there (spawn key `trace`). Rules in `src/core/moon.js`. |
 | `counterReaction` | The reaction when the hit is a counter hit or a Witness counter (default: the usual one). |
+| `heavyHit` | A heavy hit: a standing fighter whose file has a `hitStandHeavy` state (under `states`, with its own sprite) plays it instead of `hitStand`; same hitstun. Default: true for H normals, false otherwise. Also works inside a hit's `hitProps`. |
 | `chase` | A state's name: when this move is cancelled into from a move that HIT, that state starts instead (War'Teun's 236 M / H skip their tell in a combo; cancelled from a blocked move the move itself plays). |
 | `slideEnds` | `"hardKD"` or `"softKD"`: the knockdown this move's slide ends in (default: the system's, `hitStates.slide.endsIn`). A hard one can be picked up by an `otg` move. |
 | `whileVar` | `{ var, hitReaction, airReaction, juggleCost, slideEnds, launch: "none", airHit: { x, y } }`: what the hit does instead while that var of the attacker's is above 0 (a short hidden timer another move sets with `onHit.vars`). Anything left out stays the move's own; `launch: "none"` leaves the move's launch out; it wins over `inZone`. Works on projectiles too (War'Teun's vacuum after Silent Drop hit). |
@@ -64,6 +70,7 @@ gravity, jump, landing, standing/crouching/air hurtboxes and pushboxes. A value 
 | `launch` | Sends the defender into the air. `"hard"` (the S launchers: high, super-jump cancel on hit, one per combo: another acts as a soft launch) or `"soft"` (a short pop, jump cancel on hit unless `jumpCancel` says otherwise; costs juggle), at the speeds in `data/system/combo.json`; or `{ type, x, y }` with its own speeds in px/frame (x = away from the attacker; no `type` = soft). |
 | `juggleCost` | What this move adds to the combo's juggle total when it hits an airborne fighter, or soft-launches a grounded one. Default in `data/system/combo.json` (`juggleCost` 1, `softLaunchCost` 3). Past `juggleLimit` the fighter falls out: damage, but no untechable time, launch or bounce. |
 | `airHit` | `{ x, y }`: how an airborne defender is knocked away (default in `battle.json`). |
+| `airMomentum` | `{ push, lift }` px/frame (an air move; needs the top-level `airMomentum`): `push` is forward speed added on its first frame, hit or not; `lift` is his upward speed when it hits an airborne opponent (not a standing one, not on block or whiff), and the opponent takes his forward speed and the lift + `opponentExtraLift`. Rules: `enterState` / `move` / `land` in fighter.js, `applyStrike` in combat.js. |
 | `throwboxes` | `[[x, y, w, h]]` during active frames: makes the move a throw (checked against the defender's throw-hurtbox). A throw only comes out when its box would reach an opponent who can be thrown right now; otherwise the input falls through to the next move it matches. So a strike can share a throw's input (Avner's `4H`: back throw up close, Back Heavy from farther; list the throw first), and `6H` out of range gives `5H`. |
 | `throwDistance` | px between the fighters while the throw holds (default 70). |
 | `throwSwap` | `true` = a back throw: the defender lands on the other side. |
@@ -165,6 +172,14 @@ needs exactly as many colours as `base`, all `#rrggbb` (checked when the file lo
 sprites, its placeholder figure uses colours 1-3 (body, limbs, detail). Missing palettes = four default sets. A sheet
 pixel that isn't a base colour stays as drawn (the browser console warns).
 
+### `airMomentum` (top level): air normal momentum (Avner, Nov 29)
+
+`{ "liftDecay": 0.85, "opponentExtraLift": 1.0, "maxAirForwardSpeed": 6.0, "attackGravityScale": 0.5, "landingKeep": 4 }`:
+the shared rules for moves with an `airMomentum` field. Each earlier air-to-air hit in the combo multiplies the lift by
+`liftDecay` (the count resets on landing or when the combo ends); his forward speed is capped at `maxAirForwardSpeed`;
+he falls at `attackGravityScale` of his gravity during such a move's startup and active frames; landing out of a jump
+in which one pushed him keeps his forward speed for `landingKeep` frames.
+
 ### `gatlings` (top level, version 2)
 
 `{ "5L": ["5L", "2L", "5M"], ... }` — which moves each move chains into, on hit or block. Use
@@ -179,7 +194,7 @@ fields (boxes, sprite, flags) hold until changed. One-shot fields fire once, on 
 | Field | Lasting / one-shot | Meaning |
 | --- | --- | --- |
 | `sprite` | lasting | `{ sheet, index }` or a number (index on the move's own sheet). |
-| `hit` | lasting | Hitboxes `[[x,y,w,h]]`; `[]` removes them. Each new `hit` event is a new hit (multi-hit moves). Optional `hitProps` overrides frame data for that hit (same fields and units as the move; only the ones named). |
+| `hit` | lasting | Hitboxes `[[x,y,w,h]]`; `[]` removes them. Each new `hit` event is a new hit (multi-hit moves), unless it says `"sameHit": true`: then it only changes the shape of the hit already out (a longer reach on one drawing), and a fighter it already struck is not struck again. Optional `hitProps` overrides frame data for that hit (same fields and units as the move; only the ones named). |
 | `hurt`, `push`, `throw`, `throwHurt` | lasting | Box sets. |
 | `invuln` | lasting | `{ "strike": true, "throw": false }` |
 | `armor` | lasting | Number of hits absorbed (0 = none). |
@@ -188,7 +203,7 @@ fields (boxes, sprite, flags) hold until changed. One-shot fields fire once, on 
 | `vel` | one-shot | Set velocity `{ x, y }` (px/frame; x is forward). Missing axis = unchanged. |
 | `addVel` | one-shot | Add to velocity. |
 | `velScale` | one-shot | Scale velocity by a percentage out of 10000 `{ x, y }` (an airdash keeping 30% of its speed). |
-| `sound`, `fx` | one-shot | Cue names for the renderer and audio. An `fx` name listed in the file's top-level `effects` plays that sheet: `{ "haloArc": { hold, at: [x, y], sprite } }` (drawing only; `at` is px from the feet, x forward; `hold` = game frames per drawing). |
+| `sound`, `fx` | one-shot | Cue names for the renderer and audio. An `fx` name listed in the file's top-level `effects` plays that sheet: `{ "haloArc": { hold, at: [x, y], sprite } }` (drawing only; `at` is px from the feet, x forward; `hold` = game frames per drawing). `onHit: true`: it plays only if the move that called it hits, from where and when it was called (dropped if the move ends without a hit; renderer `fxOnHit`; 214 Waning's crescent and shards). |
 | `jump` | one-shot | Engine hook: launch a jump from the stats (`"normal"`). |
 | `superFlash` | one-shot | Frames of super flash: the whole game freezes and the screen dims (presses made during it are kept). |
 | `meter`, `gauge` | one-shot | Add Devotion (points) / mechanic gauge (negative to spend). |
@@ -197,7 +212,10 @@ fields (boxes, sprite, flags) hold until changed. One-shot fields fire once, on 
 | `spawn` | one-shot | A projectile name (top-level `projectiles`): one appears at its `spawn` offset, facing the way the fighter faces. |
 
 `spawn` may also be `{ "name": ..., "x": px, "y": px, "under": "opponent" }`: this one appears `x` px in front (instead
-of the projectile's own spawn offset), or directly under the opponent. `endProjectile` (one-shot): a projectile name;
+of the projectile's own spawn offset), or directly under the opponent. `"wait": n` makes it now (placed now: a locked
+spot) with its age starting at -n, so its phases, drawing and lifetime all come n frames later (Avner's 22R Moonrise:
+the warning). `"byVar": { "var": name, "names": [...] }` in place of `name` picks the projectile by the owner's var
+now (`names[value]`; a null entry makes nothing). `endProjectile` (one-shot): a projectile name;
 the fighter's own projectiles of that kind end this frame.
 
 More move fields: `perJump` (a group name: one move of that group per jump, until the fighter lands), `oneAtATime` (a projectile name or a list: the move can't start while one is out), `needsOut` (a
@@ -278,7 +296,14 @@ named effect played where it ended; why = `hit`, `block`, `ground`, `edge`, `cla
 a beam that is only seen), `zone: { box, gravityPct, markVar }` (an opponent inside falls at that share of their
 gravity; a hit the owner lands on them there adds 1 to the owner's var), `onEnd: { setVar: { name: n } }` (set on the
 owner when it ends, however it ends), `ownerOnHit` (a state the owner switches to on hit, if still in the move that
-made it), `hitsAirborne`, `pull`.
+made it), `hitsAirborne`, `pull`, `carry` (px, `true` = 30: once it hits, the opponent moves along x with it while in hitstun, until it is gone, and is drawn in at most 6 px a frame to stand that many px ahead of its leading edge, so its later hits keep landing; Avner's EX Crescent Throw carries them out and back on its boomerang `path`).
+A `phases` entry may have a fourth item, `{ ...hit fields }`: that phase is its own hit, those fields laid over the
+projectile's, hitting once however the other phases went, and the projectile stays for its later phases (Moonrise:
+the rise, then the explosion; the second counts as the same use for the repeat penalty). `riseArt` (look only; renderer
+`drawRise`): a moon rising out of the ground: `warning` (cell 1, cells 2-7 looped while it waits, cell 8; `every`),
+`moon` (`rise` frames a cell for cells 1-4, cell 5 for `hold`, cells 6-8 looped at `loop` while it lifts `lift` px
+over `liftFrames`), `eruption` (from the rise, `every`), `break` (after the lift, `every`, drawn `centre` + `lift` px
+up); each layer's `sprite` carries its own scale and `opacity`.
 
 **A burst projectile** (War'Teun's vacuum) waits, pulls, then bursts once:
 `"burst": { "fuse": frames, "collapse": frames, "delay": frames, "active": frames, "linger": frames, "limit": n, "pull": { "range",

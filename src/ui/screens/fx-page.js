@@ -6,6 +6,7 @@
 import FX from '../../../data/system/effects.json';
 import { fxEntries, spriteOf, FX_FIELDS, fxField, SWATCHES, readFx, writeFx, resetFx, nudgeFx, showFx, fxPlayback, fxFrameAt } from '../../editor/fx-model.js';
 import { INK, DIM, GOLD } from './common.js';
+import { sheetFilter, keepSome } from '../../editor/editor-filter.js';
 
 const CLASSES = FX.opacity?.classes ?? {};
 const ROW_H = 14;
@@ -30,7 +31,12 @@ export function createFxPage(env) {
   let cells = [];
   let swatches = [];
 
-  const entries = () => fxEntries(env.raw());
+  // A character file's `editor.sheets` limits the list to effects drawn from those sheets (editor-filter.js).
+  const entries = () => {
+    const raw = env.raw();
+    const keep = sheetFilter(raw);
+    return keepSome(fxEntries(raw), (e) => keep(spriteOf(raw, e)?.image));
+  };
   function current() {
     const list = entries();
     if (!list.length) return null;

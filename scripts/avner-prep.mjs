@@ -60,14 +60,249 @@ const GUARD_H = 170; // the empty-hand idle's height, game px (its median drawn 
 // Every such sheet's own size is multiplied by this one factor. Sheets that mix stances (sets: '...') are sized by
 // their lantern drawings and keep their size; only their swapped-in last drawing (e-base) shrinks with it.
 const E_FIX = 0.92;
+// The new look (Nov 29): his crouch-idle height and his tucked air height in game px, read off Avner_Crouching.png
+// at its own scale (sized by its standing drawing 1 = 190); the air block's tucked height by eye.
+const NEW_CROUCH = 136, NEW_TUCK = 112;
+// The crouch pose redrawn Nov 29 (Avner_Crouching.png drawing 5, cut at that sheet's scale: 123 px), which the newer
+// crouch sheets are sized by (their crouch-pose drawing).
+const CROUCH_POSE = 123;
+// The upright air pose (Avner_Jump.png drawing 3, legs hanging) is 189 px; the redrawn air dashes have no standing
+// drawing, so their first drawings are sized against it by eye: forward (knees bent) 176, back (legs straighter) 183.
+const AIRDASH_F1 = 176, AIRDASH_B1 = 183;
+// Jay's Nov 30 brief: every frame canvas is drawn at one scale, standing Avner 700 px (= 190 game px); game px per drawn
+// px. CROUCH_TOE: game px from his front toe back to his position on the stand -> crouch sheet's standing drawing (TOE=1
+// prints it), which the crouch sheets lined up on the toe are placed by.
+const NOV30 = 190 / 700, CROUCH_TOE = 49.1;
+// CROUCH_FIX (Jay, Nov 30: 'makes him slightly bigger'): his crouch drawings are drawn about 1 / 0.82 the size of his
+// standing ones (head, clasp and shoes, by eye against the idle); they are cut at this much of the sheet's scale.
+const CROUCH_FIX = 0.82;
+// Jay's Dec 1 sheets: the top LABELS px hold the title bar and frame labels; DEC1_CROUCH = the crouch idle's height in
+// game px since the Nov 30 size fix (crouch-idle-new drawing 1).
+const LABELS = 125, DEC1_CROUCH = 108;
+// Air normals redrawn Nov 29 (j.L, j.M: one canvas, lined up on the chest clasp). Their first drawing is the jump's
+// air neutral (Avner_Jump.png drawing 6) and is sized to match it (AIR_NEUTRAL game px tall); CLASP_DROP = game px
+// from the clasp down to where the jump's air drawings put the body centre (measured on that drawing).
+// (Avner_Jump.png drawing 6: 186 px; its clasp 7 px above its body centre, which is 20 px behind the clasp.)
+const AIR_NEUTRAL = 186, CLASP_DROP = 7, CLASP_BACK = 20;
+// Phase 2 (Nov 29): the Lunar Stance pose's height (measured off the Light follow-up, whose drawing 8 stands 190) and
+// j.236's first drawing (by eye, against the jump's tucked drawings).
+const WANING_LOW = 171; // 214's low pose: the recovery's drawing 1 (the same pose as the stab's drawing 1) measures 171
+const STANCE_H = 140, TWIN_H = 140; // the stance pose measured 134 / 142 / 147 off the Light / Heavy / Feint sheets' standing ends // NEW_TUCK set by eye: heads and torso matched to the idle
 const AVNER_SHEETS = [
   // The older idle: only measured. It sets the size of the older sheets further down (specials, throws, hit reactions).
-  { name: 'idle-old', file: 'Avner_Idle.png', n: 6, scaleRef: true, measureOnly: true },
+  // Its drawn file is gone (owner, Nov 29: the new look's idle took the name Avner_Idle.png; the old one is in git
+  // history). Restore it to old/ to recut the older sheets.
+  { name: 'idle-old', file: 'old/Avner_Idle.png', n: 6, scaleRef: true, measureOnly: true },
   // ---- The newer sheets (owner, Nov 24, BlazBlue style). The holds are the owner's, drawing by drawing. Most are
   // already cut out (real transparency); a few are on magenta. He stands 190 px. ----
   { name: 'idle', bb: true, scaleRef: true, stand: 190, file: 'Avner_Test_Idle.png', n: 12, rows: 3, anchor: 'upper', holds: [8, 6, 5, 5, 6, 8, 5, 5, 5, 8, 6, 6] },
+  // ---- The new look (owner, Nov 29: cape and sword, no lantern). Each sheet is sized by its own first drawing, which
+  // stands 190 px (never the scaleRef, so the older sheets keep their size). Cut under new names; the lantern-look
+  // sheets stay on disk. No holds came with them: these are mine, fitted to the states' lengths. ----
+  // Idle, redrawn again Nov 29 17:52 (8 drawings, 4 x 2, all different). No holds came with it: 5 each (40 frames,
+  // about the pace of Jay's holds on the 16:39 version).
+  { ref: [1, 190], bb: true, file: 'Avner_Idle.png', n: 8, rows: 2, parts: [
+    { name: 'idle-test', frames: [1, 2, 3, 4, 5, 6, 7, 8], anchor: 'upper', holds: [5, 5, 5, 5, 5, 5, 5, 5] },
+  ] },
+  // Walks redrawn Nov 29 17:15 (8 drawings each, 4 x 2; was 10). No holds came with them: 5 each, the old pace.
+  { ref: [1, 190], bb: true, file: 'Avner_Forward_Walk.png', n: 8, rows: 2, parts: [
+    { name: 'walk-new', frames: [1, 2, 3, 4, 5, 6, 7, 8], anchor: 'upper', holds: [5, 5, 5, 5, 5, 5, 5, 5] },
+  ] },
+  { ref: [1, 190], name: 'walk-back-new', bb: true, file: 'Avner_Back_Walk.png', n: 8, rows: 2, anchor: 'upper', holds: [5, 5, 5, 5, 5, 5, 5, 5] },
+  // Stand -> crouch (Jay's brief, Nov 30): Avner_Crouching.png, cells of the 530 x 706 canvas lined up on his front foot,
+  // 01 = standing idle (the position: its upper body, like every standing sheet). Down: 02-09 held 2 1 1 1 1 2 3 3, then
+  // the crouch loop. Up: 07 to 02, 1 frame each, then the idle. Played as art.exit (look only). Placed by the front toe
+  // (the standing drawing's own distance), shrunk toward CROUCH_FIX as he sinks (low), recoloured to the idle's colours.
+  { ref: [1, 190], px: NOV30, toe: CROUCH_TOE, low: CROUCH_FIX, colour: 'crouch', bb: true, file: 'Avner_Crouching.png', n: 10, rows: 2, canvas: [530, 706], parts: [
+    { name: 'crouch-new', frames: [2, 3, 4, 5, 6, 7, 8, 9], anchor: 'canvas', holds: [2, 1, 1, 1, 1, 2, 3, 3] },
+    { name: 'crouch-up-new', frames: [7, 6, 5, 4, 3, 2], anchor: 'canvas', holds: [1, 1, 1, 1, 1, 1] },
+  ] },
+  // Jump (redrawn Nov 29 17:18, 8 drawings, 4 x 2; was 10): 2 the squat, 3-6 in the air (picked by vertical speed),
+  // 7-8 the landing.
+  { ref: [1, 190], bb: true, file: 'Avner_Jump.png', n: 8, rows: 2, parts: [
+    { name: 'jumpsquat-new', frames: [2], anchor: 'upper', lineFrom: [1, 2], holds: [3] },
+    { name: 'jump-new', frames: [3, 4, 5, 6], mode: 'air', holds: [5, 5, 5, 5] },
+    { name: 'land-new', frames: [7, 8], anchor: 'upper', lineFrom: [7, 8], holds: [4, 4] },
+  ] },
+  // Air normals redrawn Nov 29 (~20:15): one canvas, lined up on the chest clasp (Jay: do not re-centre or re-scale),
+  // drawing 1 = air neutral, sized to the jump's. j.M (Jay's spec): 2 anticipation 2, 3 coil 5, 4 rising smear 1 (the
+  // first active frame, 8), 5 blade high 15 (3 active, 12 recovery); 6 = 1, unused. j.L (no spec; fitted to j.L's
+  // 5 / 3 / 10): 2 coil 4, 3 thrust 2 (hit), 4 thrust 1, 5 follow-through 5, 6 recovering 5; 1 and 7 (neutral) unused.
+  { ref: [1, AIR_NEUTRAL], bb: true, file: 'Avner_Air_Medium.png', n: 6, rows: 2, cells: [625, 714], parts: [
+    { name: 'jM-new', frames: [2, 3, 4, 5], mode: 'air', anchor: 'clasp', holds: [2, 5, 1, 15] },
+  ] },
+  { ref: [1, AIR_NEUTRAL], bb: true, file: 'Avner_Air_Light.png', n: 7, rows: 2, parts: [
+    { name: 'jL-new', frames: [2, 3, 4, 5, 6], mode: 'air', anchor: 'clasp', holds: [4, 2, 1, 5, 5] },
+  ] },
+  // j.H rising slash (Jay's brief, Nov 30; replaces the Nov 29 version): Avner_air_Heavy.png, 6 cells of the brief's
+  // 599 x 788 canvas, lined up on the clasp (drawing 1, air idle, hangs from its clasp; the rest keep their place).
+  // 02 windup 9, 03 slash 5 (active), 04 follow-through 7, 05 return 6; 01 / 06 air idle unused. The windup is held 8:
+  // the brief's startup 9 counts the first active frame (as 214's).
+  { ref: [1, AIR_NEUTRAL], px: NOV30, bb: true, file: 'Avner_air_Heavy.png', n: 6, rows: 2, canvas: [599, 788], parts: [
+    { name: 'jH-new', frames: [2, 3, 4, 5], mode: 'air', anchor: 'canvas', holds: [8, 5, 7, 6] },
+  ] },
+  // Dashes: drawings off the ground keep their drawn height (lineFrom = the drawings standing on it).
+  // Dashes redrawn Nov 29 17:20 / 17:24 (6 drawings each, 3 x 2; were 10), fitted to the unchanged lengths (dash 12 +
+  // stop 3, back dash 14 + stop 6). Forward: 2-4 the lunge, 5-6 the stop. Back: 2 the push, 3-4 in the air, 5-6 the stop.
+  { ref: [1, 190], bb: true, file: 'Avner_Forward_Dash.png', n: 6, rows: 2, parts: [
+    { name: 'dash-new', frames: [2, 3, 4], anchor: 'upper', lineFrom: [1, 2, 3, 4, 5, 6], holds: [4, 4, 4] },
+    { name: 'dash-stop-new', frames: [5, 6], anchor: 'upper', lineFrom: [5, 6], holds: [3, 3] }, // 6's feet are drawn lower than the lunges'
+  ] },
+  { ref: [1, 190], bb: true, file: 'Avner_Back_Dash.png', n: 6, rows: 2, parts: [
+    { name: 'backdash-new', frames: [2, 3, 4], anchor: 'upper', lineFrom: [1, 2, 5, 6], holds: [4, 5, 5] },
+    { name: 'backdash-stop-new', frames: [5, 6], anchor: 'upper', lineFrom: [1, 2, 5, 6], holds: [3, 3] },
+  ] },
+  // Standing hit (light and medium; the engine has one standing reaction), redrawn Nov 29 17:34 as 4 drawings in a
+  // row (drawn larger than the idle; sized by drawing 4, the stance): 1-2 the recoil, 2 held while stunned; 3-4 the
+  // recovery, played as the exit once he can act. The heavy sheet is not cut (no per-strength reaction yet).
+  { ref: [4, 190], bb: true, file: 'Avner_HitReaction_Light_And_Medium.png', n: 4, rows: 1, parts: [
+    { name: 'hit-stand-new', frames: [1, 2], anchor: 'upper', lineFrom: [1, 2, 3, 4], holds: [4, 1] },
+    { name: 'hit-recover-new', frames: [3, 4], anchor: 'upper', lineFrom: [1, 2, 3, 4], holds: [3, 3] },
+  ] },
+  // Crouch loop (10 drawings). Same canvas as Avner_Crouching.png, so cut at that sheet's scale, given here as drawing
+  // 1's height (NEW_CROUCH game px). Every new sheet whose first drawing is this crouch is sized by it too.
+  // Redrawn Nov 29 17:33 (8 drawings, 4 x 2): the crouch itself, looped. Its drawing 1 is the pose of
+  // Avner_Crouching.png's drawing 5, which comes out 123 px tall at that sheet's scale.
+  // Redrawn again Nov 30 (Jay's brief): 10 cells of the 510 x 518 canvas on his front foot; loop 01-09 (10 = 01). Placed
+  // by the front toe at the stand -> crouch sheet's distance (CROUCH_TOE), so going down meets the loop.
+  { ref: [1, CROUCH_POSE], px: NOV30, toe: CROUCH_TOE, scales: Array(10).fill(CROUCH_FIX), colour: 'crouch', bb: true, file: 'Avner_Crouching_Idle.png', n: 10, rows: 2, canvas: [510, 518], parts: [
+    { name: 'crouch-idle-new', frames: [1, 2, 3, 4, 5, 6, 7, 8, 9], anchor: 'canvas', holds: [6, 6, 6, 8, 8, 6, 6, 8, 6] },
+  ] },
+  // Attacks: each sheet's drawing 5 is the hit, held for the move's active frames; holds fit the unchanged frame data.
+  // 5M is a three-hit string (owner, Nov 29): Part1 = 5M, Part2 (drawings 1-9; 10 dropped) = 5M2, Part3 = 5M3.
+  { ref: [1, 190], name: '5M-new', bb: true, file: 'Avner_Medium_Part1.png', n: 10, rows: 2, anchor: 'upper', holds: [1, 2, 2, 2, 3, 3, 3, 3, 3, 2] },
+  { ref: [1, 190], bb: true, file: 'Avner_Medium_Part2.png', n: 10, rows: 2, parts: [
+    { name: '5M2-new', frames: [1, 2, 3, 4, 5, 6, 7, 8, 9], anchor: 'upper', holds: [2, 2, 2, 2, 3, 4, 4, 4, 4] },
+  ] },
+  { ref: [1, 190], name: '5M3-new', bb: true, file: 'Avner_Medium_Part3.png', n: 10, rows: 2, anchor: 'upper', holds: [2, 3, 3, 3, 4, 4, 4, 4, 5, 5] },
+  // 5M spin sweep (Jay's brief, Nov 30; replaces the two-hit 5M): Avner_Medium.png, 8 cells of the 790 x 710 canvas
+  // lined up on his front foot (01 idle sets the position). As Jay's animation.gif.mp4 plays it: 02 turn away 4, 03 spin
+  // 6, then 05 (arm out behind) under the sweep effect for the 4 active frames + 8, 06 follow-through 6, 07 return 6;
+  // 04 (the drawn smear) is not played, the effect replaces it. 03 held 5: the brief's startup 10 counts the first
+  // active frame.
+  { ref: [1, 190], px: NOV30, bb: true, file: 'Avner_Medium.png', n: 8, rows: 2, canvas: [790, 710], parts: [
+    { name: '5M-spin-new', frames: [2, 3, 5, 6, 7], anchor: 'canvas', holds: [4, 5, 12, 6, 6] },
+  ] },
+  // 4H Crescent Withdraw: 3-4 are off the ground (the spin) and keep their drawn height.
+  { ref: [1, 190], bb: true, file: 'Avner_Back_Heavy.png', n: 10, rows: 2, parts: [
+    { name: '4H-new', frames: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], anchor: 'upper', lineFrom: [1, 2, 5, 6, 7, 8, 9, 10], holds: [2, 3, 3, 3, 4, 4, 4, 4, 4, 4] },
+  ] },
+  // 5H, redrawn (Jay, Nov 29 19:32; 8 drawings 4 x 2 on magenta): stance, ready, wind-up (blade raised), the downward
+  // slash with its smear = the hit, the thrust out, deep follow-through (cape flaring), recovering, stance. No spec:
+  // fitted to the move's timing (44 frames): ready 6 + wind-up 9 = startup 15, slash 3 + thrust 2 = active 5,
+  // follow-through 10 + recovering 8 + stance 6 = recovery 24. Anchored by his back foot, like 5L and 5M.
+  { ref: [1, 190], bb: true, file: 'Avner_Heavy.png', n: 8, rows: 2, cells: [1143, 758], parts: [
+    { name: '5H-new', frames: [2, 3, 4, 5, 6, 7, 8], anchor: 'backFoot', lineFrom: [1, 2, 3, 4, 5, 6, 7, 8], holds: [6, 9, 3, 2, 10, 8, 6] },
+  ] },
+  // 6M Waning Hop: 3-4 are off the ground and keep their drawn height.
+  { ref: [1, 190], bb: true, file: 'Avner_Forward_Medium.png', n: 10, rows: 2, parts: [
+    { name: 'waning-hop-new', frames: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], anchor: 'upper', lineFrom: [1, 2, 5, 6, 7, 8, 9, 10], holds: [4, 5, 6, 6, 3, 4, 3, 3, 3, 3] },
+  ] },
+  // 6L (ForwardLight, the rising anti-air swipe): drawing 5 is the hit. Also drawn for 5L until 5L has its own art.
+  { ref: [1, 190], name: '6L-new', bb: true, file: 'Avner_ForwardLight.png', n: 10, rows: 2, anchor: 'upper', holds: [2, 2, 2, 2, 4, 4, 4, 4, 3, 3] },
+  // 5L, the diagonal stab (Jay's spec v2, Nov 29 18:10; 8 drawings on flat grey: stance, frame_02 pull-in,
+  // frame_03 chamber, frame_04 overshoot + smear, frame_05 hit, frame_06 follow-through, frame_02 again, stance).
+  // Plays 02 2, 03 4, 04 1, 05 2, 06 6, 02 4 (drawing 2 reused, as Jay asked); anchored by his back foot.
+  // 02, 03 and 05 will be redrawn later on the same layout: re-run --only 5L-new.
+  { ref: [1, 190], bb: true, file: 'Avner_Light.png', n: 8, rows: 1, cells: [375, 327], parts: [
+    { name: '5L-new', frames: [2, 3, 4, 5, 6, 2], anchor: 'backFoot', lineFrom: [1, 2, 3, 4, 5, 6, 7, 8], holds: [2, 4, 1, 2, 6, 4] },
+  ] },
+  // The Rite (owner's Moon kit, Nov 29): 2-5 trace the circle, 7 the palm out as the Moon appears, 8-9 settle. One
+  // sheet for all four directions; each Rite move sets its own holds (the Moon appears at a different frame).
+  { ref: [1, 190], name: 'rite-new', bb: true, file: 'Avner_Rite_Neutral.png', n: 9, rows: 3, perRow: [4, 4, 1], anchor: 'upper', holds: [2, 3, 3, 3, 4, 4, 8, 5, 5] },
+  // ---- Phase 2 specials (owner's Moon kit brief, Nov 29). No holds came with them: mine, fitted to the brief's frame
+  // data (the moves set their own). Every stance sheet is sized by its stance drawing (STANCE_H), so the Lunar Stance
+  // pose is one size in all of them. j.236 is sized like a tucked jump.
+  // 214 Waning (Nov 29, Jay's redraw in three sheets: entry, stab, recovery). Cut apart, then joined into 214-new by
+  // node scripts/sheet-join.mjs avner 214-new 214a-new:1-3 214b-new:1-6 214c-new:1-6. Entry and recovery are sized by
+  // their standing drawings; the stab by its first drawing, the same low pose that starts the recovery (WANING_LOW).
+  { ref: [1, 190], name: '214a-new', bb: true, file: 'Avner_SpecialMove_WanningEntry.png', n: 3, rows: 1, anchor: 'upper', holds: [2, 2, 2] },
+  { ref: [1, WANING_LOW], name: '214b-new', bb: true, file: 'Avner_SpecialMove_WanningStab.png', n: 6, rows: 2, anchor: 'upper', holds: [2, 2, 2, 1, 2, 2] },
+  { ref: [6, 190], name: '214c-new', bb: true, file: 'Avner_SpecialMove_WanningRecovery.png', n: 6, rows: 2, anchor: 'upper', holds: [2, 2, 2, 2, 2, 2] },
+  // 214 Waning, the no-look back-stab (Jay's final brief, Nov 29 ~22:35; replaces 214-new above in the moves):
+  // Avner_SpecialMove_Wanning.png, 10 drawings 5 x 2 on magenta, each cell the brief's 899 x 710 frame canvas (its
+  // blade tip, drawing 5, is at canvas (801, 268) as the brief says). Cut on the canvas, no re-centring; 02-09 used
+  // (01 and 10 are the idle). Holds are L's; M and H hold drawing 03 longer (set in their moves).
+  { ref: [1, 190], px: NOV30, bb: true, file: 'Avner_SpecialMove_Wanning.png', n: 10, rows: 2, canvas: [899, 710], parts: [
+    { name: 'waning-new', frames: [2, 3, 4, 5, 6, 7, 8, 9], anchor: 'canvas', holds: [3, 3, 3, 3, 4, 3, 3, 4] },
+  ] },
+  { ref: [1, STANCE_H], bb: true, file: 'Avner_SpecialMove_LunarStance_Light.png', n: 8, rows: 2, parts: [
+    { name: '236L-new', frames: [2, 3, 4, 5, 6, 7, 8], anchor: 'upper', holds: [4, 3, 3, 3, 3, 3, 3] },
+  ] },
+  { ref: [9, STANCE_H], bb: true, file: 'Avner_SpecialMove_LunarStance.png', n: 9, rows: 3, perRow: [4, 4, 1], parts: [
+    { name: '236-new', frames: [1, 2, 3, 4, 5, 6, 7, 8, 9], anchor: 'upper', lineFrom: [1, 3, 5, 6, 7, 8, 9], holds: [4, 6, 2, 3, 3, 2, 4, 4, 1] },
+    { name: '236-stance-new', frames: [9], anchor: 'upper', lineFrom: [1, 3, 5, 6, 7, 8, 9], holds: [40] },
+  ] },
+  { ref: [1, STANCE_H], bb: true, file: 'Avner_SpecialMove_LunarStance_Medium.png', n: 6, rows: 2, parts: [
+    { name: '236M-new', frames: [2, 3, 4, 5, 6], anchor: 'upper', lineFrom: [1, 2, 3], air: [4, 5, 6], holds: [9, 2, 3, 5, 6] },
+  ] },
+  { ref: [1, STANCE_H], bb: true, file: 'Avner_SpecialMove_LunarStance_Heavy.png', n: 8, rows: 2, parts: [
+    { name: '236H-new', frames: [2, 3, 4, 5, 6, 7, 8], anchor: 'upper', holds: [7, 7, 9, 3, 5, 5, 6] },
+  ] },
+  { ref: [1, STANCE_H], bb: true, file: 'Avner_SpecialMove_LunarStance_Feint.png', n: 4, rows: 1, parts: [
+    { name: '236-feint-new', frames: [2, 3, 4], anchor: 'upper', holds: [3, 3, 4] },
+  ] },
+  { ref: [1, TWIN_H], name: 'j236-new', bb: true, file: 'Avner_SpecialMove_Aircrescent.png', n: 7, rows: 2, perRow: [4, 3], mode: 'air', holds: [3, 5, 4, 3, 4, 5, 6] },
+  // 2L low kick (Jay's brief, Nov 30): Avner_Crouching_Light.png, 5 cells of the 715 x 533 canvas lined up on his back
+  // knee, 01 = crouch idle, placed by its front toe like the crouch loop. 02 chamber 4, 03 kick 3 (active), 04 chamber
+  // 6; 02 held 3 (the brief's startup 4 counts the first active frame).
+  { ref: [1, CROUCH_POSE], px: NOV30, toe: CROUCH_TOE, scales: Array(5).fill(CROUCH_FIX), colour: 'crouch', bb: true, file: 'Avner_Crouching_Light.png', n: 5, rows: 1, canvas: [715, 533], parts: [
+    { name: '2L-kick-new', frames: [2, 3, 4], anchor: 'canvas', holds: [3, 3, 6] },
+  ] },
+  // Jay's Dec 1 brief: one labelled sheet per move on magenta (title bar and frame labels cropped off, LABELS), his
+  // face one size through each; sized by drawing 1 = the crouch idle's pose (108 game px) or the standing idle (190).
+  // The first and last drawings are the idle the move starts and ends in (not played: the game is already there).
+  // 2M / 2H: drawn in the crouch idle sheet's own colours (2M's drawing 1 is that sheet's drawing 1, pixel for pixel),
+  // so they take its colour fix (colour: 'crouch').
+  // shift (game px per drawing of the sheet, its idle drawing 1 included; by eye: the brief's placement.json files never arrived): the planted foot held where the move
+  // starts. 2M, Rites 1 and 2: the front toe at the crouch idle's (49) / standing idle's (52). 2H: the windup's front
+  // toe at the crouch idle's, then his supporting (left) foot held. Rite 3: the pivot foot's centre held at the coil's.
+  { ref: [1, DEC1_CROUCH], bb: true, file: 'Avner_Crouching_Medium.png', colour: 'crouch', n: 5, labels: LABELS, anchor: 'upper', parts: [{ name: '2M-dec1', frames: [2, 3, 4], holds: [12, 3, 18], shift: [0, 9, 4, -11] }] },
+  { ref: [1, DEC1_CROUCH], bb: true, file: 'Avner_Crouching_Heavy.png', colour: 'crouch', n: 5, labels: LABELS, anchor: 'upper', parts: [{ name: '2H-dec1', frames: [2, 3, 4], holds: [12, 20, 8], shift: [0, 26, 4, 1] }] },
+  // 236 Crescent Throw (an underhand throw; the sheet came with no holds: chosen, the release at drawing 4's start).
+  { ref: [1, 190], bb: true, file: 'Avner_SpecialMove_CrescentThrow.png', n: 7, labels: LABELS, anchor: 'upper', parts: [{ name: 'crescent-throw', frames: [2, 3, 4, 5, 6], holds: [6, 5, 3, 10, 9] }], shift: [0, -3, -30, -10, 0, 10] }, // front toe at the idle's 52 // front toe at the idle's 52
+  { ref: [1, 190], bb: true, file: 'Avner_Rite_RisingCrescent.png', n: 8, labels: LABELS, anchor: 'upper', shift: [0, 8, 8, 8, 8, 8, 5], parts: [{ name: 'rite1-charge', frames: [2], holds: [8] }, { name: 'rite1-go', frames: [3, 4, 5, 6], air: [3, 4, 5, 6], holds: [4, 3, 8, 12] }, { name: 'rite1-land', frames: [7], holds: [8] }] },
+  { ref: [1, 190], bb: true, file: 'Avner_Rite_HalfMoon.png', n: 8, labels: LABELS, anchor: 'upper', shift: [0, -31, -28, -41, -38, -26, 4], parts: [{ name: 'rite2-charge', frames: [2, 3], holds: [4, 6] }, { name: 'rite2-wind', frames: [3], holds: [9] }, { name: 'rite2-go', frames: [4, 5, 6, 7], holds: [3, 8, 10, 6] }] },
+  { ref: [1, 190], bb: true, file: 'Avner_Rite_Fullmoon.png', n: 9, labels: LABELS, anchor: 'upper', shift: [0, -2, 0, 42, 37, 41, -28, 27], parts: [{ name: 'rite3-charge', frames: [2, 3], holds: [5, 10] }, { name: 'rite3-coil', frames: [3], holds: [8] }, { name: 'rite3-go', frames: [4, 5, 6, 7, 8], holds: [3, 2, 2, 16, 10] }] },
+  // Blocks: drawing 4 the impact, 5 the guard (held through blockstun; also art.guard), 7-8 lowering it (art.exit).
+  { ref: [1, 190], bb: true, file: 'Avner_Block_Standing.png', n: 10, rows: 2, parts: [
+    { name: 'block-stand-new', frames: [4, 5, 7, 8], anchor: 'upper', lineFrom: [1, 2, 9, 10], holds: [60] },
+  ] },
+  { ref: [10, NEW_CROUCH], bb: true, file: 'Avner_Block_Crouching.png', n: 10, rows: 2, parts: [
+    { name: 'block-crouch-new', frames: [4, 5, 7, 8], anchor: 'upper', lineFrom: [1, 2, 9, 10], holds: [60] },
+  ] },
+  // Air block: no standing drawing; sized by its tucked first drawing (NEW_TUCK game px, set by eye).
+  { ref: [1, NEW_TUCK], bb: true, file: 'Avner_Block_Air.png', n: 10, rows: 2, parts: [
+    { name: 'block-air-new', frames: [4, 5, 7, 8], mode: 'air', holds: [60] },
+  ] },
+  // Heavy standing hit (Nov 29 17:34, 6 drawings, 3 x 2; sized by drawing 6, the stance): 1 knocked off his feet
+  // (keeps its drawn height), 2-3 the stagger, 3 held while stunned; 4-6 the recovery (art.exit).
+  { ref: [6, 190], bb: true, file: 'Avner_HitReaction_Heavy.png', n: 6, rows: 2, parts: [
+    { name: 'hit-heavy-new', frames: [1, 2, 3], anchor: 'upper', lineFrom: [2, 3, 4, 5, 6], holds: [3, 3, 1] },
+    { name: 'hit-heavy-recover-new', frames: [4, 5, 6], anchor: 'upper', lineFrom: [2, 3, 4, 5, 6], holds: [3, 3, 3] },
+  ] },
+  // Crouching hit, redrawn Nov 29 17:34 (4 drawings in a row; sized by drawing 4, the crouch pose): 1-2 the recoil,
+  // 2 held while stunned; 3-4 the recovery (art.exit into the crouch).
+  { ref: [4, CROUCH_POSE], bb: true, file: 'Avner_HitReaction_Crouching.png', n: 4, rows: 1, parts: [
+    { name: 'hit-crouch-new', frames: [1, 2], anchor: 'upper', lineFrom: [1, 2, 3, 4], holds: [4, 1] },
+    { name: 'hit-crouch-recover-new', frames: [3, 4], anchor: 'upper', lineFrom: [1, 2, 3, 4], holds: [3, 3] },
+  ] },
+  // Air dashes, redrawn Nov 29 17:35 (5 drawings in a row each). Forward: 1 the start, 2 the wind-up, 3-4 the dash
+  // (looped), 5 its end (art.exit). Back: 1 the start, 2-4 the cape swirl, 5 its end (art.exit).
+  { ref: [1, AIRDASH_F1], name: 'airdash-new', bb: true, file: 'Avner_Forward_AirDash.png', n: 5, rows: 1, mode: 'air', holds: [2, 3, 3, 3, 4] },
+  { ref: [1, AIRDASH_B1], name: 'airdash-back-new', bb: true, file: 'Avner_Back_Airdash.png', n: 5, rows: 1, mode: 'air', holds: [2, 3, 4, 3, 3] },
+  // Launched and in the air: 2-3 the air hit, 4-5-6 looped as the tumble (7-10 turn him upside down: not used).
+  { ref: [1, 190], bb: true, file: 'Avner_HitReaction_Launch_And_Air.png', n: 10, rows: 2, parts: [
+    { name: 'hit-air-new', frames: [2, 3], mode: 'air', holds: [5, 1] },
+    { name: 'tumble-new', frames: [4, 5, 6, 5], mode: 'air', holds: [6, 6, 6, 6] },
+  ] },
+  // Knockdown 1-5 (5 lying flat, also the KO), getting up 6-9.
+  { ref: [10, 190], bb: true, file: 'Avner_HitReaction_Knockdown_And_Getup.png', n: 10, rows: 2, parts: [
+    { name: 'knockdown-new', frames: [1, 2, 3, 4, 5], anchor: 'upper', lineFrom: [5, 9, 10], holds: [3, 3, 3, 4, 27] },
+    { name: 'wakeup-new', frames: [6, 7, 8, 9], anchor: 'upper', lineFrom: [5, 9, 10], holds: [3, 3, 3, 3] },
+  ] },
   { ref: [3, 190], name: 'walk', bb: true, file: 'Avner_Test_Walk_Forward.png', n: 10, rows: 2, anchor: 'upper', holds: [5, 6, 5, 5, 5, 5, 6, 5, 5, 5] },
-  { ref: [4, 190], name: 'walk-back', bb: true, file: 'Avner_Back_Walk.png', n: 8, rows: 2, anchor: 'upper', holds: [6, 6, 6, 6, 6, 6, 6, 6] },
+  { ref: [4, 190], name: 'walk-back', bb: true, file: 'old/Avner_Back_Walk.png', n: 8, rows: 2, anchor: 'upper', holds: [6, 6, 6, 6, 6, 6, 6, 6] },
   // Crouch: 5 drawings (the owner's list says 6: 4, 4, then loop 2-6). Wired as 1 going down for 4, then 2-5 looped
   // at 10, 8, 8, 10; standing up plays 2 then 1, 4 each (art.exit in his file).
   { ref: [2, 138], name: 'crouch', bb: true, file: 'Avner_Crouch.png', n: 5, rows: 2, anchor: 'upper', holds: [4, 10, 8, 8, 10] },
@@ -275,7 +510,8 @@ const AVNER_SHEETS = [
   // The catch: 6 drawings (the brief's holds list 8), refitted. It ends in the lantern stance.
   { ref: [6, 190], name: 'rite-catch', set: 'E', sets: 'LLLLLL', file: 'Avner_NoLantern_Rite_Catch.png', n: 6, rows: 2, anchor: 'foot', holds: [1, 2, 2, 2, 2, 3] },
   // Setting the lantern: these start in the lantern stance (set: 'L', placed by the lantern idle).
-  { ref: [1, 190], name: 'rite-hang', set: 'L', sets: 'LLLLLEEEEEEE', endWith: ['e-base', 0], file: 'Avner_Rite_Neutral.png', n: 12, rows: 3, anchor: 'foot', holds: [2, 2, 2, 1, 2, 1, 1, 1, 2, 2, 2, 2] },
+  // The lantern Rite drawing: the new look took its file name (Nov 29); the old drawing is in git history.
+  { ref: [1, 190], name: 'rite-hang', set: 'L', sets: 'LLLLLEEEEEEE', endWith: ['e-base', 0], file: 'old/Avner_Rite_Neutral.png', n: 12, rows: 3, anchor: 'foot', holds: [2, 2, 2, 1, 2, 1, 1, 1, 2, 2, 2, 2] },
   { ref: [1, 190], name: 'rite-lob', set: 'L', sets: 'LLLLLEEEEEEE', endWith: ['e-base', 0], file: 'Avner_Rite_Forward.png', n: 12, rows: 3, anchor: 'foot', holds: [1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 4] },
   { ref: [12, 190], name: 'rite-slide', set: 'L', sets: 'LLLLLEEEEEEE', endWith: ['e-base', 0], file: 'Avner_Rite_Down.png', n: 12, rows: 3, anchor: 'foot', holds: [1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 4, 4] },
   { name: 'rite-leave', bb: true, set: 'L', file: 'Avner_Air_Rite_Neutral.png', n: 12, rows: 3, mode: 'air', holds: [1, 1, 1, 2, 2, 1, 1, 1, 2, 2, 2, 2] },
@@ -341,9 +577,69 @@ function keyBody(img) {
   const corner = [data[0], data[1], data[2]];
   const white = !transparent && corner[0] > 235 && corner[1] > 235 && corner[2] > 235;
   const magentaness = (i) => Math.min(rgb[i * 3], rgb[i * 3 + 2]) - rgb[i * 3 + 1]; // high for magenta and pink
+  // Flat: one plain colour that is neither white nor magenta (Avner_Light.png, Nov 29: grey 190 190 198).
+  const flat = !transparent && !white && magentaness(0) < 60;
   let kind = 'transparent';
   if (transparent) {
     for (let i = 0; i < N; i++) if (a[i] < 0.06) a[i] = 0; // a faint haze left by the cut-out
+  } else if (flat) {
+    kind = 'flat';
+    // Like white: only what is joined to the picture's edge through that colour is background (his hair is grey too).
+    const B = corner;
+    const dist = (i) => Math.max(Math.abs(rgb[i * 3] - B[0]), Math.abs(rgb[i * 3 + 1] - B[1]), Math.abs(rgb[i * 3 + 2] - B[2]));
+    const bg = floodFromEdges(W, H, (i) => dist(i) < 5); // the grey is perfectly flat; his silver blade is close to it
+    for (let i = 0; i < N; i++) if (bg[i]) a[i] = 0;
+    // Pockets the edge can't reach (inside a smear's arc, Avner_Medium.png): patches of the exact background colour,
+    // (5 px or more: nothing he wears is that exact grey; Jay, Nov 29: grey left between and under the dreadlocks), are background too.
+    const seen = new Uint8Array(N);
+    for (let s0 = 0; s0 < N; s0++) {
+      if (seen[s0] || a[s0] === 0 || dist(s0) >= 3) continue;
+      const patch = [s0]; seen[s0] = 1;
+      for (let k = 0; k < patch.length; k++) {
+        const i = patch[k], x = i % W;
+        for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < N && !seen[j] && a[j] !== 0 && dist(j) < 3) { seen[j] = 1; patch.push(j); }
+      }
+      if (patch.length >= 5) for (const i of patch) a[i] = 0; // also the gaps between his dreadlocks (20-65 px) and under them
+    }
+    // Edge pixels are a mix of drawing and background. Only the band that touches the background is mixed: it is
+    // worked through one ring at a time from the background inward (a ring goes on only past pixels that turned out
+    // mostly background), so it stops at his dark outline and never reaches the light hair behind it (Jay, Nov 29:
+    // hair near the edge went see-through when this looked 3 px deep). How much of a pixel is drawing is read against
+    // the drawing's own colour right there: the pixel within 3 that differs most from the grey, on the same side of
+    // it (his silver blade is lighter than the grey, its outline darker). A pixel only faintly off the grey with
+    // nothing stronger on its side nearby is the faint halo the sheet has around its outlines.
+    const touches = (i, open) => { const x = i % W; for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W, x > 0 ? i - W - 1 : -1, x < W - 1 ? i - W + 1 : -1, x > 0 ? i + W - 1 : -1, x < W - 1 ? i + W + 1 : -1]) if (j >= 0 && j < N && open[j]) return true; return false; };
+    let open = Uint8Array.from(a, (v) => (v === 0 ? 1 : 0)); // background, or decided mostly background
+    const done = new Uint8Array(N);
+    for (let ring = 0; ring < 3; ring++) {
+      const next = Uint8Array.from(open);
+      for (let i = 0; i < N; i++) {
+        if (a[i] === 0 || done[i] || !touches(i, open)) continue;
+        done[i] = 1;
+        const x = i % W, y = (i / W) | 0;
+        const side = (j) => { let d = 0; for (let c = 0; c < 3; c++) d += (rgb[j * 3 + c] - B[c]) * (rgb[i * 3 + c] - B[c]); return d; };
+        let best = i, bd = dist(i);
+        for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+          const xx = x + dx, yy = y + dy;
+          if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+          const j = yy * W + xx;
+          if (a[j] !== 0 && dist(j) > bd && side(j) > 0) { bd = dist(j); best = j; }
+        }
+        let cover = 1;
+        if (bd < 30) cover = 0;
+        else if (best !== i) {
+          let num = 0, den = 0;
+          for (let c = 0; c < 3; c++) { const r = rgb[best * 3 + c] - B[c]; num += (rgb[i * 3 + c] - B[c]) * r; den += r * r; }
+          cover = den > 0 ? Math.max(0, Math.min(1, num / den)) : 1;
+        }
+        if (cover < 0.5) next[i] = 1; // mostly background: the next ring goes on past it
+        if (cover >= 0.98) continue;
+        if (cover < 0.06) { a[i] = 0; continue; }
+        a[i] = cover;
+        for (let c = 0; c < 3; c++) rgb[i * 3 + c] = Math.max(0, Math.min(255, B[c] + (rgb[i * 3 + c] - B[c]) / cover));
+      }
+      open = next;
+    }
   } else if (white) {
     kind = 'white';
     // White: only what is joined to the picture's edge through near-white is background (the scarf is white too).
@@ -600,9 +896,108 @@ function gridDrawings(K, n, rows, hand = null, perRow = null) {
   return { label, owner, boxes };
 }
 
+/** canvas: [w, h] (Jay's frame canvases, Nov 29-30): every cell of the grid is one drawing, already in its place; a
+ * drawing is whatever is in its cell (a smear drawn apart from the body stays with it). */
+function cellDrawings(K, spec) {
+  const { W, H, a } = K, [cw, ch] = spec.canvas, cols = Math.round(W / cw), n = spec.n;
+  const label = new Int32Array(W * H), boxes = [];
+  for (let i = 0; i < n; i++) {
+    const x0 = (i % cols) * cw, y0 = Math.floor(i / cols) * ch, box = { x0: W, y0: H, x1: 0, y1: 0 };
+    for (let y = y0; y < Math.min(H, y0 + ch); y++) for (let x = x0; x < Math.min(W, x0 + cw); x++) {
+      label[y * W + x] = i + 1;
+      if (a[y * W + x] >= 0.05) { if (x < box.x0) box.x0 = x; if (x > box.x1) box.x1 = x; if (y < box.y0) box.y0 = y; if (y > box.y1) box.y1 = y; }
+    }
+    if (box.x1 < box.x0) throw new Error(`${spec.file}: cell ${i + 1} is empty`);
+    boxes.push(box);
+  }
+  const owner = new Int32Array(n + 1).fill(-1);
+  for (let i = 0; i < n; i++) owner[i + 1] = i;
+  return { label, owner, boxes };
+}
+
+/** low: [factor] (Jay, Nov 30: his crouch drawings come out bigger than his standing ones, head, clasp and shoes about
+ * 1 / CROUCH_FIX; by eye, heads matched to the idle): a drawing's scale is multiplied by the factor in proportion to how
+ * far it has sunk from the sheet's tallest drawing to its lowest (1 standing, the factor fully crouched). */
+function lowFix(spec, ms, i) {
+  if (!spec.low) return 1;
+  const hs = ms.map((m) => m.height), hi = Math.max(...hs), lo = Math.min(...hs);
+  const t = hi === lo ? 1 : (hi - ms[i].height) / (hi - lo);
+  return 1 - (1 - spec.low) * Math.min(1, Math.max(0, t));
+}
+
+/** colour: 'crouch' (Jay, Nov 30: the crouch sheets are drawn greener and yellower than the idle): a colour map fitted
+ * on the one pose both sheets have, Avner_Crouching.png drawing 1 against Avner_Idle.png drawing 1 (standing idle), by
+ * least squares over matching flat-coloured pixels (the worst 30% dropped twice): out = M . [r, g, b, 255]. */
+const COLOURS = {};
+const crouchColours = () => fitColours('Avner_Idle.png', [0, 0, 672, 760], 'Avner_Crouching.png', [0, 0, 530, 706]); // the idle: 4 x 2 cells of 672 x 760
+/** The colour map taking sheet B's drawing (inside rect rb) to sheet A's (inside ra): the same pose in both. */
+function fitColours(fa, ra, fb, rb) {
+  const id = fa + ra + fb + rb;
+  if (COLOURS[id]) return COLOURS[id];
+  const A = readSheet(DIR + fa), B = readSheet(DIR + fb);
+  const bg = (d, q) => d[q + 3] < 128 || (d[q] > 200 && d[q + 2] > 200 && d[q + 1] < 90);
+  const bbox = (I, r) => { let a = 1e9, b = 1e9, c = -1, d = -1; for (let y = r[1]; y < r[3]; y++) for (let x = r[0]; x < r[2]; x++) if (!bg(I.data, (y * I.width + x) * 4)) { a = Math.min(a, x); c = Math.max(c, x); b = Math.min(b, y); d = Math.max(d, y); } return [a, b, c, d]; };
+  const ba = bbox(A, ra), bb = bbox(B, rb), s = (ba[3] - ba[1]) / (bb[3] - bb[1]);
+  const pairs = [];
+  for (let y = bb[1] + 3; y <= bb[3] - 3; y += 2) for (let x = bb[0] + 3; x <= bb[2] - 3; x += 2) {
+    const q = (y * B.width + x) * 4;
+    if (bg(B.data, q)) continue;
+    let flat = true;
+    for (const [dx, dy] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) { const o = ((y + dy) * B.width + x + dx) * 4; if (bg(B.data, o) || Math.abs(B.data[o] - B.data[q]) + Math.abs(B.data[o + 1] - B.data[q + 1]) + Math.abs(B.data[o + 2] - B.data[q + 2]) > 30) flat = false; }
+    if (!flat) continue;
+    const ax = Math.round((ba[0] + ba[2]) / 2 + (x - (bb[0] + bb[2]) / 2) * s), ay = Math.round(ba[3] - (bb[3] - y) * s), p = (ay * A.width + ax) * 4;
+    if (ax < ra[0] || ay < ra[1] || ax >= ra[2] || ay >= ra[3] || bg(A.data, p)) continue;
+    pairs.push([B.data[q], B.data[q + 1], B.data[q + 2], A.data[p], A.data[p + 1], A.data[p + 2]]);
+  }
+  const solve = (P) => [0, 1, 2].map((c) => {
+    const X = Array.from({ length: 4 }, () => new Array(5).fill(0));
+    for (const p of P) { const v = [p[0], p[1], p[2], 255]; for (let i = 0; i < 4; i++) { for (let j = 0; j < 4; j++) X[i][j] += v[i] * v[j]; X[i][4] += v[i] * p[3 + c]; } }
+    for (let i = 0; i < 4; i++) { let m = i; for (let k = i + 1; k < 4; k++) if (Math.abs(X[k][i]) > Math.abs(X[m][i])) m = k; [X[i], X[m]] = [X[m], X[i]]; for (let k = 0; k < 4; k++) if (k !== i) { const f = X[k][i] / X[i][i]; for (let j = i; j < 5; j++) X[k][j] -= f * X[i][j]; } }
+    return X.map((row, i) => row[4] / row[i]);
+  });
+  const ap = (M, p) => M.map((m) => m[0] * p[0] + m[1] * p[1] + m[2] * p[2] + m[3] * 255);
+  let P = pairs, M = solve(P);
+  for (let it = 0; it < 2; it++) {
+    const e = P.map((p) => { const o = ap(M, p); return Math.abs(o[0] - p[3]) + Math.abs(o[1] - p[4]) + Math.abs(o[2] - p[5]); });
+    const cut = [...e].sort((a, b) => a - b)[Math.floor(e.length * 0.7)];
+    P = P.filter((_, i) => e[i] <= cut);
+    M = solve(P);
+  }
+  console.log('colours', fb, '->', fa, JSON.stringify(M.map((r) => r.map((v) => +v.toFixed(3)))));
+  return (COLOURS[id] = M);
+}
+function recolour(out, M) {
+  for (let p = 0; p < out.length; p += 4) {
+    if (!out[p + 3]) continue;
+    const r = out[p], g = out[p + 1], b = out[p + 2];
+    for (let c = 0; c < 3; c++) out[p + c] = Math.max(0, Math.min(255, Math.round(M[c][0] * r + M[c][1] * g + M[c][2] * b + M[c][3] * 255)));
+  }
+}
+
+/** The front toe of a drawing (drawn px): the right-most of its pixels in its lowest 12 rows. */
+function toeOf(K, D, i) {
+  const b = D.boxes[i];
+  let t = -1;
+  for (let y = b.y1 - 11; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) if (K.a[y * K.W + x] > 0.5 && D.owner[D.label[y * K.W + x]] === i && x > t) t = x;
+  return t;
+}
+
 // ---------- Measuring a body drawing ----------
 
 const isHair = (r, g, b) => r >= 44 && r <= 112 && r >= g + 10 && g >= b && b >= 16 && b <= 64 && g <= 78; // his dark brown locks
+// The new look's chest clasp: bright gold (stricter than isGold, which lit skin passes).
+const isClasp = (r, g, b) => r > 190 && g > 150 && b < 110 && g > b + 70 && r - g < 70;
+/** The clasp's centre: the gold pixels' median, then twice again over only those within 30 px of it (stray glints out). */
+function claspOf(gx, gy) {
+  if (gx.length < 20) return null;
+  let c = [median(gx), median(gy)];
+  for (let k = 0; k < 2; k++) {
+    const near = gx.map((x, j) => j).filter((j) => Math.abs(gx[j] - c[0]) < 30 && Math.abs(gy[j] - c[1]) < 30);
+    if (near.length < 10) break;
+    c = [median(near.map((j) => gx[j])), median(near.map((j) => gy[j]))];
+  }
+  return c;
+}
 const isGold = (r, g, b) => r > 170 && g > 120 && b < 110 && r > b + 80; // the lantern's ring and cap
 const isLantern = (r, g, b) => b > r + 18 && b > g + 22 && b > 62 && b < 135 && r > 30 && r < 95; // the lantern's indigo glass
 
@@ -628,12 +1023,14 @@ function measureBody(K, D, i) {
   const box = D.boxes[i];
   const inside = (p) => a[p] > 0.5 && D.owner[D.label[p]] === i;
   let lan = 0, lx = 0, ly = 0, bottom = 0, hair = 0;
-  const ring = { x0: W, y0: K.H, x1: 0, y1: 0 }, ringTo = box.y0 + (box.y1 - box.y0) * 0.24, hairTo = box.y0 + (box.y1 - box.y0) * 0.55;
+  const gx = [], gy = []; // every gold pixel: the chest clasp (his only gold since the new look)
+  const ring ={ x0: W, y0: K.H, x1: 0, y1: 0 }, ringTo = box.y0 + (box.y1 - box.y0) * 0.24, hairTo = box.y0 + (box.y1 - box.y0) * 0.55;
   for (let y = box.y0; y <= box.y1; y++) for (let x = box.x0; x <= box.x1; x++) {
     const p = y * W + x;
     if (!inside(p)) continue;
     if (y > bottom) bottom = y;
     if (y <= hairTo && isHair(rgb[p * 3], rgb[p * 3 + 1], rgb[p * 3 + 2])) hair++;
+    if (isClasp(rgb[p * 3], rgb[p * 3 + 1], rgb[p * 3 + 2])) { gx.push(x); gy.push(y); }
     if (y <= ringTo && isGold(rgb[p * 3], rgb[p * 3 + 1], rgb[p * 3 + 2])) { if (x < ring.x0) ring.x0 = x; if (x > ring.x1) ring.x1 = x; if (y < ring.y0) ring.y0 = y; if (y > ring.y1) ring.y1 = y; }
     if (BY_AREA || isLantern(rgb[p * 3], rgb[p * 3 + 1], rgb[p * 3 + 2])) { lan++; lx += x; ly += y; }
   }
@@ -653,7 +1050,8 @@ function measureBody(K, D, i) {
   const band = bottom - 14;
   let fx0 = W, fx1 = 0;
   for (let y = band; y <= bottom; y++) for (let x = box.x0; x <= box.x1; x++) if (inside(y * W + x)) { if (x < fx0) fx0 = x; if (x > fx1) fx1 = x; }
-  return { hair, ring: ring.x1 > ring.x0 ? [(ring.x0 + ring.x1) / 2, (ring.y0 + ring.y1) / 2] : [(box.x0 + box.x1) / 2, box.y0], box, bottom, lantern: lan, lanternAt: lan > 40 ? [lx / lan, ly / lan] : null, core: [box.x0 - 1 + cx / cn, box.y0 - 1 + cy / cn], upper: un ? ux / un : (box.x0 + box.x1) / 2, thick: max, feet: [fx0, fx1], height: bottom - box.y0 + 1 };
+  if (process.env.CLASP_DEBUG) console.log('clasp', i + 1, gx.length, Math.min(...gx), Math.max(...gx), Math.min(...gy), Math.max(...gy), 'box', box.x0, box.y0, box.x1, box.y1);
+  return { clasp: claspOf(gx, gy), hair, ring: ring.x1 > ring.x0 ? [(ring.x0 + ring.x1) / 2, (ring.y0 + ring.y1) / 2] : [(box.x0 + box.x1) / 2, box.y0], box, bottom, lantern: lan, lanternAt: lan > 40 ? [lx / lan, ly / lan] : null, core: [box.x0 - 1 + cx / cn, box.y0 - 1 + cy / cn], upper: un ? ux / un : (box.x0 + box.x1) / 2, thick: max, feet: [fx0, fx1], height: bottom - box.y0 + 1 };
 }
 
 // ---------- Drawing into a sheet ----------
@@ -860,12 +1258,24 @@ function tone(out, OW, cell, count, spec) {
 /** E_FIX for a sheet of the empty-hand set alone; 1 for everything else. */
 const eFix = (spec) => (spec.set === 'E' && !spec.sets ? E_FIX : 1);
 
+/** A body sheet as drawn. labels: px (Jay's Dec 1 sheets): the title bar and frame labels above that row are painted
+ * over with the background just below them, so the sheet reads as plain magenta (its corner sets the background). */
+function readBody(spec) {
+  const img = readSheet(DIR + spec.file);
+  if (spec.labels) { const b = spec.labels * img.width * 4; for (let q = 0; q < b; q += 4) for (let c = 0; c < 4; c++) img.data[q + c] = img.data[b + c]; }
+  return img;
+}
+
 function processBody(spec, manifest) {
-  const K = keyBody(readSheet(DIR + spec.file));
+  const K = keyBody(readBody(spec));
   if (spec.crop) for (let y = 0; y < K.H; y++) for (let x = 0; x < K.W; x++) if (x < spec.crop[0] || y < spec.crop[1] || x > spec.crop[2] || y > spec.crop[3]) K.a[y * K.W + x] = 0;
   const mask = new Uint8Array(K.W * K.H);
   for (let i = 0; i < mask.length; i++) mask[i] = K.a[i] > 0.5 ? 1 : 0;
-  const D = spec.grid ? gridDrawings(K, spec.n, spec.rows ?? 1, spec.cuts, spec.perRow) : drawings(K.W, K.H, mask, spec.n, spec.rows ?? 1); // grid: drawings packed so tight they touch
+  // seams: [[x, y0, y1]] (drawn-sheet px): two drawings that touch at one small spot are parted by a one-pixel cut on
+  // column x from row y0 to y1; the cut pixels are given back to the drawing on their left afterwards.
+  for (const [x, y0, y1] of spec.seams ?? []) for (let y = y0; y <= y1; y++) mask[y * K.W + x] = 0;
+  const D = spec.canvas ? cellDrawings(K, spec) : spec.grid ? gridDrawings(K, spec.n, spec.rows ?? 1, spec.cuts, spec.perRow) : drawings(K.W, K.H, mask, spec.n, spec.rows ?? 1); // grid: drawings packed so tight they touch
+  for (const [x, y0, y1] of spec.seams ?? []) for (let y = y0; y <= y1; y++) if (K.a[y * K.W + x] > 0.5) D.label[y * K.W + x] = D.label[y * K.W + x - 1];
   // join: [[keep, loose]]: a shape drawn apart from its body (a slash arc) that was counted as a drawing of its own.
   for (const [keep, loose] of spec.join ?? []) {
     for (let i = 0; i < D.owner.length; i++) if (D.owner[i] === loose - 1) D.owner[i] = keep - 1;
@@ -875,13 +1285,14 @@ function processBody(spec, manifest) {
   const ms = D.boxes.map((_, i) => measureBody(K, D, i));
   if (spec.scaleRef) setScale(spec, ms);
   const byHair = spec.by === 'hair' ? hairScale(ms) : null;
-  const k = (byHair ?? (spec.ref ? (spec.ref[1] * RES) / ms[spec.ref[0] - 1].height : bodyScale(ms, spec.bb) ?? SCALE)) * (spec.fix ?? 1) * eFix(spec);
+  // px: game px per drawn px, given (Jay's Nov 30 brief: every canvas drawn at one scale, standing Avner 700 px = 190).
+  const k = spec.px ? spec.px * RES : (byHair ?? (spec.ref ?(spec.ref[1] * RES) / ms[spec.ref[0] - 1].height : bodyScale(ms, spec.bb) ?? SCALE)) * (spec.fix ?? 1) * eFix(spec);
   if (spec.footRef) FOOT[spec.set] = (median(ms.map((m) => m.upper - m.feet[0])) * k) / RES;
   // one scale per drawing: k, corrected where the drawing was made too big or too small (even), then by the table's
   // own hand-given factor per drawing of the sheet (scales: [..], 1 = leave)
-  const ks = evenScales(spec, K, D, ms, k).map((v, i) => v * (spec.scales?.[i] ?? 1));
+  const ks = evenScales(spec, K, D, ms, k).map((v, i) => v * (spec.scales?.[i] ?? 1) * lowFix(spec, ms, i));
   if (ANALYZE) {
-    console.log(`${(spec.name ?? spec.file).padEnd(14)} ${K.kind.padEnd(11)} scale ${k.toFixed(3)}  hair ${ms.map((m) => m.hair).join(' ')}  heights ${ms.map((m) => m.height).join(' ')}  lantern ${ms.map((m) => m.lantern).join(' ')}${spec.even ? '  even ' + ks.map((v) => (v / k).toFixed(2)).join(' ') : ''}`);
+    console.log(`${(spec.name ?? spec.file).padEnd(14)} ${K.kind.padEnd(11)} scale ${k.toFixed(3)}  hair ${ms.map((m) => m.hair).join(' ')}  heights ${ms.map((m) => m.height).join(' ')}  clasp-to-core ${ms.map((m) => (m.clasp ? (((m.core[1] - m.clasp[1]) * k) / RES).toFixed(0) + '/' + (((m.core[0] - m.clasp[0]) * k) / RES).toFixed(0) : '-')).join(' ')}  game-h ${ms.map((m) => ((m.height * k) / RES).toFixed(0)).join(' ')}  lantern ${ms.map((m) => m.lantern).join(' ')}${spec.even ? '  even ' + ks.map((v) => (v / k).toFixed(2)).join(' ') : ''}`);
     return;
   }
   // The ground line of each row: drawings whose lowest point is close to it stand exactly on it; the rest are in the air.
@@ -893,6 +1304,27 @@ function processBody(spec, manifest) {
     const anchor = part.anchor ?? spec.anchor ?? 'core';
     const pts = idx.map((i) => {
       const m = ms[i];
+      // clasp (Jay, Nov 29: air attacks drawn on one canvas, lined up on the chest clasp): every drawing hangs from its
+      // clasp, which sits CLASP_DROP game px above where the jump's air drawings put their body centre; no re-centring.
+      if (mode === 'air' && anchor === 'clasp') {
+        if (!m.clasp) throw new Error(`${part.name}: drawing ${i + 1} has no clasp`);
+        return { ax: m.clasp[0] - (CLASP_BACK * RES) / ks[i], ay: m.clasp[1] + (CLASP_DROP * RES) / ks[i] };
+      }
+      // canvas (Jay, Nov 29, 214 Waning): every cell of the sheet is the same frame canvas ([w, h] drawn px), already
+      // aligned: each drawing keeps its place in its cell. The fighter's position is the reference drawing's upper
+      // body over its feet, at that same canvas point in every cell; no re-centring.
+      // toe: [game px] (Nov 30, the crouch sheets, lined up on his front toe): the position is that far behind the
+      // reference drawing's front toe instead (the stand -> crouch sheet's own standing position, so they meet).
+      // In the air, the reference drawing hangs from its clasp, as in 'clasp' (j.H, lined up on the clasp).
+      if (anchor === 'canvas') {
+        const [cw, chh] = spec.canvas, cols = spec.n / (spec.rows ?? 1), r = (spec.ref?.[0] ?? 1) - 1;
+        const cx = (j) => (j % cols) * cw, cy = (j) => Math.floor(j / cols) * chh;
+        const R = ms[r];
+        if (mode === 'air') return { ax: R.clasp[0] - (CLASP_BACK * RES) / ks[r] - cx(r) + cx(i), ay: R.clasp[1] + (CLASP_DROP * RES) / ks[r] - cy(r) + cy(i) };
+        // (toe: the front toe stays at its canvas place in every drawing, also one drawn at another scale: ks[i])
+        if (spec.toe !== undefined) return { ax: toeOf(K, D, r) - cx(r) + cx(i) - (spec.toe * RES) / ks[i], ay: R.bottom + 1 - cy(r) + cy(i) };
+        return { ax: R.upper - cx(r) + cx(i), ay: R.bottom + 1 - cy(r) + cy(i) };
+      }
       if (mode === 'air') return { ax: m.core[0], ay: m.core[1] };
       if (anchor === 'ring') return { ax: m.ring[0], ay: m.ring[1] };
       // air: [drawings]: he has left the ground there and the game lifts him, so the drawing hangs from his body.
@@ -907,7 +1339,11 @@ function processBody(spec, manifest) {
       // foot: the rear foot stays where it is; the fighter's position is the set's idle offset in front of it.
       const stance = (part.sets ?? spec.sets)?.[i] ?? spec.set ?? 'L';
       const footAt = anchor === 'foot' ? (part.footOf ? ms[part.footOf - 1] : m).feet[0] + ((FOOT[stance] ?? FOOT.L) * RES) / ks[i] : 0;
-      return { ax: (anchor === 'foot' ? footAt : anchor === 'rear' ? m.feet[0] + 60 : anchor === 'upper' ? m.upper : m.core[0]) - sh, ay };
+      // backFoot (Jay, Nov 29): every drawing stands on his back (left) heel, with the fighter's position as far in front
+      // of it as in the sheet's reference drawing (its stance); no drawing is re-centred by its width.
+      const r = ms[(spec.ref?.[0] ?? 1) - 1], ri = (spec.ref?.[0] ?? 1) - 1;
+      const backAt = anchor === 'backFoot' ? m.feet[0] + ((r.upper - r.feet[0]) * ks[ri]) / ks[i] : 0;
+      return { ax: (anchor === 'foot' ? footAt : anchor === 'backFoot' ? backAt : anchor === 'rear' ? m.feet[0] + 60 : anchor === 'upper' ? m.upper : m.core[0]) - sh, ay };
     });
     // One cell that holds every drawing with the anchor in the same place.
     let left = 0, right = 0, up = 0, down = 0;
@@ -923,6 +1359,7 @@ function processBody(spec, manifest) {
     const out = new Uint8Array(OW * OH * 4);
     idx.forEach((i, n) => blit(K, D, i, out, OW, OH, { x: n * cell.w, y: 0, w: cell.w, h: cell.h }, pts[n].ax, pts[n].ay, originX, originY, ks[i]));
     if (spec.tone && OTHER?.PALETTE) tone(out, OW, cell, idx.length, spec);
+    if (spec.colour === 'crouch') recolour(out, crouchColours());
     // mirror: [drawings of this part, counted from 1] stored flipped left to right (a throw that turns him round: the
     // engine flips his facing when it lands, so the drawings made before the turn are stored already flipped).
     for (const m of part.mirror ?? []) {
@@ -940,7 +1377,12 @@ function processBody(spec, manifest) {
     // Where each drawing reaches, in game px from the fighter's position (x forward, y up): [x0, y0, x1, y1].
     const up0 = mode === 'air' ? AIR_CENTRE : 0;
     const reach = idx.map((i, n) => { const b = ms[i].box, p = pts[n]; const kk = ks[i]; return [Math.round(((b.x0 - p.ax) * kk) / RES), Math.round(((p.ay - b.y1) * kk) / RES) + up0, Math.round(((b.x1 - p.ax) * kk) / RES), Math.round(((p.ay - b.y0) * kk) / RES) + up0]; });
-    finish(part.name, out, OW, OH, idx.length, cell, { x: originX, y: originY }, { originX, originY: oy }, part.holds, false, manifest, { lantern, reach, from: spec.file, drawings: part.frames });
+    // canvas / cells: [w, h]: where each drawing's frame canvas sits in the game, so a point Jay gives on the canvas
+    // (an effect's pivot, a blade tip) can be turned into game px: game = ((cx - at[0]) * k, (at[1] - cy) * k).
+    const grid = spec.canvas ?? spec.cells;
+    const canvas = grid && { k: +(ks[idx[0]] / RES).toFixed(5), at: idx.map((i, n) => { const cols = Math.round(K.W / grid[0]); return [+(pts[n].ax - (i % cols) * grid[0]).toFixed(1), +(pts[n].ay - Math.floor(i / cols) * grid[1] + (up0 * RES) / ks[i]).toFixed(1)]; }) };
+    if (spec.toe === undefined && anchor === 'canvas' && mode !== 'air' && process.env.TOE) console.log(`${part.name}: position ${((ms[(spec.ref?.[0] ?? 1) - 1].upper - toeOf(K, D, (spec.ref?.[0] ?? 1) - 1)) * ks[0] / RES).toFixed(1)} game px from drawing ${spec.ref?.[0] ?? 1}'s front toe`);
+    finish(part.name, out, OW, OH, idx.length, cell, { x: originX, y: originY }, { originX, originY: oy }, part.holds, false, manifest, { lantern, reach, from: spec.file, drawings: part.frames, canvas });
   }
 }
 
@@ -1014,7 +1456,7 @@ function finish(name, out, OW, OH, count, cell, mark, origin, holds, fx, manifes
   const made = gif(name, out, OW, count, cell, holds, fx);
   const sprite = { image: `sheets/${name}.png`, columns: count, rows: 1, count, frameW: cell.w, frameH: cell.h, originX: origin.originX, originY: origin.originY, scale: 1 / RES, holds };
   if (extra.additive) sprite.additive = true;
-  manifest[name] = { sprite, from: extra.from, drawings: extra.drawings ?? null, lantern: extra.lantern ?? null, reach: extra.reach ?? null };
+  manifest[name] = { sprite, from: extra.from, drawings: extra.drawings ?? null, lantern: extra.lantern ?? null, reach: extra.reach ?? null, ...(extra.canvas ? { canvas: extra.canvas } : {}) };
   console.log(`${name.padEnd(14)} ${count} drawings, ${cell.w}x${cell.h}${made ? '' : '  (no gif: ffmpeg not found)'}`);
 }
 
@@ -1054,7 +1496,7 @@ if (!ANALYZE) writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 1)}\
 
 /** The idle is always measured (it sets the body size), even when only other sheets are asked for. */
 function processBodyQuiet(spec) {
-  const K = keyBody(readSheet(DIR + spec.file));
+  const K = keyBody(readBody(spec));
   const mask = new Uint8Array(K.W * K.H);
   for (let i = 0; i < mask.length; i++) mask[i] = K.a[i] > 0.5 ? 1 : 0;
   const D = drawings(K.W, K.H, mask, spec.n, spec.rows ?? 1);

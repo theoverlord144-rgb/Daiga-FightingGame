@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { compileCharacter, frameOf } from '../src/core/character.js';
 import { createGame, step } from '../src/core/game.js';
-import { pct } from '../src/core/fixed.js';
+import { pct, px } from '../src/core/fixed.js';
 import { loadWorld, loadChar, script, SYSTEM } from './helpers.js';
 
 const FIGHTER = loadChar('tests/fixtures/fighter.toska.json');
@@ -91,8 +91,12 @@ test('dash: distance, frames, then a short stop', () => {
   const snaps = run(g, '6 5 6 5*40');
   assert.equal(count(snaps, 'dashF'), S.dashFrames);
   assert.equal(count(snaps, 'dashStop'), S.dashRecovery);
-  // The first tap is one walking frame, then the dash.
-  assert.equal(g.players[0].x - x0, S.walkForward + S.dashFrames * S.dashSpeed);
+  // The first tap is one walking frame, then the dash, then the dash skid (Nov 29): the dash's last bit of speed,
+  // a share of it lost each frame until it is under a quarter px (tests/dash-skid.test.js has the rest of it).
+  let skid = 0;
+  for (let v = S.dashSkid; v; ) { skid += v; v = pct(v, S.dashSkidKeep); if (Math.abs(v) < px(0.25)) v = 0; }
+  assert.ok(skid > 0);
+  assert.equal(g.players[0].x - x0, S.walkForward + S.dashFrames * S.dashSpeed + skid);
 });
 
 test('dash cancels into attacks from its cancel frame, not before', () => {

@@ -370,8 +370,10 @@ test('the cast: launchers tumble, the jumping S slams into a hard knockdown, 2L 
     assert.equal(c.states['5S'].move.hitReaction, 'tumble', `${id} 5S`);
     assert.equal(c.states['5S'].move.launchType, 'hard', `${id} 5S is still the hard launcher`);
     // (Malik's slam moved to j.2H on Nov 28, the owner's redesign; his j.S is a sideways spirit lance, a poke.)
+    // (Avner's j.S slams into a slide since Jay's Dec 1 route, the slide ending in a hard knockdown for his EX throw.)
     const slam = id === 'malik' ? 'j.2H' : 'j.S';
-    assert.equal(c.states[slam].move.airReaction, 'hardKD', `${id} ${slam}`);
+    assert.equal(c.states[slam].move.airReaction, id === 'malik' ? 'hardKD' : 'slide', `${id} ${slam}`);
+    if (id === 'avner') assert.equal(c.states[slam].move.slideEnds, 'hardKD', 'avner j.S: the slide ends in a hard knockdown');
     assert.equal(c.states[slam].move.hitReaction, 'normal', `${id} ${slam} on a standing fighter is plain hitstun`);
     assert.equal(c.states['2L'].move.otg, true, `${id} 2L`);
     // (Avner's redrawn 5H of Nov 25 is set to an ordinary reaction on counter hit in his file: the owner's setting.)
@@ -382,7 +384,7 @@ test('the cast: launchers tumble, the jumping S slams into a hard knockdown, 2L 
 
 test('Avner: Lantern Drag (3H) slides him in low and sends the opponent into a slide; it chains from 5M and 5H', async () => {
   const { loadWorld } = await import('./helpers.js');
-  const f = (id) => `data/characters/${id}/${id}.toska.json`;
+  const f = (id) => (id === 'avner' ? 'data/characters/_archive/avner_lantern/avner.toska.json' : `data/characters/${id}/${id}.toska.json`); // the lantern kit's move, archived Nov 29
   const w = loadWorld(f('avner'), f('malik'));
   const m = w.chars[0].states.lanternDrag.move;
   assert.equal(m.hitReaction, 'slide');
@@ -433,7 +435,7 @@ test('Avner: Lantern Drag (3H) slides him in low and sends the opponent into a s
 
 test('Avner: Waning Hop (6M) is an overhead that hops over low attacks, slams an airborne fighter into a hard knockdown, and chains from 5M and 5H', async () => {
   const { loadWorld } = await import('./helpers.js');
-  const f = (id) => `data/characters/${id}/${id}.toska.json`;
+  const f = (id) => (id === 'avner' ? 'data/characters/_archive/avner_lantern/avner.toska.json' : `data/characters/${id}/${id}.toska.json`); // the lantern kit's move, archived Nov 29
   const w = loadWorld(f('avner'), f('malik'));
   const st = w.chars[0].states.waningHop;
   assert.equal(st.move.guard, 'high');
@@ -565,7 +567,7 @@ test('Avner: the rebound move (j.2H, his air down sheet) is a diving overhead; o
 
 test('Avner: Moon Phase Assault (j.236 + L, M or H) is a three-part air rekka: he hangs during each part, the next part only comes out in the window on hit or block, once per jump; the EX plays all three and the Moonfall Smash from one input', async () => {
   const { loadWorld } = await import('./helpers.js');
-  const f = (id) => `data/characters/${id}/${id}.toska.json`;
+  const f = (id) => (id === 'avner' ? 'data/characters/_archive/avner_lantern/avner.toska.json' : `data/characters/${id}/${id}.toska.json`); // the lantern kit's move, archived Nov 29
   const w = loadWorld(f('avner'), f('malik'));
   const A = w.chars[0];
   const raw = loadJSON(f('avner'));
@@ -705,4 +707,44 @@ test('Avner: Moon Phase Assault (j.236 + L, M or H) is a three-part air rekka: h
   assert.ok(exWhiff.seen.includes('waxingL_ex') && !exWhiff.seen.includes('halfMoonEx'));
   // Part 3 that connects but is not followed (the plain one) never starts the smash.
   assert.ok(!full.seen.includes('moonSmash'));
+});
+
+// Jay, Nov 29: a heavy hit has its own standing reaction, for a character whose file has one (Avner's 6 drawings).
+test('heavy hits: a standing fighter with a hitStandHeavy state plays it; light and medium hits, crouching ones and characters without it keep hitStand', () => {
+  const heavyFile = (more = {}) => file([
+    { ...base, id: 'mid', input: '5M' },
+    { ...base, id: 'big', input: '5H' },
+    { ...base, id: 'bigNot', input: '2H', heavyHit: false },
+    { ...base, id: 'special', input: '236H' },
+    { ...base, id: 'specialHeavy', input: '214H', heavyHit: true },
+    { ...base, id: 'twoHits', input: '6M', timeline: [{ from: 3, to: 3, hit: BIG, hitProps: { heavyHit: true } }] },
+  ], more);
+  const H = compileCharacter(heavyFile({ states: { hitStandHeavy: { stance: 'stand', stun: true, next: 'idle' } } }), SYSTEM);
+  const plain = compileCharacter(heavyFile(), SYSTEM);
+  const m = (id) => H.states[id].move.heavyHit;
+  assert.deepEqual(['mid', 'big', 'bigNot', 'special', 'specialHeavy'].map(m), [false, true, false, false, true], 'H normals are heavy; a move can say otherwise');
+  assert.ok(COMBO_STATES.has('hitStandHeavy'), 'it keeps the combo alive');
+  const w = (chars) => createWorld({ match: null, input: loadJSON('data/system/input.json'), battle: loadJSON('data/system/battle.json'),
+    combo: { ...loadJSON('data/system/combo.json'), hitStates: RULES }, meter: SYSTEM.meter, systems: SYSTEM.systems, burst: SYSTEM.burst, chars });
+  const WH = w([H, H]), WP = w([plain, plain]);
+  const after = (wd, move, raw = [0, 0]) => { const g = setup(wd); if (raw[1]) go(g, 2, raw, wd); hit(g, move, raw, wd); return g.players[1]; };
+  const d = after(WH, 'big');
+  assert.equal(d.state, 'hitStandHeavy');
+  assert.equal(d.stun, base.hitstun, 'the same hitstun as any hit');
+  assert.equal(after(WH, 'mid').state, 'hitStand', 'a medium hit');
+  assert.equal(after(WH, 'bigNot').state, 'hitStand', 'heavyHit: false');
+  assert.equal(after(WH, 'specialHeavy').state, 'hitStandHeavy', 'heavyHit: true on a special');
+  assert.equal(after(WH, 'big', [0, RAW.DOWN]).state, 'hitCrouch', 'crouching: the crouching hit');
+  assert.equal(after(WP, 'big').state, 'hitStand', 'no hitStandHeavy in the file: the plain standing hit');
+  // The heavy reaction ends like the plain one: stun runs out, then idle.
+  const g = setup(WH);
+  hit(g, 'big', [0, 0], WH);
+  const n = until(g, () => g.players[1].state !== 'hitStandHeavy', 200, [0, 0], WH);
+  assert.equal(g.players[1].state, 'idle');
+  assert.ok(n > 0 && n <= base.hitstun + 1);
+  // Avner's file has it, with his drawings; Malik's does not.
+  const avner = compileCharacter(loadJSON('data/characters/avner/avner.toska.json'), SYSTEM);
+  assert.equal(avner.states.hitStandHeavy.frames[0].sprite.sheet, 'hitStandHeavy');
+  assert.equal(avner.sheets.hitStandHeavy.image, 'sheets/hit-heavy-new.png');
+  assert.ok(!loadJSON('data/characters/malik/malik.toska.json').states?.hitStandHeavy);
 });

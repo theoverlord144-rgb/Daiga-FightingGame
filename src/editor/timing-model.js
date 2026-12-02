@@ -23,6 +23,27 @@ export function drawingRuns(st) {
 }
 
 /**
+ * Onion skin: the drawings either side of the one on frame f, as { before, after }, each { state, frame } or null.
+ * A loop wraps around. A move's first drawing has the stance it starts from before it, and its last drawing has
+ * that stance after it (idle standing, crouch crouching; none in the air): the hand-over the fight plays.
+ */
+export function onionOf(def, name, f) {
+  const st = def.states[name];
+  const runs = st?.frames?.length ? drawingRuns(st) : [];
+  if (!runs.length) return { before: null, after: null };
+  const at = Math.max(0, runs.findIndex((r) => f >= r.start && f < r.start + r.len));
+  const last = runs.length - 1;
+  const homeName = st.move ? { stand: 'idle', crouch: 'crouch' }[st.stance] : null;
+  const home = homeName && homeName !== name && def.states[homeName] ? { state: homeName, frame: 0 } : null;
+  const near = (i) => ({ state: name, frame: runs[i].start });
+  const wrap = st.loop && last > 0;
+  return {
+    before: at > 0 ? near(at - 1) : wrap ? near(last) : home,
+    after: at < last ? near(at + 1) : wrap ? near(0) : home,
+  };
+}
+
+/**
  * Where a state's drawing timing is written in this file. Returns { ok, why, sprite, timelines }:
  *   sprite:    path to the sprite block whose `holds` set the drawings (null if it is not this file's to change)
  *   timelines: paths to the timelines whose `sprite` events may set them, in the order the game reads them
