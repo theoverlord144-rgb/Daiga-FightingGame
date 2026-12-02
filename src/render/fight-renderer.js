@@ -3,6 +3,7 @@
 
 import { UNIT } from '../core/fixed.js';
 import { frameOf } from '../core/character.js';
+import { puppetPose } from '../core/puppet.js'; // PUPPET
 import { relDirAt } from '../core/input.js';
 import { createHud } from './hud.js';
 import { createStageRenderer } from './stage-renderer.js';
@@ -293,6 +294,19 @@ export function createFightRenderer(ctx, W, H) {
     for (const e of relicFx) if (e.p === p.id) drawSheetFrame(def, e.sheet, heldFrame(e.sheet.holds, e.age, false)[0], at[0], at[1], 1, 0);
   }
   // RELIC END
+  // PUPPET (drawing only): a character's helper (Largos's imp, src/core/puppet.js) at its body centre. art.puppet:
+  // { idle (loops on the game clock), post (its dash to and from a post), <action>: the drawings of each order }.
+  // It flickers while its hit flash shows.
+  function drawPuppet(p, def, frame) {
+    const pose = puppetPose(p, def);
+    if (!pose) return;
+    const q = p.puppet, S = pose.sheet;
+    let index = pose.index;
+    if (index === null) { const holds = S.holds ?? [6], tot = sumOf(holds); index = heldFrame(holds, frame % tot, false)[0]; }
+    if (q.struck > 0 && q.struck % 2 === 1) return;
+    const [sx, sy] = toScreen(q.x, q.y);
+    drawSheetFrame(def, S, index, sx, sy, q.facing, 0);
+  }
   function drawOpponentMarks(p, opp, oppDef, frame, pDef) {
     for (const [k, v] of Object.entries(oppDef.mechanic?.vars || {})) {
       const n = opp.vars[k];
@@ -1661,6 +1675,7 @@ export function createFightRenderer(ctx, W, H) {
       if (r0 !== r1) front = r0 > r1 ? 0 : 1;
       const order = [game.players[1 - front], game.players[front]];
       for (const p of game.players) drawRelic(p, world.chars[p.id], game.frame); // RELIC: set lanterns hang behind the fighters
+      for (const p of game.players) drawPuppet(p, world.chars[p.id], game.frame); // PUPPET: the imp floats behind the fighters
       bodies = game.players.map((q) => bodyRect(q, world)); fxPlain = opts.effectsOpacity === false; // FXOPACITY
       for (const p of order) {
         const def = world.chars[p.id];

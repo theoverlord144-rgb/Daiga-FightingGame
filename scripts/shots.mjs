@@ -610,5 +610,13 @@ try {
   lgn('jS', 300, none, [...up10, 'S'], 60, 4);
   lgn('dash', 400, none, ['F', '', 'F'], 22, 2);
   lgn('backdash', 400, none, ['K', '', 'K'], 22, 2);
+  // the imp corner man (Dec 3)
+  const imp = (p) => { p.puppet.x = p.x - 12000; p.puppet.y = 18500; };
+  lgn('imp5R', 300, imp, ['R'], 40, 3);
+  lgn('imp2R', 300, imp, ['DR'], 40, 3);
+  lgn('imp4R', 260, imp, ['KR'], 36, 3);
+  lgn('imp6R', 500, imp, ['FR'], 60, 4);
+  lgn('impjR', 300, imp, [...up10, 'R'], 40, 3);
+  lgn('impPost', 500, imp, ['D', 'DK', 'KR', ...Array(30).fill(''), 'R'], 40, 4);
 } catch (e) { console.log('ERROR', e.stack.split('\n').slice(0, 8).join('\n')); }
 await server.close();

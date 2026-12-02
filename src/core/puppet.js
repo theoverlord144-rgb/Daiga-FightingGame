@@ -1,0 +1,198 @@
+// The puppet: a helper a character owns that floats beside them and acts on their orders (Largos's imp corner man).
+// All of its rules live here and every number comes from the character's `puppet` data (compiled in character.js).
+// Its state is plain data on the owner (`p.puppet`), so rollback copies it like everything else.
+//
+//   p.puppet = {
+//     x, y:    its body centre, game units, y up from the floor,
+//     facing:  the way it looks (toward the opponent),
+//     act:     the order it is carrying out ('' = none), t: frames into it,
+//     posted:  1 = told to hold a spot (it floats there, not beside its owner), px / py: that spot,
+//     travel:  frames left of a dash to or from its post (drawn with the post drawings),
+//     hp:      hits it can still take, down: frames left back in the belt (0 = out), lock: frames it can't be hit again,
+//     struck:  frames its hit flash shows,
+//   }
+//
+// Orders come from the owner's moves (timeline `puppet: "<action>"`). An action with `spawn` throws one of the
+// owner's projectiles from the puppet on its frame `at`; `lunge` sends the puppet itself forward (its bite is a
+// projectile that travels with it). `post` sends it to hold a spot ahead, or calls it back when it holds one.
+// The owner being hit cancels the order in hand. The opponent's attacks hit it: `hp` hits and it is out for
+// `downFrames`. The var named in `vars.out` is 1 while it is out and free (moves require it), 0 while down.
+
+import { worldBox, overlaps } from './combat.js';
+import { frameOf } from './character.js';
+import { spawnProjectile } from './fighter.js';
+
+
+/** A fresh puppet, beside its owner. */
+export function createPuppet(def, p) {
+  const P = def.puppet;
+  return { x: p.x - p.facing * P.follow[0], y: p.y + P.follow[1], facing: p.facing, act: '', t: 0, posted: 0, px: 0, py: 0,
+    travel: 0, hp: P.hp, down: 0, lock: 0, struck: 0 };
+}
+
+function syncVars(p, P) {
+  const q = p.puppet;
+  if (P.vars.out) p.vars[P.vars.out] = q.down > 0 ? 0 : 1;
+  if (P.vars.posted) p.vars[P.vars.posted] = q.posted;
+  if (P.vars.down) p.vars[P.vars.down] = q.down;
+}
+
+/** A named effect of the owner's at the puppet (P.fx: { down, back, struck }). */
+function fxAt(game, p, P, which) {
+  const name = P.fx[which], q = p.puppet;
+  if (name) game.cues.push({ type: 'fx', p: p.id, name, x: q.x, y: q.y, facing: q.facing });
+}
+
+/** Where it floats when nothing else is going on: its post, or beside (behind and above) its owner. */
+function home(p, P) {
+  const q = p.puppet;
+  if (q.posted) return [q.px, q.py];
+  return [p.x - p.facing * P.follow[0], p.y + P.follow[1]];
+}
+
+/** A timeline event `puppet: "<action>"` on the owner's current frame. */
+export function puppetAction(game, p, def, world, name) {
+  const P = def.puppet, q = p.puppet;
+  const A = P?.actions[name];
+  if (!A || !q || q.down > 0) return;
+  if (A.type === 'post') {
+    const edge = world.battle.halfWidthUnits - P.margin;
+    if (q.posted) { q.posted = 0; game.cues.push({ type: 'puppetRecall', p: p.id, x: q.x, y: q.y }); }
+    else {
+      q.posted = 1;
+      q.px = Math.max(-edge, Math.min(edge, p.x + p.facing * A.dist));
+      q.py = A.height;
+      game.cues.push({ type: 'puppetPost', p: p.id, x: q.px, y: q.py });
+    }
+    q.act = ''; q.t = 0;
+    q.travel = A.frames;
+    syncVars(p, P);
+    return;
+  }
+  q.act = name;
+  q.t = 0;
+  q.travel = 0;
+  q.facing = facingOf(game, p, q);
+  game.cues.push({ type: 'puppetAct', p: p.id, act: name, x: q.x, y: q.y });
+}
+
+const facingOf = (game, p, q) => { const o = game.players[1 - p.id]; return o.x > q.x ? 1 : o.x < q.x ? -1 : q.facing; };
+
+/** Every puppet's frame: back from the belt, its order's frame (a throw, a lunge), and its drift toward home. */
+export function movePuppets(game, world) {
+  for (const p of game.players) {
+    const def = world.chars[p.id], P = def.puppet, q = p.puppet;
+    if (!P || !q) continue;
+    if (q.lock > 0) q.lock--;
+    if (q.struck > 0) q.struck--;
+    if (q.down > 0) {
+      if (--q.down === 0) {
+        q.hp = P.hp;
+        q.posted = 0;
+        [q.x, q.y] = home(p, P);
+        q.facing = p.facing;
+        game.cues.push({ type: 'puppetBack', p: p.id, x: q.x, y: q.y });
+        fxAt(game, p, P, 'back');
+      }
+      syncVars(p, P);
+      continue;
+    }
+    const A = q.act ? P.actions[q.act] : null;
+    if (A) {
+      if (A.lunge && q.t >= A.lunge.from && q.t < A.lunge.from + A.lunge.frames) q.x += q.facing * A.lunge.step;
+      if (q.t === A.at && A.spawn) {
+        const at = { x: q.x, y: q.y, facing: q.facing };
+        const v = { name: A.spawn, x: q.posted && A.postX !== null ? A.postX : A.x, y: A.y };
+        spawnProjectile(game, world, p, def, v, at);
+      }
+      if (++q.t >= A.frames) { q.act = ''; q.t = 0; }
+    } else {
+      // Drift home: a dash while travelling to or from its post, an easy follow otherwise (a quarter of the gap a
+      // frame, at most `speed`).
+      const [hx, hy] = home(p, P);
+      const k = q.travel > 0 ? q.travel : 4;
+      const step = (d, max) => { const s = Math.trunc(d / k); return s > max ? max : s < -max ? -max : s === 0 ? d : s; };
+      const max = q.travel > 0 ? P.dashSpeed : P.speed;
+      q.x += step(hx - q.x, max);
+      q.y += step(hy - q.y, max);
+      if (q.travel > 0) q.travel--;
+      q.facing = q.travel > 0 ? (hx > q.x ? 1 : hx < q.x ? -1 : q.facing) : facingOf(game, p, q);
+    }
+    const edge = world.battle.halfWidthUnits - P.margin;
+    q.x = Math.max(-edge, Math.min(edge, q.x));
+    syncVars(p, P);
+  }
+}
+
+/**
+ * After the hits: its owner hit this frame cancels its order (a lunge stops where it is); the opponent's active
+ * hitbox on its body takes one of its hits; out of hits, it goes back in the belt.
+ */
+export function resolvePuppets(game, world) {
+  for (const p of game.players) {
+    const P = world.chars[p.id].puppet, q = p.puppet;
+    if (!P || !q || q.down > 0) continue;
+    const o = game.players[1 - p.id];
+    const hurt = game.cues.some((c) => c.p === o.id && (c.type === 'hit' || c.type === 'counter' || c.type === 'throw'));
+    if (hurt && q.act) {
+      const A = P.actions[q.act];
+      // An order is cancelled only before it has let go of what it throws (a thrown flask flies on).
+      if (!A.spawn || q.t <= A.at || A.lunge) { game.cues.push({ type: 'puppetCancel', p: p.id, act: q.act, x: q.x, y: q.y }); q.act = ''; q.t = 0; }
+      if (A.lunge) for (const pr of game.projectiles) if (pr.owner === p.id && pr.kind === A.spawn) pr.end = 1;
+    }
+    if (q.lock > 0) continue;
+    const odef = world.chars[o.id];
+    const fo = frameOf(odef, o.state, o.frame);
+    let touched = false;
+    if (fo.hit.length && fo.hitId && o.hitsDone !== -1) {
+      const body = P.hurt.map((b) => worldBox(q, b));
+      touched = fo.hit.some((b) => { const w = worldBox(o, b); return body.some((h) => overlaps(w, h)); });
+    }
+    // The opponent's projectiles hit it too, and are used up on it.
+    if (!touched) {
+      for (const pr of game.projectiles) {
+        if (pr.owner !== o.id || pr.end) continue;
+        const pd = odef.projectiles[pr.kind];
+        if (pd.noHit) continue;
+        const body = P.hurt.map((b) => worldBox(q, b));
+        if (pd.hitbox.some((b) => { const w = worldBox(pr, b); return body.some((h) => overlaps(w, h)); })) { pr.end = 1; touched = true; break; }
+      }
+    }
+    if (!touched) continue;
+    q.hp--;
+    q.lock = P.strikeLock;
+    q.struck = P.struckShow;
+    game.cues.push({ type: 'puppetStruck', p: p.id, by: o.id, x: q.x, y: q.y, hp: q.hp });
+    if (q.hp > 0) fxAt(game, p, P, 'struck');
+    if (q.act) { q.act = ''; q.t = 0; }
+    if (q.hp <= 0) {
+      q.down = P.downFrames;
+      q.posted = 0;
+      q.travel = 0;
+      for (const pr of game.projectiles) if (pr.owner === p.id && P.lungeKinds.includes(pr.kind)) pr.end = 1;
+      game.cues.push({ type: 'puppetDown', p: p.id, x: q.x, y: q.y });
+      fxAt(game, p, P, 'down');
+    }
+    syncVars(p, P);
+  }
+}
+
+/** For the renderer: which of its sheets to draw and which drawing, by its state. */
+export function puppetPose(p, def) {
+  const P = def.puppet, q = p.puppet, A = def.art?.puppet;
+  if (!P || !q || !A || q.down > 0) return null;
+  const pick = (sheet, t, loop) => {
+    const holds = sheet.holds ?? [6];
+    const total = holds.reduce((a, b) => a + b, 0);
+    let f = loop ? t % total : Math.min(t, total - 1);
+    for (let i = 0; i < holds.length; i++) { if (f < holds[i]) return i; f -= holds[i]; }
+    return holds.length - 1;
+  };
+  if (q.act && A[q.act]) return { sheet: A[q.act], index: pick(A[q.act], q.t, false) };
+  if (q.travel > 0 && A.post) {
+    const total = P.actions.post?.frames ?? q.travel;
+    return { sheet: A.post, index: pick(A.post, total - q.travel, false) };
+  }
+  return { sheet: A.idle, index: null }; // the idle loops on the game clock (renderer)
+}
+

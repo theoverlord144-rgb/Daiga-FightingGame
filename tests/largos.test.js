@@ -14,7 +14,11 @@ const L = loadChar(FILE);
 const W = loadWorld(FILE, 'data/characters/avner/avner.toska.json');
 W.battle.maxGapUnits = 0;
 const HIT = ['hit', 'counter', 'witness'];
-function setup(gap) { const g = createGame(W); g.players[0].x = -px(gap / 2); g.players[1].x = px(gap / 2); return g; }
+function setup(gap) {
+  const g = createGame(W); g.players[0].x = -px(gap / 2); g.players[1].x = px(gap / 2);
+  const q = g.players[0].puppet; if (q) q.x = g.players[0].x - px(120); // the imp beside him where he now stands
+  return g;
+}
 function run(g, s, more = 0, p2 = () => 0) {
   const a = script(s), log = [];
   for (let i = 0; i < a.length + more; i++) {
@@ -38,7 +42,7 @@ test('Largos: in the cast in Malik\'s place, his art on every state, and every s
 });
 
 test('the vials: each Rite leaves its own thing on the floor, fills the Fume by one, and waits its own cooldown', () => {
-  for (const [input, kind, cd, vial] of [['5+R', 'fireSpill', 'cdFire', 1], ['2+R', 'frostSlick', 'cdFrost', 2], ['4+R', 'hexImp', 'cdHex', 3]]) {
+  for (const [input, kind, cd, vial] of [['5+R', 'fireSpill', 'cdFire', 1], ['2+R', 'frostSlick', 'cdFrost', 2]]) {
     const g = setup(700), p = g.players[0];
     run(g, input, 34);
     assert.deepEqual(g.projectiles.map((q) => q.kind), [kind], kind);
@@ -70,7 +74,7 @@ test('the blast flask bursts where it lands; on a spill it sets the spill off: F
   const g = setup(800);
   run(g, '6+R', 70);
   assert.ok(!g.projectiles.some((q) => q.kind === 'blastVial'));
-  for (const [rite, reaction] of [['5+R', 'flameGeyser'], ['2+R', 'iceSpikes'], ['4+R', 'impBomb']]) {
+  for (const [rite, reaction] of [['5+R', 'flameGeyser'], ['2+R', 'iceSpikes']]) {
     const h = setup(800);
     const log = run(h, `${rite} 5*95 6+R`, 70);
     assert.ok(log.includes(`react:${reaction}`), `${rite}: ${log.join(' ')}`);
@@ -118,7 +122,7 @@ test('Flask Swat (6S, owner Nov 30): knocks the tossed bottle out of the air int
 });
 
 test('Bull Rush (214) takes up a spill it runs through: fire launches, frost slides, hex crumples', () => {
-  for (const [rite, el, reaction] of [['5+R', 'Fire', 'hitAir'], ['2+R', 'Frost', 'slide'], ['4+R', 'Hex', 'crumple']]) {
+  for (const [rite, el, reaction] of [['5+R', 'Fire', 'hitAir'], ['2+R', 'Frost', 'slide']]) {
     const g = setup(330);
     const log = run(g, `${rite} 5*34 2 1 4+H`, 60);
     assert.ok(log.includes(`bullRush${el}H`), `${el}: ${log.join(' ')}`);
@@ -291,4 +295,41 @@ test('Drink the Black (new design, Dec 2): Feral turns on at the howl, and he ca
     step(g, [0, 0], W);
   }
   assert.ok(feralAt >= m.startup && feralAt <= m.startup + 1, `Feral on the howl (frame ${feralAt}, howl ${m.startup})`);
+});
+
+// The imp corner man (owner, Dec 3): R orders it; it floats behind him and does the throwing.
+test('the imp: 4R lunges it across and bites; 214R posts it ahead and the next order comes from there; 214R again calls it back', () => {
+  const g = setup(260);
+  assert.ok(run(g, '4+R', 40).includes('hexBite'), 'the bite lands 260 px away');
+  const h = setup(900), p = h.players[0];
+  run(h, '2 1 4+R', 30);
+  assert.equal(p.vars.impPosted, 1);
+  assert.ok(Math.abs(p.puppet.x - (p.x + px(260))) < px(4), 'it holds a spot 260 px ahead');
+  run(h, '5+R', 20);
+  const spill = h.projectiles.find((q) => q.kind === 'fireSpill');
+  assert.ok(spill && Math.abs(spill.x - (p.puppet.x + px(60))) < px(2), 'the spill drops under the post');
+  run(h, '5*95 2 1 4+R', 30);
+  assert.equal(p.vars.impPosted, 0);
+  assert.ok(Math.abs(p.puppet.x - (p.x - px(120))) < px(30), 'back behind him');
+});
+
+test('the imp: an order still in hand is dropped when Largos is hit', () => {
+  const g = setup(110), a = script('5+L');
+  const log = [];
+  for (let i = 0; i < 40; i++) { step(g, [i < script('5+R').length ? script('5+R')[i] : 0, i < a.length ? a[i] : 0], W); for (const c of g.cues) log.push(c.type); }
+  assert.ok(log.includes('puppetCancel'), log.join(' '));
+  assert.ok(!g.projectiles.some((q) => q.kind === 'fireSpill'), 'no spill');
+});
+
+test('the imp: three hits put it back in the belt for 5 seconds (no orders meanwhile), then it comes back', () => {
+  const g = setup(200), p = g.players[0], o = g.players[1], q = p.puppet, L5 = script('5+L')[0];
+  Object.assign(q, { posted: 1, px: o.x - px(60), py: px(110), x: o.x - px(60), y: px(110) });
+  for (let i = 0; i < 160 && q.down === 0; i++) step(g, [0, i % 26 === 0 ? L5 : 0], W);
+  assert.ok(q.down > 250, 'knocked out');
+  assert.equal(p.vars.impOut, 0);
+  run(g, '5+R', 20);
+  assert.ok(!g.projectiles.some((r) => r.kind === 'fireSpill'), 'no orders while it is out');
+  run(g, '', 300);
+  assert.equal(p.vars.impOut, 1);
+  assert.equal(q.hp, 3);
 });

@@ -110,7 +110,7 @@ function ref(v, stats, kind) {
 }
 
 const LASTING = ['sprite', 'hit', 'hitProps', 'hurt', 'push', 'throw', 'throwHurt', 'invuln', 'armor', 'counter', 'gravity', 'catch', 'hold'];
-const ONE_SHOT = ['vel', 'addVel', 'velScale', 'sound', 'fx', 'jump', 'superFlash', 'meter', 'gauge', 'addVar', 'setVar', 'toOpponent', 'spawn', 'endProjectile', 'warp', 'detonate', 'relic', 'wakeTraps'];
+const ONE_SHOT = ['vel', 'addVel', 'velScale', 'sound', 'fx', 'jump', 'superFlash', 'meter', 'gauge', 'addVar', 'setVar', 'toOpponent', 'spawn', 'endProjectile', 'warp', 'detonate', 'relic', 'wakeTraps', 'puppet'];
 
 const STANCE_BOX = { stand: ['standHurt', 'standPush'], crouch: ['crouchHurt', 'crouchPush'], air: ['airHurt', 'airPush'] };
 
@@ -393,6 +393,36 @@ function compileMechanic(src) {
  *            returnSpeed, margin, body, aim, markFrames, heights: { low, high }, hurtbox, catch: { state, at },
  *            toss: { reach, reachY, bounce: [x, y], untech, markFloat, markUntech }, actions: { name: {...} } }
  */
+/**
+ * The puppet (puppet.js): a helper that floats beside its owner and acts on orders. Distances in px, times in frames.
+ *   puppet: { vars: { out, posted }, hp, downFrames, strikeLock, struckShow, follow: [behind, up], speed, dashSpeed,
+ *             margin, hurtbox, actions: { name: { type: 'post', dist, height, frames } |
+ *                                               { frames, at, spawn, x, y, postX, lunge: { from, frames, dist } } } }
+ */
+function compilePuppet(src) {
+  if (!src) return null;
+  const actions = {};
+  for (const [name, a] of Object.entries(src.actions || {})) {
+    if (a.type === 'post') { actions[name] = { name, type: 'post', dist: px(a.dist ?? 300), height: px(a.height ?? 150), frames: Math.max(1, a.frames ?? 12) }; continue; }
+    const frames = Math.max(1, a.frames ?? 24);
+    actions[name] = {
+      name, type: 'order', frames, at: a.at ?? 0, spawn: a.spawn ?? null,
+      x: a.x === undefined ? undefined : px(a.x), y: a.y === undefined ? undefined : px(a.y), // where it throws from: [forward, up] px from its body centre (none: the projectile's own spawn)
+      postX: a.postX === undefined ? null : px(a.postX), // forward px from it while it holds a post (it throws from where it stands)
+      lunge: a.lunge ? { from: a.lunge.from ?? 0, frames: Math.max(1, a.lunge.frames ?? 1), step: Math.trunc(px(a.lunge.dist ?? 0) / Math.max(1, a.lunge.frames ?? 1)) } : null,
+    };
+  }
+  return {
+    vars: { out: src.vars?.out ?? null, posted: src.vars?.posted ?? null, down: src.vars?.down ?? null },
+    fx: { down: src.fx?.down ?? null, back: src.fx?.back ?? null, struck: src.fx?.struck ?? null }, // drawing only: named effects at it
+    hp: src.hp ?? 3, downFrames: src.downFrames ?? 300, strikeLock: src.strikeLock ?? 20, struckShow: src.struckShow ?? 8,
+    follow: [px(src.follow?.[0] ?? 70), px(src.follow?.[1] ?? 150)], speed: px(src.speed ?? 12), dashSpeed: px(src.dashSpeed ?? 40),
+    margin: px(src.margin ?? 30), hurt: boxes([src.hurtbox ?? [-35, -50, 70, 100]]),
+    lungeKinds: Object.values(src.actions || {}).filter((a) => a.lunge && a.spawn).map((a) => a.spawn),
+    actions,
+  };
+}
+
 function compileRelic(src, meter) {
   if (!src) return null;
   const P = (a) => (a ? [px(a[0]), px(a[1])] : null);
@@ -710,6 +740,11 @@ export function compileCharacter(file, system) {
   }
   const projectiles = compileProjectiles(t.projectiles ?? file.projectiles, system.meter);
   const relic = compileRelic(t.relic ?? file.relic, system.meter);
+  const puppet = compilePuppet(t.puppet ?? file.puppet);
+  if (puppet) {
+    for (const v of Object.values(puppet.vars)) if (v && !mechanic.vars[v]) throw new Error(`${ch.id}: puppet names var ${v}, which the mechanic doesn't declare`);
+    for (const a of Object.values(puppet.actions)) if (a.spawn && !projectiles[a.spawn]) throw new Error(`${ch.id}: puppet action ${a.name} throws unknown projectile ${a.spawn}`);
+  }
   if (relic) {
     for (const v of Object.values(relic.vars)) if (!mechanic.vars[v]) throw new Error(`${ch.id}: relic names var ${v}, which the mechanic doesn't declare`);
     for (const p of Object.values(projectiles)) if (p.bend && !projectiles[p.bend.into]) throw new Error(`${ch.id}: projectile ${p.name} bends into unknown projectile ${p.bend.into}`);
@@ -789,6 +824,7 @@ export function compileCharacter(file, system) {
         if (s.type === 'meter') s.value = Math.round(s.value * (system.meter?.unit ?? 1)); // written in Devotion points
         if (s.type === 'gauge' && !mechanic.gauge) throw new Error(`${ch.id}: ${st.name} changes the gauge, but the mechanic has none`);
         if (s.type === 'spawn' && !projectiles[s.value?.name ?? s.value]) throw new Error(`${ch.id}: ${st.name} spawns unknown projectile ${s.value?.name ?? s.value}`);
+        if (s.type === 'puppet' && !puppet?.actions[s.value]) throw new Error(`${ch.id}: ${st.name} names puppet action ${s.value}, which the puppet doesn't have`);
         if (s.type === 'relic' && !relic?.actions[s.value]) throw new Error(`${ch.id}: ${st.name} names relic action ${s.value}, which the relic doesn't have`);
         if (s.type === 'endProjectile' && !projectiles[s.value]) throw new Error(`${ch.id}: ${st.name} ends unknown projectile ${s.value}`);
         if (s.type === 'wakeTraps') for (const n of s.value) if (!projectiles[n]?.wake) throw new Error(`${ch.id}: ${st.name} wakes ${n}, which is not a trap (wake) projectile`);
@@ -844,7 +880,7 @@ export function compileCharacter(file, system) {
   const meterStart = stats.units.meterStart * (system.meter?.unit ?? 1);
   const devotion = compileArchetype(system.meter, t.meter ?? file.meter, ch.id);
   return { id: ch.id, name: ch.name ?? ch.id, version: t.version, upgradedFrom: t.upgradedFrom ?? null, stats: stats.units, states, commands,
-    sheets, mechanic, meterMax, meterStart, devotion, rite, upgrades, sOnly, attackOnly, projectiles, relic, palettes: compilePalettes(ch.id, t.palettes),
+    sheets, mechanic, meterMax, meterStart, devotion, rite, upgrades, sOnly, attackOnly, projectiles, relic, puppet, palettes: compilePalettes(ch.id, t.palettes),
     effects: t.effects ?? file.effects ?? {},
     art: t.art ?? file.art ?? {} }; // drawing only: carried-over drawings, the guard pose, the lantern's moon phase // drawing only: named sheet effects for `fx` cues
 }

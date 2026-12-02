@@ -21,6 +21,7 @@ K = 1.3                        # owner, Dec 2: everything 30% bigger ("way too s
 IDLE_H = 210.0 * K             # game px, feet to the top of his hair, confident idle
 STANCE_H = 132.0 * K           # game px, his battle stance (the walk's first drawing), what ('h', ...) sizes match
 IDLE_SRC_H = 712.0             # the confident idle's height in its raw sheet
+IMP_H = 110.0                 # the imp's neutral float, game px tall
 AIR_Y = 95.0 * K               # air sheets: body centre this many game px above the origin
 PAD = 6
 
@@ -101,6 +102,18 @@ TABLE = {
     'n7-airdash':    ('Largos_V7_AirDash.png', 'p8x2', ('h', 3, 0.99), 'air', [0, 1, 2, 3]),
     'n7-airdash-back': ('Largos_V7_AirDash.png', 'p8x2', ('h', 3, 0.99), 'air', [4, 5, 6, 7]),
     'n7-airdash-end':  ('Largos_V7_AirDash.png', 'p8x2', ('h', 3, 0.99), 'air', [3, 3]),
+    # The imp corner man (owner, Dec 3): each sheet's neutral float (its last drawing; Hold the Line's crossed-arms
+    # loop, drawing 7) shown IMP_H game px tall, every drawing's body centre on the origin (the game moves it).
+    'imp-fire-lob': ('Largos_Imp_FireLob.png', 'p6', ('px', 5, IMP_H), 'centre', R(0, 6)),
+    'imp-frost-pour': ('Largos_Imp_FrostPour.png', 'p6', ('px', 5, IMP_H), 'centre', R(0, 6)),
+    'imp-hex-bite': ('Largos_Imp_HexBite.png', 'p6', ('px', 5, IMP_H), 'centre', R(0, 6)),
+    'imp-blast-throw': ('Largos_Imp_BlastThrow.png', 'p6', ('px', 5, IMP_H), 'centre', R(0, 6)),
+    'imp-air-drop': ('Largos_Imp_AirDrop.png', 'p6', ('px', 5, IMP_H), 'centre', R(0, 6)),
+    'imp-post': ('Largos_Imp_HoldTheLine.png', 'p12x2', ('px', 6, IMP_H), 'centre', R(0, 6)),
+    'imp-idle': ('Largos_Imp_HoldTheLine.png', 'p12x2', ('px', 6, IMP_H), 'centre', R(6, 12)),
+    # Largos giving the imp an order (R commands, 214R): his guard, then the raised fist; in the air, the tuck.
+    'n7-command': ('Largos_V7_5L.png', 'p5', ('h', 0), 'ground', [0, 1, 0]),
+    'n7-command-air': ('Largos_V7_AirKnee.png', 'p5', ('h', 0, 0.99), 'air', [0, 1, 0]),
     'n7-heavy-slash':  ('Largos_V7_HeavySlashFx.png', '6', 0.782, 'fx', R(0, 6)),      # effect: 5H / 2H / j.H / 4S
 }
 # the flying bottle drawn in the toss's release drawing: the game draws its own, so it is left out
@@ -170,7 +183,7 @@ def anchors(cells, rowof, idx, mode):
             m = body(cells[i]); ys, xs = np.where(m); low = ys.max(); band = m[max(0, low - 30):low + 1]
             bx = np.where(band.any(0))[0]; out[i] = ((bx.min() + bx.max()) / 2, low)
         return out
-    if mode == 'air':
+    if mode in ('air', 'centre'):   # centre: the same point, with no lift (a floating thing the game places itself)
         for i in idx:
             m = body(cells[i]); ys, xs = np.where(m)
             out[i] = ((xs.min() + xs.max()) / 2, ys.mean())
@@ -192,6 +205,8 @@ def build(name):
     cells, rowof = split(src, grid)
     for (nm, i), share in DROP_TOP.items():
         if nm == name: cells[idx[i]] = drop_top(cells[idx[i]], share)
+    if isinstance(F, tuple) and F[0] == 'px':   # ('px', drawing, game px): that drawing's body that many game px tall
+        m = body(cells[F[1]]); ys = np.where(m.any(1))[0]; F = (ys.max() - ys.min()) * IDLE_H / IDLE_SRC_H / F[2]
     if isinstance(F, tuple):    # ('h', drawing): that drawing (his battle stance) shown at STANCE_H
         m = body(cells[F[1]]); ys = np.where(m.any(1))[0]; F = (ys.max() - ys.min()) * IDLE_H / IDLE_SRC_H / STANCE_H / (F[2] if len(F) > 2 else 1)
     s = IDLE_H / IDLE_SRC_H / F * RES   # (the idle's F 1.25: owner, Dec 2, the upright idle drawn 20% smaller so it fits beside his stance)
@@ -202,7 +217,7 @@ def build(name):
         x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
         ax, ay = anc[i]
         img = scaled(c[y0:y1, x0:x1], s)
-        oy = (ay - y0) * s - (0 if mode in ('ground', 'fx') else -AIR_Y * RES)
+        oy = (ay - y0) * s - (0 if mode in ('ground', 'fx', 'centre') else -AIR_Y * RES)
         placed.append((img, (ax - x0) * s, oy))
     L = max(p[1] for p in placed); Rr = max(p[0].shape[1] - p[1] for p in placed)
     T = max(p[2] for p in placed); B = max(p[0].shape[0] - p[2] for p in placed)
