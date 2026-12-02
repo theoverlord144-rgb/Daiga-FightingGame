@@ -68,6 +68,9 @@ TABLE = {
     'n7-2L':         ('Largos_V7_2L.png', '5', ('h', 0, 0.775), 'ground', R(0, 5)),  # low kick, hit on 3
     'n7-2M':         ('Largos_V7_2M_even.png', '5', ('h', 0, 0.775), 'ground', R(0, 5)),  # lunging low claw, hit on 3
     'n7-2H':         ('Largos_V7_2H_even.png', '6', ('h', 0, 0.775), 'ground', R(0, 6)),  # spinning sweep, hit on 4
+    # the confident upright strut, shown at the upright idle's height (218.5 game px = STANCE_H x 1.273); back = reversed
+    'n7-walk':       ('Largos_V7_WalkConfident.png', '8', ('h', 0, 1.273), 'ground', R(0, 8)),
+    'n7-walk-back':  ('Largos_V7_WalkConfident.png', '8', ('h', 0, 1.273), 'ground', [7, 6, 5, 4, 3, 2, 1, 0]),
 }
 # the flying bottle drawn in the toss's release drawing: the game draws its own, so it is left out
 DROP_TOP = {('n-toss', 4): 0.2}
