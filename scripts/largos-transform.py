@@ -12,10 +12,10 @@ from scipy.ndimage import uniform_filter1d
 
 spec = importlib.util.spec_from_file_location('cut', 'scripts/largos-new-cut.py'); cut = importlib.util.module_from_spec(spec); spec.loader.exec_module(cut)
 RES, STANCE_H, PAD, COLS = 2.0, 132.0 * 1.3, 6, 12
-KEYS = [1, 2, 3, 4, 5, 6, 11, 12, 13, 14, 15, 16]           # 1-based drawings used
+KEYS = list(range(1, 17))        # owner, Dec 2: all 16, the imp head included           # 1-based drawings used
 HOWL = 12
 # (hold of the drawing, in-betweens to the next, hold of each in-between), game frames
-PLAN = {1: (6, 1, 2), 2: (6, 1, 2), 3: (10, 1, 2), 4: (6, 1, 2), 5: (8, 1, 2), 6: (14, 4, 3), 11: (8, 1, 2),
+PLAN = {1: (6, 1, 2), 2: (6, 1, 2), 3: (10, 1, 2), 4: (6, 1, 2), 5: (8, 1, 2), 6: (14, 1, 2), 7: (14, 1, 2), 8: (8, 1, 2), 9: (6, 1, 2), 10: (6, 1, 2), 11: (8, 1, 2),
         12: (20, 1, 2), 13: (6, 1, 2), 14: (5, 1, 2), 15: (5, 1, 2), 16: (8, 0, 0)}
 dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
 

@@ -136,7 +136,7 @@ test('Drink the Black: five vials fill the Fume; 22R makes him Feral for 13 seco
   assert.notEqual(p.state, 'drink', 'not before the Fume is full');
   run(g, '', 40);
   p.vars.fume = 5;
-  run(g, '2 5 2+R', 140); // the transformation plays 134 frames (owner, Dec 2: the imp swallows him, he bursts out howling)
+  run(g, '2 5 2+R', 175); // the transformation plays 166 frames (owner, Dec 2: the imp swallows him, he bursts out howling)
   assert.equal(p.vars.fume, 0);
   assert.ok(p.vars.feral > 700);
   assert.equal(p.state, 'feralIdle');
@@ -284,7 +284,7 @@ test('Drink the Black (new design, Dec 2): Feral turns on at the howl, and he ca
   p.vars.fume = 5;
   run(g, '2 5 2+R', 1);
   let feralAt = -1;
-  for (let i = 0; i < 160 && p.state === 'drink'; i++) {
+  for (let i = 0; i < 200 && p.state === 'drink'; i++) {
     if (feralAt < 0 && p.vars.feral > 0) feralAt = p.frame;
     const f = def.states.drink.frames[p.frame];
     if (p.frame >= 28) assert.ok(f.invStrike && f.invThrow, `invulnerable on frame ${p.frame}`);

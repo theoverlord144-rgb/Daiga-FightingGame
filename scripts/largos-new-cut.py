@@ -27,7 +27,7 @@ PAD = 6
 # name: (raw file, grid, F (vial size vs the idle sheet) or ('h', drawing, game px), mode, drawings (0-based, in order))
 R = lambda a, b: list(range(a, b))
 TABLE = {
-    'n-idle':        ('Largos_N_IdleConfident.png', '8', 1.0, 'ground', R(0, 8)),
+    'n-idle':        ('Largos_N_IdleConfident.png', '8', 1.25, 'ground', R(0, 8)),
     'n-walk':        ('Largos_Walk_v4.png', '8', 0.58, 'ground', R(0, 8)),
     'n-walk-back':   ('Largos_N_StanceLoop_A.png', '8', 0.542, 'ground', R(0, 8)),
     'n-dash':        ('Largos_N_DashForward.png', '6', 0.317, 'ground', R(0, 4)),
@@ -47,12 +47,17 @@ TABLE = {
     'n-cork':        ('Largos_N_CorkPopper.png', '8', 0.37, 'ground', R(0, 8)),
     'n-feral-idle':  ('Largos_N_FeralIdle.png', '9', 0.527, 'ground', R(0, 9)),   # the shadow wolf, 150 game px
     'n-crouch':      ('Largos_N_Idle.png', '9', ('h', 0), 'ground', R(0, 9)),       # the 9-drawing GIF: down into the crouch, then its loop
-    'n-5S':          ('Largos_N_5S.png', '9', ('h', 0), 'ground', R(0, 9)),         # Flask Slam
-    'n-6S':          ('Largos_N_6S.png', '9', ('h', 0), 'ground', R(0, 9)),         # Flask Snatch
+    'n-5S':          ('Largos_N_5S.png', '9', ('h', 0, 0.89), 'ground', R(0, 9)),         # Flask Slam
+    'n-6S':          ('Largos_N_6S.png', '9', ('h', 0, 0.87), 'ground', R(0, 9)),         # Flask Snatch
     'n-jumpsquat':   ('Largos_N_GIF_436.png', '9', ('h', 0), 'ground', [1]),
     'n-jump':        ('Largos_N_GIF_436.png', '9', ('h', 0), 'feet', [2, 3, 4]),
     'n-fall':        ('Largos_N_GIF_436.png', '9', ('h', 0), 'feet', [4, 5]),
     'n-land':        ('Largos_N_GIF_436.png', '9', ('h', 0), 'ground', [6, 7]),
+    'n-5H':          ('Largos_N_5H.png', '8', ('h', 0), 'ground', R(0, 8)),         # Wolf's Maul
+    'n-4H':          ('Largos_N_4H.png', '7', ('h', 0), 'ground', R(0, 7)),         # Bear Trap
+    'n-jL':          ('Largos_N_jL.png', '5', 0.615, 'air', R(0, 5)),
+    'n-jM':          ('Largos_N_GIF_443.png', '5', 0.544, 'air', R(0, 5)),
+    'n-j2H':         ('Largos_N_j2H.png', '6', 0.946, 'air', R(0, 6)),              # dive kick
     'n-rite-j':      ('Largos_N_AirSpecials.png', '6x3', 0.467, 'air', R(0, 6)),
     'n-air-toss':    ('Largos_N_AirSpecials.png', '6x3', 0.467, 'air', R(6, 12)),
     'n-air-lariat':  ('Largos_N_AirSpecials.png', '6x3', 0.467, 'air', [12, 13, 14, 15, 14, 15, 16, 17]),
@@ -133,8 +138,8 @@ def build(name):
     for (nm, i), share in DROP_TOP.items():
         if nm == name: cells[idx[i]] = drop_top(cells[idx[i]], share)
     if isinstance(F, tuple):    # ('h', drawing): that drawing (his battle stance) shown at STANCE_H
-        m = body(cells[F[1]]); ys = np.where(m.any(1))[0]; F = (ys.max() - ys.min()) * IDLE_H / IDLE_SRC_H / STANCE_H
-    s = IDLE_H / IDLE_SRC_H / F * RES
+        m = body(cells[F[1]]); ys = np.where(m.any(1))[0]; F = (ys.max() - ys.min()) * IDLE_H / IDLE_SRC_H / STANCE_H / (F[2] if len(F) > 2 else 1)
+    s = IDLE_H / IDLE_SRC_H / F * RES   # (the idle's F 1.25: owner, Dec 2, the upright idle drawn 20% smaller so it fits beside his stance)
     anc = anchors(cells, cols, sorted(set(idx)), mode)
     placed = []
     for i in idx:

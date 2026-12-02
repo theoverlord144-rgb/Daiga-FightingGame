@@ -596,5 +596,10 @@ try {
   lgn('5S', 140, none, ['S'], 30, 3);
   lgn('6S', 140, none, ['FS'], 30, 3);
   lgn('jump', 300, none, ['U'], 60, 5);
+  lgn('5H', 150, none, ['H'], 36, 3);
+  lgn('4H', 300, none, ['KH'], 34, 3);
+  lgn('jL', 200, none, ['U', '', '', '', '', '', '', '', '', '', 'L'], 18, 2);
+  lgn('jM', 200, none, ['U', '', '', '', '', '', '', '', '', '', 'M'], 24, 2);
+  lgn('j2H', 260, none, ['U', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'DH'], 30, 3);
 } catch (e) { console.log('ERROR', e.stack.split('\n').slice(0, 8).join('\n')); }
 await server.close();
