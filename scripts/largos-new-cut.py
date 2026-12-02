@@ -17,9 +17,11 @@ from scipy import ndimage
 RAW = 'data/characters/largos/raw/'
 OUT = 'data/characters/largos/sheets/'
 RES = 2.0
-IDLE_H = 210.0                 # game px, feet to the top of his hair, confident idle
+K = 1.3                        # owner, Dec 2: everything 30% bigger ("way too small")
+IDLE_H = 210.0 * K             # game px, feet to the top of his hair, confident idle
+STANCE_H = 132.0 * K           # game px, his battle stance (the walk's first drawing), what ('h', ...) sizes match
 IDLE_SRC_H = 712.0             # the confident idle's height in its raw sheet
-AIR_Y = 95.0                   # air sheets: body centre this many game px above the origin
+AIR_Y = 95.0 * K               # air sheets: body centre this many game px above the origin
 PAD = 6
 
 # name: (raw file, grid, F (vial size vs the idle sheet) or ('h', drawing, game px), mode, drawings (0-based, in order))
@@ -44,6 +46,13 @@ TABLE = {
     'n-bottle-smash':('Largos_N_BottleService.png', '6x2', 0.508, 'ground', R(4, 12)),
     'n-cork':        ('Largos_N_CorkPopper.png', '8', 0.37, 'ground', R(0, 8)),
     'n-feral-idle':  ('Largos_N_FeralIdle.png', '9', 0.527, 'ground', R(0, 9)),   # the shadow wolf, 150 game px
+    'n-crouch':      ('Largos_N_Idle.png', '9', ('h', 0), 'ground', R(0, 9)),       # the 9-drawing GIF: down into the crouch, then its loop
+    'n-5S':          ('Largos_N_5S.png', '9', ('h', 0), 'ground', R(0, 9)),         # Flask Slam
+    'n-6S':          ('Largos_N_6S.png', '9', ('h', 0), 'ground', R(0, 9)),         # Flask Snatch
+    'n-jumpsquat':   ('Largos_N_GIF_436.png', '9', ('h', 0), 'ground', [1]),
+    'n-jump':        ('Largos_N_GIF_436.png', '9', ('h', 0), 'feet', [2, 3, 4]),
+    'n-fall':        ('Largos_N_GIF_436.png', '9', ('h', 0), 'feet', [4, 5]),
+    'n-land':        ('Largos_N_GIF_436.png', '9', ('h', 0), 'ground', [6, 7]),
     'n-rite-j':      ('Largos_N_AirSpecials.png', '6x3', 0.467, 'air', R(0, 6)),
     'n-air-toss':    ('Largos_N_AirSpecials.png', '6x3', 0.467, 'air', R(6, 12)),
     'n-air-lariat':  ('Largos_N_AirSpecials.png', '6x3', 0.467, 'air', [12, 13, 14, 15, 14, 15, 16, 17]),
@@ -96,6 +105,11 @@ def scaled(c, s):
 def anchors(cells, cols, idx, mode):
     """Per drawing: (x, y) in its cell's px that goes on the origin."""
     out = {}
+    if mode == 'feet':          # in the air: his own lowest body row on the origin (the game lifts him, not the art)
+        for i in idx:
+            m = body(cells[i]); ys, xs = np.where(m); low = ys.max(); band = m[max(0, low - 30):low + 1]
+            bx = np.where(band.any(0))[0]; out[i] = ((bx.min() + bx.max()) / 2, low)
+        return out
     if mode == 'air':
         for i in idx:
             m = body(cells[i]); ys, xs = np.where(m)
@@ -118,6 +132,8 @@ def build(name):
     cells, cols = split(src, grid)
     for (nm, i), share in DROP_TOP.items():
         if nm == name: cells[idx[i]] = drop_top(cells[idx[i]], share)
+    if isinstance(F, tuple):    # ('h', drawing): that drawing (his battle stance) shown at STANCE_H
+        m = body(cells[F[1]]); ys = np.where(m.any(1))[0]; F = (ys.max() - ys.min()) * IDLE_H / IDLE_SRC_H / STANCE_H
     s = IDLE_H / IDLE_SRC_H / F * RES
     anc = anchors(cells, cols, sorted(set(idx)), mode)
     placed = []

@@ -11,7 +11,7 @@ from PIL import Image
 from scipy.ndimage import uniform_filter1d
 
 spec = importlib.util.spec_from_file_location('cut', 'scripts/largos-new-cut.py'); cut = importlib.util.module_from_spec(spec); spec.loader.exec_module(cut)
-RES, STANCE_H, PAD, COLS = 2.0, 132.0, 6, 12
+RES, STANCE_H, PAD, COLS = 2.0, 132.0 * 1.3, 6, 12
 KEYS = [1, 2, 3, 4, 5, 6, 11, 12, 13, 14, 15, 16]           # 1-based drawings used
 HOWL = 12
 # (hold of the drawing, in-betweens to the next, hold of each in-between), game frames

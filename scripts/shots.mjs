@@ -592,5 +592,9 @@ try {
   lgn('rite5', 300, none, ['R'], 30, 3);
   lgn('drink', 300, (p) => { p.vars.fume = 5; }, ['D', '', 'DR'], 140, 6);
   lgn('feral', 300, (p) => { p.vars.feral = 600; }, [], 64, 8);
+  lgn('crouch', 300, none, Object.assign([], { hold: 'D' }), 48, 6);
+  lgn('5S', 140, none, ['S'], 30, 3);
+  lgn('6S', 140, none, ['FS'], 30, 3);
+  lgn('jump', 300, none, ['U'], 60, 5);
 } catch (e) { console.log('ERROR', e.stack.split('\n').slice(0, 8).join('\n')); }
 await server.close();
