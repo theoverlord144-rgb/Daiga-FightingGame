@@ -61,6 +61,13 @@ TABLE = {
     'n-rite-j':      ('Largos_N_AirSpecials.png', '6x3', 0.467, 'air', R(0, 6)),
     'n-air-toss':    ('Largos_N_AirSpecials.png', '6x3', 0.467, 'air', R(6, 12)),
     'n-air-lariat':  ('Largos_N_AirSpecials.png', '6x3', 0.467, 'air', [12, 13, 14, 15, 14, 15, 16, 17]),
+    # v7 design (owner, Dec 2: maroon coat). Standing sheets evened by their opening battle stance; crouching sheets by
+    # their opening crouch, shown at the crouch loop's height (133 game px = STANCE_H x 0.775).
+    'n7-5H':         ('Largos_V7_5H.png', '6', ('h', 0), 'ground', R(0, 6)),         # double claw rake, hit on 4
+    'n7-4H':         ('Largos_V7_4H.png', '6', ('h', 0), 'ground', R(0, 6)),         # Bear Trap clap overhead, hit on 4
+    'n7-2L':         ('Largos_V7_2L.png', '5', ('h', 0, 0.775), 'ground', R(0, 5)),  # low kick, hit on 3
+    'n7-2M':         ('Largos_V7_2M_even.png', '5', ('h', 0, 0.775), 'ground', R(0, 5)),  # lunging low claw, hit on 3
+    'n7-2H':         ('Largos_V7_2H_even.png', '6', ('h', 0, 0.775), 'ground', R(0, 6)),  # spinning sweep, hit on 4
 }
 # the flying bottle drawn in the toss's release drawing: the game draws its own, so it is left out
 DROP_TOP = {('n-toss', 4): 0.2}
