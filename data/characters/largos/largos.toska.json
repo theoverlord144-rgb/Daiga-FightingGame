@@ -4456,12 +4456,12 @@
   {
    "id": "walkF",
    "name": "Walk forward",
-   "sprite": { "image": "sheets/n7-walk.png", "columns": 8, "rows": 1, "count": 8, "frameW": 214, "frameH": 452, "originX": 112, "originY": 444, "scale": 0.5, "holds": [6, 6, 6, 6, 6, 6, 6, 6] }
+   "sprite": { "image": "sheets/n7-walk.png", "columns": 8, "rows": 1, "count": 8, "frameW": 214, "frameH": 452, "originX": 112, "originY": 444, "scale": 0.5, "holds": [4, 3, 4, 3, 4, 3, 4, 3] }
   },
   {
    "id": "walkB",
    "name": "Walk back (his own backpedal)",
-   "sprite": { "image": "sheets/n7-walk-back.png", "columns": 8, "rows": 1, "count": 8, "frameW": 214, "frameH": 452, "originX": 112, "originY": 444, "scale": 0.5, "holds": [6, 6, 6, 6, 6, 6, 6, 6] }
+   "sprite": { "image": "sheets/n7-walk-back.png", "columns": 8, "rows": 1, "count": 8, "frameW": 214, "frameH": 452, "originX": 112, "originY": 444, "scale": 0.5, "holds": [4, 4, 4, 4, 4, 4, 4, 4] }
   },
   {
    "id": "absolve",
