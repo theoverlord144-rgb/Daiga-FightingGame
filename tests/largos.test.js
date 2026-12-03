@@ -333,3 +333,9 @@ test('the imp: three hits put it back in the belt for 5 seconds (no orders meanw
   assert.equal(p.vars.impOut, 1);
   assert.equal(q.hp, 3);
 });
+
+test('Feral 2M and 2H lunge forward (owner, Dec 3: "extend out further"): 2M hits from 230 px apart, 2H from 200', () => {
+  const at = (gap) => { const g = setup(gap); g.players[0].vars.feral = 700; return g; };
+  assert.ok(run(at(230), '2+M', 40).includes('feral2M'));
+  assert.ok(run(at(200), '2+H', 50).includes('feral2H'));
+});
