@@ -10,24 +10,29 @@
 //     travel:  frames left of a dash to or from its post (drawn with the post drawings),
 //     hp:      hits it can still take, down: frames left back in the belt (0 = out), lock: frames it can't be hit again,
 //     struck:  frames its hit flash shows,
+//     front:   1 = there is no room behind its owner on screen, so it floats in front of him instead,
 //   }
 //
 // Orders come from the owner's moves (timeline `puppet: "<action>"`). An action with `spawn` throws one of the
 // owner's projectiles from the puppet on its frame `at`; `lunge` sends the puppet itself forward (its bite is a
 // projectile that travels with it). `post` sends it to hold a spot ahead, or calls it back when it holds one.
-// The owner being hit cancels the order in hand. The opponent's attacks hit it: `hp` hits and it is out for
+// An action with `goto` first flies to a spot by its owner (a pour lands right under it, a drop leaves from his hand);
+// `hideFrom` stops drawing it once it has become what it threw (the hex spiral). With `view` data the puppet is kept
+// inside what the fight camera aims to show (worked out here from the same numbers, so it is part of the rules and
+// rolls back), eased back in rather than snapped. The owner being hit cancels the order in hand. The opponent's attacks hit it: `hp` hits and it is out for
 // `downFrames`. The var named in `vars.out` is 1 while it is out and free (moves require it), 0 while down.
 
 import { worldBox, overlaps } from './combat.js';
 import { frameOf } from './character.js';
 import { spawnProjectile } from './fighter.js';
+import { UNIT } from './fixed.js';
 
 
 /** A fresh puppet, beside its owner. */
 export function createPuppet(def, p) {
   const P = def.puppet;
   return { x: p.x - p.facing * P.follow[0], y: p.y + P.follow[1], facing: p.facing, act: '', t: 0, posted: 0, px: 0, py: 0,
-    travel: 0, hp: P.hp, down: 0, lock: 0, struck: 0 };
+    travel: 0, hp: P.hp, down: 0, lock: 0, struck: 0, front: 0 };
 }
 
 function syncVars(p, P) {
@@ -76,6 +81,44 @@ export function puppetAction(game, p, def, world, name) {
   game.cues.push({ type: 'puppetAct', p: p.id, act: name, x: q.x, y: q.y });
 }
 
+/**
+ * The part of the stage the fight camera aims to show, in units: [left, right, top] (top = height above the floor).
+ * The same sums as the renderer's camera target (data/system/camera.json, copied into the puppet's `view`), without
+ * its easing, so the bounds are steady and deterministic.
+ */
+export function viewBounds(game, world, V) {
+  const [a, b] = game.players;
+  const gap = Math.abs(a.x - b.x) / UNIT;
+  const t = Math.max(0, Math.min(1, (gap - V.nearGap) / Math.max(1, V.farGap - V.nearGap)));
+  const wide = V.w / V.near + (V.w / V.far - V.w / V.near) * t;
+  const ground = Math.round(V.h * V.groundLine);
+  const top = Math.max(a.y, b.y) / UNIT + V.headroom;
+  const tall = (ground - V.topMargin) / top;
+  const z = Math.max(Math.min(V.far, V.near), Math.min(V.near, V.w / wide, V.w / (gap + 2 * V.sideMargin), tall));
+  const half = world.battle.halfWidthUnits / UNIT;
+  const lim = Math.max(0, half - V.w / z / 2 + V.wallMargin);
+  const cx = Math.max(-lim, Math.min(lim, (a.x + b.x) / 2 / UNIT));
+  const camY = Math.max(0, top - (ground - V.topMargin) / z);
+  return [Math.trunc((cx - V.w / z / 2) * UNIT), Math.trunc((cx + V.w / z / 2) * UNIT), Math.trunc((camY + ground / z) * UNIT)];
+}
+
+/** The nearest spot to (x, y) inside the camera's view, its `edge` px in from the sides, top and floor. */
+function inView(game, world, P, x, y) {
+  if (!P.view) return [x, y];
+  const [l, r, t] = viewBounds(game, world, P.view);
+  const [ex, et, eb] = P.view.edge.map((v) => v * UNIT);
+  const lo = l + ex, hi = r - ex, top = Math.max(eb, t - et);
+  return [lo <= hi ? Math.max(lo, Math.min(hi, x)) : x, Math.max(eb, Math.min(top, y))];
+}
+
+/** Ease the puppet back inside the camera's view (a share of the way each frame, so it never jumps). */
+function keepInView(game, world, P, q) {
+  const [x, y] = inView(game, world, P, q.x, q.y);
+  const pull = (d) => (Math.abs(d) <= UNIT ? d : Math.trunc(d * 0.35));
+  q.x += pull(x - q.x);
+  q.y += pull(y - q.y);
+}
+
 const facingOf = (game, p, q) => { const o = game.players[1 - p.id]; return o.x > q.x ? 1 : o.x < q.x ? -1 : q.facing; };
 
 /** Every puppet's frame: back from the belt, its order's frame (a throw, a lunge), and its drift toward home. */
@@ -99,6 +142,13 @@ export function movePuppets(game, world) {
     }
     const A = q.act ? P.actions[q.act] : null;
     if (A) {
+      // goto: fly to its spot by the owner over the first frames (it arrives exactly on the last one).
+      if (A.goto && !q.posted && q.t < A.goto.frames) {
+        const gx = p.x + p.facing * A.goto.x, gy = p.y + A.goto.y, left = A.goto.frames - q.t;
+        q.x += Math.trunc((gx - q.x) / left);
+        q.y += Math.trunc((gy - q.y) / left);
+        if (left === 1) { q.x = gx; q.y = gy; }
+      }
       if (A.lunge && q.t >= A.lunge.from && q.t < A.lunge.from + A.lunge.frames) q.x += q.facing * A.lunge.step;
       if (q.t === A.at && A.spawn) {
         const at = { x: q.x, y: q.y, facing: q.facing };
@@ -109,7 +159,16 @@ export function movePuppets(game, world) {
     } else {
       // Drift home: a dash while travelling to or from its post, an easy follow otherwise (a quarter of the gap a
       // frame, at most `speed`).
-      const [hx, hy] = home(p, P);
+      // Home, but never off screen: with no room behind him it crosses to his front (and back again once there is
+      // room, with some slack so it doesn't flicker between the two).
+      let [hx, hy] = home(p, P);
+      if (P.view && !q.posted) {
+        const [cx] = inView(game, world, P, hx, hy), out = Math.abs(cx - hx);
+        if (!q.front && out > 30 * UNIT) q.front = 1;
+        else if (q.front && out === 0 && Math.abs(inView(game, world, P, hx - p.facing * 40 * UNIT, hy)[0] - (hx - p.facing * 40 * UNIT)) === 0) q.front = 0;
+        if (q.front) hx = p.x + p.facing * P.follow[0];
+      }
+      [hx, hy] = inView(game, world, P, hx, hy);
       const k = q.travel > 0 ? q.travel : 4;
       const step = (d, max) => { const s = Math.trunc(d / k); return s > max ? max : s < -max ? -max : s === 0 ? d : s; };
       const max = q.travel > 0 ? P.dashSpeed : P.speed;
@@ -118,6 +177,8 @@ export function movePuppets(game, world) {
       if (q.travel > 0) q.travel--;
       q.facing = q.travel > 0 ? (hx > q.x ? 1 : hx < q.x ? -1 : q.facing) : facingOf(game, p, q);
     }
+    // An order with goto acts exactly where it went; otherwise it is kept on screen.
+    if (!(A && A.goto && !q.posted)) keepInView(game, world, P, q);
     const edge = world.battle.halfWidthUnits - P.margin;
     q.x = Math.max(-edge, Math.min(edge, q.x));
     syncVars(p, P);
@@ -141,6 +202,8 @@ export function resolvePuppets(game, world) {
       if (A.lunge) for (const pr of game.projectiles) if (pr.owner === p.id && pr.kind === A.spawn) pr.end = 1;
     }
     if (q.lock > 0) continue;
+    const cur = q.act ? P.actions[q.act] : null;
+    if (cur && cur.hideFrom !== null && q.t >= cur.hideFrom) continue; // not there to be hit while it is the spiral
     const odef = world.chars[o.id];
     const fo = frameOf(odef, o.state, o.frame);
     let touched = false;
@@ -181,6 +244,8 @@ export function resolvePuppets(game, world) {
 export function puppetPose(p, def) {
   const P = def.puppet, q = p.puppet, A = def.art?.puppet;
   if (!P || !q || !A || q.down > 0) return null;
+  const act = q.act ? P.actions[q.act] : null;
+  if (act && act.hideFrom !== null && q.t >= act.hideFrom) return null; // it has become what it threw
   const pick = (sheet, t, loop) => {
     const holds = sheet.holds ?? [6];
     const total = holds.reduce((a, b) => a + b, 0);

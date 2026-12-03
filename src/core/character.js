@@ -397,7 +397,14 @@ function compileMechanic(src) {
  * The puppet (puppet.js): a helper that floats beside its owner and acts on orders. Distances in px, times in frames.
  *   puppet: { vars: { out, posted }, hp, downFrames, strikeLock, struckShow, follow: [behind, up], speed, dashSpeed,
  *             margin, hurtbox, actions: { name: { type: 'post', dist, height, frames } |
- *                                               { frames, at, spawn, x, y, postX, lunge: { from, frames, dist } } } }
+ *                                               { frames, at, spawn, x, y, postX, lunge: { from, frames, dist },
+ *                                                 goto: { x, y, frames }, hideFrom } } ,
+ *             view: { w, h, groundLine, near, far, nearGap, farGap, sideMargin, headroom, topMargin, wallMargin,
+ *                     edge: [x, top, bottom] } }
+ *   goto: it flies to a spot relative to its owner (x forward of him, y up from the floor) over its first `frames`
+ *   frames, then acts there (a pour lands exactly under it). hideFrom: from that frame of the order it is not drawn
+ *   (it has become what it threw). view: the fight camera's numbers (data/system/camera.json, mirrored here because
+ *   the rules can't read drawing settings): the imp is kept inside what the camera aims to show, edge px in from it.
  */
 function compilePuppet(src) {
   if (!src) return null;
@@ -410,6 +417,8 @@ function compilePuppet(src) {
       x: a.x === undefined ? undefined : px(a.x), y: a.y === undefined ? undefined : px(a.y), // where it throws from: [forward, up] px from its body centre (none: the projectile's own spawn)
       postX: a.postX === undefined ? null : px(a.postX), // forward px from it while it holds a post (it throws from where it stands)
       lunge: a.lunge ? { from: a.lunge.from ?? 0, frames: Math.max(1, a.lunge.frames ?? 1), step: Math.trunc(px(a.lunge.dist ?? 0) / Math.max(1, a.lunge.frames ?? 1)) } : null,
+      goto: a.goto ? { x: px(a.goto.x ?? 0), y: px(a.goto.y ?? 0), frames: Math.max(1, a.goto.frames ?? 8) } : null,
+      hideFrom: a.hideFrom ?? null,
     };
   }
   return {
@@ -420,6 +429,7 @@ function compilePuppet(src) {
     margin: px(src.margin ?? 30), hurt: boxes([src.hurtbox ?? [-35, -50, 70, 100]]),
     lungeKinds: Object.values(src.actions || {}).filter((a) => a.lunge && a.spawn).map((a) => a.spawn),
     actions,
+    view: src.view ? { ...src.view, edge: src.view.edge ?? [60, 70, 40] } : null,
   };
 }
 

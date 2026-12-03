@@ -825,7 +825,13 @@ export function createFightRenderer(ctx, W, H) {
     for (const [k, v] of Object.entries(def.mechanic?.vars || {})) {
       const alt = v.art?.[p.state];
       const st = alt && p.vars?.[k] > 0 && def.states[alt];
-      if (st) return { ...fr, sprite: st.frames[p.frame % st.frames.length].sprite };
+      if (st) {
+        // a looping state (idle, crouch) loops from its loopFrom; a reaction (a hit, a block, a knockdown) plays
+        // once and holds its last drawing however long the reaction lasts
+        const n = st.frames.length, f = p.frame;
+        const i = f < n ? f : st.loop ? st.loopFrom + ((f - st.loopFrom) % Math.max(1, n - st.loopFrom)) : n - 1;
+        return { ...fr, sprite: st.frames[i].sprite };
+      }
     }
     return fr;
   }

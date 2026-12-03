@@ -24,6 +24,10 @@ IDLE_SRC_H = 712.0             # the confident idle's height in its raw sheet
 IMP_H = 110.0                 # the imp's neutral float, game px tall
 AIR_Y = 95.0 * K               # air sheets: body centre this many game px above the origin
 PAD = 6
+FERAL_H = 195.0               # the Feral wolf's idle, game px tall
+FERAL_CROUCH = 158.0          # his crouch
+FERAL_AIR = 175.0             # his air poses (first drawing of an air sheet)
+LYING_W = 215.0               # base Largos lying flat, game px long
 
 # name: (raw file, grid, F (vial size vs the idle sheet) or ('h', drawing, game px), mode, drawings (0-based, in order))
 R = lambda a, b: list(range(a, b))
@@ -94,7 +98,7 @@ TABLE = {
     'n7-fall':       ('Largos_V7_Jump.png', 'p8', ('h', 0, 0.775), 'feet', [4, 5, 6]),
     'n7-land':       ('Largos_V7_Jump.png', 'p8', ('h', 0, 0.775), 'ground', [7, 7]),
     'n7-jL':         ('Largos_V7_AirKnee.png', 'p5', ('h', 0, 0.99), 'air', R(0, 5)),   # air knee, hit on 3
-    'n7-jM':         ('Largos_V7_AirSpin.png', 'p6x2', ('h', 0, 0.99), 'air', R(0, 6)), # air spin claw, hit on 3
+    'n7-jM':         ('Largos_V7_AirSpin.png', 'p5+1', ('h', 0, 0.99), 'air', R(0, 6)), # air spin claw, hit on 3
     'n7-jH':         ('Largos_V7_jH.png', 'p5', ('h', 0, 0.99), 'air', R(0, 5)),        # double claw, hit on 3
     'n7-j2H':        ('Largos_V7_Dive.png', 'p6', ('h', 0, 0.99), 'air', R(0, 6)),      # diagonal dive, hit on 3
     'n7-jS':         ('Largos_V7_Cannonball.png', 'p6', ('h', 5), 'air', [0, 1, 2]),    # cannonball: spread, tuck, drop
@@ -115,20 +119,110 @@ TABLE = {
     'n7-command': ('Largos_V7_5L.png', 'p5', ('h', 0), 'ground', [0, 1, 0]),
     'n7-command-air': ('Largos_V7_AirKnee.png', 'p5', ('h', 0, 0.99), 'air', [0, 1, 0]),
     'n7-heavy-slash':  ('Largos_V7_HeavySlashFx.png', '6', 0.782, 'fx', R(0, 6)),      # effect: 5H / 2H / j.H / 4S
+    # ---- Dec 3 batch: the Feral form (all sized so his idle stands FERAL_H game px) ----
+    'f-idle':        ('Largos_F_Idle.png', 'p8', ('px', 0, FERAL_H), 'ground', R(0, 8)),
+    'f-crouch':      ('Largos_F_Crouch.png', 'p8', ('px', 0, FERAL_H), 'ground', R(0, 8)),     # 1-2 going down, 3-8 loop
+    'f-jumpsquat':   ('Largos_F_Jump.png', 'p8', ('px', 6, 0.95 * FERAL_H), 'ground', [0]),
+    'f-jump':        ('Largos_F_Jump.png', 'p8', ('px', 6, 0.95 * FERAL_H), 'feet', [1, 2, 3]),
+    'f-fall':        ('Largos_F_Jump.png', 'p8', ('px', 6, 0.95 * FERAL_H), 'feet', [4, 5]),
+    'f-land':        ('Largos_F_Jump.png', 'p8', ('px', 6, 0.95 * FERAL_H), 'ground', [6, 7]),
+    'f-dash':        ('Largos_F_Dash_Backdash.png', 'p12x2', ('px', 5, FERAL_H), 'ground', [0, 1, 2, 3]),
+    'f-dash-stop':   ('Largos_F_Dash_Backdash.png', 'p12x2', ('px', 5, FERAL_H), 'ground', [4, 5]),
+    'f-backdash':    ('Largos_F_Dash_Backdash.png', 'p12x2', ('px', 5, FERAL_H), 'ground', [6, 7, 8, 9]),
+    'f-backdash-stop': ('Largos_F_Dash_Backdash.png', 'p12x2', ('px', 5, FERAL_H), 'ground', [10, 11]),
+    'f-airdash':     ('Largos_F_AirDash.png', 'p8x2', ('px', 0, 0.95 * FERAL_H), 'air', [0, 1, 2, 3]),
+    'f-airdash-back': ('Largos_F_AirDash.png', 'p8x2', ('px', 0, 0.95 * FERAL_H), 'air', [4, 5, 6, 7]),
+    'f-block-stand': ('Largos_F_Blocks.png', 'p9x3', ('px', 0, 0.95 * FERAL_H), 'ground', [0, 1, 2]),
+    'f-block-crouch': ('Largos_F_Blocks.png', 'p9x3', ('px', 0, 0.95 * FERAL_H), 'ground', [3, 4, 5]),
+    'f-block-air':   ('Largos_F_Blocks.png', 'p9x3', ('px', 0, 0.95 * FERAL_H), 'air', [6, 7, 8]),
+    'f-hit-high':    ('Largos_F_Hits.png', 'p12x3', ('px', 0, 0.92 * FERAL_H), 'ground', [0, 1, 2, 3]),
+    'f-hit-low':     ('Largos_F_Hits.png', 'p12x3', ('px', 0, 0.92 * FERAL_H), 'ground', [4, 5, 6, 7]),
+    'f-hit-crouch':  ('Largos_F_Hits.png', 'p12x3', ('px', 0, 0.92 * FERAL_H), 'ground', [8, 9, 10, 11]),
+    'f-launched':    ('Largos_F_Launched_Knockdown.png', 'p12x2', ('px', 11, FERAL_H), 'air', [0, 1, 2, 3, 4, 5]),
+    'f-knockdown':   ('Largos_F_Launched_Knockdown.png', 'p12x2', ('px', 11, FERAL_H), 'ground', [6, 7, 8]),
+    'f-wakeup':      ('Largos_F_Launched_Knockdown.png', 'p12x2', ('px', 11, FERAL_H), 'ground', [9, 10, 11]),
+    'f-air-recover': ('Largos_F_AirRecovery.png', 'p6', ('px', 0, FERAL_H), 'air', R(0, 6)),
+    'f-5L':          ('Largos_F_5L.png', 'p4', ('px', 0, FERAL_H), 'ground', R(0, 4)),        # swipe, hit on 2
+    'f-5M':          ('Largos_F_5M_v2.png', 'p5', ('px', 0, FERAL_H), 'ground', R(0, 5)),     # rake, hit on 3
+    'f-5H':          ('Largos_F_5H_ScissorRake.png', 'p6', ('px', 0, FERAL_H), 'ground', R(0, 6)),  # scissor rake, hit on 4
+    'f-2L':          ('Largos_F_2L.png', 'p4', ('px', 0, FERAL_CROUCH), 'ground', R(0, 4)),   # claw poke, hit on 2
+    'f-2M':          ('Largos_F_2M.png', 'p6', ('px', 0, FERAL_CROUCH), 'ground', R(0, 6)),   # low rake lunge, hit on 3
+    'f-2H':          ('Largos_F_2H.png', 'p6', ('px', 0, FERAL_CROUCH), 'ground', R(0, 6)),   # whirling sweep, hit on 4
+    'f-5S':          ('Largos_F_5S_RisingRake.png', 'p6', ('px', 0, FERAL_H), 'ground', R(0, 6)),   # rising rake, hit on 3
+    'f-4H':          ('Largos_F_4H_SkywardRend.png', 'p6', ('px', 0, FERAL_H), 'ground', R(0, 6)),  # skyward rend, hit on 3
+    'f-jL':          ('Largos_F_AirNormals.png', 'p12x3', ('px', 0, FERAL_AIR), 'air', [0, 1, 2, 3]),
+    'f-jM':          ('Largos_F_AirNormals.png', 'p12x3', ('px', 0, FERAL_AIR), 'air', [4, 5, 6, 7]),
+    'f-jH':          ('Largos_F_AirNormals.png', 'p12x3', ('px', 0, FERAL_AIR), 'air', [8, 9, 10, 11]),
+    'f-jS':          ('Largos_F_jS_WhirlingRake.png', 'p6', ('px', 0, FERAL_AIR), 'air', R(0, 6)),
+    'f-pounce':      ('Largos_F_Pounce.png', 'p6', ('px', 0, FERAL_CROUCH), 'ground', R(0, 6)),  # 214: dive claw 4, land 5
+    'f-upper':       ('Largos_F_RendingUpper.png', 'p6', ('px', 0, FERAL_H), 'ground', R(0, 6)),  # 623, hits 3-4
+    'f-sky-pounce':  ('Largos_F_SkyPounce.png', 'p6', ('px', 0, FERAL_AIR), 'air', R(0, 6)),      # j.214, hit on 4
+    'f-plummet':     ('Largos_F_PlummetClaw.png', 'p6', ('px', 0, FERAL_AIR), 'air', [0, 1, 2]),  # j.R
+    'f-plummet-land': ('Largos_F_PlummetClaw.png', 'p6', ('px', 0, FERAL_AIR), 'ground', [3, 4, 5]),
+    'f-howl':        ('Largos_F_Howl.png', 'p6', ('px', 0, FERAL_H), 'ground', R(0, 6)),      # 5R, blast on 4
+    'f-rend':        ('Largos_F_2R_GroundRend.png', 'p6', ('px', 0, FERAL_H), 'ground', R(0, 6)),  # 2R, slam on 4
+    # effects (even cells: every drawing keeps its place)
+    'fx-howl-blast':  ('Largos_FX_HowlBlast.png', '6', ('pxmax', 120), 'fxu', R(0, 6)),
+    'fx-howl-impact': ('Largos_FX_HowlImpact.png', 'p8', ('pxmax', 220), 'fxu', R(0, 8)),
+    'fx-howl-orb':    ('Largos_FX_HowlOrb.png', 'p12x2', ('pxmax', 200), 'centre', R(0, 12)),
+    'fx-f2h-sweep':   ('Largos_FX_Feral2H_Sweep.png', '6', ('pxmax', 90), 'fxu', R(0, 6)),
+    'fx-f5h-x':       ('Largos_FX_Feral5H_X.png', '6', ('pxmax', 190), 'fxu', R(0, 6)),
+    'fx-fjh-hammer':  ('Largos_FX_FeralJH_Hammer.png', '6', ('pxmax', 190), 'fxu', R(0, 6)),
+    'fx-hex-spiral':  ('Largos_FX_HexSpiral.png', '4', ('pxmax', 80), 'fxu', R(0, 4)),
+    'fx-hex-burst':   ('Largos_FX_HexSpiralBurst.png', '6', ('pxmax', 150), 'fxu', R(0, 6)),
+    'imp-hex-twist':  ('Largos_Imp_HexSpiral_Twist.png', 'p6', ('px', 0, IMP_H), 'centre', R(0, 6)),
+    # ---- Dec 3 batch: the base form ----
+    'n8-2L':         ('Largos_V7_2L_extended.png', 'p4', ('h', 0, 0.775), 'ground', R(0, 4)),   # extended low kick, hit on 2
+    'n8-air-toss':   ('Largos_V7_AirToss.png', 'p6', ('h', 0, 0.99), 'air', R(0, 6)),
+    'n8-air-lariat': ('Largos_V7_AirLariat.png', 'p6', ('h', 0, 0.99), 'air', R(0, 6)),
+    'n8-flick':      ('Largos_V7_AirFingerFlick.png', 'p6', ('h', 0, 0.99), 'air', R(0, 6)),   # j.R
+    'n8-vial-draw':  ('Largos_V7_VialDraw.png', 'p6', ('h', 0, 1.31), 'ground', R(0, 6)),
+    'n8-vial-crush': ('Largos_V7_VialCrush.png', 'p6', ('h', 0, 1.31), 'ground', R(0, 6)),
+    'n8-bull':       ('Largos_V7_DashFist.png', 'p6', ('h', 5), 'ground', R(0, 6)),
+    'n8-bull-fire':  ('Largos_V7_DashFist_Fire.png', 'p6', ('h', 5), 'ground', R(0, 6)),
+    'n8-bull-frost': ('Largos_V7_DashFist_Ice.png', 'p6', ('h', 5), 'ground', R(0, 6)),
+    'n8-bull-hex':   ('Largos_V7_DashFist_Shadow.png', 'p6', ('h', 5), 'ground', R(0, 6)),
+    'n8-crouch':     ('Largos_V7_Crouch.png', 'p8', ('h', 2, 0.775), 'ground', R(0, 8)),
+    'n8-cough':      ('Largos_V7_DrinkCough.png', 'p4', ('h', 3, 1.31), 'ground', R(0, 4)),
+    'n8-revert':     ('Largos_V7_FeralRevert.png', 'p6', ('h', 5, 1.31), 'ground', R(0, 6)),
+    'n8-cork':       ('Largos_V7_RisingUpper.png', 'p6', ('h', 5, 0.775), 'ground', R(0, 6)),
+    'n8-bottle-toss': ('Largos_V7_BottleToss.png', 'p6', ('h', 0, 1.31), 'ground', R(0, 6)),
+    'n8-knockdown':  ('Largos_V7_Knockdown.png', 'p6', ('w', 3, LYING_W), 'ground', R(0, 6)),
+    'n8-launched':   ('Largos_V7_Launched.png', 'p6', ('w', 2, LYING_W), 'air', R(0, 6)),
+    'n8-walk-back':  ('Largos_V7_WalkBack.png', 'p8', ('h', 0, 1.25), 'ground', R(0, 8)),
+    'n8-walk':       ('Largos_V7_WalkForward.png', 'p10x2', ('h', 0, 1.25), 'ground', R(0, 5)),
+    'n8-wakeup':     ('Largos_V7_WakeUp.png', 'p6', ('h', 5, 1.31), 'ground', R(0, 6)),
+    'n8-throw-f':    ('Largos_V7_ForwardThrow.png', 'p6', ('h', 0), 'ground', R(0, 6)),
+    'n8-throw-b':    ('Largos_V7_BackThrow.png', 'p6', ('h', 0), 'ground', R(0, 6)),
+    'f-dash-all':    ('Largos_F_Dash_Backdash.png', 'p12x2', ('px', 5, FERAL_H), 'ground', [0, 1, 2, 3, 4, 5]),
+    'f-backdash-all': ('Largos_F_Dash_Backdash.png', 'p12x2', ('px', 5, FERAL_H), 'ground', [6, 7, 8, 9, 10, 11]),
+    'n8-throw-f-grab': ('Largos_V7_ForwardThrow.png', 'p6', ('h', 0), 'ground', [0, 1]),
+    'n8-throw-f-fin':  ('Largos_V7_ForwardThrow.png', 'p6', ('h', 0), 'ground', [2, 3, 4, 5]),
+    'n8-throw-b-grab': ('Largos_V7_BackThrow.png', 'p6', ('h', 0), 'ground', [0, 1]),
+    'n8-throw-b-fin':  ('Largos_V7_BackThrow.png', 'p6', ('h', 0), 'ground', [2, 3, 4, 5]),
+    'n8-transform':  ('Largos_V7_FeralTransform.png', 'p12x2', ('h', 0, 1.31), 'ground', R(0, 12)),
 }
 # the flying bottle drawn in the toss's release drawing: the game draws its own, so it is left out
 DROP_TOP = {('n-toss', 4): 0.2}
 
 _PIECES = {}
+# Hand corrections where two drawings overlap so closely no cut can part them: raw file -> [((x0, y0, x1, y1), from, to)]
+# (ink of drawing `from` inside the box goes to drawing `to`, 0-based in reading order).
+FIXES = {
+    'Largos_V7_2M.png': [((1000, 655, 1281, 800), 3, 2)],   # the claw and its smear end at the next drawing's shoe
+    'Largos_V7_5M.png': [((830, 470, 900, 740), 3, 2)],      # the knee's swoosh arc sits past the cut line
+}
 
 def split(src, grid):
-    if grid.startswith('p'):    # by ink pieces (split-pieces.py): 'pN' one row, 'pNxR' N drawings in R rows
+    if grid.startswith('p'):    # by cut lines and ink pieces (split-cuts.py): 'pN' one row, 'pNxR' N drawings in R rows
         import importlib.util
-        spec = importlib.util.spec_from_file_location('sp', os.path.join(os.path.dirname(__file__), 'split-pieces.py'))
-        sp = importlib.util.module_from_spec(spec); spec.loader.exec_module(sp)
-        n, rows = (int(v) for v in grid[1:].split('x')) if 'x' in grid else (int(grid[1:]), 1)
+        spec = importlib.util.spec_from_file_location('sc', os.path.join(os.path.dirname(__file__), 'split-cuts.py'))
+        sc = importlib.util.module_from_spec(spec); spec.loader.exec_module(sc)
+        counts = None
+        if '+' in grid: counts = [int(v) for v in grid[1:].split('+')]; n, rows = sum(counts), len(counts)   # 'p5+1': rows of 5 and 1
+        else: n, rows = (int(v) for v in grid[1:].split('x')) if 'x' in grid else (int(grid[1:]), 1)
         key = (src, grid)
-        if key not in _PIECES: _PIECES[key] = sp.pieces(RAW + src, n, rows)
+        if key not in _PIECES: _PIECES[key] = sc.pieces(RAW + src, n, rows, fixes=FIXES.get(src, ()), counts=counts)
         cells, rws = _PIECES[key]
         return [c.copy() for c in cells], rws
     tmp = tempfile.mkdtemp()
@@ -175,6 +269,11 @@ def scaled(c, s):
 def anchors(cells, rowof, idx, mode):
     """Per drawing: (x, y) in its cell's px that goes on the origin."""
     out = {}
+    if mode == 'fxu':           # an effect: one anchor for all its drawings, the middle of all their ink together
+        boxes = [np.where(cells[i][..., 3] > 30) for i in idx]
+        ys = np.concatenate([b[0] for b in boxes]); xs = np.concatenate([b[1] for b in boxes])
+        for i in idx: out[i] = ((xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2)
+        return out
     if mode == 'fx':            # an effect: every drawing keeps its place in its cell (cell centre on the origin)
         for i in idx: out[i] = (cells[i].shape[1] / 2, cells[i].shape[0] / 2)
         return out
@@ -205,6 +304,10 @@ def build(name):
     cells, rowof = split(src, grid)
     for (nm, i), share in DROP_TOP.items():
         if nm == name: cells[idx[i]] = drop_top(cells[idx[i]], share)
+    if isinstance(F, tuple) and F[0] == 'w':    # ('w', drawing, game px): that drawing's body that many game px wide
+        m = body(cells[F[1]]); xs = np.where(m.any(0))[0]; F = (xs.max() - xs.min()) * IDLE_H / IDLE_SRC_H / F[2]
+    if isinstance(F, tuple) and F[0] == 'pxmax':   # ('pxmax', game px): the tallest drawing's ink that tall (effects)
+        F = max(np.ptp(np.where((c[..., 3] > 60).any(1))[0]) for c in cells if (c[..., 3] > 60).any()) * IDLE_H / IDLE_SRC_H / F[1]
     if isinstance(F, tuple) and F[0] == 'px':   # ('px', drawing, game px): that drawing's body that many game px tall
         m = body(cells[F[1]]); ys = np.where(m.any(1))[0]; F = (ys.max() - ys.min()) * IDLE_H / IDLE_SRC_H / F[2]
     if isinstance(F, tuple):    # ('h', drawing): that drawing (his battle stance) shown at STANCE_H
@@ -217,7 +320,7 @@ def build(name):
         x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
         ax, ay = anc[i]
         img = scaled(c[y0:y1, x0:x1], s)
-        oy = (ay - y0) * s - (0 if mode in ('ground', 'fx', 'centre') else -AIR_Y * RES)
+        oy = (ay - y0) * s - (0 if mode in ('ground', 'fx', 'fxu', 'centre') else -AIR_Y * RES)
         placed.append((img, (ax - x0) * s, oy))
     L = max(p[1] for p in placed); Rr = max(p[0].shape[1] - p[1] for p in placed)
     T = max(p[2] for p in placed); B = max(p[0].shape[0] - p[2] for p in placed)
@@ -232,11 +335,35 @@ def build(name):
     return {'image': f'sheets/{name}.png', 'columns': len(placed), 'rows': 1, 'count': len(placed),
             'frameW': fw, 'frameH': fh, 'originX': ox, 'originY': oy, 'scale': round(1 / RES, 5)}
 
+# sheets joined from two cuts (one animation drawn on two raw sheets): name -> the cut sheets, in order
+JOIN = {
+    'n8-comedown': ['n8-revert', 'n8-cough'],   # Feral ends: the wolf fades back into Largos, then he coughs it up
+}
+
+def join(name, parts, res):
+    bl = [res[p] for p in parts]
+    L = max(b['originX'] for b in bl); Rr = max(b['frameW'] - b['originX'] for b in bl)
+    T = max(b['originY'] for b in bl); B = max(b['frameH'] - b['originY'] for b in bl)
+    fw, fh, n = L + Rr, T + B, sum(b['count'] for b in bl)
+    out = Image.new('RGBA', (fw * n, fh)); k = 0
+    for b in bl:
+        im = Image.open(OUT + b['image'][len('sheets/'):])
+        for i in range(b['count']):
+            fr = im.crop((i * b['frameW'], 0, (i + 1) * b['frameW'], b['frameH']))
+            out.paste(fr, (k * fw + L - b['originX'], T - b['originY'])); k += 1
+    out.save(OUT + name + '.png')
+    return {'image': f'sheets/{name}.png', 'columns': n, 'rows': 1, 'count': n, 'frameW': fw, 'frameH': fh,
+            'originX': L, 'originY': T, 'scale': round(1 / RES, 5)}
+
 if __name__ == '__main__':
     names = sys.argv[1:] or list(TABLE)
     res = {}
     for n in names:
-        res[n] = build(n); print(n, res[n]['count'], 'drawings', res[n]['frameW'], 'x', res[n]['frameH'])
+        try: res[n] = build(n)
+        except Exception as e: print('FAILED', n, repr(e)); continue
+        print(n, res[n]['count'], 'drawings', res[n]['frameW'], 'x', res[n]['frameH'])
+    for jn, parts in JOIN.items():
+        if any(p in res for p in parts) and all(p in res for p in parts): res[jn] = join(jn, parts, res); print(jn, 'joined')
     path = '/tmp/claude-0/-home-user/5e191edc-b6bb-5030-948f-7464ea6e7c76/scratchpad/newcut/sprites.json'
     old = json.load(open(path)) if os.path.exists(path) else {}
     old.update(res); json.dump(old, open(path, 'w'), indent=1)

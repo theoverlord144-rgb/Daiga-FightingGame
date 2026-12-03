@@ -618,5 +618,29 @@ try {
   lgn('imp6R', 500, imp, ['FR'], 60, 4);
   lgn('impjR', 300, imp, [...up10, 'R'], 40, 3);
   lgn('impPost', 500, imp, ['D', 'DK', 'KR', ...Array(30).fill(''), 'R'], 40, 4);
+  // Dec 3 batch: the Feral form, the new base drawings, the imp kept on screen
+  const fer = (p) => { p.vars.feral = 900; };
+  for (const [n, k, len] of [['5L', 'L', 16], ['5M', 'M', 24], ['5H', 'H', 32], ['2L', 'DL', 16], ['2M', 'DM', 26], ['2H', 'DH', 36], ['5S', 'S', 34], ['4H', 'KH', 34], ['5R', 'R', 40], ['2R', 'DR', 40]]) lgn('f' + n, 160, fer, [k], len, 2);
+  lgn('fidle', 300, fer, [], 60, 6);
+  lgn('fwalk', 300, fer, Object.assign([], { hold: 'F' }), 30, 6);
+  lgn('fcrouch', 300, fer, Object.assign([], { hold: 'D' }), 40, 5);
+  lgn('fjump', 300, fer, ['U'], 60, 5);
+  lgn('fdash', 400, fer, ['F', '', 'F'], 22, 2);
+  lgn('fpounce', 300, fer, ['D', 'DK', 'KL'], 40, 3);
+  lgn('fupper', 160, fer, ['F', 'D', 'DFL'], 40, 3);
+  lgn('fjL', 200, fer, [...up10, 'L'], 16, 2);
+  lgn('fjH', 200, fer, [...up10, 'H'], 24, 2);
+  lgn('fjS', 200, fer, [...up10, 'S'], 30, 3);
+  lgn('fjR', 300, fer, [...up10, 'R'], 30, 3);
+  lgn('fsky', 300, fer, [...up10, 'D', 'DK', 'KL'], 30, 3);
+  lgn('fhit', 140, fer, [], 30, 3);
+  lgn('drink2', 300, (p) => { p.vars.fume = 5; }, ['D', '', 'DR'], 170, 8);
+  lgn('throwF', 60, none, ['FH'], 60, 4);
+  lgn('throwB', 60, none, ['KH'], 60, 4);
+  lgn('vial', 60, none, ['K', 'DK', 'D', 'DF', 'FH'], 70, 5);
+  lgn('flick', 300, imp, [...up10, 'R'], 30, 2);
+  lgn('impFrost', 300, imp, ['DR'], 30, 2);
+  lgn('impSpiral', 400, imp, ['KR'], 50, 3);
+  lgn('impEdge', 820, imp, [], 40, 8);
 } catch (e) { console.log('ERROR', e.stack.split('\n').slice(0, 8).join('\n')); }
 await server.close();

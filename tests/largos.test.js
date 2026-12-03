@@ -168,15 +168,14 @@ test('Feeding Frenzy: 5M, then Frenzy twice in one combo (two ground bounces); a
   assert.equal(L.states.frenzyM.move.bounceLimit, 2);
 });
 
-test('Bottle Service: the command grab smashes the last vial he broke; Maul is the Feral one', () => {
+test('Bottle Service: the command grab smashes the last vial he broke; Feral has no command grab (owner, Dec 3)', () => {
   let g = setup(80);
   assert.deepEqual(run(g, '4 1 2 3 6+H', 60), ['bottleRed', 'bottleSmashRed']);
   g = setup(80); g.players[0].vars.lastVial = 2;
   assert.deepEqual(run(g, '4 1 2 3 6+H', 60), ['bottleBlue', 'bottleSmashBlue']);
   g = setup(80); g.players[0].vars.feral = 700;
-  const m = run(g, '4 1 2 3 6+H', 90);
-  assert.equal(m[0], 'maul');
-  assert.equal(m.filter((x) => x === 'maulSavage').length, 7);
+  run(g, '4 1 2 3 6+H', 90);
+  assert.ok(!/^(maul|bottle)/.test(g.players[0].state) && !L.states.maul && !L.states.maulSavage, 'no Maul');
 });
 
 test('supers: Last Call hits five times; Vial Barrage throws four vials then the giant flask, and leaves him Feral with no Comedown', () => {
@@ -298,9 +297,9 @@ test('Drink the Black (new design, Dec 2): Feral turns on at the howl, and he ca
 });
 
 // The imp corner man (owner, Dec 3): R orders it; it floats behind him and does the throwing.
-test('the imp: 4R lunges it across and bites; 214R posts it ahead and the next order comes from there; 214R again calls it back', () => {
-  const g = setup(260);
-  assert.ok(run(g, '4+R', 40).includes('hexBite'), 'the bite lands 260 px away');
+test('the imp: 4R Hex Spiral hits from across the screen; 214R posts it ahead and the next order comes from there; 214R again calls it back', () => {
+  const g = setup(400);
+  assert.ok(run(g, '4+R', 70).includes('hexSpiral'), 'the spiral drills 400 px across');
   const h = setup(900), p = h.players[0];
   run(h, '2 1 4+R', 30);
   assert.equal(p.vars.impPosted, 1);
@@ -310,7 +309,7 @@ test('the imp: 4R lunges it across and bites; 214R posts it ahead and the next o
   assert.ok(spill && Math.abs(spill.x - (p.puppet.x + px(60))) < px(2), 'the spill drops under the post');
   run(h, '5*95 2 1 4+R', 30);
   assert.equal(p.vars.impPosted, 0);
-  assert.ok(Math.abs(p.puppet.x - (p.x - px(120))) < px(30), 'back behind him');
+  assert.ok(Math.abs(p.puppet.x - p.x) < px(130), 'back beside him (as far behind as the screen allows)');
 });
 
 test('the imp: an order still in hand is dropped when Largos is hit', () => {
@@ -338,4 +337,52 @@ test('Feral 2M and 2H lunge forward (owner, Dec 3: "extend out further"): 2M hit
   const at = (gap) => { const g = setup(gap); g.players[0].vars.feral = 700; return g; };
   assert.ok(run(at(230), '2+M', 40).includes('feral2M'));
   assert.ok(run(at(200), '2+H', 50).includes('feral2H'));
+});
+
+// Owner, Dec 3 adjustments.
+test('jumps (owner, Dec 3): the normal jump a little lower, the super jump a lot lower, still higher than the normal one', () => {
+  const S = L.stats, apex = (v) => { let y = 0, h = 0; while (v > 0) { y += v; v -= S.gravity; h = Math.max(h, y); } return h / px(1); };
+  const n = apex(S.jumpUp), sj = apex(S.superJumpUp);
+  assert.ok(n < 151 && n > 120, `jump ${n} px`);
+  assert.ok(sj < 230 && sj > n + 30, `super jump ${sj} px, jump ${n}`);
+});
+
+test('Feral (owner, Dec 3): no walking (forward or back he stands in his stance and dashes instead), no Feral walk states', () => {
+  const g = setup(400), p = g.players[0]; p.vars.feral = 900;
+  for (const d of ['6', '4']) {
+    run(g, `${d}*20`);
+    assert.equal(p.state, 'feralIdle', `holding ${d}`);
+    assert.equal(p.x, -px(200), 'he does not move');
+  }
+  assert.ok(!L.states.feralWalkF && !L.states.feralWalkB);
+  run(g, '6 5 6', 6);
+  assert.equal(p.state, 'feralDash', 'the dash still works');
+});
+
+test('the imp stays on screen (owner, Dec 3): behind Largos at the edge of the view it is eased back in, never snapped', async () => {
+  const { viewBounds } = await import('../src/core/puppet.js');
+  const g = setup(800), p = g.players[0], q = p.puppet, V = L.puppet.view;
+  let last = q.x;
+  for (let i = 0; i < 60; i++) {
+    step(g, [0, 0], W);
+    assert.ok(Math.abs(q.x - last) <= px(80), 'no jump');
+    last = q.x;
+  }
+  const [l, r, top] = viewBounds(g, W, V);
+  assert.ok(q.x >= l + px(V.edge[0]) - px(2) && q.x <= r - px(V.edge[0]) + px(2), 'inside the view');
+  assert.ok(q.y <= top - px(V.edge[1]), 'below the health bars');
+});
+
+test('the imp (owner, Dec 3): Frost Rite pours from right over the slick; j.R lets the vial go from his hand; Hex Spiral lowers it to his stomach first', () => {
+  let g = setup(800), p = g.players[0];
+  const log = [];
+  for (const r of script('2+R')) step(g, [r, 0], W);
+  for (let i = 0; i < 20; i++) { step(g, [0, 0], W); const s = g.cues.find((c) => c.type === 'spawn' && c.name === 'frostSlick'); if (s) log.push([p.puppet.x, s.x]); }
+  assert.equal(log.length, 1);
+  assert.ok(Math.abs(log[0][0] - log[0][1]) <= px(1), 'the slick lands right under the imp');
+  g = setup(800); p = g.players[0];
+  let lowest = 1e9;
+  for (const r of script('4+R')) step(g, [r, 0], W);
+  for (let i = 0; i < 20; i++) { step(g, [0, 0], W); if (p.puppet.act === 'hexSpiral' && p.puppet.t <= 18) lowest = Math.min(lowest, p.puppet.y); }
+  assert.ok(Math.abs(lowest - px(90)) <= px(2), `down to his stomach (${lowest / px(1)} px)`);
 });

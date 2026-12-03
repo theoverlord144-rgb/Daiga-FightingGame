@@ -967,7 +967,8 @@ export function spawnProjectile(game, world, p, def, v, at = p) {
   if (d.fall) pr.vy = d.speedY; // an arc: its upward speed falls off each frame
   if (d.fall && d.aimAt) {
     // An aimed arc: with one of the owner's listed projectiles lying ahead, it comes down on that one instead.
-    const ahead = game.projectiles.filter((q) => q.owner === p.id && !q.end && d.aimAt.includes(q.kind) && (q.x - pr.x) * at.facing > 0);
+    // (ahead of the owner, not of the throw: a helper throwing it may already stand past the spill)
+    const ahead = game.projectiles.filter((q) => q.owner === p.id && !q.end && d.aimAt.includes(q.kind) && (q.x - p.x) * at.facing > 0);
     if (ahead.length) {
       const t = ahead.reduce((m, q) => (Math.abs(q.x - pr.x) < Math.abs(m.x - pr.x) ? q : m));
       let y = pr.y, vy = d.speedY, n = 0;
