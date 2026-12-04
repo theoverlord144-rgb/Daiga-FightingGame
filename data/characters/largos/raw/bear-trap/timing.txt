@@ -1,0 +1,2 @@
+Bear Trap (4H) holds, matching the old 4H (60 = 1 second):
+01 guard 2 | 02 spread 3 | 03 rise 3 | 04 clap 7 | 05 hold 19 (old hold 10 + old recover 9)
