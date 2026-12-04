@@ -66,12 +66,25 @@ drawings in the Largos inbox". When that happens:
 2. **Flip book first, keys only.** Line the drawings up by the feet (bottom of the figure, centre of the feet), one
    drawing per pose, **no blending, no onion-skin ghosts, no warping or morphing between drawings**: the owner has
    rejected all three. Show the GIF at game speed, and slowed down if it helps. Holds are in game frames (60 = 1 s).
-3. Timing: start from the move's current `holds` in `largos.toska.json`; if the owner asks for "smooth", lengthen
-   the shortest holds or ask for in-between drawings (write the prompts in his format, below) rather than blending.
+3. Timing: use **the owner's animation style** (below). Start from the move's hit timing in `largos.toska.json`;
+   if a move needs more fluid motion, ask for in-between drawings (prompts in his format, below), never blending.
 4. Once he likes it, cut the drawings into a sheet (`scripts/sprite-prep.mjs`), wire it into the move, keep the hit
    timing (startup/active) unless he asks, then run `npm test` and check the move in the game.
 5. Move the used files to `data/characters/largos/raw/<move>/` with a `timing.txt` of the holds, empty the inbox,
    and commit locally.
+
+**The owner's animation style** (set 2026-12-04 from two reference videos he sent of fluid 2D anime fighters;
+measured frame by frame, notes in `data/characters/largos/raw/reference-style.txt`). Every flip book and every
+set of holds follows this unless he says otherwise:
+- **Fluid comes from more drawings held briefly, not from long holds.** Wind-up and in-betweens: 2 to 4 game frames
+  each. Never put a long hold early in a move (he called that "off").
+- **Strike:** the smear drawing(s) 2 to 4 frames; the drawing right after the hit (arm or leg fully out) is the
+  **longest hold of the move, 8 to 16 frames**, so the hit reads.
+- **Recovery:** 3 to 4 frames per drawing back to guard; the last guard drawing can hold 6 to 10 so it settles.
+- **Loops (idle, walk):** about 6 frames per drawing, 6 to 12 drawings, no single held pose.
+- **Follow-through:** coat, hair, sash and vials trail the body by a drawing and keep moving after the strike stops.
+  When asking for in-betweens, ask for the arc (body leans into it, then settles), not just halfway poses.
+- A move with only 3 or 4 keys can't look like this; say so and offer in-between prompts for the biggest gaps.
 
 **Standing rules from the owner:** never push to GitHub; everything must be original; never change his prompt rules
 without asking. **His prompt format** (one drawing per prompt): IMAGE 1 clean idle; IMAGE 2 the previous key;
