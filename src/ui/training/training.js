@@ -133,7 +133,7 @@ export function createTraining(world, settings = defaultSettings(), { seed = 123
         for (const p of game.players) {
           const def = world.chars[p.id];
           p.meter = def.meterMax;
-          if (def.rite?.gauge) p.rite = def.rite.gauge.charges;
+          if (def.rite?.gauge) { p.riteMax = def.rite.gauge.charges; p.rite = p.riteMax; } // a Cashout's lost bars too
           if (def.mechanic.gauge) p.gauge = def.mechanic.gauge.max;
         }
       }

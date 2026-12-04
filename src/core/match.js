@@ -61,6 +61,9 @@ export function matchAfter(game, world) {
       m.ko = down;
       m.roundWinner = down[0] && down[1] ? 2 : down[0] ? 1 : 0;
       for (const p of ps) if (down[p.id]) koFall(p, world);
+      // The round-ending hit freezes both fighters longer (koHitstop frames at least), so the KO lands.
+      const hs = rules.koHitstop ?? 0;
+      for (const p of ps) p.hitstop = Math.max(p.hitstop, hs);
       return;
     }
     if (rules.timerFrames > 0) {

@@ -34,10 +34,11 @@ test('every universal effect sheet exists, and every effect rule names a sheet t
   for (const r of [...Object.values(fx.motion.enter), ...Object.values(fx.motion.leave)]) {
     for (const name of [r.play, r.trail, ...(r.byDrift || [])].filter(Boolean)) assert.ok(fx.motion.sheets[name], `movement rule plays "${name}"`);
   }
-  // The effects the owner drew are in (not placeholders); only these two still wait for art (the Witness flash is
-  // the universal Witness hit effect now).
+  // The effects the owner drew are in (not placeholders); only this one still waits for art (the Witness flash is
+  // the universal Witness hit effect now; the Riteful flash was the EX flash, and the Perfect Link flash went with
+  // Perfect Link, Dec 4).
   const waiting = Object.entries(S.sheets).filter(([, s]) => s.sprite.image.includes('placeholder')).map(([k]) => k).sort();
-  assert.deepEqual(waiting, ['ex_flash', 'perfect_flash']);
+  assert.deepEqual(waiting, ['riteful_flash']);
 });
 
 test("Malik: every drawn attack's drawings fill the move exactly", () => {
@@ -56,11 +57,12 @@ test("Malik: every drawn attack's drawings fill the move exactly", () => {
 test('Malik: the universal systems use his own drawings, timed to the rules', () => {
   const c = loadChar(FILES.malik);
   const real = ['vow_start', 'vow_hold', 'vow_absorb', 'vow_strike_quick', 'vow_strike', 'vow_strike_full', 'absolve', 'absolve_air',
-    'absolve_recovery', 'repel', 'draw', 'crumple', 'rite_5', 'rite_2', 'rite_4', 'rite_j'];
+    'absolve_recovery', 'crumple', 'rite_5', 'rite_2', 'rite_4', 'rite_j'];
   for (const name of real) assert.ok(c.sheets[name] && !c.sheets[name].image.includes('placeholder'), `${name} has its own art`);
   for (const name of ['palm5', 'palm2', 'ward', 'palmJ']) assert.ok(!c.projectiles[name].sprite.image.includes('placeholder'), `${name} has its own art`);
-  // Still waiting for a drawing (stand-ins): being pulled in by a Draw, and the baited Absolve falling.
-  for (const name of ['drawn', 'absolve_recovery_air']) assert.ok(c.sheets[name].image.includes('placeholder'), name);
+  // Still waiting for a drawing (a stand-in): the baited Absolve falling. (Repel, Draw and being drawn went with
+  // Repel and Draw, Dec 4.)
+  for (const name of ['absolve_recovery_air']) assert.ok(c.sheets[name].image.includes('placeholder'), name);
 
   // The owner's call: on an absorbed hit, drawing 2 is the emphasis, and it holds.
   const absorb = c.sheets.vow_absorb.holds;

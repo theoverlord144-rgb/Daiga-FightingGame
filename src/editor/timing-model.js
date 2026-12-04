@@ -3,7 +3,7 @@
 // changes, so startup, active, recovery, hitboxes and cancel windows stay exactly where they are: only the rhythm of
 // the drawings does. Every change is checked by compiling the character again (compileCharacter): if the drawings
 // that come out are not exactly the old ones with that one change moved, the change is refused and nothing is kept.
-import { compileCharacter } from '../core/character.js';
+import { compileCharacter, ritefulKey } from '../core/character.js';
 import { stateInfo } from './box-model.js';
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -60,10 +60,11 @@ export function timingPlan(raw, system, name) {
   };
   if (info.type === 'move') return plan(['moves', mi, 'sprite'], [['moves', mi, 'timeline']], 'This move has no drawings yet.');
   if (info.type === 'ex') {
-    const ex = raw.moves[info.moveIndex].ex;
-    // Only what the EX version writes for itself: the rest is the normal version's, changed there.
-    return plan(ex.sprite ? ['moves', info.moveIndex, 'ex', 'sprite'] : null, 'timeline' in ex ? [['moves', info.moveIndex, 'ex', 'timeline']] : [],
-      'The EX version uses the normal version\'s drawings: change their timing there.');
+    const rk = ritefulKey(raw.moves[info.moveIndex]);
+    const ex = raw.moves[info.moveIndex][rk];
+    // Only what the Riteful version writes for itself: the rest is the normal version's, changed there.
+    return plan(ex.sprite ? ['moves', info.moveIndex, rk, 'sprite'] : null, 'timeline' in ex ? [['moves', info.moveIndex, rk, 'timeline']] : [],
+      'The Riteful version uses the normal version\'s drawings: change their timing there.');
   }
   if (info.type === 'own') return plan(['states', name, 'sprite'], [['states', name, 'timeline']], 'This state has no drawings yet.');
   // A system state or a universal move: only the drawings this character gives it (an entry in its moves).
@@ -158,8 +159,8 @@ export function moveChange(raw, system, name, b, d) {
     Object.assign(raw, trial);
     return;
   }
-  // An EX version with its own timeline but the normal version's drawings: those are changed on the normal version.
-  if (!plan.sprite && name.endsWith('_ex')) throw new Error(plan.why);
+  // A Riteful version with its own timeline but the normal version's drawings: those are changed on the normal version.
+  if (!plan.sprite && name.endsWith('_rf')) throw new Error(plan.why);
   throw new Error('This drawing change is not set in a place the editor can move (a range, or the shared system file).');
 }
 

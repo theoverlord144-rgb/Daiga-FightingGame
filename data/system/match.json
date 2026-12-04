@@ -1,9 +1,10 @@
 {
-  "notes": "Match rules for versus (not training). Frames at 60 per second. The settings menu can change roundsToWin and timerSeconds.",
+  "notes": "Match rules for versus (not training). Frames at 60 per second. The settings menu can change roundsToWin and timerSeconds. koHitstop: the round-ending hit freezes both fighters at least this long (the KO moment; the slow motion and camera push after it are drawing only, effects.json moments).",
   "roundsToWin": 2,
   "timerSeconds": 99,
   "introFrames": 100,
   "koFrames": 150,
+  "koHitstop": 30,
   "timeupFrames": 120,
   "meterCarries": true,
   "burstRefillsEachRound": true,

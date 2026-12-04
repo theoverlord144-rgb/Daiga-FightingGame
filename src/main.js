@@ -225,7 +225,10 @@ addEventListener('keydown', (e) => {
 
 const loop = startLoop({
   step: () => { stepFn(); devices.endStep(); },
-  speed: () => (pausable() ? SPEEDS[time.speedIndex] : 1),
+  // Slow motion on big moments (renderer.timeScale, drawing only) plays offline only: versus, CPU, training, replays.
+  // Never in netplay, where each side would slow its own clock.
+  speed: () => (pausable() ? SPEEDS[time.speedIndex] : 1)
+    * ((mode === 'replay' || (isGame && (app?.screenName === 'versus' || app?.screenName === 'training'))) ? renderer.timeScale() : 1),
   render: () => {
     drawFn();
     const t = timeText();

@@ -149,14 +149,22 @@ test('charged 5H into charged Rite 1: the bounce gives time to charge the Rite',
 // fast spends a bar to extend): 5L > 5M (both hits: the crescent is what lets charged 5H link) > charged 5H (ground
 // bounce) > charged Rite 1 (three hits up his whole rise, ~150 px; on hit he can act in the air from its top) > j.M >
 // air dash > j.M (j.M cancels into the air dash on hit) > j.S (slams them into a slide that ends in a hard knockdown) >
-// EX Crescent Throw (236 + M + S, one bar: five hits, it picks them up off the slide and carries them out and back to
-// him) > 5M (both hits). Pinned with one working timing.
-test('Jay\'s route links: 5L 5M charged-5H charged-Rite-1 j.M airdash j.M j.S, EX Crescent Throw, 5M (17 hits)', () => {
+// Riteful Crescent Throw (five hits, it picks them up off the slide and carries them out and back to him) > 5M (both
+// hits). Pinned with one working timing. The Crescent Throw was the EX (236 + M + S, one Devotion bar) until the Rite
+// meter (Jay, Dec 4): now R+S Rite Cancels j.S once it has hit (in crashFall, the state j.S hands over to on hit; one
+// Rite bar) and the 236 M after it is the Riteful one. (Probed: the cancel works anywhere in the crashFall, and the
+// route holds over a wide range of 236 timings; this one is from the middle.)
+test('Jay\'s route links: 5L 5M charged-5H charged-Rite-1 j.M airdash j.M j.S, Rite Cancel, Riteful Crescent Throw, 5M (17 hits)', () => {
   const g = createGame(W); g.players[0].x = -px(50); g.players[1].x = px(50);
-  g.players[0].meter = 10000; // one bar, for the EX
-  const a = script('5+L 5*8 5+M 5*34 5+H*30 5*8 5+R*40 5*30 5+M 5*28 6 5 6 5*3 5+M 5*6 5+S 5*66 2 3 6+MS 5*42 5+M 5*60');
-  const hits = [];
-  for (let i = 0; i < a.length; i++) { step(g, [a[i], 0], W); for (const c of g.cues) if (c.type === 'hit') hits.push(c.move); }
+  const a = script('5+L 5*8 5+M 5*34 5+H*30 5*8 5+R*40 5*30 5+M 5*28 6 5 6 5*3 5+M 5*6 5+S 5*30 5+RS 5*40 2 3 6+M 5*42 5+M 5*60');
+  const hits = [], seen = new Set();
+  let cancels = 0;
+  for (let i = 0; i < a.length; i++) {
+    step(g, [a[i], 0], W); seen.add(g.players[0].state);
+    for (const c of g.cues) { if (c.type === 'hit') hits.push(c.move); if (c.type === 'ritecancel') cancels++; }
+  }
+  assert.equal(cancels, 1, 'one Rite Cancel');
+  assert.ok(seen.has('crescentMThrow_rf') && !seen.has('crescentMThrow'), 'the Riteful throw');
   assert.deepEqual(hits, ['5L', '5M', '5M', '5HC', 'rite1GoC', 'rite1GoC', 'rite1GoC', 'j.M', 'j.M', 'j.S',
     'crescentEX', 'crescentEX', 'crescentEX', 'crescentEX', 'crescentEX', '5M', '5M']);
   assert.equal(g.players[1].lastCombo?.hits ?? g.players[1].combo?.hits, 17, 'one combo, never dropped');

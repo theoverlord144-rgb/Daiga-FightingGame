@@ -65,42 +65,19 @@ test('a move can set its own meter gain, and meter never passes the maximum', ()
   assert.equal(g.players[0].meter, 10000, 'capped at one bar');
 });
 
-// ---------- Specials, EX, chords ----------
+// ---------- Specials and supers ----------
 
-// The EX input was motion + two attack buttons for half a bar (236LM). The owner's universal systems spec
-// (docs/specs/universal-systems.md, sections 1 and 3) replaced it: motion + attack button + S, one full bar.
-test('specials come out from motions; the EX version (attack + S) needs a full bar and costs it', () => {
-  assert.equal(M.exCost, M.barSize, 'an EX costs one bar');
+// EX moves (motion + attack + S, one bar) were removed with the Rite meter (Jay, Dec 4); a chord's window is tested
+// on the Rite Cancel's R+S in tests/rite-meter.test.js.
+test('specials come out from motions; attack + S gives the same special, and nothing is spent', () => {
+  assert.equal(M.exCost, undefined, 'no EX cost any more');
   let g = setup(300);
   assert.ok(states(g, '2 3 6+L 5').includes('236L'));
   g = setup(300);
-  assert.ok(states(g, '2 3 6+LS 5').includes('236L'), 'no meter: the EX input gives the plain version');
-  g = setup(300);
-  g.players[0].meter = M.exCost - 1;
-  assert.ok(states(g, '2 3 6+LS 5').includes('236L'), 'just short of a bar: still the plain version');
-  assert.equal(g.players[0].meter, M.exCost - 1 + M.gain.special, 'nothing is spent (and the special gives its 5)');
-  g = setup(300);
   g.players[0].meter = 12000;
-  assert.ok(states(g, '2 3 6+LS 5').includes('236L_ex'));
-  assert.equal(g.players[0].meter, 12000 - M.exCost);
-});
-
-test('a chord works with the buttons up to chordWindow frames apart, in either order; not further apart', () => {
-  const W8 = W.input.chordWindow;
-  for (const gap of [0, 1, 2, W8]) {
-    for (const [first, second] of [['L', 'S'], ['S', 'L']]) {
-      const g = setup(300);
-      g.players[0].meter = 10000;
-      const seq = gap === 0 ? `2 3 6+${first}${second} 5*40` : `2 3 6+${first} ${gap > 1 ? `6*${gap - 1} ` : ''}6+${second} 5*40`;
-      const seen = states(g, seq);
-      assert.ok(seen.includes('236L_ex'), `${first} then ${second}, ${gap} apart: ${[...new Set(seen)].join(' ')}`);
-      assert.equal(g.players[0].meter, 10000 - M.exCost, 'paid once, and the EX gives no Devotion for being a special');
-    }
-  }
-  const g = setup(300);
-  g.players[0].meter = 10000;
-  const seen = states(g, `2 3 6+L 6*${W8 + 1} 6+S 5*20`);
-  assert.ok(!seen.includes('236L_ex'), 'too far apart');
+  const seen = states(g, '2 3 6+LS 5');
+  assert.ok(seen.includes('236L') && !seen.some((x) => x.endsWith('_ex') || x.endsWith('_rf')));
+  assert.equal(g.players[0].meter, 12000 + M.gain.special, 'nothing is spent (and the special gives its 5)');
 });
 
 test('supers: a super flash freezes the whole game, and presses made during it come out right after', () => {

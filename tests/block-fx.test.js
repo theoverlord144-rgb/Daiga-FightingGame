@@ -76,10 +76,7 @@ test('block effect: two layers (the shield flat at 70%, its glow as light on top
   assert.equal(B.strengthOf.projectile, 'heavy');
   for (const st of ['stand', 'crouch', 'air']) assert.equal(B.guard[st].length, 2, `a guard point for ${st}`);
   assert.ok(B.guard.crouch[1] < B.guard.stand[1], 'lower when crouching');
-  const R = B.repel;
-  assert.equal(R.size, 1.3);
-  assert.equal(R.outSpeed, 2, 'a Repel breaks apart twice as fast');
-  assert.equal(R.drift, 6);
+  assert.equal(B.repel, undefined, 'the Repel version went with Repel (Dec 4)');
   for (const sp of [N.body, N.light, Hv.light]) assert.ok(fs.existsSync(`data/effects/${sp.image}`), sp.image);
   assert.deepEqual(fs.readdirSync('data/effects').filter((f) => f.startsWith('block-')).sort(), ['block-body.png', 'block-heavy-light.png', 'block-light.png'], 'no old guard, spark or shard strips');
 });

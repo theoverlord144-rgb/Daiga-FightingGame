@@ -120,10 +120,11 @@ try {
 
   /** One situation: a = Player 1 (left, facing right), b = Player 2. gap = px between them. */
   const ONLY = process.argv[3] || ''; // a second argument: only the scenes whose name starts with it
-  function scene(name, a, b, gap, play) {
+  function scene(name, a, b, gap, play, match = null) {
     if (ONLY && !name.startsWith(ONLY)) return;
-    const world = boot.makeWorld(chars[a], chars[b], null);
+    const world = boot.makeWorld(chars[a], chars[b], match);
     const game = createGame(world);
+    if (game.match) game.match.phase = 'fight'; // a scene with match rules (km-) skips the round intro
     const c = canvas(W, H);
     const renderer = createFightRenderer(c.ctx, W, H);
     game.players[0].x = -gap * 50; game.players[1].x = gap * 50;
@@ -136,9 +137,11 @@ try {
       /** Step until test(game) is true (at most `max` frames); returns whether it happened. */
       until(p1, p2, test, max = 120) { for (let i = 0; i < max; i++) { api.go(p1, p2); if (test(game)) return true; } return false; },
       cue: (type) => (g) => g.cues.some((q) => q.type === type),
-      shot(label) {
+      speed: () => Math.round(renderer.timeScale() * 100) / 100,
+      shot(label, save = true) {
         c.clear();
         renderer.draw(game, world, { hud: false, zoom: false, palettes: [0, 0], ...(this.opts ?? {}) });
+        if (!save) return; // drawn only (the camera push-in eases once per drawing, as on the real screen)
         const file = path.join(OUT, `${name}-${String(++n).padStart(2, '0')}-${label}.png`);
         fs.writeFileSync(file, encodePng({ width: W, height: H, data: Buffer.from(c.px) }));
         console.log(`${file}  [P1 ${game.players[0].state} ${game.players[0].frame}, P2 ${game.players[1].state} ${game.players[1].frame}]`);
@@ -329,6 +332,33 @@ try {
     s.go('', '', 4); s.game.players[0].vars.moonStage = stage; s.go('D', '', 1); s.go('', '', 1); s.go(`D${btn}`, '', 1);
     for (let i = 0; i < n; i++) { s.go('', '', 3); s.shot(`f${String(i * 3 + 3).padStart(3, '0')}`); }
   });
+  // Halved Moon super (236236S, Jay Dec 2): hm-tap at Full spends nothing; hm-hold at Full holds S and spends all 3
+  // phases. Malik 160 px away; a still every 3 frames after the super freeze (40 frames, skipped).
+  for (const [name, hold] of [['hm-tap', false], ['hm-hold', true]]) scene(name, 'avner', 'malik', 160, (s) => {
+    s.go('', '', 4); s.game.players[0].vars.moonStage = 3; s.game.players[0].vars.moonUp = 99; s.game.players[0].meter = 40000;
+    s.go('', '', 10); s.shot('f000-before');
+    qcf(s, ''); qcf(s, 'S');
+    s.go(hold ? 'S' : '', '', 42);
+    for (let i = 0; i < 30; i++) { s.go(hold && i < 8 ? 'S' : '', '', 3); s.shot(`f${String(i * 3 + 3).padStart(3, '0')}`); }
+  });
+  // The Rite meter (Jay, Dec 4): rite-cancel = 5M hits Malik, R+S Rite Cancels it (a still every frame through the
+  // freeze: the rite_wave effect); rite-236 = then 236 M in the Riteful state, the Riteful Crescent Throw (every 2).
+  for (const name of ['rite-cancel', 'rite-236']) scene(name, 'avner', 'malik', 110, (s) => {
+    s.go('', '', 4); s.go('M', '', 1);
+    s.until('', '', s.cue('hit'), 20); s.shot('hit');
+    s.go('RS', '', 1);
+    if (!s.until('', '', s.cue('ritecancel'), 14)) throw new Error('no Rite Cancel');
+    if (name === 'rite-cancel') { for (let i = 0; i < 12; i++) { s.shot(`c${String(i).padStart(2, '0')}`); s.go('', '', 1); } return; }
+    s.go('', '', 8); qcfA(s, 'M');
+    for (let i = 0; i < 24; i++) { s.go('', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
+  });
+  // Big moments (Jay, Dec 2): the camera push-in and slow motion, fight camera on, drawn every frame, a still every 2
+  // (km-ko: the round-ending 5H on Malik; km-super: Halved Moon's flash; km-witness: a Witness counter 5H). The label
+  // carries the screen speed (x1 / x0.35 ...), which stills cannot show.
+  const filmEvery = (s, frames, input = '') => { for (let i = 1; i <= frames; i++) { s.go(input, '', 1); s.shot(`f${String(i).padStart(3, '0')}-x${s.speed()}`, i % 2 === 0); } };
+  scene('km-ko', 'avner', 'malik', 150, (s) => { s.opts = { zoom: true }; s.game.players[1].health = 1; s.go('', '', 4); s.go('H', '', 1); filmEvery(s, 110); }, boot.MATCH);
+  scene('km-super', 'avner', 'malik', 160, (s) => { s.opts = { zoom: true }; s.go('', '', 4); qcf(s, ''); qcf(s, 'S'); filmEvery(s, 80); });
+  scene('km-witness', 'avner', 'malik', 150, (s) => { s.opts = { zoom: true }; s.game.players[1].forceCounter = 2; s.go('', '', 4); s.go('H', '', 1); filmEvery(s, 50); });
   // Two-hit crescents (Jay, Dec 1): 2M / 5M / j.H whiffing, boxes drawn, every frame from the first hit through the
   // crescent's (hit2-*); and on Malik 120 px away (hit2on-*), a still every 2 frames.
   for (const [name, input] of [['2M', 'DM'], ['5M', 'M'], ['jH', 'H']]) {

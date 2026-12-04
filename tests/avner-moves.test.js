@@ -499,12 +499,12 @@ test('Malik: Air S hits on drawings 8-10 (the spirit arm at full reach, Nov 28),
   assert.ok(seen.includes('j.S'), seen.join('>'));
 });
 
-// Costs follow the owner's universal systems spec (section 2): a bar is 100 Devotion, the meter holds 400, an EX
-// costs 100, a super 100 (level 1) or 300 (level 3). (For a while every super cost two bars.)
-test('Devotion meter: four bars of 100, supers cost one or three, and every piece of the meter art is there with a slot per bar', () => {
+// Costs follow the owner's universal systems spec (section 2): a bar is 100 Devotion, the meter holds 400, a super 100
+// (level 1) or 300 (level 3). (For a while every super cost two bars. EX moves, 100, went with the Rite meter, Dec 4.)
+test('Devotion meter: four bars of 100, supers cost one or three (no EX cost any more), and every piece of the meter art is there with a slot per bar', () => {
   const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
   const meter = JSON.parse(fs.readFileSync('data/system/systems.json', 'utf8')).devotion;
-  assert.deepEqual([meter.barSize, meter.exCost, meter.superCost[1], meter.superCost[3]], [100, 100, 100, 300]);
+  assert.deepEqual([meter.barSize, meter.exCost, meter.superCost[1], meter.superCost[3]], [100, undefined, 100, 300]);
   for (const c of world.chars) assert.equal(c.meterMax, 4 * meter.barSize * meter.unit, c.id);
   const D = JSON.parse(fs.readFileSync('data/system/effects.json', 'utf8')).devotion;
   assert.equal(D.windows.length, 4, 'a slot per bar');
