@@ -56,6 +56,29 @@ doesn't read code. **Every report to him is in plain words.**
 | `npm test` | Every test (Node's built-in runner) |
 | `npm run bench` | Core speed benchmark (frames simulated per second) |
 
+## The owner's inbox (Largos)
+
+The owner drops new drawings into `data/characters/largos/inbox/` (see the README there) and says "use the new
+drawings in the Largos inbox". When that happens:
+
+1. Read every file in the inbox. Work out the move from the file name (`4H-01.png`, `5L-02.png`, `lastcall-07.png`)
+   or the owner's note; if a name doesn't say, look at the drawing and ask in one line only if you truly can't tell.
+2. **Flip book first, keys only.** Line the drawings up by the feet (bottom of the figure, centre of the feet), one
+   drawing per pose, **no blending, no onion-skin ghosts, no warping or morphing between drawings**: the owner has
+   rejected all three. Show the GIF at game speed, and slowed down if it helps. Holds are in game frames (60 = 1 s).
+3. Timing: start from the move's current `holds` in `largos.toska.json`; if the owner asks for "smooth", lengthen
+   the shortest holds or ask for in-between drawings (write the prompts in his format, below) rather than blending.
+4. Once he likes it, cut the drawings into a sheet (`scripts/sprite-prep.mjs`), wire it into the move, keep the hit
+   timing (startup/active) unless he asks, then run `npm test` and check the move in the game.
+5. Move the used files to `data/characters/largos/raw/<move>/` with a `timing.txt` of the holds, empty the inbox,
+   and commit locally.
+
+**Standing rules from the owner:** never push to GitHub; everything must be original; never change his prompt rules
+without asking. **His prompt format** (one drawing per prompt): IMAGE 1 clean idle; IMAGE 2 the previous key;
+CHARACTER, POSE, ARMS, SMEAR (strike keys only), CLOAK/COAT AND HAIR, a prop section (VIALS for Largos), STYLE, KEEP,
+LAYOUT (no numbers, labels or text), BACKGROUND: "One flat solid magenta #FF00FF. No shadow, no floor, no gradient."
+Saved timings so far: `raw/last-call/timing.txt`, `raw/bear-trap/timing.txt`.
+
 ## How the core runs
 
 Current through **Phase 9** (all phases of the brief done), plus **Avner: Brand of Light** (report `docs/reports/avner-brand.md`) and his art (`avner-art.md`, `avner-hook.md`, `avner-moves.md`, `avner-vigil.md`).

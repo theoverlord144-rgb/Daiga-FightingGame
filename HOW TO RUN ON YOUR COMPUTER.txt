@@ -1,0 +1,21 @@
+DAIGA FIGHTING GAME - running it on your own computer
+======================================================
+
+ONE-TIME SETUP
+1. Install Node.js (the "LTS" version) from https://nodejs.org  - just click through the installer.
+2. Unzip ALL the parts into the same folder (for example Documents\DaigaGame).
+   Every part goes into that one folder; say "Yes" if Windows asks to merge folders.
+3. Open PowerShell in that folder and type:   npm install
+
+PLAY THE GAME
+   In PowerShell, in the DaigaGame folder, type:   npm run dev
+   Then open http://localhost:5300 in your browser. Leave PowerShell open while you play.
+   Changes to drawings or characters show up as soon as you save them.
+
+WORK WITH CLAUDE ON YOUR COMPUTER
+   In PowerShell, in the DaigaGame folder, type:   claude
+   Claude reads the project notes (CLAUDE.md) and works right in this folder.
+   The first time, ask it to "set up git for this folder" so every change is saved and can be undone.
+
+NEW LARGOS DRAWINGS
+   Drop them in  data\characters\largos\inbox  and read the README there.
