@@ -172,7 +172,7 @@ TABLE = {
     'fx-hex-burst':   ('Largos_FX_HexSpiralBurst.png', '6', ('pxmax', 150), 'fxu', R(0, 6)),
     'imp-hex-twist':  ('Largos_Imp_HexSpiral_Twist.png', 'p6', ('px', 0, IMP_H), 'centre', R(0, 6)),
     # ---- Dec 3 batch: the base form ----
-    'n8-2L':         ('Largos_V7_2L_extended.png', 'p4', ('h', 0, 0.775), 'ground', R(0, 4)),   # extended low kick, hit on 2
+    'n8-2L':         ('Largos_V7_2L_extended.png', 'p4', ('h', 0, 0.89), 'ground', R(0, 4)),   # extended low kick, hit on 2
     'n8-air-toss':   ('Largos_V7_AirToss.png', 'p6', ('h', 0, 0.99), 'air', R(0, 6)),
     'n8-air-lariat': ('Largos_V7_AirLariat.png', 'p6', ('h', 0, 0.99), 'air', R(0, 6)),
     'n8-flick':      ('Largos_V7_AirFingerFlick.png', 'p6', ('h', 0, 0.99), 'air', R(0, 6)),   # j.R
@@ -182,7 +182,7 @@ TABLE = {
     'n8-bull-fire':  ('Largos_V7_DashFist_Fire.png', 'p6', ('h', 5), 'ground', R(0, 6)),
     'n8-bull-frost': ('Largos_V7_DashFist_Ice.png', 'p6', ('h', 5), 'ground', R(0, 6)),
     'n8-bull-hex':   ('Largos_V7_DashFist_Shadow.png', 'p6', ('h', 5), 'ground', R(0, 6)),
-    'n8-crouch':     ('Largos_V7_Crouch.png', 'p8', ('h', 2, 0.775), 'ground', R(0, 8)),
+    'n8-crouch':     ('Largos_V7_Crouch.png', 'p8', ('h', 2, 0.89), 'ground', R(0, 8)),
     'n8-cough':      ('Largos_V7_DrinkCough.png', 'p4', ('h', 3, 1.31), 'ground', R(0, 4)),
     'n8-revert':     ('Largos_V7_FeralRevert.png', 'p6', ('h', 5, 1.31), 'ground', R(0, 6)),
     'n8-cork':       ('Largos_V7_RisingUpper.png', 'p6', ('h', 5, 0.775), 'ground', R(0, 6)),
@@ -211,6 +211,7 @@ _PIECES = {}
 FIXES = {
     'Largos_V7_2M.png': [((1000, 655, 1281, 800), 3, 2)],   # the claw and its smear end at the next drawing's shoe
     'Largos_V7_5M.png': [((830, 470, 900, 740), 3, 2)],      # the knee's swoosh arc sits past the cut line
+    'Largos_V7_4H.png': [((640, 220, 760, 540), 1, 2), ((1050, 180, 1110, 500), 3, 2)],   # drawing 3's swipe arc crosses both cut lines
 }
 
 def split(src, grid):
@@ -320,7 +321,7 @@ def build(name):
         x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
         ax, ay = anc[i]
         img = scaled(c[y0:y1, x0:x1], s)
-        oy = (ay - y0) * s - (0 if mode in ('ground', 'fx', 'fxu', 'centre') else -AIR_Y * RES)
+        oy = (ay - y0) * s - (0 if mode in ('ground', 'fx', 'fxu', 'centre', 'feet') else -AIR_Y * RES)
         placed.append((img, (ax - x0) * s, oy))
     L = max(p[1] for p in placed); Rr = max(p[0].shape[1] - p[1] for p in placed)
     T = max(p[2] for p in placed); B = max(p[0].shape[0] - p[2] for p in placed)

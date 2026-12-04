@@ -97,7 +97,12 @@ export function separate(game, world) {
   const [al, ar, ab] = pushExtent(a, da);
   const [bl, br, bb] = pushExtent(b, db);
   if (!ab || !bb) return;
-  if (!(ab[1] < bb[3] && bb[1] < ab[3])) return; // no vertical overlap: one is over the other
+  if (!(ab[1] < bb[3] && bb[1] < ab[3])) {
+    // No vertical overlap: one is over the other, and may pass over, unless the one above can't cross over
+    // anyone (stat noCrossOver: a heavy body that is pushed aside instead).
+    const above = ab[1] >= bb[3] ? da : db;
+    if (!above.stats?.noCrossOver) return;
+  }
   const ov = Math.min(ar, br) - Math.max(al, bl);
   if (ov <= 0) return;
   // Who is on the left? By position; on a tie, by facing (the one facing right is on the left).

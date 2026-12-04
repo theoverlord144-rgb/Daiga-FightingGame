@@ -23,7 +23,7 @@
    ],
    "standPush": [[-40, 0, 80, 190]],
    "crouchPush": [[-40, 0, 80, 110]],
-   "airPush": [[-34, 20, 68, 130]], "superJumpUp": 19
+   "airPush": [[-34, 20, 68, 130]], "superJumpUp": 19, "noCrossOver": true
   }
  },
  "meter": {
@@ -373,8 +373,8 @@
   "feralBack": { "stance": "stand", "duration": 22, "next": "idle", "timeline": [{ "at": 0, "vel": { "x": -14 } }, { "at": 14, "vel": { "x": 0 } }, { "from": 0, "to": 7, "invuln": { "strike": true, "throw": true } }], "sprite": { "image": "sheets/f-backdash-all.png", "columns": 6, "rows": 1, "count": 6, "frameW": 421, "frameH": 434, "originX": 213, "originY": 424, "scale": 0.5, "holds": [3, 3, 3, 3, 5, 5] } },
   "feralCrouch": { "stance": "crouch", "loop": true, "duration": 39, "loopFrom": 3, "sprite": { "image": "sheets/f-crouch.png", "columns": 8, "rows": 1, "count": 8, "frameW": 287, "frameH": 409, "originX": 144, "originY": 399, "scale": 0.5, "holds": [1, 2, 6, 6, 6, 6, 6, 6] } },
   "feralJumpSquat": { "stance": "stand", "duration": 3, "sprite": { "image": "sheets/f-jumpsquat.png", "columns": 1, "rows": 1, "count": 1, "frameW": 217, "frameH": 251, "originX": 108, "originY": 240, "scale": 0.5, "holds": [3] } },
-  "feralJump": { "stance": "air", "duration": 60, "sprite": { "image": "sheets/f-jump.png", "columns": 3, "rows": 1, "count": 3, "frameW": 301, "frameH": 479, "originX": 102, "originY": 714, "scale": 0.5, "holds": [6, 12, 42] } },
-  "feralFall": { "stance": "air", "duration": 60, "sprite": { "image": "sheets/f-fall.png", "columns": 2, "rows": 1, "count": 2, "frameW": 303, "frameH": 449, "originX": 232, "originY": 685, "scale": 0.5, "holds": [8, 52] } },
+  "feralJump": { "stance": "air", "duration": 60, "sprite": { "image": "sheets/f-jump.png", "columns": 3, "rows": 1, "count": 3, "frameW": 301, "frameH": 479, "originX": 102, "originY": 467, "scale": 0.5, "holds": [6, 12, 42] } },
+  "feralFall": { "stance": "air", "duration": 60, "sprite": { "image": "sheets/f-fall.png", "columns": 2, "rows": 1, "count": 2, "frameW": 303, "frameH": 449, "originX": 232, "originY": 438, "scale": 0.5, "holds": [8, 52] } },
   "feralLand": { "stance": "stand", "duration": 4, "sprite": { "image": "sheets/f-land.png", "columns": 2, "rows": 1, "count": 2, "frameW": 303, "frameH": 391, "originX": 151, "originY": 380, "scale": 0.5, "holds": [2, 2] } },
   "comedown": { "stance": "stand", "duration": 32, "next": "idle", "timeline": [{ "at": 30, "setVar": { "comedownDue": 0 } }], "sprite": { "image": "sheets/n8-comedown.png", "columns": 10, "rows": 1, "count": 10, "frameW": 268, "frameH": 466, "originX": 134, "originY": 458, "scale": 0.5, "holds": [3, 3, 3, 3, 3, 3, 3, 3, 3, 5] } }, "feralDiveLand": { "duration": 16, "sprite": { "image": "sheets/f-plummet-land.png", "columns": 3, "rows": 1, "count": 3, "frameW": 382, "frameH": 485, "originX": 188, "originY": 476, "scale": 0.5, "holds": [5, 5, 6] } }, "barrageTurn": { "duration": 50, "timeline": [{ "from": 0, "to": 49, "invuln": { "strike": true, "throw": true } }, { "at": 27, "fx": "primalRoar" }, { "at": 47, "setVar": { "feral": 720, "primal": 1 } }], "sprite": { "image": "sheets/n8-transform.png", "columns": 12, "rows": 1, "count": 12, "frameW": 358, "frameH": 516, "originX": 173, "originY": 505, "scale": 0.5, "holds": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5] } }, "feralAirdashF": { "stance": "air", "duration": 14, "sprite": { "image": "sheets/f-airdash.png", "columns": 4, "rows": 1, "count": 4, "frameW": 576, "frameH": 472, "originX": 289, "originY": 457, "scale": 0.5, "holds": [3, 4, 4, 3] } }, "feralAirdashB": { "stance": "air", "duration": 12, "sprite": { "image": "sheets/f-airdash-back.png", "columns": 4, "rows": 1, "count": 4, "frameW": 534, "frameH": 397, "originX": 266, "originY": 445, "scale": 0.5, "holds": [3, 3, 3, 3] } }, "feralBlockStand": { "stance": "stand", "duration": 64, "sprite": { "image": "sheets/f-block-stand.png", "columns": 3, "rows": 1, "count": 3, "frameW": 468, "frameH": 390, "originX": 277, "originY": 380, "scale": 0.5, "holds": [2, 2, 60] } }, "feralBlockCrouch": { "stance": "crouch", "duration": 64, "sprite": { "image": "sheets/f-block-crouch.png", "columns": 3, "rows": 1, "count": 3, "frameW": 475, "frameH": 320, "originX": 285, "originY": 309, "scale": 0.5, "holds": [2, 2, 60] } }, "feralBlockAir": { "stance": "air", "duration": 64, "sprite": { "image": "sheets/f-block-air.png", "columns": 3, "rows": 1, "count": 3, "frameW": 405, "frameH": 393, "originX": 203, "originY": 436, "scale": 0.5, "holds": [2, 2, 60] } }, "feralHitStand": { "stance": "stand", "duration": 43, "sprite": { "image": "sheets/f-hit-high.png", "columns": 4, "rows": 1, "count": 4, "frameW": 390, "frameH": 384, "originX": 228, "originY": 373, "scale": 0.5, "holds": [3, 4, 6, 30] } }, "feralHitCrouch": { "stance": "crouch", "duration": 43, "sprite": { "image": "sheets/f-hit-crouch.png", "columns": 4, "rows": 1, "count": 4, "frameW": 431, "frameH": 379, "originX": 226, "originY": 365, "scale": 0.5, "holds": [3, 4, 6, 30] } }, "feralHitAir": { "stance": "air", "duration": 64, "sprite": { "image": "sheets/f-launched.png", "columns": 6, "rows": 1, "count": 6, "frameW": 336, "frameH": 411, "originX": 166, "originY": 462, "scale": 0.5, "holds": [4, 4, 5, 5, 6, 40] } }, "feralTumble": { "stance": "air", "duration": 12, "sprite": { "image": "sheets/f-air-recover.png", "columns": 6, "rows": 1, "count": 6, "frameW": 338, "frameH": 454, "originX": 168, "originY": 457, "scale": 0.5, "holds": [2, 2, 2, 2, 2, 2] } }, "feralKnockdown": { "stance": "stand", "duration": 67, "sprite": { "image": "sheets/f-knockdown.png", "columns": 3, "rows": 1, "count": 3, "frameW": 328, "frameH": 281, "originX": 163, "originY": 271, "scale": 0.5, "holds": [3, 4, 60] } }, "feralWakeup": { "stance": "stand", "duration": 12, "sprite": { "image": "sheets/f-wakeup.png", "columns": 3, "rows": 1, "count": 3, "frameW": 325, "frameH": 409, "originX": 163, "originY": 392, "scale": 0.5, "holds": [4, 4, 4] } }
  },
@@ -2033,7 +2033,7 @@
    "reach": 99,
    "starterProration": 8000,
    "hitboxes": [[40, 5, 59, 45]],
-   "sprite": { "image": "sheets/n8-2L.png", "columns": 4, "rows": 1, "count": 4, "frameW": 420, "frameH": 280, "originX": 225, "originY": 273, "scale": 0.5, "holds": [4, 3, 4, 5] }
+   "sprite": { "image": "sheets/n8-2L.png", "columns": 4, "rows": 1, "count": 4, "frameW": 481, "frameH": 320, "originX": 258, "originY": 312, "scale": 0.5, "holds": [4, 3, 4, 5] }
   },
   {
    "id": "2M",
@@ -2210,7 +2210,7 @@
      ]
     }
    ],
-   "sprite": { "image": "sheets/n7-4H.png", "columns": 6, "rows": 1, "count": 6, "frameW": 331, "frameH": 586, "originX": 171, "originY": 578, "scale": 0.5, "holds": [2, 3, 3, 7, 10, 9] }, "requires": { "vars": { "feral": [0, 0] } }
+   "sprite": { "image": "sheets/n7-4H.png", "columns": 6, "rows": 1, "count": 6, "frameW": 359, "frameH": 586, "originX": 204, "originY": 578, "scale": 0.5, "holds": [2, 3, 3, 7, 10, 9] }, "requires": { "vars": { "feral": [0, 0] } }
   },
   {
    "id": "j.L",
@@ -3278,7 +3278,7 @@
   {
    "id": "crouch",
    "name": "Crouch",
-   "sprite": { "image": "sheets/n8-crouch.png", "columns": 8, "rows": 1, "count": 8, "frameW": 254, "frameH": 387, "originX": 116, "originY": 378, "scale": 0.5, "holds": [1, 2, 6, 6, 6, 6, 6, 6] }
+   "sprite": { "image": "sheets/n8-crouch.png", "columns": 8, "rows": 1, "count": 8, "frameW": 290, "frameH": 442, "originX": 133, "originY": 433, "scale": 0.5, "holds": [1, 2, 6, 6, 6, 6, 6, 6] }
   },
   {
    "id": "jumpSquat",
@@ -3293,22 +3293,22 @@
   {
    "id": "jump",
    "name": "Jump",
-   "sprite": { "image": "sheets/n7-jump.png", "columns": 3, "rows": 1, "count": 3, "frameW": 261, "frameH": 478, "originX": 114, "originY": 716, "scale": 0.5, "holds": [6, 12, 41] }
+   "sprite": { "image": "sheets/n7-jump.png", "columns": 3, "rows": 1, "count": 3, "frameW": 261, "frameH": 478, "originX": 114, "originY": 469, "scale": 0.5, "holds": [6, 12, 41] }
   },
   {
    "id": "superJump",
    "name": "Super jump",
-   "sprite": { "image": "sheets/n7-jump.png", "columns": 3, "rows": 1, "count": 3, "frameW": 261, "frameH": 478, "originX": 114, "originY": 716, "scale": 0.5, "holds": [6, 12, 41] }
+   "sprite": { "image": "sheets/n7-jump.png", "columns": 3, "rows": 1, "count": 3, "frameW": 261, "frameH": 478, "originX": 114, "originY": 469, "scale": 0.5, "holds": [6, 12, 41] }
   },
   {
    "id": "airJump",
    "name": "Air jump",
-   "sprite": { "image": "sheets/n7-jump.png", "columns": 3, "rows": 1, "count": 3, "frameW": 261, "frameH": 478, "originX": 114, "originY": 716, "scale": 0.5, "holds": [6, 12, 41] }
+   "sprite": { "image": "sheets/n7-jump.png", "columns": 3, "rows": 1, "count": 3, "frameW": 261, "frameH": 478, "originX": 114, "originY": 469, "scale": 0.5, "holds": [6, 12, 41] }
   },
   {
    "id": "fall",
    "name": "Fall",
-   "sprite": { "image": "sheets/n7-fall.png", "columns": 3, "rows": 1, "count": 3, "frameW": 296, "frameH": 480, "originX": 165, "originY": 719, "scale": 0.5, "holds": [6, 8, 46] }
+   "sprite": { "image": "sheets/n7-fall.png", "columns": 3, "rows": 1, "count": 3, "frameW": 296, "frameH": 480, "originX": 165, "originY": 472, "scale": 0.5, "holds": [6, 8, 46] }
   },
   {
    "id": "land",
@@ -3368,7 +3368,7 @@
   {
    "id": "absolve_recovery_air",
    "name": "Absolve: the baited recovery, falling",
-   "sprite": { "image": "sheets/n7-fall.png", "columns": 3, "rows": 1, "count": 3, "frameW": 296, "frameH": 480, "originX": 165, "originY": 719, "scale": 0.5, "holds": [8, 8, 44] }
+   "sprite": { "image": "sheets/n7-fall.png", "columns": 3, "rows": 1, "count": 3, "frameW": 296, "frameH": 480, "originX": 165, "originY": 472, "scale": 0.5, "holds": [8, 8, 44] }
   },
   {
    "id": "repel",

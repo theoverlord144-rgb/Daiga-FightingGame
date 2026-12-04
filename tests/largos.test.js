@@ -386,3 +386,25 @@ test('the imp (owner, Dec 3): Frost Rite pours from right over the slick; j.R le
   for (let i = 0; i < 20; i++) { step(g, [0, 0], W); if (p.puppet.act === 'hexSpiral' && p.puppet.t <= 18) lowest = Math.min(lowest, p.puppet.y); }
   assert.ok(Math.abs(lowest - px(90)) <= px(2), `down to his stomach (${lowest / px(1)} px)`);
 });
+
+test('Largos cannot jump or super jump over an opponent (noCrossOver), base or Feral', () => {
+  const W = loadWorld('data/characters/largos/largos.toska.json', 'data/characters/avner/avner.toska.json');
+  W.battle.maxGapUnits = 0;
+  for (const gap of [60, 100, 150, 200]) for (const inp of ['9', '2 8']) for (const feral of [0, 900]) {
+    const g = createGame(W); g.players[0].x = -px(gap / 2); g.players[1].x = px(gap / 2); g.players[0].vars.feral = feral;
+    const a = script(inp + ' 9*60');
+    for (let i = 0; i < a.length; i++) {
+      step(g, [a[i], 0], W);
+      assert.ok(g.players[0].x <= g.players[1].x, `crossed at gap ${gap}, input ${inp}, feral ${feral}`);
+    }
+  }
+});
+
+test('others can still jump over Largos', () => {
+  const W = loadWorld('data/characters/avner/avner.toska.json', 'data/characters/largos/largos.toska.json');
+  W.battle.maxGapUnits = 0;
+  const g = createGame(W); g.players[0].x = -px(60); g.players[1].x = px(60);
+  const a = script('2 8 9*60'); let crossed = false;
+  for (let i = 0; i < a.length; i++) { step(g, [a[i], 0], W); if (g.players[0].x > g.players[1].x) crossed = true; }
+  assert.ok(crossed);
+});
