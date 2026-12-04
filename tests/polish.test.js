@@ -59,7 +59,10 @@ test('Snap: every move keeps its length and its startup, active and recovery fra
   // Jay's own holds (entries with snap = holds, "hand"), so fewer are re-timed: 62 / 36.
   // Dec 1 late (Jay's 22R Moonrise brief): the Lunar Stance went, and its three re-timed follow-ups' entries with it;
   // Moonrise keeps Jay's holds (three hand entries): 61 / 33.
-  assert.ok(moves >= 60 && retimed >= 33, `checked ${moves} moves, ${retimed} re-timed`);
+  // Dec 3 (Jay's redrawn 5S): its old re-timed entry is replaced by a hand entry with the brief's holds: 32.
+  // Dec 4 (Jay's redrawn j.236): the three Twin Crescents entries (wind-up re-timed) are hand entries with his holds now: 29.
+  // Dec 4 (Jay's redrawn j.S): its drawings are picked by its timeline now (holds [93]), a hand entry: 28.
+  assert.ok(moves >= 60 && retimed >= 28, `checked ${moves} moves, ${retimed} re-timed`);
 });
 
 test('Snap rules: any holds keep their totals per phase, a smear gets one frame', () => {

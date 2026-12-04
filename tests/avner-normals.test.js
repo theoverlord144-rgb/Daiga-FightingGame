@@ -203,3 +203,61 @@ test('charged Rite 1: three hits up his whole rise; on hit he can act in the air
   assert.ok(blocked.seen.includes('rite1Land'), 'blocked: the whole Rite and its landing');
   assert.ok(blocked.adv <= -10, `unsafe on block (${blocked.adv})`);
 });
+
+// Jay's redrawn 5S (Dec 3, data/characters/avner/Avner_5S/Avner_5S_Brief.md): five drawings at his holds, the hit on
+// the drawing with the blade smear and through the blade straight up, the rising crescent from the first active frame.
+test('Avner 5S (Dec 3): hits on the smear and blade-up drawings, launches standing and crouching foes, chains from 5H and 2M', () => {
+  const st = A.states['5S'];
+  assert.equal(st.frames.length, 35);
+  const hitDrawings = [...new Set(st.frames.filter((f) => f.hit.length).map((f) => f.sprite.index + 1))];
+  assert.deepEqual(hitDrawings, [3, 4]);
+  assert.equal(st.frames.findIndex((f) => f.hit.length), 9, 'first active frame unchanged (startup 10)');
+  assert.ok(st.onEnter[9].some((e) => e.fx === 'crescent5S') || JSON.stringify(st.onEnter[9]).includes('crescent5S'), 'the crescent starts with the hit');
+  for (const crouch of [false, true]) for (const gap of [70, 140]) {
+    const g = createGame(W); g.players[0].x = -px(gap / 2); g.players[1].x = px(gap / 2);
+    const hp = g.players[1].health; let top = 0;
+    for (const r of script('5*4 5+S 5*40')) { step(g, [r, crouch ? 8 : 0], W); top = Math.max(top, g.players[1].y); }
+    assert.equal(hp - g.players[1].health, 700, `${crouch ? 'crouching' : 'standing'} at ${gap}`);
+    assert.ok(top > px(100), 'launched');
+  }
+  for (const s of ['5+H 5*22 5+S 5*20', '2+M 2*16 5+S 5*20']) {
+    const g = createGame(W); g.players[0].x = -px(55); g.players[1].x = px(55); const seen = [];
+    for (const r of script(s)) { step(g, [r, 0], W); if (seen.at(-1) !== g.players[0].state) seen.push(g.players[0].state); }
+    assert.ok(seen.includes('5S'), s);
+  }
+});
+
+// Jay's redrawn j.236 (Dec 4, data/characters/avner/Avner_j236/Avner_j236_Brief.md): one rising slash. Jay, later Dec 4:
+// one crescent only, and M stops his momentum and pops him straight up; M's crescent pops a hit opponent straight up.
+test('Avner j.236 (Dec 4): one slash at his holds, one crescent on the slash drawing, he hangs then falls', () => {
+  for (const b of ['L', 'M', 'H']) {
+    const st = A.states['twin' + b];
+    assert.equal(st.frames.map((f) => f.sprite.index + 1).join(''), '111111112222333334444444', b);
+    const at = (type) => st.onEnter.map((e, i) => e.filter((x) => x.type === type).map((x) => [i, x.value])).flat();
+    assert.deepEqual(at('spawn'), [[8, 'twin' + b + '1']]);
+    assert.ok(at('spawn').every(([i]) => st.frames[i].sprite.index === 1), 'on the slash drawing');
+    assert.deepEqual(at('fx'), [[8, 'flashJ236']]);
+  }
+  const g = createGame(W); g.players[0].x = -px(200); g.players[1].x = px(200);
+  const ys = [];
+  for (const r of script('5*4 8 5*7 2 3 6+L 5*30')) { step(g, [r, 0], W); if (g.players[0].state === 'twinL') ys.push(g.players[0].y); }
+  assert.ok(ys.length > 15, 'the move came out in the air');
+  assert.equal(new Set(ys.slice(1, 16)).size, 1, 'hangs in place');
+  assert.ok(ys.at(-1) < ys[1], 'falls again at the end');
+});
+
+test('Avner j.236M (Dec 4): stops his momentum and pops him straight up; its crescent pops a standing or jumping opponent straight up', () => {
+  const g = createGame(W); g.players[0].x = -px(130); g.players[1].x = px(130);
+  const a = script('5*4 9 5*7 2 3 6+M 5*60'); const xs = [], ys = []; let hit = -1; const bx = [], by = [];
+  a.forEach((r, i) => {
+    step(g, [r, 0], W); const A = g.players[0], B = g.players[1];
+    if (A.state === 'twinM') { xs.push(A.x); ys.push(A.y); }
+    if (hit < 0 && g.cues.some((c) => c.type === 'hit' && c.p === 0)) hit = i;
+    if (hit >= 0 && i <= hit + 20) { bx.push(B.x); by.push(B.y); }
+  });
+  assert.equal(new Set(xs).size, 1, 'no sideways movement: a forward jump stops');
+  assert.ok(Math.max(...ys) - ys[0] > px(40), 'pops up');
+  assert.ok(hit >= 0, 'the crescent hit');
+  assert.equal(new Set(bx).size, 1, 'the opponent goes straight up, not back');
+  assert.ok(Math.max(...by) > px(40), 'the opponent pops up');
+});
