@@ -1501,6 +1501,36 @@ export function createFightRenderer(ctx, W, H) {
     ctx.restore();
   }
 
+  // AFTERIMAGES (drawing only; Jay's j.S brief, Dec 4). A character's art.afterimages: { <state>: { from, lags, alpha,
+  // color } }: while a fighter is in that state (from its frame `from` on), flat-coloured copies of them are drawn
+  // behind them where they were `lags` game frames ago, each at its `alpha`. Positions are recorded once per game
+  // frame by notice() (not during hit freeze, so the copies hold still with him).
+  const aiHist = [[], []];
+  function afterTrack(game, world) {
+    for (const p of game.players) {
+      const A = world.chars[p.id].art?.afterimages;
+      const H = aiHist[p.id];
+      if (!A) { H.length = 0; continue; }
+      if (p.hitstop > 0) continue;
+      H.push({ id: p.id, x: p.x, y: p.y, vy: p.vy, facing: p.facing, state: p.state, frame: p.frame, vars: p.vars, input: p.input });
+      if (H.length > 12) H.shift();
+    }
+  }
+  function afterDraw(p, def, pal, game, world) {
+    const rule = def.art?.afterimages?.[p.state];
+    if (!rule || p.frame < (rule.from ?? 0)) return;
+    const H = aiHist[p.id];
+    (rule.lags ?? []).forEach((lag, i) => {
+      const e = H[H.length - 1 - lag];
+      if (!e || e.state !== p.state || e.frame < (rule.from ?? 0)) return;
+      const shown = ruleFrame(e, def, artFrame(e, def, timed(e, def, frameOf(def, e.state, e.frame)).fr), game, world);
+      ctx.save();
+      ctx.globalAlpha *= rule.alpha?.[i] ?? 0.2;
+      drawSprite(e, def, shown, pal, rule.color ?? 'rgb(170,200,255)');
+      ctx.restore();
+    });
+  }
+
   // The universal systems' effect slots (data/system/effects.json "slots").
   const SLOTS = FX.slots || { sheets: {}, absorbPoseFrames: 8, exTint: 0.45 };
   // GROUNDFX BEGIN (drawing only). art.groundFx: { <move>: { play: <effect>, ring: { frame, set } } } in a character's
@@ -1626,6 +1656,7 @@ export function createFightRenderer(ctx, W, H) {
     collected = game.frame;
     hud.notice(game);
     if (world) echoTrack(game, world); // SUPERJUMP ECHO
+    if (world) afterTrack(game, world); // AFTERIMAGES
     if (shake.left > 0) shake.left--;
     for (const i of [0, 1]) if (hitFlash[i] > 0) hitFlash[i]--;
     if (impactLeft > 0) impactLeft--;
@@ -1977,6 +2008,7 @@ export function createFightRenderer(ctx, W, H) {
         for (const e of effects) if (e.sheet?.behind && e.owner === p.id) drawNamed(e, game);
         let shown = ruleFrame(p, def, artFrame(p, def, timed(p, def, fr).fr), game, world);
         echoDraw(p, def, pal, game, world); // SUPERJUMP ECHO
+        afterDraw(p, def, pal, game, world); // AFTERIMAGES
         // GRABBED (drawing only): a held fighter with no drawing of their own for it shows their air hit drawing, turned
         // about the middle of their body by the angle the holder's frame gives (`hold.rot`, degrees).
         let turn = 0;

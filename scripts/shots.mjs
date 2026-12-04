@@ -268,6 +268,11 @@ try {
     s.go('U', '', 1); s.go('', '', 6); qcfA(s, b);
     for (const t of [6, 9, 13, 16, 22, 30]) { s.go('', '', t - (s.t ?? 0)); s.t = t; s.shot(`t${String(t).padStart(2, '0')}`); }
   });
+  // Jay's redrawn j.S (Dec 4): draw back, glint, the 40 degree dive and its trail, the landing. A still every 2 frames.
+  for (const [name, gap] of [['dec4-jS', 260], ['dec4-jS-whiff', 560]]) scene(name, 'avner', 'malik', gap, (s) => {
+    s.go('', '', 6); s.go('UF', '', 1); s.go('', '', 10); s.go('S', '', 1);
+    for (let i = 0; i < 30; i++) { s.go('', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
+  });
   scene('mk-5M', 'avner', 'malik', 120, (s) => {
     s.go('', '', 10); s.go('M', '', 1);
     for (let k = 1; k <= 48; k += 3) { s.go('', '', 3); s.shot(`f${String(k + 2).padStart(2, '0')}`); }
@@ -303,7 +308,7 @@ try {
   });
   // Jay's Nov 30 brief (node scripts/shots.mjs <folder> n30): 5L's stab, 5H's slash arc, the 2L kick, a still every 2
   // frames; crouching down and standing up (every frame). j.M / j.H: the an-jM / an-jH scenes above.
-  for (const [name, input, gap] of [['n30-5L', 'L', 110], ['n30-5H', 'H', 150], ['n30-2L', 'DL', 100], ['n30-5M', 'M', 130], ['n30-5M-far', 'M', 420], ['dec1-2M', 'DM', 150], ['dec1-2H', 'DH', 120]]) scene(name, 'avner', 'malik', gap, (s) => {
+  for (const [name, input, gap] of [['n30-5L', 'L', 110], ['n30-5H', 'H', 150], ['n30-2L', 'DL', 100], ['n30-5M', 'M', 130], ['n30-5M-far', 'M', 420], ['dec1-2M', 'DM', 150], ['dec1-2H', 'DH', 120], ['dec3-5S', 'S', 110], ['dec3-5S-far', 'S', 200]]) scene(name, 'avner', 'malik', gap, (s) => {
     s.go('', '', 4); s.go(input, '', 1);
     for (let i = 0; i < 14; i++) { s.go(input.startsWith('D') ? 'D' : '', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
   });
