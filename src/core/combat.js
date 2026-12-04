@@ -166,7 +166,7 @@ function guardDir(d, a) {
 /** Can the defender block this hit, and how? Returns 'stand' | 'crouch' | 'air' | null. */
 function blockKind(d, ddef, a, move, world) {
   const st = ddef.states[d.state];
-  const blocking = st.free || st.name.startsWith('block') || st.blocking;
+  const blocking = st.free || st.name.startsWith('block') || st.blocking || (st.guardFrom !== null && st.guardFrom !== undefined && d.frame >= st.guardFrom);
   if (!blocking || move.guard === 'unblockable' || move.grab) return null;
   const g = guardDir(d, a);
   const back = g === 1 || g === 4 || g === 7;
@@ -583,6 +583,18 @@ function applyStrike(game, world, r) {
     if (react === 'slide') { d.slideV = (move.slideTo === 'relic' ? relicSide(a, d) || away : away) * R.speed; d.slideT = skidFor; combo.slide++; } // slammed down: the skid starts on landing (slideTo: toward the attacker's set lantern)
     d.vx = v.x * away; // x is authored as "away from the attacker"
     d.vy = vy;
+    // Air normal momentum, air-to-air hits only: he rises by the move's lift (x decay for each earlier air hit this
+    // combo); the opponent takes his forward speed and rises a little faster, so they drift on together. Both are
+    // frozen in the hitstop now, so these speeds start the frame play resumes.
+    const AM = world.chars[a.id].airMomentum, am = move.airMomentum;
+    if (AM && am && body && airborne && !out && !launches && a.y > 0) {
+      let lift = am.lift;
+      for (let i = 0; i < a.airHits; i++) lift = pct(lift, AM.decay);
+      a.airHits++;
+      a.vy = lift;
+      d.vx = a.vx;
+      d.vy = lift + AM.extra;
+    }
     if (d.y === 0 && d.vy > 0) d.y = 1; // leave the ground this frame
   } else if (skid) {
     enterState(d, ddef, 'slide');
@@ -596,7 +608,9 @@ function applyStrike(game, world, r) {
     enterState(d, ddef, 'crumple');
     combo.crumple++;
   } else {
-    enterState(d, ddef, ddef.states[d.state].stance === 'crouch' ? 'hitCrouch' : 'hitStand');
+    // A heavy hit on a standing fighter plays their heavy reaction, when their file has one.
+    const stand = move.heavyHit && ddef.states.hitStandHeavy ? 'hitStandHeavy' : 'hitStand';
+    enterState(d, ddef, ddef.states[d.state].stance === 'crouch' ? 'hitCrouch' : stand);
   }
   d.stun = move.grab || r.held ? HELD_STUN : d.state === 'crumple' ? world.sys.vow.crumpleStun : d.state === 'slide' ? skidFor : stun;
   if (move.grab || r.held) {
@@ -628,23 +642,39 @@ function applyStrike(game, world, r) {
 /** Every projectile flies one frame forward (before this frame's spawns, so a new one starts where it was put). */
 export function moveProjectiles(game, world) {
   for (const pr of game.projectiles) {
-    if (pr.wait > 0) { pr.wait--; continue; } // a swatted blast's second burst, waiting its turn
+    if (pr.sleep > 0) { pr.sleep--; continue; } // a swatted blast's second burst, waiting its turn (frozen)
     const pd = world.chars[pr.owner].projectiles[pr.kind];
     if (pd.lob) { moveLob(game, world, pr, pd.lob); continue; }
+    const wasX = pr.x;
     // vx / vy: a projectile given its own speeds (one turned by the lantern) flies by them instead of its kind's.
-    pr.x += pr.wall ? 0 : pr.vx ?? pd.speed * pr.facing;
-    pr.y += pr.vy ?? pd.speedY;
-    if (pd.fall) pr.vy = (pr.vy ?? pd.speedY) - pd.fall;
-    // An arcing or diving projectile (a lob, a flask) stops at the wall and drops there instead of flying off the stage
-    // (owner, Nov 30: in the corner it lands in the corner).
-    if (pd.fall || pd.endsOnGround) {
-      const lim = world.battle.halfWidthUnits - px(30);
-      if (pr.x > lim) { pr.x = lim; if (pr.vx) pr.vx = 0; pr.wall = 1; }
-      else if (pr.x < -lim) { pr.x = -lim; if (pr.vx) pr.vx = 0; pr.wall = 1; }
+    if (pd.path) { // a curling one (arc): where its path puts it at its next age
+      const q = pd.path[Math.min(pr.age + 1, pd.path.length - 1)];
+      pr.x = pr.x0 + pr.facing * q[0];
+      pr.y = pr.y0 + q[1];
+    } else {
+      pr.x += pr.wall ? 0 : pr.vx ?? pd.speed * pr.facing;
+      pr.y += pr.vy ?? pd.speedY;
+      if (pd.fall) pr.vy = (pr.vy ?? pd.speedY) - pd.fall;
+      // An arcing or diving projectile (a lob, a flask) stops at the wall and drops there instead of flying off the stage
+      // (owner, Nov 30: in the corner it lands in the corner).
+      if (pd.fall || pd.endsOnGround) {
+        const lim = world.battle.halfWidthUnits - px(30);
+        if (pr.x > lim) { pr.x = lim; if (pr.vx) pr.vx = 0; pr.wall = 1; }
+        else if (pr.x < -lim) { pr.x = -lim; if (pr.vx) pr.vx = 0; pr.wall = 1; }
+      }
     }
     if (pd.minY !== null && pd.minY !== undefined && pr.y < pd.minY) pr.y = pd.minY;
     pr.age++;
     if (pr.cool > 0) pr.cool--;
+    // A carrying projectile that has hit: the opponent moves with it while still in hitstun (kept inside the stage).
+    if (pd.carry && pr.carrying) {
+      const d = game.players[1 - pr.owner], dst = world.chars[d.id].states[d.state];
+      if (d.stun > 0 && dst.stun && !dst.floor && !dst.throwVictim) {
+        const half = world.battle.halfWidthUnits, step = px(6);
+        const off = pr.x + pr.facing * pd.carry - (d.x + pr.x - wasX); // still to go to its carry spot
+        d.x = Math.max(-half, Math.min(half, d.x + pr.x - wasX + (off > step ? step : off < -step ? -step : off)));
+      } else pr.carrying = 0;
+    }
     // A tracking projectile follows the opponent along x until it has touched something.
     if (pd.track > 0 && !pr.end && !pr.hit) {
       const dx = game.players[1 - pr.owner].x - pr.x;
@@ -729,7 +759,9 @@ export function resolveProjectiles(game, world) {
     }
     game.cues.push({ type: 'projBurst', p: pr.owner, name: pr.kind, x: pr.x, y: pr.y, lv: pr.lv, size: pr.size, joined: pr.joined | 0 });
   }
-  const boxOf = (pr, def) => pr.wait > 0 ? null : (def.wake ? (pr.woke < 0 || pr.age < pr.woke + def.wake.delay || pr.age >= pr.woke + def.wake.delay + def.wake.active ? null : def.hitbox) : def.burst ? (pr.hit || pr.age < pr.boom + def.burst.delay || pr.age >= pr.boom + def.burst.delay + def.burst.active ? null : scaledBox(def.hitbox, pr.size)) : def.noHit || pr.hit || pr.cool > 0 ? null : def.phases ? def.phases.find((ph) => pr.age >= ph.from && pr.age <= ph.to)?.box ?? null : def.hitbox);
+  // A phase with its own hit (phase.move) is out until that phase has hit once (bit i of pr.done).
+  const phaseOf = (pr, def) => { const i = def.phases.findIndex((ph) => pr.age >= ph.from && pr.age <= ph.to); return i < 0 || (def.phases[i].move && ((pr.done | 0) >> i) & 1) ? -1 : i; };
+  const boxOf = (pr, def) => pr.sleep > 0 ? null : (def.wake ? (pr.woke < 0 || pr.age < pr.woke + def.wake.delay || pr.age >= pr.woke + def.wake.delay + def.wake.active ? null : def.hitbox) : def.burst ? (pr.hit || pr.age < pr.boom + def.burst.delay || pr.age >= pr.boom + def.burst.delay + def.burst.active ? null : scaledBox(def.hitbox, pr.size)) : def.noHit || pr.hit || pr.cool > 0 ? null : def.phases ? def.phases[phaseOf(pr, def)]?.box ?? null : def.hitbox);
   list.forEach((pr, i) => { if (pr.end) gone[i] = 'recall'; });
   for (let i = 0; i < list.length; i++) {
     for (let j = i + 1; j < list.length; j++) {
@@ -750,7 +782,8 @@ export function resolveProjectiles(game, world) {
     const box = boxOf(pr, def);
     const rect = !box || fd.invStrike || floorBlocks(world, def.move, d) || (!def.move.hitsAirborne && isAirborne(ddef, d)) ? null : contact(pr, box, d, fd.hurt);
     if (rect) {
-      const move = def.burst && pr.dmg !== 10000 ? { ...def.move, damage: pct(def.move.damage, pr.dmg) } : def.move;
+      const ph = def.phases ? phaseOf(pr, def) : -1, own = ph >= 0 ? def.phases[ph].move : null; // a phase with its own hit
+      const move = own ?? (def.burst && pr.dmg !== 10000 ? { ...def.move, damage: pct(def.move.damage, pr.dmg) } : def.move);
       // It pushes the way it flies, and is blocked by holding away from where it came from. A burst knocks away
       // from its centre and is blocked holding either way.
       const away = def.burst ? (d.x > pr.x ? 1 : d.x < pr.x ? -1 : pr.facing) : pr.vx ? (pr.vx > 0 ? 1 : -1) : pr.facing;
@@ -764,9 +797,14 @@ export function resolveProjectiles(game, world) {
       }
       const kind = absorbs(ddef, d.state, move) ? 'absorb' : !block && fd.armor > d.armorUsed ? 'armor' : block ? 'block' : hitKind(world, d, fd);
       const stagger = move.stagger && meets(a, move.stagger.when) ? move.stagger.hitstun : 0;
-      applyStrike(game, world, { a, d, move, block, away, rect, moveId: pr.kind, firstOfUse: !(pr.n > 0), kind, stagger, proj: pr });
+      applyStrike(game, world, { a, d, move, block, away, rect, moveId: pr.kind, firstOfUse: !(pr.n > 0) && !pr.done, kind, stagger, proj: pr });
       // hits: a projectile that hits more than once waits `rehit` frames between its hits, then is used up.
-      if (def.hits > 1 && (pr.n | 0) + 1 < def.hits) { pr.n = (pr.n | 0) + 1; pr.cool = def.rehit; }
+      if (def.carry && kind !== 'block' && kind !== 'absorb' && kind !== 'armor') pr.carrying = 1;
+      if (own) {
+        // That phase has hit (or been blocked); the projectile stays for its other phases (and is gone at its lifetime).
+        pr.done = (pr.done | 0) | (1 << ph);
+        if (kind === 'absorb') gone[i] = 'block';
+      } else if (def.hits > 1 && (pr.n | 0) + 1 < def.hits) { pr.n = (pr.n | 0) + 1; pr.cool = def.rehit; }
       else if (def.persist || def.burst) pr.hit = 1;
       else gone[i] = kind === 'block' || kind === 'absorb' ? 'block' : 'hit';
       // A catch: the owner, still in the move that made it, goes to a follow-up state.
@@ -841,7 +879,7 @@ export function swats(game, world) {
         const x = Math.max(-lim, Math.min(lim, sp.under === 'opponent' ? game.players[1 - p.id].x : q.x + p.facing * px(sp.x ?? 0)));
         const n = { owner: p.id, kind: sp.name, x, y: d.fromGround || sp.under || sp.ground ? 0 : q.y, facing: p.facing, age: 0 }; // ground: on the floor under it
         if (d.persist) n.hit = 0;
-        if (sp.wait) n.wait = sp.wait;
+        if (sp.wait) n.sleep = sp.wait; // frozen until then (pr.wait is the Moonrise's drawing-only warning age)
         if (d.fall) n.vy = d.speedY;
         game.projectiles.push(n);
       }

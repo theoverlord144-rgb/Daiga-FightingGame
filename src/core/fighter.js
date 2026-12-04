@@ -8,6 +8,7 @@ import { BTN, readMotion, pressedWithin, relDirAt, dirMotionNow, chordWithin, mo
 import { pct, px } from './fixed.js';
 import { createRelic, relicAction } from './relic.js';
 import { createPuppet, puppetAction } from './puppet.js';
+import { createMoon, moonSpawn, useMoon } from './moon.js';
 
 export const CONTACT = { NONE: 0, HIT: 1, BLOCK: 2, CLASH: 3 };
 const BTN_INDEX = { L: 0, M: 1, H: 2, S: 3, R: 4 };
@@ -72,7 +73,7 @@ export function resolveGuardActions(game, world) {
 }
 
 /** Hitstun states a fighter can tech out of once the combo has run past combo.json techOutAt. */
-const TECH_OUT_STATES = new Set(['hitStand', 'hitCrouch', 'hitAir', 'hitSpin', 'hitTumble', 'slide', 'crumple']);
+const TECH_OUT_STATES = new Set(['hitStand', 'hitStandHeavy', 'hitCrouch', 'hitAir', 'hitSpin', 'hitTumble', 'slide', 'crumple']);
 
 /**
  * The knockdown a fall ends in: the hard one (lying still, an OTG move can pick the fighter up) or the soft one
@@ -126,6 +127,11 @@ export function createFighter(def, side, x) {
     slide: 0, // pushback still to travel (signed, units), spread over slideLeft frames
     slideLeft: 0,
     slid: 0, // how far the slide moved the fighter this frame (for corner transfer)
+    skid: 0, // the dash skid still being carried (signed, units/frame; skidInto)
+    airHits: 0, // air momentum: air-to-air hits landed this combo (each shrinks the next lift); 0 on landing / combo end
+    airPushed: 0, // 1 = an air normal pushed him forward this jump (his forward speed outlasts the landing)
+    landKeep: 0, // frames his landing still carries landVx (units/frame, signed)
+    landVx: 0,
     combo: null, // while this fighter is being comboed: { hits, damage, time, scale, used: { moveId: n }, wb, gb }
     lastCombo: null, // the last finished combo against this fighter (for the HUD and training mode)
     wbX: 0, // pending wall bounce (rebound speed, units; 0 = none)
@@ -147,6 +153,7 @@ export function createFighter(def, side, x) {
     varIdle: {}, // for vars that drain: frames since each last went up
     ...(def.relic ? { relic: createRelic() } : {}), // a character with a relic (Avner's lantern): its state (relic.js)
     ...(def.puppet ? { puppet: createPuppet(def, { x, y: 0, facing: side === 0 ? 1 : -1 }) } : {}), // a character with a puppet (Largos's imp): its state (puppet.js)
+    ...(def.moon ? { moon: createMoon() } : {}), // a character who draws a Moon (Avner's Moon kit): its state (moon.js)
   };
 }
 
@@ -201,6 +208,7 @@ export function gainDevotion(game, p, def, amount, source, give = false) {
 /** Do the fighter's resources satisfy a requirement { meter, gauge, vars: { name: [min, max] or min } }? */
 export function meets(p, req) {
   if (!req) return true;
+  if (req.held && !isHeld(p.input, BTN[req.held])) return false;
   if (p.meter < (req.meter | 0) || p.gauge < (req.gauge | 0)) return false;
   for (const [k, range] of Object.entries(req.vars || {})) {
     const [lo, hi] = Array.isArray(range) ? range : [range, Infinity];
@@ -247,6 +255,7 @@ export function enterState(p, def, name) {
   // the fighter is knocked out of it by a hit, a block or a throw: that's an interruption, not a whiff.
   const old = def.states[p.state]?.move;
   if (old && p.contact === CONTACT.NONE && p.hitsDone === 0 && !st.stun && !st.throwVictim) applyResources(p, def, old.onWhiff);
+  p.skid = skidInto(p, def, p.state, name, st);
   p.state = name;
   p.frame = 0;
   p.stateTime = 0;
@@ -257,6 +266,28 @@ export function enterState(p, def, name) {
   p.hitsDone = 0;
   p.armorUsed = 0;
   if (!st.keepVel && st.stance !== 'air') { p.vx = 0; p.vy = 0; }
+  if (st.stun || st.throwVictim) p.landKeep = 0; // hit or thrown: the landing slide is over
+  // Air normal momentum: on its first frame, hit or not, a forward push, his forward speed capped.
+  const AM = def.airMomentum, am = st.move?.airMomentum;
+  if (AM && am && st.stance === 'air') {
+    p.vx += am.push * p.facing;
+    if (p.vx * p.facing > AM.max) p.vx = AM.max * p.facing;
+    p.airPushed = 1;
+  }
+}
+
+/**
+ * The dash skid (Jay, Nov 29): a forward dash that ends, or a ground normal cancelled out of it, keeps a little
+ * speed (stat dashSkid, units/frame) that is lost over the next frames (move()). It carries on through dashStop and
+ * into idle, crouch and ground normals that don't move by themselves; anything else ends it.
+ */
+function skidInto(p, def, from, name, st) {
+  const S = def.stats.dashSkid;
+  if (!S || st.stance === 'air' || st.ownVel) return 0;
+  // idle and crouch are free ground states without a velocity of their own (walking has one, so it ends the skid)
+  if (!(name === 'dashStop' || st.free || st.kind === 'normal')) return 0;
+  if (from === 'dashF' && (name === 'dashStop' || st.kind === 'normal')) return p.facing * S;
+  return p.skid || 0;
 }
 
 /** Fire the one-shot events of the fighter's current frame. */
@@ -317,12 +348,24 @@ export function fireOnEnter(game, p, def, world) {
         break;
       }
       case 'spawn':
+        // A projectile: its own object in the game state from here on (see combat.js). v: its name, or
+        // { name, x, y, under, wait, byVar } (spawnProjectile).
         spawnProjectile(game, world, p, def, v);
         break;
       case 'warp': {
         // An instant move: a step, to the far side of the opponent, or trading places with them.
         const o = game.players[1 - p.id];
         const fx = p.x, fy = p.y;
+        // toMoon (Moonstep): out of his Moon, on the floor under it, facing the opponent; the Moon is used up.
+        // With no Moon out he stays where he is.
+        if (v.toMoon) {
+          if (!p.moon?.on) break;
+          p.x = p.moon.x; p.y = 0; p.vx = 0; p.vy = 0; p.slide = 0; p.slideLeft = 0;
+          p.facing = o.x > p.x ? 1 : o.x < p.x ? -1 : p.facing;
+          useMoon(game, world, p, 'step', 1);
+          game.cues.push({ p: p.id, type: 'warp', fromX: fx, fromY: fy, x: p.x, y: p.y, facing: p.facing, toMoon: 1 });
+          break;
+        }
         const behind = v.behind || (!!v.behindIf && (p.vars[v.behindIf] | 0) > 0);
         if (v.swap) { p.x = o.x; o.x = fx; }
         else if (behind) {
@@ -402,6 +445,10 @@ export function fireOnEnter(game, p, def, world) {
       case 'relic':
         // The character's relic does one of its named actions (relic.js): set it down, recall it, swing it, pulse it.
         relicAction(game, p, def, world, v);
+        break;
+      case 'moon':
+        // The Rite draws the Moon at one of its placements (moon.js): "5R", "2R", "6R" or "JR".
+        moonSpawn(game, p, def, world, v);
         break;
       case 'setVar':
         for (const [k, n] of Object.entries(v)) {
@@ -783,7 +830,9 @@ export function advanceAndDecide(game, p, opp, def, world, hooks) {
   } else {
     p.frame++;
     p.stateTime++;
-    if (st.timeout && p.stateTime >= st.timeout) enterState(p, def, st.timeoutTo);
+    const branch = st.branchIf.length ? st.branchIf.find((b) => b.at === p.frame && meets(p, b.when)) : null;
+    if (branch) enterState(p, def, branch.to);
+    else if (st.timeout && p.stateTime >= st.timeout) enterState(p, def, st.timeoutTo);
     else if (p.frame >= st.duration) {
       if (st.loop) p.frame = st.loopFrom;
       else enterState(p, def, (st.nextIf.find((b) => meets(p, b.when)) || { to: st.next }).to);
@@ -865,6 +914,9 @@ export function move(game, p, def, world) {
   if (fr.gravity) {
     let g = def.stats.gravity;
     if (st.gravityPct !== 10000) g = pct(g, st.gravityPct);
+    // Air normal momentum: he hangs while he swings (startup and active frames), full gravity in recovery.
+    const mv = st.move;
+    if (mv?.airMomentum && def.airMomentum && p.frame < mv.startup - 1 + mv.active) g = pct(g, def.airMomentum.gravity);
     const share = world.combo.hit.gravity[p.state]; // spin and tumble fall at their own share of gravity
     if (share) g = pct(g, share);
     // Juggle gravity: the longer the combo, the faster a juggled fighter falls.
@@ -881,6 +933,17 @@ export function move(game, p, def, world) {
     p.vy -= g;
   }
   if (p.state === 'slide') p.vx = pct(p.vx, world.combo.hit.slide.frictionPct); // the skid slows down
+  if (p.skid && !p.hitstop) {
+    // The dash skid (skidInto): moves the fighter on top of their own speed, a little less each frame.
+    p.x += p.skid;
+    p.skid = pct(p.skid, def.stats.dashSkidKeep);
+    if (Math.abs(p.skid) < px(0.25)) p.skid = 0;
+  }
+  if (p.landKeep > 0) {
+    // Air normal momentum: his forward speed carries on for a few frames after he lands, then stops.
+    p.x += p.landVx;
+    if (--p.landKeep === 0) p.landVx = 0;
+  }
   p.slid = 0;
   if (p.slideLeft > 0) {
     // Pushback slides over several frames, fastest first: frame i of n moves 2(n-i)/(n(n+1)) of the total.
@@ -921,6 +984,10 @@ export function land(game, p, def, world) {
   if (st.stance === 'air' && p.y <= 0 && p.vy < 0) {
     p.y = 0;
     p.vy = 0;
+    // Air normal momentum: landing out of a pushed jump (not knocked down) keeps the speed for landKeep frames.
+    if (p.airPushed && def.airMomentum && !st.stun) { p.landVx = p.vx; p.landKeep = def.airMomentum.landKeep; }
+    p.airPushed = 0;
+    p.airHits = 0;
     p.vx = 0;
     p.stun = 0;
     p.airJumpsUsed = 0;
@@ -946,12 +1013,17 @@ export function startSlide(p, dist, frames) {
  * fighter, or something of theirs, like the imp in puppet.js).
  */
 export function spawnProjectile(game, world, p, def, v, at = p) {
-  const name = typeof v === 'string' ? v : v.name;
-  const d = def.projectiles[name];
+  // wait: it is made now (and placed now) but its age starts at -wait, so its phases, drawing and life all come that
+  // much later (Jay's Dec 1 Moonrise: the spot is locked on the plant, the moon rises after the warning).
+  // byVar: { var, names }: the projectile is names[the owner's var now] (none for a missing entry).
+  const name = typeof v === 'string' ? v : v.byVar ? v.byVar.names[p.vars[v.byVar.var] | 0] : v.name;
+  const d = name ? def.projectiles[name] : null;
+  if (!d) return;
   const lim = world.battle.halfWidthUnits - px(30); // nothing is placed past the wall (owner, Nov 30)
   const x0 = v.under === 'opponent' ? game.players[1 - p.id].x : at.x + at.facing * (v.x ?? d.spawn[0]);
   const x = Math.max(-lim, Math.min(lim, x0));
-  const pr = { owner: p.id, kind: name, x, y: (d.fromGround ? 0 : at.y) + (v.y ?? d.spawn[1]), facing: at.facing, age: 0 };
+  const pr = { owner: p.id, kind: name, x, y: (d.fromGround ? 0 : at.y) + (v.y ?? d.spawn[1]), facing: at.facing, age: v.wait ? -v.wait : 0 };
+  if (v.wait) pr.wait = v.wait; // drawing only reads it (how long the warning has been up)
   if (d.persist) pr.hit = 0; // 1 once it has hit: it stays, and hits no more
   if (d.wake) {
     pr.woke = -1; // the age it woke at
@@ -983,6 +1055,8 @@ export function spawnProjectile(game, world, p, def, v, at = p) {
     pr.tx = Math.max(-edge, Math.min(edge, at.x + at.facing * d.lob.land));
   }
   if (d.ownerOnHit) pr.from = p.state; // the move that made it
+  if (d.path) { pr.x0 = pr.x; pr.y0 = pr.y; } // a curling projectile: its path is measured from here
+  if (d.carry) pr.carrying = 0; // set once it hits: the opponent rides along with it (combat.js moveProjectiles)
   if (d.burst) {
     // A burst projectile (a vacuum): fuse = the age its collapse starts, boom = the age it bursts.
     // lv / size / dmg are set when it bursts (from the owner's var then), or by a detonation.

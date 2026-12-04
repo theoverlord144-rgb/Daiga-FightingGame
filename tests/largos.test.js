@@ -313,9 +313,10 @@ test('the imp: 4R Hex Spiral hits from across the screen; 214R posts it ahead an
 });
 
 test('the imp: an order still in hand is dropped when Largos is hit', () => {
-  const g = setup(110), a = script('5+L');
+  // Largos orders 2 frames after Avner presses L: Avner's jab (Moon kit, Dec 4) hits on its frame 7, before the throw.
+  const g = setup(110), a = script('5+L'), r = script('5 5 5+R');
   const log = [];
-  for (let i = 0; i < 40; i++) { step(g, [i < script('5+R').length ? script('5+R')[i] : 0, i < a.length ? a[i] : 0], W); for (const c of g.cues) log.push(c.type); }
+  for (let i = 0; i < 40; i++) { step(g, [i < r.length ? r[i] : 0, i < a.length ? a[i] : 0], W); for (const c of g.cues) log.push(c.type); }
   assert.ok(log.includes('puppetCancel'), log.join(' '));
   assert.ok(!g.projectiles.some((q) => q.kind === 'fireSpill'), 'no spill');
 });

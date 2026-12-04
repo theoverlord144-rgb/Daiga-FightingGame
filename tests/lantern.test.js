@@ -9,7 +9,7 @@ import { enterState } from '../src/core/fighter.js';
 import { runSyncTest } from '../src/net/sync-test.js';
 import { loadWorld, loadChar, loadJSON, script, lcg } from './helpers.js';
 
-const FILE = 'data/characters/avner/avner.toska.json';
+const FILE = 'data/characters/_archive/avner_lantern/avner.toska.json'; // the lantern kit, archived when Avner became the Moon kit (Nov 29, owner's brief)
 const RAW = loadJSON(FILE);
 const A = loadChar(FILE);
 const W = loadWorld(A, 'data/characters/_archive/malik/malik.toska.json');

@@ -452,7 +452,9 @@ test('Devotion meter: four bars of 100, supers cost one or three, and every piec
 
 test('universal hit effects: one strip per kind with the holds the owner gave; counter, Witness and projectile hits have their own', () => {
   const fx = loadJSON('data/system/effects.json');
-  const holds = { light: [1, 2, 2, 2, 2], medium: [1, 2, 2, 2, 3, 3], heavy: [1, 2, 2, 2, 3, 3, 3, 4], projectile: [1, 2, 2, 3, 3, 3], slash: [1, 2, 2, 2, 3, 3] };
+  // The slash was redrawn Nov 29 as 8 drawings (star flash + spray): no holds came with it, so it takes the owner's
+  // own 8-drawing timing from the heavy spark (was [1, 2, 2, 2, 3, 3] for the earlier 6-drawing slash).
+  const holds = { light: [1, 2, 2, 2, 2], medium: [1, 2, 2, 2, 3, 3], heavy: [1, 2, 2, 2, 3, 3, 3, 4], projectile: [1, 2, 2, 3, 3, 3], slash: [1, 2, 2, 2, 3, 3, 3, 4] };
   for (const [k, h] of Object.entries(holds)) assert.deepEqual(fx.sparks[k].holds, h, k);
   for (const size of fx.hit) assert.ok(fx.sparks[size.name], `a strip for ${size.name} hits`);
   assert.deepEqual(fx.sparkFor, { witness: 'witness', counter: 'counter', projectile: 'projectile' });

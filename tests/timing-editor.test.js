@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { compileCharacter } from '../src/core/character.js';
-import { drawingRuns, timingPlan, moveChange, snapApplies } from '../src/editor/timing-model.js';
+import { drawingRuns, timingPlan, moveChange, snapApplies, onionOf } from '../src/editor/timing-model.js';
 import { loadJSON, SYSTEM } from './helpers.js';
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -75,6 +75,29 @@ test('snap timing applies only while the holds are the ones it was made from', (
   assert.ok(snapApplies(snap, compileCharacter(raw, SYSTEM), '5L'));
   moveChange(raw, SYSTEM, '5L', 1, 1);
   assert.ok(!snapApplies(snap, compileCharacter(raw, SYSTEM), '5L'));
+});
+
+test('onion skin: the neighbouring drawings; a move\'s ends show idle, a loop wraps', () => {
+  const def = compileCharacter(file(), SYSTEM);
+  // 5L: holds 3, 4, 5, 5 → drawings start on frames 0, 3, 7, 12.
+  assert.deepEqual(onionOf(def, '5L', 0), { before: { state: 'idle', frame: 0 }, after: { state: '5L', frame: 3 } });
+  assert.deepEqual(onionOf(def, '5L', 8), { before: { state: '5L', frame: 3 }, after: { state: '5L', frame: 12 } });
+  assert.deepEqual(onionOf(def, '5L', 16), { before: { state: '5L', frame: 7 }, after: { state: 'idle', frame: 0 } });
+  // A loop with more than one drawing wraps; a state that is not a move has nothing past its ends.
+  const loop = { ...def, states: { ...def.states, spin: { ...def.states.pose, loop: true } } };
+  assert.deepEqual(onionOf(loop, 'spin', 0).before, { state: 'spin', frame: 8 });
+  assert.deepEqual(onionOf(loop, 'spin', 9).after, { state: 'spin', frame: 0 });
+  assert.deepEqual(onionOf(def, 'pose', 0).before, null);
+  // The real cast: every crouching move hands over to crouch, every standing one to idle.
+  for (const id of ['avner', 'malik', 'warteun', 'khairo', 'toyle']) {
+    const d = compileCharacter(loadJSON(`data/characters/${id}/${id}.toska.json`), SYSTEM);
+    for (const [name, st] of Object.entries(d.states)) {
+      if (!st.move || !st.frames.length) continue;
+      const end = onionOf(d, name, st.frames.length - 1).after;
+      const want = { stand: 'idle', crouch: 'crouch' }[st.stance];
+      if (want && want !== name) assert.equal(end?.state, want, `${id} ${name}`);
+    }
+  }
 });
 
 test('the cast: every line of every retimeable state moves both ways, and nothing but the drawings changes', () => {

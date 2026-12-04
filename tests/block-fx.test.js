@@ -44,7 +44,7 @@ test('see-through effects: every effect and projectile of each character has an 
     for (const name of Object.keys(list)) assert.ok(name.startsWith('mark:') ? c.mechanic.vars[name.slice(5)] : c.effects[name] || c.projectiles[name], `${id}: ${name} exists`);
     for (const [name, p] of Object.entries(c.projectiles)) if (p.zone) assert.equal(list[name], 0.55, `${id} ${name} is a zone`);
   }
-  const a = loadChar('data/characters/avner/avner.toska.json').art.opacity;
+  const a = loadChar('data/characters/_archive/avner_lantern/avner.toska.json').art.opacity; // the halo and moon column belong to the archived lantern kit
   for (const halo of ['haloBurstL', 'haloBurstM', 'haloBurstH', 'fullMoon', 'moonColumn']) assert.equal(a[halo], 0.8, halo);
 });
 
@@ -93,4 +93,10 @@ test('effects opacity setting: 100% by default, and the chosen value reaches the
   assert.equal(FXO.global, 0.5);
   saveSettings(loadSettings());
   assert.equal(FXO.global, 1);
+});
+
+// (Jay, Dec 1: "when you super jump a faint echo follows you until you land, like at 20% opacity". Drawing only:
+// fight-renderer.js echoTrack / echoDraw, film with `node scripts/shots.mjs <folder> sj-echo`.)
+test('super jump echo: on, 20% opacity, 6 frames behind', () => {
+  assert.deepEqual([FX.superJumpEcho.on, FX.superJumpEcho.alpha, FX.superJumpEcho.lag], [true, 0.2, 6]);
 });

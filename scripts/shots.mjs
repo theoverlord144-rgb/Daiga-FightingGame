@@ -213,6 +213,65 @@ try {
     s.go('', '', 10); s.go('FM', '', 1); s.go('', '', 3); s.shot('windup'); s.go('', '', 6); s.shot('hop'); s.go('', '', 8); s.shot('raised');
     s.until('', '', s.cue('hit'), 12); s.shot('hit'); s.go('', '', 4); s.shot('swing'); s.go('', '', 14); s.shot('landed'); s.go('', '', 10); s.shot('rise');
   });
+  // ----- Avner's Moon (node scripts/shots.mjs <folder> mk-moon): the Rite's circle, Crescent, fill, Full, shatter, fade -----
+  scene('mk-moon-5R', 'avner', 'malik', 420, (s) => {
+    s.go('', '', 10); s.go('R', '', 1);
+    for (const t of [6, 12, 16, 19]) { s.go('', '', t - (s.t ?? 0)); s.t = t; s.shot(`rite-${t}`); }
+    s.go('', '', 10); s.shot('crescent'); s.go('', '', 22); s.shot('fill'); s.go('', '', 16); s.shot('full'); s.go('', '', 12); s.shot('full-later');
+    s.opts = { boxes: true }; s.shot('full-boxes'); s.opts = {};
+  });
+  scene('mk-moon-places', 'avner', 'malik', 420, (s) => {
+    s.go('', '', 10); s.go('DR', '', 1); s.go('', '', 30); s.shot('2R');
+    s.go('', '', 10); s.go('FR', '', 1); s.go('', '', 30); s.shot('6R');
+    s.go('', '', 10); s.go('U', '', 1); s.go('', '', 8); s.go('R', '', 1); s.go('', '', 24); s.shot('jR');
+  });
+  scene('mk-moon-break', 'avner', 'malik', 500, (s) => {
+    s.go('', '', 10); s.go('R', 'D', 1); s.go('', 'DK', 1); s.go('', 'KL', 1); // Malik's orb, thrown from the right (his forward is left), reaches it while it is a Crescent
+    s.until('', '', s.cue('moonShatter'), 60); s.shot('shatter-0');
+    for (const k of [3, 7, 12, 18]) { s.go('', '', k === 3 ? 3 : k - [3, 7, 12, 18][[3, 7, 12, 18].indexOf(k) - 1]); s.shot(`shatter-${k}`); }
+  });
+  scene('mk-moon-fade', 'avner', 'malik', 420, (s) => {
+    s.go('', '', 10); s.go('R', '', 1); s.go('', '', 225); s.shot('fade-0'); s.go('', '', 3); s.shot('fade-3'); s.go('', '', 4); s.shot('fade-7');
+  });
+  // ----- Avner's Moon kit, Phase 2 (node scripts/shots.mjs <folder> mk-sp): 214 through the Moon, 236 and its stance, j.236 -----
+  const qcfA = (s, b) => { s.go('D', '', 1); s.go('DF', '', 1); s.go('F' + b, '', 1); };
+  const qcbA = (s, b) => { s.go('D', '', 1); s.go('DK', '', 1); s.go('K' + b, '', 1); };
+  const after = (s, type, label, waits) => { s.until('', '', s.cue(type), 90); let t = 0; for (const w of waits) { s.go('', '', w - t); t = w; s.shot(`${label}-${w}`); } };
+  for (const [b, gap, full] of [['L', 420, 0], ['L', 420, 1], ['M', 600, 0], ['M', 600, 1], ['H', 200, 0], ['H', 200, 1]]) {
+    scene(`mk-sp-214${b}${full ? '-full' : ''}`, 'avner', 'malik', gap, (s) => {
+      s.go('', '', 10); s.go('R', '', 1); s.go('', '', full ? 60 : 40);
+      qcbA(s, b); after(s, 'moonUse', 'use', b === 'M' ? [0, 6, 20, 40] : [0, 3, 6, 10, 16]);
+    });
+  }
+  scene('mk-sp-214-body', 'avner', 'malik', 420, (s) => { // the redrawn Waning, no Moon: entry, stab, recovery
+    s.go('', '', 10); qcbA(s, 'H');
+    for (let k = 2; k <= 44; k += 3) { s.go('', '', 3); s.shot(`f${String(k + 1).padStart(2, '0')}`); }
+  });
+  scene('mk-sp-236', 'avner', 'malik', 150, (s) => {
+    s.go('', '', 10); qcfA(s, 'L');
+    for (const t of [3, 9, 11, 15, 19, 24, 32, 44]) { s.go('', '', t - (s.t ?? 0)); s.t = t; s.shot(`f${String(t).padStart(2, '0')}`); }
+  });
+  for (const [b, waits] of [['L', [6, 10, 16, 24]], ['M', [6, 10, 16, 24]], ['R', [6, 12, 18]]]) scene(`mk-sp-stance-${b}`, 'avner', 'malik', 150, (s) => {
+    s.go('', '', 10); qcfA(s, 'L'); s.until('', '', (g) => g.players[0].state === 'lunarStance', 80); s.go('', '', 3); s.shot('stance');
+    s.go(b, '', 1); let t = 0; for (const w of waits) { s.go('', '', w - t); t = w; s.shot(`${b}-${w}`); }
+  });
+  scene('mk-sp-moonstep', 'avner', 'malik', 600, (s) => {
+    s.go('', '', 10); s.go('FR', '', 1); s.go('', '', 40); qcfA(s, 'L'); s.until('', '', (g) => g.players[0].state === 'lunarStance', 80); s.go('H', '', 1);
+    for (const t of [1, 3, 5, 7, 9, 11, 13, 17, 20]) { s.go('', '', t - (s.t ?? 0)); s.t = t; s.shot(`step-${String(t).padStart(2, '0')}`); }
+  });
+  scene('mk-sp-feint', 'avner', 'malik', 600, (s) => {
+    s.go('', '', 10); qcfA(s, 'L'); s.until('', '', (g) => g.players[0].state === 'lunarFeint', 120);
+    for (const t of [0, 3, 6, 9]) { s.go('', '', t - (s.t ?? 0)); s.t = t; s.shot(`feint-${t}`); }
+  });
+  for (const [b, moon] of [['L', 0], ['M', 0], ['H', 0], ['L', 1]]) scene(`mk-sp-j236${b}${moon ? '-moon' : ''}`, 'avner', 'malik', 420, (s) => {
+    s.go('', '', 10); if (moon) { s.go('R', '', 1); s.go('', '', 40); }
+    s.go('U', '', 1); s.go('', '', 6); qcfA(s, b);
+    for (const t of [6, 9, 13, 16, 22, 30]) { s.go('', '', t - (s.t ?? 0)); s.t = t; s.shot(`t${String(t).padStart(2, '0')}`); }
+  });
+  scene('mk-5M', 'avner', 'malik', 120, (s) => {
+    s.go('', '', 10); s.go('M', '', 1);
+    for (let k = 1; k <= 48; k += 3) { s.go('', '', 3); s.shot(`f${String(k + 2).padStart(2, '0')}`); }
+  });
   // ----- The universal hit effects (node scripts/shots.mjs <folder> fx-hits): each kind, 3 and 7 frames after it lands -----
   scene('fx-hits', 'avner', 'malik', 100, (s) => {
     const hit = (label, p1, p2 = '', wait = 0, gap = 100) => {
@@ -229,6 +288,106 @@ try {
     hit('witness', 'DFH', 'H', 6, 230); // his heavy misses from far; Lantern Drag reaches him while he recovers
   });
   scene('fx-hits-projectile', 'avner', 'malik', 200, (s) => { qcf(s, 'M'); s.until('', '', s.cue('hit'), 60); s.go('', '', 2); s.shot('a'); s.go('', '', 4); s.shot('b'); });
+  // ----- Air normals redrawn Nov 29 (node scripts/shots.mjs <folder> an): j.L, j.M, j.H from a jump, a still every 2 frames
+  // (j.H pressed late in the jump: its head-height swing reaches a standing fighter only then) -----
+  for (const [b, wait, n] of [['L', 9, 12], ['M', 9, 12], ['H', 24, 16]]) scene(`an-j${b}`, 'avner', 'malik', 80, (s) => {
+    s.go('U', '', 1); s.go('', '', wait); s.shot('before');
+    s.go(b, '', 1);
+    for (let i = 0; i < n; i++) { s.go('', '', 2); s.shot(`f${String(i * 2 + 1).padStart(2, '0')}`); }
+  });
+  // 214 Waning, the no-look back-stab (Jay's final brief, Nov 29): L / M / H against Malik 140 px away, a still every 2 frames.
+  // (wan-whiff: 214L out of reach: the pierce effect without its crescent and shards)
+  for (const [b, gap, name] of [['L', 140, 'wan-L'], ['M', 140, 'wan-M'], ['H', 140, 'wan-H'], ['L', 320, 'wan-whiff']]) scene(name, 'avner', 'malik', gap, (s) => {
+    s.go('D', '', 1); s.go('DK', '', 1); s.go('K' + b, '', 1);
+    for (let i = 0; i < 18; i++) { s.go('', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
+  });
+  // Jay's Nov 30 brief (node scripts/shots.mjs <folder> n30): 5L's stab, 5H's slash arc, the 2L kick, a still every 2
+  // frames; crouching down and standing up (every frame). j.M / j.H: the an-jM / an-jH scenes above.
+  for (const [name, input, gap] of [['n30-5L', 'L', 110], ['n30-5H', 'H', 150], ['n30-2L', 'DL', 100], ['n30-5M', 'M', 130], ['n30-5M-far', 'M', 420], ['dec1-2M', 'DM', 150], ['dec1-2H', 'DH', 120]]) scene(name, 'avner', 'malik', gap, (s) => {
+    s.go('', '', 4); s.go(input, '', 1);
+    for (let i = 0; i < 14; i++) { s.go(input.startsWith('D') ? 'D' : '', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
+  });
+  // Specials feel pass (Nov 30): 236L on hit, a still every 2 frames through both hits, the freezes and the stance.
+  scene('feel-236', 'avner', 'malik', 150, (s) => {
+    s.go('', '', 10); qcfA(s, 'L');
+    for (let i = 0; i < 30; i++) { s.go('', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
+  });
+  // Jay's Dec 1 brief: the three Rites (tapped, then held = charged, with the Moon at that Rite's stage), the Crescent
+  // Throw (236 L / H) and 22R into Lunar Stance. A still every 2 frames.
+  for (const [name, stage, hold] of [['dec1-rite1', 0, 0], ['dec1-rite1C', 0, 20], ['dec1-rite2', 1, 0], ['dec1-rite2C', 1, 20], ['dec1-rite3', 2, 0], ['dec1-rite3C', 2, 22]]) scene(name, 'avner', 'malik', 90, (s) => {
+    s.go('', '', 4); s.game.players[0].vars.moonStage = stage; s.go('R', '', 1);
+    for (let i = 0; i < 36; i++) { s.go(i * 2 < hold ? 'R' : '', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
+  });
+  for (const [name, b] of [['dec1-throw-L', 'L'], ['dec1-throw-H', 'H']]) scene(name, 'avner', 'malik', 320, (s) => {
+    s.go('', '', 4); qcfA(s, b);
+    for (let i = 0; i < 34; i++) { s.go('', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
+  });
+  // 22R Moonrise (Jay's Dec 1 brief; replaces the Lunar Stance's dec1-stance): mr-1 / mr-2 / mr-3 spent from Crescent /
+  // Half / Full (M, 18 frames of warning) on Malik 300 px away, a still every 3 frames; mr-2-L / mr-2-H the other
+  // warnings; mr-0 the fizzle at Dark Moon.
+  for (const [name, stage, btn, n] of [['mr-1', 1, 'R', 30], ['mr-2', 2, 'R', 30], ['mr-3', 3, 'R', 30], ['mr-2-L', 2, 'LR', 26], ['mr-2-H', 2, 'HR', 34], ['mr-0', 0, 'R', 14]]) scene(name, 'avner', 'malik', 300, (s) => {
+    s.go('', '', 4); s.game.players[0].vars.moonStage = stage; s.go('D', '', 1); s.go('', '', 1); s.go(`D${btn}`, '', 1);
+    for (let i = 0; i < n; i++) { s.go('', '', 3); s.shot(`f${String(i * 3 + 3).padStart(3, '0')}`); }
+  });
+  // Two-hit crescents (Jay, Dec 1): 2M / 5M / j.H whiffing, boxes drawn, every frame from the first hit through the
+  // crescent's (hit2-*); and on Malik 120 px away (hit2on-*), a still every 2 frames.
+  for (const [name, input] of [['2M', 'DM'], ['5M', 'M'], ['jH', 'H']]) {
+    for (const on of [false, true]) scene(`hit2${on ? 'on' : ''}-${name}`, 'avner', 'malik', on ? 120 : 500, (s) => {
+      s.opts = { boxes: true }; s.go('', '', 4);
+      if (name === 'jH') { s.go('U', '', 1); s.go('', '', 8); }
+      s.go(input, '', 1);
+      const hold = input.startsWith('D') ? 'D' : '';
+      if (!on) { s.go(hold, '', 6); for (let i = 7; i <= 24; i++) { s.go(hold, '', 1); s.shot(`f${String(i).padStart(2, '0')}`); } }
+      else for (let i = 0; i < 20; i++) { s.go(hold, '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
+    });
+  }
+  // Charged 5H (Jay, Dec 1): H held through the raised pose (the glint on the blade tip), the slash, the ground bounce.
+  scene('dec1-5HC', 'avner', 'malik', 120, (s) => {
+    s.go('', '', 4); s.go('H', '', 1);
+    for (let i = 0; i < 40; i++) { s.go(i < 12 ? 'H' : '', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
+  });
+  // Jay's route (Dec 1), the timing pinned in tests/avner-normals.test.js; a still every 4 frames.
+  scene('dec1-route', 'avner', 'malik', 100, (s) => {
+    let n = 0;
+    const DIR = { 5: '', 6: 'F', 2: 'D', 3: 'DF', 4: 'K', 8: 'U', 9: 'UF' };
+    for (const tok of '5+L 5*8 5+M 5*34 5+H*30 5*8 5+R*40 5*30 5+M 5*28 6 5 6 5*3 5+M 5*6 5+S 5*66 2 3 6+MS 5*42 5+M 5*40'.split(' ')) {
+      const [body, times = '1'] = tok.split('*'), [d, b = ''] = body.split('+');
+      for (let i = 0; i < +times; i++) { s.go(DIR[d] + b, '', 1); if (++n % 4 === 0) s.shot(`f${String(n).padStart(3, '0')}`); }
+    }
+  });
+  // The super jump echo (Jay, Dec 1; effects.json superJumpEcho): super jump, j.M near the top, land; every 3 frames.
+  scene('sj-echo', 'avner', 'malik', 500, (s) => {
+    s.go('', '', 10); s.go('D', '', 2); s.go('UF', '', 1);
+    for (let n = 1; n <= 66; n++) { s.go(n === 20 ? 'M' : n < 4 ? 'UF' : '', '', 1); if (n % 3 === 0) s.shot(`f${String(n).padStart(2, '0')}`); }
+  });
+  scene('n30-crouch', 'avner', 'malik', 300, (s) => {
+    s.go('', '', 4);
+    for (let i = 0; i < 16; i++) { s.go('D', '', 1); s.shot(`down${String(i + 1).padStart(2, '0')}`); }
+    s.go('D', '', 20);
+    for (let i = 0; i < 8; i++) { s.go('', '', 1); s.shot(`up${String(i + 1).padStart(2, '0')}`); }
+  });
+  // Air momentum (Jay's brief, Nov 29): both jump, j.L > j.M > j.H air-to-air, a still every 4 frames to the landing.
+  scene('an-string', 'avner', 'malik', 80, (s) => {
+    s.go('U', 'U', 1); s.go('', '', 4); s.go('L', '', 1); s.go('', '', 7); s.go('M', '', 1); s.go('', '', 12); s.go('H', '', 1);
+    for (let i = 0; i < 14; i++) { s.go('', '', 4); s.shot(`f${String(i * 4 + 4).padStart(2, '0')}`); }
+  });
+  // ----- Moon Trace + Waxing (Jay, Nov 29; node scripts/shots.mjs <folder> mt): 5H's trace, then jabs waxing it -----
+  scene('mt-trace', 'avner', 'malik', 120, (s) => {
+    s.go('H', '', 1);
+    s.until('', '', s.cue('moonTrace'), 80); s.shot('trace-start');
+    for (const t of [4, 4, 4]) { s.go('', '', t); s.shot('trace'); }
+    s.until('', '', s.cue('moonSpawn'), 20); s.shot('moon-appears');
+  });
+  scene('mt-wax', 'avner', 'malik', 100, (s) => {
+    s.go('', '', 10); s.go('R', '', 1);
+    s.until('', '', s.cue('moonSpawn'), 40); s.go('', '', 18);
+    s.game.players[0].moon.wax = 2; // two wax already: the next jab turns it Half
+    s.go('L', '', 1);
+    s.until('', '', s.cue('moonWax'), 30);
+    for (const t of [0, 2, 2, 2, 2, 2]) { s.go('', '', t); s.shot('pulse'); }
+    s.go('', '', 10); s.shot('half');
+    s.game.players[1].x += 30000; s.go('', '', 1); s.shot('half-clear'); // Malik moved off it, to see the Moon
+  });
   // ----- Avner's specials with their effects (owner, Nov 25): node scripts/shots.mjs <folder> lamp-sp -----
   // A still every 2 game frames, so the stills played at 30 a second are the move at game speed.
   const film = (s, frames, label) => { for (let k = 0; k < frames; k += 2) { s.shot(label); s.go('', '', 2); } };

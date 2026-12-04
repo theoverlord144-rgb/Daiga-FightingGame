@@ -145,18 +145,32 @@ test("His ground dashes, done with real double taps, cover exactly Avner's dista
   const WA = loadWorld(AVNER, AVNER);
   WA.battle.maxGapUnits = 0;
   for (const [name, taps, state] of [['forward', '6 5 6 5*70', 'dashF'], ['back', '4 5 4 5*70', 'backdash']]) {
+    // 600 apart: room both ways (at 1200 the back dash ran into the wall). The first tap is a walking frame, at each
+    // character's own walk speed (Avner walks at half speed since Nov 29), so only the travel outside walking counts.
     const travel = (world) => {
-      const g = setup(world, 1200);
+      const g = setup(world, 600);
       const p = g.players[0];
       const x0 = p.x;
       const xs = [];
-      let dashed = false;
-      for (const r of script(taps)) { step(g, [r, 0], world); dashed = dashed || p.state === state; if (p.state === state) xs.push(p.x); }
+      let dashed = false, walked = 0, after = 0;
+      for (const r of script(taps)) {
+        const before = p.x;
+        step(g, [r, 0], world);
+        if (p.state === 'walkF' || p.state === 'walkB') walked += p.x - before;
+        else if (dashed && p.state !== state) after += p.x - before; // the dash skid (Nov 29), once the dash is over
+        dashed = dashed || p.state === state;
+        if (p.state === state) xs.push(p.x);
+      }
       assert.ok(dashed, `${name}: the dash came out`);
-      return { total: p.x - x0, xs };
+      assert.ok(Math.abs(walked) <= px(5), `${name}: only the one walking frame of the first tap`);
+      return { total: p.x - x0 - walked - after, after, xs };
     };
     const his = travel(W), avners = travel(WA);
     assert.equal(his.total, avners.total, `${name} dash: the same distance as Avner's`);
+    // The dash skid: Avner's run glides a little further once it ends; a back dash and a teleport do not.
+    assert.equal(his.after, 0, `${name} dash: the teleport has no skid`);
+    if (name === 'forward') assert.ok(avners.after > px(10) && avners.after < px(30), `forward dash: Avner skids a little (${avners.after / px(1)} px)`);
+    else assert.equal(avners.after, 0, 'back dash: no skid');
     // A teleport: during the dash he stands in one place, then in another. Never anything in between.
     assert.equal(new Set(his.xs).size, 2, `${name} dash: he does not slide`);
   }
@@ -518,7 +532,8 @@ test('He has one air jump per airtime, and gets it back on landing', () => {
 test('Air jump cancel: an up pressed on the hit frame or anywhere in its freeze gives the double jump on the first frame after', () => {
   const AVNER = loadChar('data/characters/avner/avner.toska.json');
   const AVNER_FILE = loadJSON('data/characters/avner/avner.toska.json');
-  for (const [name, C, J, btn, wait] of [["War'Teun j.L", WT, FILE, 'L', 30], ["War'Teun j.M", WT, FILE, 'M', 30], ["War'Teun j.H", WT, FILE, 'H', 22], ['Avner j.L', AVNER, AVNER_FILE, 'L', 26], ['Avner j.M', AVNER, AVNER_FILE, 'M', 26]]) {
+  for (const [name, C, J, btn, wait] of [["War'Teun j.L", WT, FILE, 'L', 30], ["War'Teun j.M", WT, FILE, 'M', 30], ["War'Teun j.H", WT, FILE, 'H', 22], ['Avner j.L', AVNER, AVNER_FILE, 'L', 30], // 30 (was 26): his redrawn j.L (Nov 29) thrusts level from the chest, so it reaches a standing fighter only lower in the jump
+['Avner j.M', AVNER, AVNER_FILE, 'M', 26]]) {
     const world = loadWorld(C, C);
     world.battle.maxGapUnits = 0;
     const stop = J.moves.find((m) => m.id === 'j.' + btn).hitstop;

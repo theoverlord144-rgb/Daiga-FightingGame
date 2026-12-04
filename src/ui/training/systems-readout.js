@@ -5,7 +5,7 @@ const HIT_TYPES = new Set(['hit', 'counter', 'witness']);
 const SOURCE_LABELS = { hit: 'hits', blocked: 'blocked', special: 'specials', link: 'links', witness: 'Witness', variety: 'variety',
   repel: 'Repel', draw: 'Draw refund', vow: 'Vow', hurt: 'taking hits', guard: 'guarding' };
 /** The hit states, as the readout names them (the state the fighter being hit is in). */
-export const HIT_STATE_LABELS = { hitStand: 'hitstun', hitCrouch: 'hitstun (crouching)', hitAir: 'air hitstun', hitSpin: 'SPIN', hitTumble: 'TUMBLE', slide: 'SLIDE',
+export const HIT_STATE_LABELS = { hitStand: 'hitstun', hitStandHeavy: 'hitstun (heavy)', hitCrouch: 'hitstun (crouching)', hitAir: 'air hitstun', hitSpin: 'SPIN', hitTumble: 'TUMBLE', slide: 'SLIDE',
   crumple: 'CRUMPLE', knockdown: 'HARD KNOCKDOWN (OTG can hit)', knockdownSoft: 'soft knockdown (can get up)', tumble: 'falling (can air tech)', thrown: 'thrown' };
 
 export function createSystemsReadout() {

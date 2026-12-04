@@ -12,6 +12,14 @@ The owner asked to set how long each drawing of a move stays on screen, to fine-
 - The line under the buttons says which drawing it is, its frames, and whether snap timing re-times the move in
   the fight.
 
+## Onion skin (added Nov 28)
+
+**O** (or the **ONION** button, off by default) shows the drawing before the one on screen as a faint blue ghost and
+the drawing after it as a faint orange one, behind it. Where they don't line up is a jump you'll feel in motion. On a
+move's first and last drawing the neighbour is idle (crouch for crouching moves): the hand-over the fight plays. A
+loop (idle) wraps around. The line under the move's name says what each ghost is. Drawing only, in the editor only.
+Checked on the real screen: Avner 5H (middle, and the last drawing against idle), Malik 5S.
+
 ## What it never changes
 
 The state's length. Startup, active, recovery, hitboxes, hurtboxes, timed events and cancel windows stay where

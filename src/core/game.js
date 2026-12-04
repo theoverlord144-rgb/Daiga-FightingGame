@@ -10,13 +10,14 @@ import { createFighter, advanceAndDecide, move, land, resolveGuardActions, tickR
 import { separate, holdTogether, holdVictims, resolveHits, checkThrowBreaks, throwLands, throwTurns, throwStrikes, moveProjectiles, resolveProjectiles, pickUps, swats } from './combat.js';
 import { moveRelics, resolveRelics } from './relic.js';
 import { movePuppets, resolvePuppets } from './puppet.js';
+import { moveMoons, moonMoves, moonProjectiles, resolveMoons } from './moon.js';
 import { px } from './fixed.js';
 import { compileSystems, compileHitStates } from './systems.js';
 
 export const FPS = 60;
 
 /** States a fighter can be in while still being comboed. */
-export const COMBO_STATES = new Set(['hitStand', 'hitCrouch', 'hitAir', 'hitSpin', 'hitTumble', 'slide', 'tumble', 'knockdown', 'knockdownSoft', 'thrown', 'crumple', 'grabbed']);
+export const COMBO_STATES = new Set(['hitStand', 'hitStandHeavy', 'hitCrouch', 'hitAir', 'hitSpin', 'hitTumble', 'slide', 'tumble', 'knockdown', 'knockdownSoft', 'thrown', 'crumple', 'grabbed']);
 
 /** Bundle the system data and two compiled characters into the read-only world. */
 export function createWorld({ input, battle, combo, meter = null, burst = null, match = null, systems = null, chars }) {
@@ -140,6 +141,8 @@ export function step(state, rawInputs, world) {
   for (const p of ps) if (!frozen[p.id]) move(state, p, world.chars[p.id], world);
   moveRelics(state, world); // a set lantern's travel and timers, after its owner's frame (which may have just set it)
   movePuppets(state, world); // a puppet's order and its drift beside its owner (or to its post)
+  moveMoons(state, world); // a Moon's age, turning Full, its life and the cooldown
+  moonMoves(state, world); // specials through the Moon (the 214s) use it up and make its version of their effect
   separate(state, world);
   holdTogether(state, world, before);
   for (const p of ps) if (!frozen[p.id]) land(state, p, world.chars[p.id], world);
@@ -152,13 +155,16 @@ export function step(state, rawInputs, world) {
     if (p.combo && p.hitstop === 0 && !COMBO_STATES.has(p.state)) {
       p.lastCombo = p.combo;
       p.combo = null;
+      ps[1 - p.id].airHits = 0; // air momentum: the attacker's air-hit count ends with the combo
       p.wbX = p.wbY = p.gbY = 0;
     }
   }
   resolveHits(state, world, frozen);
+  moonProjectiles(state, world); // the opponent's projectiles that reach a Moon are blocked or absorbed before they hit
   resolveProjectiles(state, world);
   resolveRelics(state, world); // a set lantern: struck, its owner hit, its own hits
   resolvePuppets(state, world); // a puppet: its owner hit (its order cancelled), struck, knocked back into the belt
+  resolveMoons(state, world); // a Moon: a Crescent struck breaks; the opponent touching it takes its hit
   if (state.match) matchAfter(state, world);
   return state;
 }

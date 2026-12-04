@@ -120,13 +120,14 @@ test('a broken throw: both fighters play the throw-tech drawings for the whole t
 test('Avner: both throws have their drawn art, each with its own hold and finish drawings', () => {
   const raw = loadJSON('data/characters/avner/avner.toska.json');
   const A = loadChar('data/characters/avner/avner.toska.json');
+  const LANTERN = loadJSON('data/characters/_archive/avner_lantern/avner.toska.json');
   for (const id of ['6H', '4H']) {
     const grab = raw.moves.find((m) => m.id === id).sprite.image;
     assert.ok(!grab.includes('placeholder') && existsSync(`data/characters/avner/${grab}`), `${id}: ${grab}`);
     const own = raw.art.throws[id];
     for (const st of ['throwHold', 'throwFinish']) {
       assert.ok(existsSync(`data/characters/avner/${own[st].sprite.image}`), `${id} ${st}`);
-      assert.ok(raw.art.lantern.at[own[st].sprite.image], 'the lantern is measured on it (the moon phase shows)');
+      assert.ok(LANTERN.art.lantern.at[own[st].sprite.image], 'the lantern is measured on it (the archived lantern kit: the moon phase shows)');
     }
     assert.equal(own.throwHold.holds.reduce((a, b) => a + b, 0), A.stats.throwHold);
     assert.equal(own.throwFinish.holds.reduce((a, b) => a + b, 0), A.states.throwFinish.duration);

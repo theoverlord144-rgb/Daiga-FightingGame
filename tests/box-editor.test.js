@@ -160,7 +160,7 @@ test('saving: the text editor handles sets, adds and removes in objects and list
 
 test('projectiles: every one in the cast can be found, read, edited and saved (one box, or a list for a slanted beam)', () => {
   const multi = [];
-  for (const file of ['data/characters/avner/avner.toska.json', 'data/characters/_archive/malik/malik.toska.json']) {
+  for (const file of ['data/characters/_archive/avner_lantern/avner.toska.json', 'data/characters/_archive/malik/malik.toska.json']) { // Avner's Moon kit has no projectiles until its Phase 2: his archived lantern file has plenty; Malik is archived (Largos took his place)
     const ids = projectileNames(loadJSON(file));
     assert.ok(ids.length > 0, file + ' has projectiles');
     for (const id of ids) {
