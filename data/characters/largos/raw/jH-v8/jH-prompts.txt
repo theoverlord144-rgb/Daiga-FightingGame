@@ -41,17 +41,17 @@ CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown 
 
 POSE: Three frames of one move, left to right. Each figure faces right.
 LEFT (drawing 3): Exactly the right figure of IMAGE 2, copied unchanged.
-MIDDLE (drawing 4): The top of the wind-up: torso arched far back, chest out, legs tucked under him, head tilted back, teeth bared, eyes still on the opponent.
-RIGHT (drawing 5, the strike): Snapping forward: torso whipping from the arch into a hard forward fold, knees coming up toward his chest, head forward, roaring.
+MIDDLE (drawing 4): The top of the wind-up, pushed to the extreme: torso bent far back like a drawn bow, chest thrust up, belly stretched, legs swung forward and spread wide apart, knees bent, head thrown back, teeth bared, eyes still on the opponent.
+RIGHT (drawing 5, the strike): Exaggerated, full-power snap: his whole body whips from the arch into a deep jackknife fold, curled forward almost into a ball, head driven down toward his knees, roaring. His legs are spread wide apart, knees up and out to the sides, so there is an open gap between his legs.
 
 ARMS:
 LEFT: As in IMAGE 2.
-MIDDLE: The clasped double fist high above and behind his head, arms bent, elbows wide, like lifting a sledgehammer.
-RIGHT: The clasped double fist swinging down through the front of his body, at about chest height in front of him, arms almost straight.
+MIDDLE: The clasped double fist stretched as far back as it can go, behind and below his head, arms bent, elbows high and wide, like lifting a giant sledgehammer.
+RIGHT: Arms fully straight and stretched long, the clasped double fist swung down hard and driven right through the gap between his spread legs, coming out below and behind his hips.
 
-SMEAR: Right figure only: one big pale cream smear: a wide arc from above and behind his head, over the top and down in front of him to the clasped fists. Solid flat colour, not a glow. No smear on the left or middle figures.
+SMEAR: Right figure only: one huge, thick pale cream smear: a full arc from behind his head, over the top, down in front of his body and through between his legs to the clasped fists. Solid flat colour, not a glow. No smear on the left or middle figures.
 
-CLOAK/COAT AND HAIR: Middle: coat billowing up behind him at its fullest, hair thrown back. Right: coat whipping up and over his shoulders a beat behind the swing, hair flying forward.
+CLOAK/COAT AND HAIR: Middle: coat billowing up behind him at its fullest, hair thrown far back. Right: coat whipping up and over his back and head a beat behind the swing, hair flung forward over his face.
 
 VIALS: All five vials (black, blue, red, orange, purple) stay on his belt in all three figures, swinging a beat behind his body.
 
@@ -67,19 +67,19 @@ BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
 ===== j.H Batch 3 of 4: drawings 5, 6, 7 (the smash lands and holds) =====
 
 IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
-IMAGE 2: The previous batch. Its right figure is the drawing this batch starts from, the right figure of Batch 2 (drawing 5: the strike, fists swinging down with the smear). Match its scale, line weight and colours exactly.
+IMAGE 2: The previous batch. Its right figure is the drawing this batch starts from, the right figure of Batch 2 (drawing 5: the strike, curled forward with his clasped fists swung through between his spread legs, with the smear). Match its scale, line weight and colours exactly.
 
 CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right in all three figures.
 
 POSE: Three frames of one move, left to right. Each figure faces right.
 LEFT (drawing 5): Exactly the right figure of IMAGE 2, copied unchanged, smear included.
-MIDDLE (drawing 6, the hit pose): Folded forward hard, knees up toward his chest, shoulders rolled over, head down and forward, roaring. The full power pose: this drawing is held the longest.
-RIGHT (drawing 7): The same fold, held a beat lower, the body just starting to ease, jaw still set.
+MIDDLE (drawing 6, the hit pose): The deepest point of the fold: curled forward hard, head down between his shoulders, legs still spread wide with knees up and out, roaring. The full power pose: this drawing is held the longest.
+RIGHT (drawing 7): The same fold a beat later, the body just starting to ease and uncurl, legs starting to close, jaw still set.
 
 ARMS:
 LEFT: As in IMAGE 2.
-MIDDLE: Clasped double fist swung all the way down in front of him, below his knees, arms straight and locked.
-RIGHT: Clasped fists still low, arms locked, just starting to bend at the elbows.
+MIDDLE: Arms straight and locked, the clasped double fist pushed all the way through between his legs, out past his hips behind him.
+RIGHT: Clasped fists still between his legs, arms just starting to bend and pull back up.
 
 SMEAR: Left figure: as in IMAGE 2. Middle: only the fading tail of the cream smear trailing just behind the fists, much thinner. Right: no smear.
 
@@ -99,7 +99,7 @@ BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
 ===== j.H Batch 4 of 4: drawings 7, 8, 9 (recovery to air guard) =====
 
 IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
-IMAGE 2: The previous batch. Its right figure is the drawing this batch starts from, the right figure of Batch 3 (drawing 7: the fold held a beat lower, fists low). Match its scale, line weight and colours exactly.
+IMAGE 2: The previous batch. Its right figure is the drawing this batch starts from, the right figure of Batch 3 (drawing 7: the fold a beat later, fists still between his legs, starting to pull back). Match its scale, line weight and colours exactly.
 
 CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right in all three figures.
 
@@ -110,7 +110,7 @@ RIGHT (drawing 9): Back in his falling air pose: torso upright, legs loose under
 
 ARMS:
 LEFT: As in IMAGE 2.
-MIDDLE: Hands unlocking, the two fists coming apart and rising toward his chest.
+MIDDLE: Fists pulling back up out from between his legs, hands unlocking, the two fists coming apart and rising toward his chest.
 RIGHT: Both fists back up in his guard in front of his chest, elbows in.
 
 CLOAK/COAT AND HAIR: Middle: coat swinging back down behind him a beat late, hair starting to lift as he falls. Right: coat lifting above his shoulders from the fall, hair floating up and settling.
