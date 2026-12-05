@@ -247,12 +247,13 @@ test('throws: the forward throw hits twice (owner, Dec 1: the bottle smash, then
   assert.ok(g.players[0].x > g.players[1].x, 'sides swapped');
 });
 
-test('5M is two hits (owner, Nov 30), both on the punch drawing (Dec 1: no elbow drawing exists), one combo', () => {
-  for (const gap of [80, 100, 120]) {
+test('5M is the Thrust Kick (owner, Dec 5): one hit, the kick drawing (7th of 10) on its first active frame, lands from 80 to 140 px', () => {
+  const def = W.chars[0], m = def.states['5M'];
+  const holds = [5, 4, 3, 3, 3, 3, 10, 4, 5, 8];
+  assert.equal(holds.slice(0, 5).reduce((a, b) => a + b, 0), m.move.startup - 1, 'the kick drawing starts on the first hit frame');
+  for (const gap of [80, 110, 140]) {
     const g = setup(gap);
-    const log = run(g, '5+M', 30);
-    assert.deepEqual(log, ['5M', '5M'], `both hits land from ${gap} px`);
-    assert.equal(g.players[1].lastCombo?.hits ?? g.players[1].combo?.hits, 2, 'the hook combos from the elbow');
+    assert.deepEqual(run(g, '5+M', 40), ['5M'], `one hit from ${gap} px`);
   }
 });
 
