@@ -1,0 +1,2 @@
+2H Spinning Sweep (owner pictures 630-638, Dec 5): play order 632 635 636 637 638 630 631 633 (634 is the same guard as 632, not used).
+Holds: 2 2 2 2 2 | 12 (630, the sweep: hits from frame 10) | 8 9 = 39 = startup 11 + active 4 + recovery 24.

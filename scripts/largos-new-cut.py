@@ -207,9 +207,9 @@ TABLE = {
     'n9-5H':         ('Largos_V8_5H_HammerBlow.png', 'p11', ('px', 0, 186), 'ground', R(0, 11)),  # hammer blow (owner sheet 602-613), smash on 9
     'n9-4H':         ('Largos_V8_4H_BearTrap.png', 'p4', ('px', 0, 186), 'ground', [0, 1, 2, 3, 0]),  # Bear Trap clap (owner 614-617): guard, arms wide, clap+smear (hit), clap held, guard
     'n9-idle':       ('Largos_V8_Idle.png', 'p5', ('px', 0, 186), 'ground', [0, 1, 2, 3, 4, 3, 2, 1]),  # owner's idle video: 5 drawings played there and back
-    'n9-jH':         ('Largos_V8_jH_AxeHandle.png', 'p12', ('px', 0, 166), 'air', [0, 1, 2, 4, 5, 7, 8, 10, 11]),  # j.H batches 619/620/621/618, repeats dropped; smash on 5
-    'n9-dash':       ('Largos_V8_Dash.png', 'p8', ('px', 5, 186), 'ground', [0, 1, 2, 3]),   # 622-625: guard, lunge, skid
-    'n9-dash-stop':  ('Largos_V8_Dash.png', 'p8', ('px', 5, 186), 'ground', [4, 5]),         # 626-627: back to guard, claw stance
+    'n9-jH':         ('Largos_V8_jH_AxeHandle.png', 'p12', ('px', 0, 190), 'air', [0, 1, 2, 4, 5, 7, 8, 10, 11]),  # j.H batches 619/620/621/618, repeats dropped; smash on 5
+    'n9-2L':         ('Largos_V8_2L.png', 'p8', ('px', 5, 186), 'ground', [0, 1, 2, 3, 4, 6]),  # 622-628: low guard, slide kick out, skid (hit), skid held, back, guard (627 = claw stance, sizes it)
+    'n9-2H':         ('Largos_V8_2H_SpinSweep.png', 'p9', ('px', 2, 159.6), 'ground', [2, 5, 6, 7, 8, 0, 1, 3]),  # 630-638: guard, rise, spin (hands down), leg round, sweep (630, hit), held, guard
 }
 # the flying bottle drawn in the toss's release drawing: the game draws its own, so it is left out
 DROP_TOP = {('n-toss', 4): 0.2}

@@ -1,0 +1,91 @@
+LARGOS Imp  IMP IDLE (FLOATING LOOP)
+The imp's idle: a floating, breathing bob. 7 drawings in 3 batches; drawing 7 leads straight back into drawing 1, so it loops.
+
+===== Imp Batch 1 of 3: drawings 1, 2, 3 (float to top) =====
+
+IMAGE 1: The imp's clean reference picture. Copy his design, colours, scale and art style exactly.
+
+CHARACTER: Largos's imp, a small shadow imp, exactly as in IMAGE 1. Dark purple skin, round pot belly, two long curved black horns swept back, pointed ears, a gold hoop earring, glowing pink-red eyes, a wide toothy grin, an orange cloth draped over one shoulder, a brown leather strap across his chest with a gold buckle, a small purple crystal vial in a gold cap hanging from the strap at his hip, clawed hands with pale claws. No legs: below the belly he tapers into a wispy purple smoke tail. Faces right in all three figures.
+
+POSE: Three frames of one loop, left to right. Each figure faces right.
+LEFT (drawing 1): Floating in place exactly as IMAGE 1: body upright, leaning a little forward, sly grin, eyes on the opponent ahead.
+MIDDLE (drawing 2): Rising a little higher, chest swelling as he breathes in, chin lifting, grin widening.
+RIGHT (drawing 3): At the top of the bob, belly puffed out, shoulders up, a smug chuckle.
+
+ARMS AND CLAWS:
+LEFT: Exactly as IMAGE 1: both clawed hands held up in front of his belly, claws curled.
+MIDDLE: Hands lifting slightly, claws flexing open.
+RIGHT: Claws spread wide in front of his belly, fingers drumming.
+
+CLOTH AND TAIL: Left: cloth hanging off his shoulder, smoke tail curling down and back. Middle: cloth swinging down a beat late, tail stretching longer underneath him. Right: cloth lifting off his shoulder, tail curling up into a hook.
+
+VIAL: The purple crystal vial stays on his strap in all three figures, swinging a beat behind his body.
+
+STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines.
+
+KEEP: Same face, horns, costume, colours and proportions as IMAGE 1. His body is the same size in all three figures and in every other frame. Never draw him smaller to fit. Whole body and tail visible in every figure. No Largos.
+
+LAYOUT: Three full-body figures in one row, left to right in play order, evenly spaced, all the same size, each floating with empty space below the tip of his tail, at the same height in the picture apart from the small rise and drop of the bob. Plenty of empty space between the figures so nothing touches or overlaps. Nothing cropped. No numbers, labels or text.
+
+BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
+
+
+===== Imp Batch 2 of 3: drawings 3, 4, 5 (top to bottom) =====
+
+IMAGE 1: The imp's clean reference picture. Copy his design, colours, scale and art style exactly.
+IMAGE 2: The previous batch. Its right figure is the drawing this batch starts from, the right figure of Batch 1 (drawing 3: top). Match its scale, line weight and colours exactly.
+
+CHARACTER: Largos's imp, a small shadow imp, exactly as in IMAGE 1. Dark purple skin, round pot belly, two long curved black horns swept back, pointed ears, a gold hoop earring, glowing pink-red eyes, a wide toothy grin, an orange cloth draped over one shoulder, a brown leather strap across his chest with a gold buckle, a small purple crystal vial in a gold cap hanging from the strap at his hip, clawed hands with pale claws. No legs: below the belly he tapers into a wispy purple smoke tail. Faces right in all three figures.
+
+POSE: Three frames of one loop, left to right. Each figure faces right.
+LEFT (drawing 3): Exactly the right figure of IMAGE 2, copied unchanged.
+MIDDLE (drawing 4): Starting to sink, breathing out, shoulders dropping, eyes narrowing.
+RIGHT (drawing 5): At the bottom of the bob, body squashed down a little, belly round, grin wide.
+
+ARMS AND CLAWS:
+LEFT: As in IMAGE 2.
+MIDDLE: Hands lowering, claws curling back in.
+RIGHT: Claws hanging loose at belly height.
+
+CLOTH AND TAIL: Left: as in IMAGE 2. Middle: cloth floating up a beat late, tail swinging back. Right: cloth settling on his shoulder, tail flaring out wide behind him.
+
+VIAL: The purple crystal vial stays on his strap in all three figures, swinging a beat behind his body.
+
+STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines.
+
+KEEP: Same face, horns, costume, colours and proportions as IMAGE 1. Same size and line weight as IMAGE 2. His body is the same size in all three figures and in every other frame. Never draw him smaller to fit. Whole body and tail visible in every figure. No Largos.
+
+LAYOUT: Three full-body figures in one row, left to right in play order, evenly spaced, all the same size, each floating with empty space below the tip of his tail, at the same height in the picture apart from the small rise and drop of the bob. The left figure is an exact copy of the right figure of IMAGE 2: same pose, same size, same height. Plenty of empty space between the figures so nothing touches or overlaps. Nothing cropped. No numbers, labels or text.
+
+BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
+
+
+===== Imp Batch 3 of 3: drawings 5, 6, 7 (bottom to float) =====
+
+IMAGE 1: The imp's clean reference picture. Copy his design, colours, scale and art style exactly.
+IMAGE 2: The previous batch. Its right figure is the drawing this batch starts from, the right figure of Batch 2 (drawing 5: bottom). Match its scale, line weight and colours exactly.
+
+CHARACTER: Largos's imp, a small shadow imp, exactly as in IMAGE 1. Dark purple skin, round pot belly, two long curved black horns swept back, pointed ears, a gold hoop earring, glowing pink-red eyes, a wide toothy grin, an orange cloth draped over one shoulder, a brown leather strap across his chest with a gold buckle, a small purple crystal vial in a gold cap hanging from the strap at his hip, clawed hands with pale claws. No legs: below the belly he tapers into a wispy purple smoke tail. Faces right in all three figures.
+
+POSE: Three frames of one loop, left to right. Each figure faces right.
+LEFT (drawing 5): Exactly the right figure of IMAGE 2, copied unchanged.
+MIDDLE (drawing 6): Starting to rise again, body stretching back to its normal shape.
+RIGHT (drawing 7): Nearly back at the pose of IMAGE 1, a hair lower, so the loop runs smoothly into drawing 1.
+
+ARMS AND CLAWS:
+LEFT: As in IMAGE 2.
+MIDDLE: Hands coming back up in front of his belly.
+RIGHT: Both clawed hands up in front of his belly, claws curled, as in IMAGE 1.
+
+CLOTH AND TAIL: Left: as in IMAGE 2. Middle: cloth swinging, tail drawing in and curling down. Right: cloth hanging off his shoulder, tail curling down and back, as in IMAGE 1.
+
+VIAL: The purple crystal vial stays on his strap in all three figures, swinging a beat behind his body.
+
+STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines.
+
+KEEP: Same face, horns, costume, colours and proportions as IMAGE 1. Same size and line weight as IMAGE 2. His body is the same size in all three figures and in every other frame. Never draw him smaller to fit. Whole body and tail visible in every figure. No Largos.
+
+LAYOUT: Three full-body figures in one row, left to right in play order, evenly spaced, all the same size, each floating with empty space below the tip of his tail, at the same height in the picture apart from the small rise and drop of the bob. The left figure is an exact copy of the right figure of IMAGE 2: same pose, same size, same height. Plenty of empty space between the figures so nothing touches or overlaps. Nothing cropped. No numbers, labels or text.
+
+BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
+

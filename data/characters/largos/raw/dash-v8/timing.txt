@@ -1,2 +1,0 @@
-Forward dash (owner pictures 622-629, Dec 5): dash = 622 623 624 625 (holds 3 3 3 3); dash stop = 626 627 (holds 1 2, ends in the claw stance the idle starts on).
-628 and 629 (same drawing, fists-up guard) are not used yet.

@@ -298,9 +298,25 @@ test('j.H is the new Axe-Handle Smash (owner, Dec 5): 9 drawings, the smash with
   assert.ok(st.frames[m.startup - 1].hit.length > 0, 'it hits on the smash');
 });
 
-test('the Dec 5 idle, j.H and dash are cut the same size as his other new moves (his claw stance at 186)', () => {
+test('the Dec 5 idle and 2L are cut the same size as his other new moves (his claw stance at 186)', () => {
   const cut = readFileSync('scripts/largos-new-cut.py', 'utf8');
-  for (const n of ['n9-idle', 'n9-dash', 'n9-dash-stop']) assert.match(cut, new RegExp(`'${n}':[^\\n]*\\('px', [0-9]+, 186\\)`), n);
+  for (const n of ['n9-idle', 'n9-2L']) assert.match(cut, new RegExp(`'${n}':[^\\n]*\\('px', [0-9]+, 186\\)`), n);
+});
+
+test('2L is the owner\'s slide kick (Dec 5, pictures 622-628) and 2H his spinning sweep (630-638): the hit drawing starts on the first hit frame, the drawings last as long as the move', () => {
+  for (const [id, img, hitAt] of [['2L', 'sheets/n9-2L.png', 2], ['2H', 'sheets/n9-2H.png', 5]]) {
+    const st = L.states[id], m = st.move;
+    const sp = loadJSON(FILE).moves.find((x) => x.id === id).sprite;
+    assert.equal(sp.image, img, id);
+    assert.equal(sp.holds.slice(0, hitAt).reduce((a, b) => a + b, 0), m.startup - 1, `${id}: hit drawing on the first hit frame`);
+    assert.equal(sp.holds.reduce((a, b) => a + b, 0), m.startup + m.active + m.recovery, id);
+  }
+  const dash = loadJSON(FILE).moves.find((x) => x.id === 'dashF').sprite;
+  assert.equal(dash.image, 'sheets/n7-dash.png', 'the dash keeps its own drawings (622-629 are 2L, not the dash)');
+});
+
+test('j.H is drawn the size of the rest of him (owner, Dec 5: "fix his size for his j.H"): cut at 190, measured by his vials against the idle', () => {
+  assert.match(readFileSync('scripts/largos-new-cut.py', 'utf8'), /'n9-jH':[^\n]*\('px', 0, 190\)/);
 });
 
 test('his S moves set off his spills (owner, Dec 1): the Flask Slam (5S) on a fire spill in front of him makes a Flame Geyser', () => {
