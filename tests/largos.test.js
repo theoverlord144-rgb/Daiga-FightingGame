@@ -282,6 +282,27 @@ test('his new moves are drawn the size of the rest of him (owner, Dec 5: "fix th
   for (const n of ['n9-5M', 'n9-5H', 'n9-4H']) assert.match(cut, new RegExp(`'${n}':[^\\n]*\\('px', 0, 186\\)`), n);
 });
 
+test('his new idle is the owner\'s video (Dec 5): 5 drawings played there and back, 15 / 5 / 5 / 5 / 15 / 5 / 5 / 5, one second a loop', () => {
+  const sp = loadJSON(FILE).moves.find((x) => x.id === 'idle').sprite;
+  assert.equal(sp.image, 'sheets/n9-idle.png');
+  assert.deepEqual(sp.holds, [15, 5, 5, 5, 15, 5, 5, 5]);
+});
+
+test('j.H is the new Axe-Handle Smash (owner, Dec 5): 9 drawings, the smash with its smear on the first hit frame, the drawings last as long as the move', () => {
+  const st = L.states['j.H'], m = st.move;
+  const sp = loadJSON(FILE).moves.find((x) => x.id === 'j.H').sprite;
+  assert.equal(sp.image, 'sheets/n9-jH.png');
+  assert.equal(sp.holds.length, 9);
+  assert.equal(sp.holds.slice(0, 4).reduce((a, b) => a + b, 0), m.startup - 1, 'the smash drawing starts on the first hit frame');
+  assert.equal(sp.holds.reduce((a, b) => a + b, 0), m.startup + m.active + m.recovery);
+  assert.ok(st.frames[m.startup - 1].hit.length > 0, 'it hits on the smash');
+});
+
+test('the Dec 5 idle, j.H and dash are cut the same size as his other new moves (his claw stance at 186)', () => {
+  const cut = readFileSync('scripts/largos-new-cut.py', 'utf8');
+  for (const n of ['n9-idle', 'n9-dash', 'n9-dash-stop']) assert.match(cut, new RegExp(`'${n}':[^\\n]*\\('px', [0-9]+, 186\\)`), n);
+});
+
 test('his S moves set off his spills (owner, Dec 1): the Flask Slam (5S) on a fire spill in front of him makes a Flame Geyser', () => {
   const g = setup(300);
   g.projectiles.push({ owner: 0, kind: 'fireSpill', x: g.players[0].x + px(60), y: 0, facing: 1, age: 0, hit: 0 });
