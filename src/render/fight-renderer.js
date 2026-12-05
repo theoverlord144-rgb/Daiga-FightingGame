@@ -1287,7 +1287,7 @@ export function createFightRenderer(ctx, W, H) {
     return a * FXO.global;
   }
   // FXOPACITY END
-  // BLOCKFX BEGIN (drawing only; data/system/effects.json "blockFx": the two-layer block effect, owner brief Nov 27)
+  // BLOCKFX BEGIN (drawing only; data/system/effects.json "blockFx": the block effect, one sheet, Jay Dec 4)
   const BLK = FX.blockFx;
   const guards = [null, null]; // one per defender
   const btnOf = new WeakMap(); // character → { move: its buttons }
@@ -1345,9 +1345,8 @@ export function createFightRenderer(ctx, W, H) {
     const [front, up] = BLK.guard[g.stance]; // follows the defender: in front of the chest, lower crouching
     const at = toScreen(p.x + f * front * UNIT, p.y + up * UNIT);
     const x = at[0] + f * drift, y = at[1];
-    const k = (BLK.charHeight * BLK.height * g.size) / BLK.sets.normal.body.bodyH; // one scale for every layer
-    if (S.body) { fxOp = BLK.bodyOpacity; drawSheetFrame(null, { ...S.body, scale: k }, frame, x, y, f, 0); } // the shield, flat
-    fxOp = BLK.lightOpacity; drawSheetFrame(null, { ...S.light, scale: k, additive: true }, frame, x, y, f, 0); // its glow, as light, same drawing
+    const k = (BLK.charHeight * BLK.height * g.size) / S.sprite.bodyH;
+    fxOp = BLK.opacity ?? 1; drawSheetFrame(null, { ...S.sprite, scale: k, additive: true }, frame, x, y, f, 0); // one layer, drawn as light (Jay, Dec 4)
   }
   // BLOCKFX END
   // SHOCKWAVE BEGIN (drawing only; data/system/effects.json "shockwave"; remove the three marked blocks to take it out)

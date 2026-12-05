@@ -1,7 +1,7 @@
 // Cuts the universal hit-effect sheets (data/UniversalEffects/Game_HitEffect_*.png: light on black, one row of
 // drawings that are not on an even grid) into game-ready strips in data/effects/hit-<name>.png.
 //
-//   node scripts/hit-fx-prep.mjs [preview-folder]
+//   node scripts/hit-fx-prep.mjs [preview-folder] [--only light,medium]
 //
 // For each sheet: brightness becomes opacity (so the glow keeps its soft edge over any stage); the row is split into
 // its drawings at the darkest columns between them; every drawing is centred on the same point, the middle of its
@@ -12,7 +12,8 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { decodePng, encodePng } from './png.mjs';
 
 const SRC = 'data/UniversalEffects/', OUT = 'data/effects/';
-const PREVIEW = process.argv[2] || null;
+const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null; // --only light,medium
+const PREVIEW = process.argv.slice(2).find((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--only') || null;
 const RES = 2; // sheet px per game px
 // name, file, how many drawings, size (game px across the largest drawing), and the cuts by hand where the emptiest
 // columns are not between drawings (the projectile burst: its first two glows touch, its last ones scatter; the heavy).
@@ -21,10 +22,18 @@ const RES = 2; // sheet px per game px
 // drawings are added on top, drawing for drawing, each with its own bright core on the same point as the first
 // sheet's (the slash: the star flash plus the spray that bursts forward from it; the game flips a spark to face the
 // way the attacker faces, so a layer drawn pointing right always points forward). `size` then covers both.
+// `tight: true` centres every drawing on its brightest knot (the point of impact a spray bursts from) instead of the
+// middle of all its light, so a burst that grows forward does not slide back as it plays. `out` names the strip file
+// (default hit-<name>.png).
 const SHEETS = [
-  ['light', 'Game_HitEffect_Light.png', 5, 130],
-  ['medium', 'Game_HitEffect_Medium.png', 6, 170],
-  ['heavy', 'Game_HitEffect_Heavy.png', 8, 210, [393, 747, 1104, 1440, 1747, 2064, 2375]], // redrawn Nov 27: the big first glows touch
+  // Redrawn Dec 4 (Jay): light and medium share one sheet (6 drawings, 3 x 2, a spray bursting forward), medium cut
+  // bigger; heavy is 8 drawings, 4 x 2, kept at its old size so the counter spark stays the biggest. Sizes are mine.
+  ['light', 'Game_HitEffect_Light&Medium.png', 6, 150, null, { grid: [3, 2], tight: true }],
+  ['medium', 'Game_HitEffect_Light&Medium.png', 6, 190, null, { grid: [3, 2], tight: true }],
+  ['heavy', 'Game_HitEffect_Heavy.png', 8, 210, null, { grid: [4, 2], tight: true }],
+  // The block effect (Jay, Dec 4: one layer, this sheet alone): 6 drawings, 3 x 2, the shield's curve drawn on the
+  // right (drawn facing the defender, so it faces the attacker). Played by effects.json blockFx, not as a spark.
+  ['block', 'Game_Block_Effect.png', 6, 170, null, { grid: [3, 2], tight: true, out: 'block-glow.png' }],
   // Redrawn Nov 29 (Jay): the star flash, 8 drawings 4 x 2, plus its spray (Game_HitEffect_Slash_Effect1.png, same
   // grid). Size 380 keeps the star as large as the earlier slash (190 across); the spray reaches about 190 forward.
   ['slash', 'Game_HitEffect_Slash.png', 8, 380, null, { grid: [4, 2], layer: 'Game_HitEffect_Slash_Effect1.png' }],
@@ -139,8 +148,9 @@ function sample(s, f, cx, cy, k, cell, ox, oy) {
 
 const blocks = {};
 for (const [name, file, n, size, handCuts, opt = {}] of SHEETS) {
+  if (ONLY && !ONLY.includes(name)) continue;
   const s = readSheet(file, n, handCuts, opt.grid);
-  const frames = drawingsOf(s, n, false);
+  const frames = drawingsOf(s, n, !!opt.tight);
   // The sparks fly from one point of impact: every drawing shares the height of the first (the flash).
   const cy = frames[0].cy;
   // (The spray's spikes cross the grid lines here and there, so the layer is cut at its darkest gaps.)
@@ -168,15 +178,16 @@ for (const [name, file, n, size, handCuts, opt = {}] of SHEETS) {
       out[o] = Math.min(255, r / al); out[o + 1] = Math.min(255, g / al); out[o + 2] = Math.min(255, b / al); out[o + 3] = Math.round(al * 255);
     }
   });
-  writeFileSync(`${OUT}hit-${name}.png`, encodePng({ width: cell * n, height: cell, data: Buffer.from(out) }));
-  blocks[name] = { image: `hit-${name}.png`, columns: n, rows: 1, count: n, frameW: cell, frameH: cell, originX: cell / 2, originY: cell / 2, scale: 1 / RES };
+  const strip = opt.out ?? `hit-${name}.png`;
+  writeFileSync(`${OUT}${strip}`, encodePng({ width: cell * n, height: cell, data: Buffer.from(out) }));
+  blocks[name] = { image: strip, columns: n, rows: 1, count: n, frameW: cell, frameH: cell, originX: cell / 2, originY: cell / 2, scale: 1 / RES };
   console.log(`${name}: ${n} drawings, ${size} game px, cuts at ${s.cuts.slice(1, -1).join(', ')}${s.byHand ? ' (by hand)' : ''}${layer ? ` + layer ${opt.layer}` : ''}`);
   if (PREVIEW) {
     // The strip over a dark stage colour, as the game shows it (light added on top).
     mkdirSync(PREVIEW, { recursive: true });
     const p = new Uint8Array(cell * n * cell * 4);
     for (let i = 0; i < cell * n * cell; i++) { const al = out[i * 4 + 3] / 255; p[i * 4] = Math.min(255, 34 + out[i * 4] * al); p[i * 4 + 1] = Math.min(255, 30 + out[i * 4 + 1] * al); p[i * 4 + 2] = Math.min(255, 44 + out[i * 4 + 2] * al); p[i * 4 + 3] = 255; }
-    writeFileSync(`${PREVIEW}/hit-${name}.png`, encodePng({ width: cell * n, height: cell, data: Buffer.from(p) }));
+    writeFileSync(`${PREVIEW}/${strip}`, encodePng({ width: cell * n, height: cell, data: Buffer.from(p) }));
   }
 }
 console.log(JSON.stringify(blocks));

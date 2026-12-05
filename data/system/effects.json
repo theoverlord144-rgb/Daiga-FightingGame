@@ -13,13 +13,13 @@
   },
   "sparkFor": { "witness": "witness", "counter": "counter", "projectile": "projectile" },
   "sparks": {
-    "light": { "opacity": 0.85, "holds": [1,2,2,2,2], "sprite": { "image": "hit-light.png", "columns": 5, "rows": 1, "count": 5, "frameW": 264, "frameH": 264, "originX": 132, "originY": 132, "scale": 0.5 } },
-    "medium": { "opacity": 0.85, "holds": [1,2,2,2,3,3], "sprite": { "image": "hit-medium.png", "columns": 6, "rows": 1, "count": 6, "frameW": 344, "frameH": 344, "originX": 172, "originY": 172, "scale": 0.5 } },
-    "heavy": { "opacity": 0.85, "holds": [1,2,2,2,3,3,3,4], "sprite": { "image": "hit-heavy.png", "columns": 8, "rows": 1, "count": 8, "frameW": 424, "frameH": 424, "originX": 212, "originY": 212, "scale": 0.5 } },
-    "projectile": { "opacity": 0.85, "holds": [1,2,2,3,3,3], "sprite": { "image": "hit-projectile.png", "columns": 6, "rows": 1, "count": 6, "frameW": 304, "frameH": 304, "originX": 152, "originY": 152, "scale": 0.5 } },
-    "slash": { "opacity": 0.85, "holds": [1, 2, 2, 2, 3, 3, 3, 4], "sprite": { "image": "hit-slash.png", "columns": 8, "rows": 1, "count": 8, "frameW": 764, "frameH": 764, "originX": 382, "originY": 382, "scale": 0.5 } },
-    "counter": { "opacity": 0.85, "holds": [1,2,2,3,3,3], "sprite": { "image": "hit-counter.png", "columns": 6, "rows": 1, "count": 6, "frameW": 444, "frameH": 444, "originX": 222, "originY": 222, "scale": 0.5 } },
-    "witness": { "opacity": 0.85, "holds": [1,2,3,3,3,3], "sprite": { "image": "hit-witness.png", "columns": 6, "rows": 1, "count": 6, "frameW": 464, "frameH": 464, "originX": 232, "originY": 232, "scale": 0.5 } }
+    "light": { "opacity": 1, "holds": [1,2,2,2,2,2], "sprite": { "image": "hit-light.png", "columns": 6, "rows": 1, "count": 6, "frameW": 304, "frameH": 304, "originX": 152, "originY": 152, "scale": 0.5 } },
+    "medium": { "opacity": 1, "holds": [1,2,2,2,3,3], "sprite": { "image": "hit-medium.png", "columns": 6, "rows": 1, "count": 6, "frameW": 384, "frameH": 384, "originX": 192, "originY": 192, "scale": 0.5 } },
+    "heavy": { "opacity": 1, "holds": [1,2,2,2,3,3,3,4], "sprite": { "image": "hit-heavy.png", "columns": 8, "rows": 1, "count": 8, "frameW": 424, "frameH": 424, "originX": 212, "originY": 212, "scale": 0.5 } },
+    "projectile": { "opacity": 1, "holds": [1,2,2,3,3,3], "sprite": { "image": "hit-projectile.png", "columns": 6, "rows": 1, "count": 6, "frameW": 304, "frameH": 304, "originX": 152, "originY": 152, "scale": 0.5 } },
+    "slash": { "opacity": 1, "holds": [1, 2, 2, 2, 3, 3, 3, 4], "sprite": { "image": "hit-slash.png", "columns": 8, "rows": 1, "count": 8, "frameW": 764, "frameH": 764, "originX": 382, "originY": 382, "scale": 0.5 } },
+    "counter": { "opacity": 1, "holds": [1,2,2,3,3,3], "sprite": { "image": "hit-counter.png", "columns": 6, "rows": 1, "count": 6, "frameW": 444, "frameH": 444, "originX": 222, "originY": 222, "scale": 0.5 } },
+    "witness": { "opacity": 1, "holds": [1,2,3,3,3,3], "sprite": { "image": "hit-witness.png", "columns": 6, "rows": 1, "count": 6, "frameW": 464, "frameH": 464, "originX": 232, "originY": 232, "scale": 0.5 } }
   },
   "slots": {
     "notes": "Effects of the universal systems (drawing only). Each sheet is in data/effects/ (cut from the owner's art in data/UniversalEffects/ with scripts/sprite-prep.mjs), one row of drawings, each held 'hold' frames; 'additive' sheets are drawn as light, the others as painted. A sheet with 'placeholder' in its file name is drawn by scripts/make-slot-placeholders.mjs and waits for real art. 'cues' = what plays once when the game reports something: 'on' is whose position (self = the fighter the cue is about, other = their opponent, between = halfway between the two, point = where the hit landed, screen = across the whole screen at the fighter's height), 'at' is feet / body / head, 'forward' moves it that many px the way the fighter faces. 'while' = what loops on a fighter for as long as they are in a state: it plays through once, then repeats from drawing 'loopFrom' (or stops on the last drawing with 'once'); 'behind' draws it behind the fighter, 'after' makes it wait that many frames, 'y' puts it that many px above the feet. 'flash' = the super flash: 'lines' is stretched over the whole screen, behind the fighters, while the game is frozen (screen effects are behind the fighters too). bodyY is in 'motion' below; headY = how far above the feet 'head' is. absorbPoseFrames = how long the vow_absorb drawing shows after an absorbed hit when the character's own art does not say (a character's vow_absorb state length wins). exTint = how strongly an EX move with no art of its own is brightened (0 to 1).",
@@ -142,32 +142,29 @@
   "opacity": {
     "notes": "How see-through every effect is drawn (drawing only), 0 to 1. An effect's own number is its \"opacity\" (the universal sheets in this file) or its entry in the character's art.opacity { effectOrProjectileName: number } (a mark is \"mark:<var>\"); one with neither takes its class below. Effects drawn as light are dimmed by it; the others become see-through. Where a sheet already has an alpha, the two multiply (air dash trail: 0.7 x 0.85 = 0.6). flashFirst: the first drawing of a hit spark. An effect whose drawn area (its cell shrunk by coverInset) covers more than coverShare of a fighter's body loses coverDrop while it does; an effect at 1 is never dropped. on: false draws everything as before. The player's Effects opacity setting multiplies all of it.",
     "on": true,
-    "classes": { "hitSpark": 0.85, "block": 0.75, "burst": 0.8, "trail": 0.6, "dust": 0.7, "zone": 0.55, "aura": 0.55, "projectile": 0.85, "mark": 0.8 },
+    "classes": { "hitSpark": 1, "block": 0.75, "burst": 0.8, "trail": 0.6, "dust": 0.7, "zone": 0.55, "aura": 0.55, "projectile": 0.85, "mark": 0.8 },
     "flashFirst": 1,
     "coverShare": 0.5,
     "coverDrop": 0.15,
     "coverInset": 0.7
   },
   "blockFx": {
-    "notes": "The universal block effect (owner brief, Nov 27; drawing only, every character). Two layers on one timeline, so both always show the same drawing: body = the shield (Game_Block_Effect.png, magenta keyed out), drawn flat at bodyOpacity; light = its glow (Game_Block_Effect2.png), drawn on top as light (additive). Cut by scripts/block-fx-prep.mjs on each sheet’s fixed grid, every drawing centred on the oval’s centre; lightOffset = the light’s centre minus the body’s per drawing in sheet px, as measured (corrected by the cut). sets: normal (blocked L and M normals, and projectiles under strengthOf.lightProjectileBelow base damage) and heavy (H, S and R normals, specials, supers, other projectiles); heavy has no body drawn yet (FX_BlockHeavy_Body), so it plays its light alone: add a body sprite to it when the sheet exists. in / loop / out = game frames per drawing in sheet order: drawing 4 (loop) holds for as long as the blockstun lasts (at least once), then the rest play. guard = where it sits, by the defender’s block state: [px in front of their middle, px above their feet]. charHeight x height x size = the shield’s height in game px (all layers share one scale). holdInHitstop: false = it plays through the freeze. repel: the Repel plays the normal set, size bigger, the out drawings outSpeed times faster, drifting drift px toward the attacker. on: false brings back the old block flash and Repel wave.",
+    "notes": "The universal block effect (drawing only, every character). Jay, Dec 4: one layer, his Game_Block_Effect.png alone (6 drawings, light on black, drawn as light), no shield / glow layering. Cut by scripts/hit-fx-prep.mjs (entry 'block', every drawing centred on its bright knot) into block-glow.png. One set for every strength: strengths only change its size. in / loop / out = game frames per drawing in sheet order: drawings 1-2 come in, drawing 3 (loop, the full shield) holds for as long as the blockstun lasts (at least once), then 4-6 play out. guard = where it sits, by the defender's block state: [px in front of their middle, px above their feet]. The sprite is drawn at charHeight x height x size / bodyH times its strip (bodyH 190 = the size it was cut at, 170 game px across). It is drawn facing the defender, so the shield's curve faces the attacker. holdInHitstop: false = it plays through the freeze. repel: the Repel plays the set, size bigger, the out drawings outSpeed times faster, drifting drift px toward the attacker. on: false brings back the old block flash and Repel wave.",
     "on": true,
     "holdInHitstop": false,
     "charHeight": 190,
     "height": 0.5,
-    "bodyOpacity": 0.7,
-    "lightOpacity": 1,
+    "opacity": 1,
     "guard": { "stand": [40, 120], "crouch": [40, 78], "air": [40, 105] },
-    "lightOffset": [[9, 15], [19, 21], [7, 21], [8, 20], [13, -23], [10, -16], [10, -16], [10, -16]],
     "sets": {
-      "normal": { "in": [2, 3, 3], "loop": [4], "out": [2, 2, 3, 3], "body": {"image":"block-body.png","columns":8,"rows":1,"count":8,"frameW":254,"frameH":320,"originX":127,"originY":160,"scale":0.5,"bodyH":300}, "light": {"image":"block-light.png","columns":8,"rows":1,"count":8,"frameW":364,"frameH":400,"originX":182,"originY":200,"scale":0.5,"additive":true} },
-      "heavy": { "in": [2, 3, 3], "loop": [4], "out": [2, 2, 2, 3, 3, 3], "light": {"image":"block-heavy-light.png","columns":10,"rows":1,"count":10,"frameW":318,"frameH":412,"originX":159,"originY":206,"scale":0.5,"additive":true} }
+      "block": { "in": [2, 2], "loop": [3], "out": [3, 3, 4], "sprite": {"image":"block-glow.png","columns":6,"rows":1,"count":6,"frameW":344,"frameH":344,"originX":172,"originY":172,"scale":0.5,"additive":true,"bodyH":190} }
     },
     "strengths": {
-      "light": { "set": "normal", "size": 0.9 },
-      "medium": { "set": "normal", "size": 1 },
-      "heavy": { "set": "heavy", "size": 1.15 }
+      "light": { "set": "block", "size": 0.9 },
+      "medium": { "set": "block", "size": 1 },
+      "heavy": { "set": "block", "size": 1.15 }
     },
     "strengthOf": { "buttons": { "L": "light", "M": "medium" }, "lightProjectileBelow": 500, "projectile": "heavy" },
-    "repel": { "set": "normal", "size": 1.3, "replacesWave": true, "outSpeed": 2, "drift": 6 }
+    "repel": { "set": "block", "size": 1.3, "replacesWave": true, "outSpeed": 2, "drift": 6 }
   }, "superJumpEcho": { "notes": "Drawing only (Jay, Dec 1): from a super jump until the fighter lands, one faint copy of them follows `lag` frames behind, at `alpha` opacity, drawn behind them. It holds still through hit freeze.", "on": true, "alpha": 0.2, "lag": 6 }
 }
