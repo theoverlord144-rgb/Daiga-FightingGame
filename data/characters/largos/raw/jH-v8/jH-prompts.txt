@@ -35,7 +35,7 @@ BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
 ===== j.H Batch 2 of 4: drawings 3, 4, 5 (wind-up into the smash) =====
 
 IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
-IMAGE 2: The previous batch. Its right figure is the drawing this batch starts from: The right figure of Batch 1 (drawing 3: clasped fists rising past his face, leaning back). Match its scale, line weight and colours exactly.
+IMAGE 2: The previous batch. Its right figure is the drawing this batch starts from, the right figure of Batch 1 (drawing 3: clasped fists rising past his face, leaning back). Match its scale, line weight and colours exactly.
 
 CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right in all three figures.
 
@@ -67,7 +67,7 @@ BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
 ===== j.H Batch 3 of 4: drawings 5, 6, 7 (the smash lands and holds) =====
 
 IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
-IMAGE 2: The previous batch. Its right figure is the drawing this batch starts from: The right figure of Batch 2 (drawing 5: the strike, fists swinging down with the smear). Match its scale, line weight and colours exactly.
+IMAGE 2: The previous batch. Its right figure is the drawing this batch starts from, the right figure of Batch 2 (drawing 5: the strike, fists swinging down with the smear). Match its scale, line weight and colours exactly.
 
 CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right in all three figures.
 
@@ -81,7 +81,7 @@ LEFT: As in IMAGE 2.
 MIDDLE: Clasped double fist swung all the way down in front of him, below his knees, arms straight and locked.
 RIGHT: Clasped fists still low, arms locked, just starting to bend at the elbows.
 
-SMEAR: Left figure only: as in IMAGE 2. Middle: only the fading tail of the cream smear trailing just behind the fists, much thinner. Right: no smear.
+SMEAR: Left figure: as in IMAGE 2. Middle: only the fading tail of the cream smear trailing just behind the fists, much thinner. Right: no smear.
 
 CLOAK/COAT AND HAIR: Middle: coat whipped up over his back, still flying forward a beat behind the body; hair thrown forward past his face. Right: coat starting to fall back behind him, hair hanging forward.
 
@@ -99,7 +99,7 @@ BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
 ===== j.H Batch 4 of 4: drawings 7, 8, 9 (recovery to air guard) =====
 
 IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
-IMAGE 2: The previous batch. Its right figure is the drawing this batch starts from: The right figure of Batch 3 (drawing 7: the fold held a beat lower, fists low). Match its scale, line weight and colours exactly.
+IMAGE 2: The previous batch. Its right figure is the drawing this batch starts from, the right figure of Batch 3 (drawing 7: the fold held a beat lower, fists low). Match its scale, line weight and colours exactly.
 
 CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right in all three figures.
 
