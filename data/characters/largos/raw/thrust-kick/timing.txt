@@ -12,3 +12,6 @@ Kick drawings have no smear yet.
 
 2026-12-05 "a little quick" -> slowed (current pick):
   guard 5 | lift 4 | knee rising 4 | knee up 5 | kick out 4 | kick held 16 | knee back 5 | landing 5 | guard 10  = 58 frames, hit on frame 19
+
+2026-12-05 idle added at the start (current pick; idle.png = the owner's idle frame, same pose as sent-07):
+  idle 5 | guard 5 | lift 4 | knee rising 4 | knee up 5 | kick out 4 | kick held 16 | knee back 5 | landing 5 | guard 10  = 63 frames
