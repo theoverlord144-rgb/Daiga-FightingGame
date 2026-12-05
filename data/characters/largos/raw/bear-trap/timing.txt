@@ -1,3 +1,10 @@
-Bear Trap (4H) holds, matching the old 4H (60 = 1 second):
-01 guard 2 | 02 spread low (02-spread-low.png) 3 | 03 arms up 3 | 04 clap 7 | 05 hold 19 (old hold 10 + old recover 9)
-The first spread (02.png) is kept but not used.
+Bear Trap (4H, anti-air clap), owner drawings 614-617, Dec 5. Replaces the old 6-drawing Bear Trap (n7-4H).
+Play order and holds (game frames, 60 = 1 s):
+ 1 617 guard, fists up            4
+ 2 614 arms flung wide, head back 4
+ 3 615 clap overhead + smear (hit) 3
+ 4 616 clap held overhead         12
+ 5 617 guard again                11
+Total 34 = startup 9 + active 3 + recovery 22 (unchanged). Clap lands on frame 9.
+Only 4 drawings: an in-between of the arms swinging up from wide to the clap would smooth it most.
+Size: all Dec 5 sheets (5M, 5H, 4H) cut at 186 (drawing 1 height), not 172 - at 172 his head and shoes were ~8% smaller than in his other moves.

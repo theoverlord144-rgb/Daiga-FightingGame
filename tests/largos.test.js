@@ -4,7 +4,7 @@
 // the last vial he used; Last Call and Primal Overdose are his supers.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createGame, step } from '../src/core/game.js';
 import { px } from '../src/core/fixed.js';
 import { loadWorld, loadChar, loadJSON, script } from './helpers.js';
@@ -266,6 +266,20 @@ test('5H is the Hammer Blow (owner, Dec 5): one hit, the smash drawing (9th of 1
     const g = setup(gap);
     assert.deepEqual(run(g, '5+H', 50), ['5H'], `one hit from ${gap} px`);
   }
+});
+
+test('4H is the new Bear Trap (owner, Dec 5): guard, arms wide, the clap with its smear on the first hit frame, the clap held, guard; the hit sits up round his head', () => {
+  const st = L.states.backHeavy, m = st.move;
+  const sp = loadJSON(FILE).moves.find((x) => x.id === 'backHeavy').sprite;
+  assert.equal(sp.image, 'sheets/n9-4H.png');
+  assert.equal(sp.holds.slice(0, 2).reduce((a, b) => a + b, 0), m.startup - 1, 'the clap drawing starts on the first hit frame');
+  assert.equal(sp.holds.reduce((a, b) => a + b, 0), m.startup + m.active + m.recovery, 'the drawings last exactly as long as the move');
+  assert.ok(st.frames[m.startup - 1].hit.length > 0, 'it hits on the clap');
+});
+
+test('his new moves are drawn the size of the rest of him (owner, Dec 5: "fix the size issue"): the Dec 5 sheets are cut at 186, not 172', () => {
+  const cut = readFileSync('scripts/largos-new-cut.py', 'utf8');
+  for (const n of ['n9-5M', 'n9-5H', 'n9-4H']) assert.match(cut, new RegExp(`'${n}':[^\\n]*\\('px', 0, 186\\)`), n);
 });
 
 test('his S moves set off his spills (owner, Dec 1): the Flask Slam (5S) on a fire spill in front of him makes a Flame Geyser', () => {

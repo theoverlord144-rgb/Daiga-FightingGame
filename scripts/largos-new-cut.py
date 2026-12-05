@@ -201,10 +201,11 @@ TABLE = {
     'n8-throw-b-grab': ('Largos_V7_BackThrow.png', 'p6', ('h', 0), 'ground', [0, 1]),
     'n8-throw-b-fin':  ('Largos_V7_BackThrow.png', 'p6', ('h', 0), 'ground', [2, 3, 4, 5]),
     'n8-transform':  ('Largos_V7_FeralTransform.png', 'p12x2', ('h', 0, 1.31), 'ground', R(0, 12)),
-    # ---- Dec 5 (owner): single drawings joined into strips (raw/Largos_V8_*.png), drawing 1 = his idle frame ----
-    'n9-5M':         ('Largos_V8_5M_ThrustKick.png', 'p8', ('px', 0, 172), 'ground', [0, 1, 2, 3, 4, 5, 6, 4, 7, 1]),  # thrust kick, kick on 6
-    'n9-5P':         ('Largos_V8_5H_Punch.png', 'p5', ('px', 0, 172), 'ground', R(0, 5)),   # step-in power punch, punch on 4 (off 5H since Dec 5)
-    'n9-5H':         ('Largos_V8_5H_HammerBlow.png', 'p11', ('px', 0, 172), 'ground', R(0, 11)),  # hammer blow (owner sheet 602-613), smash on 9
+    # ---- Dec 5 (owner): single drawings joined into strips (raw/Largos_V8_*.png), drawing 1 = his idle frame. Sized 186 (not 172): at 172 his head and shoes came out ~8% smaller than in 5L/5S/old 4H (owner: "fix the size issue") ----
+    'n9-5M':         ('Largos_V8_5M_ThrustKick.png', 'p8', ('px', 0, 186), 'ground', [0, 1, 2, 3, 4, 5, 6, 4, 7, 1]),  # thrust kick, kick on 6
+    'n9-5P':         ('Largos_V8_5H_Punch.png', 'p5', ('px', 0, 186), 'ground', R(0, 5)),   # step-in power punch, punch on 4 (off 5H since Dec 5)
+    'n9-5H':         ('Largos_V8_5H_HammerBlow.png', 'p11', ('px', 0, 186), 'ground', R(0, 11)),  # hammer blow (owner sheet 602-613), smash on 9
+    'n9-4H':         ('Largos_V8_4H_BearTrap.png', 'p4', ('px', 0, 186), 'ground', [0, 1, 2, 3, 0]),  # Bear Trap clap (owner 614-617): guard, arms wide, clap+smear (hit), clap held, guard
 }
 # the flying bottle drawn in the toss's release drawing: the game draws its own, so it is left out
 DROP_TOP = {('n-toss', 4): 0.2}
