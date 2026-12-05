@@ -16,7 +16,6 @@
   "j.L": {"holds":[4,2,1,5,5],"roles":["anticipation","impact","followthrough","recovery","recovery"],"snap":[4,2,1,5,5],"strength":"light","hand":true},
   "j.M": {"holds":[2,5,1,15],"roles":["anticipation","anticipation","smear","impact"],"snap":[2,5,1,15],"strength":"medium","hand":true},
   "j.H": {"holds":[8,5,7,6],"roles":["anticipation","smear","followthrough","recovery"],"snap":[8,5,7,6],"strength":"heavy","hand":true},
-  "j.S": {"holds":[93],"roles":["impact"],"snap":[93],"strength":"heavy","hand":true},
   "vow_strike_quick": {"holds":[5,4,3,5,5,5,5],"roles":["anticipation","anticipation","impact","followthrough","recovery","recovery","recovery"],"snap":[5,4,3,4,3,3,10],"strength":"medium","unsure":"no short drawing right before the hit: no smear tagged"},
   "vow_strike": {"holds":[7,6,3,6,6,5,5],"roles":["anticipation","anticipation","impact","followthrough","recovery","recovery","recovery"],"snap":[7,6,3,4,3,3,12],"strength":"heavy","impact":true,"unsure":"no short drawing right before the hit: no smear tagged"},
   "vow_strike_full": {"holds":[8,7,4,6,6,6,6],"roles":["anticipation","anticipation","impact","followthrough","recovery","recovery","recovery"],"snap":[8,7,4,4,3,3,14],"strength":"heavy","impact":true,"unsure":"no short drawing right before the hit: no smear tagged"},

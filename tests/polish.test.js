@@ -65,6 +65,30 @@ test('Snap: every move keeps its length and its startup, active and recovery fra
   assert.ok(moves >= 60 && retimed >= 28, `checked ${moves} moves, ${retimed} re-timed`);
 });
 
+test('Snap: an entry the renderer uses shows the drawings the move really has (Avner\'s j.S showed its wind-up all the way down, Dec 4)', () => {
+  // Mirrors snapOf in fight-renderer.js: used only while the sheet's holds equal the entry's and the sheet has no more
+  // drawings than holds (more drawings = the move's timeline picks them).
+  let used = 0;
+  for (const id of ['avner', 'malik', 'warteun', 'khairo', 'toyle']) {
+    const file = `data/snap/${id}.json`;
+    let S; try { S = JSON.parse(readFileSync(file, 'utf8')).moves; } catch { continue; }
+    const def = chars[id];
+    for (const [mv, sn] of Object.entries(S)) {
+      const st = def.states[mv];
+      const sp = st?.frames[0].sprite;
+      if (!sp || sp.block) continue;
+      const sheet = def.sheets[sp.sheet], holds = sheet?.holds;
+      if (!holds || (sheet.count ?? holds.length) > holds.length) continue;
+      if (!(holds.length === sn.snap.length && sn.roles.length === holds.length && holds.every((h, i) => h === sn.holds[i]))) continue;
+      used++;
+      const want = sn.holds.flatMap((h, i) => Array(h).fill(i));
+      assert.deepEqual(st.frames.map((f) => f.sprite?.index), want.slice(0, st.frames.length), `${id} ${mv}`);
+    }
+  }
+  assert.ok(used >= 50, `checked ${used} entries`);
+  assert.equal(JSON.parse(readFileSync('data/snap/avner.json', 'utf8')).moves['j.S'], undefined);
+});
+
 test('Snap rules: any holds keep their totals per phase, a smear gets one frame', () => {
   let seed = 11;
   const rnd = (n) => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) % n;

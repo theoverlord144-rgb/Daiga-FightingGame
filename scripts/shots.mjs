@@ -38,8 +38,20 @@ function canvas(W, H) {
       if (this.globalCompositeOperation === 'lighter') { px[i] += r * a; px[i + 1] += g * a; px[i + 2] += b * a; } else { px[i] = r * a + px[i] * (1 - a); px[i + 1] = g * a + px[i + 1] * (1 - a); px[i + 2] = b * a + px[i + 2] * (1 - a); }
       px[i + 3] = 255;
     },
+    /** A radial glow (the Rite Cancel's flash and end dot): its first colour stop fading to nothing at radius r. */
+    createRadialGradient(x0, y0, r0, x, y, r) { return { radial: [x, y, r], stops: [], addColorStop(o, c) { this.stops.push(c); } }; },
     fillRect(x, y, w, h) {
-      if (typeof this.fillStyle !== 'string') return; // gradients are left out
+      if (this.fillStyle?.radial) { // a radial glow, axis-aligned (no rotation)
+        const [gx, gy, gr] = this.fillStyle.radial;
+        const [r, g, b, a] = colour(this.fillStyle.stops[0]);
+        const [cx, cy] = at(gx, gy), R = gr * Math.abs(m[0]);
+        for (let yy = Math.max(0, Math.floor(cy - R)); yy < Math.min(H, Math.ceil(cy + R)); yy++) for (let xx = Math.max(0, Math.floor(cx - R)); xx < Math.min(W, Math.ceil(cx + R)); xx++) {
+          const d = Math.hypot(xx + 0.5 - cx, yy + 0.5 - cy) / R;
+          if (d < 1) this.put((yy * W + xx) * 4, r, g, b, (a / 255) * this.globalAlpha * (1 - d));
+        }
+        return;
+      }
+      if (typeof this.fillStyle !== 'string') return; // other gradients are left out
       const [r, g, b, a] = colour(this.fillStyle);
       const x0 = Math.max(0, Math.round(m[4] + x * m[0])), x1 = Math.min(W, Math.round(m[4] + (x + w) * m[0]));
       const y0 = Math.max(0, Math.round(m[5] + y * m[3])), y1 = Math.min(H, Math.round(m[5] + (y + h) * m[3]));
@@ -63,7 +75,7 @@ function canvas(W, H) {
         this.put((y * W + x) * 4, img.data[s], img.data[s + 1], img.data[s + 2], (img.data[s + 3] / 255) * this.globalAlpha);
       }
     },
-    createLinearGradient: () => ({ addColorStop: none }), createRadialGradient: () => ({ addColorStop: none }),
+    createLinearGradient: () => ({ addColorStop: none }), // (radial glows: createRadialGradient above)
     // Outlines (straight lines, circles, ovals, boxes), drawn as a solid line of the stroke colour. Fills and curves are left out.
     beginPath() { path = []; },
     moveTo(x, y) { path.push([at(x, y)]); },
@@ -346,14 +358,18 @@ try {
     s.go(hold ? 'S' : '', '', 42);
     for (let i = 0; i < 30; i++) { s.go(hold && i < 8 ? 'S' : '', '', 3); s.shot(`f${String(i * 3 + 3).padStart(3, '0')}`); }
   });
-  // The Rite meter (Jay, Dec 4): rite-cancel = 5M hits Malik, R+S Rite Cancels it (a still every frame through the
-  // freeze: the rite_wave effect); rite-236 = then 236 M in the Riteful state, the Riteful Crescent Throw (every 2).
-  for (const name of ['rite-cancel', 'rite-236']) scene(name, 'avner', 'malik', 110, (s) => {
-    s.go('', '', 4); s.go('M', '', 1);
+  // The Rite meter (Jay, Dec 4): rite-cancel = 5M hits Malik, R+S Rite Cancels it: a still on each of the Rite Cancel
+  // effect's 27 frames (f01 = the cancel; Jay's brief, the RITECANCEL block); rite-cancel-p2 = the same by Malik on
+  // the right, facing left (the word must not read backwards); rite-236 = then 236 M in the Riteful state, the
+  // Riteful Crescent Throw (every 2).
+  for (const name of ['rite-cancel', 'rite-cancel-p2', 'rite-236']) scene(name, 'avner', 'malik', name === 'rite-cancel-p2' ? 90 : 110, (s) => {
+    const p2 = name === 'rite-cancel-p2';
+    const by = (b) => (p2 ? ['', b] : [b, '']);
+    s.go('', '', 4); s.go(...by('M'), 1);
     s.until('', '', s.cue('hit'), 20); s.shot('hit');
-    s.go('RS', '', 1);
+    s.go(...by('RS'), 1);
     if (!s.until('', '', s.cue('ritecancel'), 14)) throw new Error('no Rite Cancel');
-    if (name === 'rite-cancel') { for (let i = 0; i < 12; i++) { s.shot(`c${String(i).padStart(2, '0')}`); s.go('', '', 1); } return; }
+    if (name !== 'rite-236') { for (let f = 1; f <= 27; f++) { s.shot(`f${String(f).padStart(2, '0')}`); s.go('', '', 1); } return; }
     s.go('', '', 8); qcfA(s, 'M');
     for (let i = 0; i < 24; i++) { s.go('', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
   });

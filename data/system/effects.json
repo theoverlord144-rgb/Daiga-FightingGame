@@ -21,6 +21,29 @@
     "counter": { "opacity": 0.85, "holds": [1,2,2,3,3,3], "sprite": { "image": "hit-counter.png", "columns": 6, "rows": 1, "count": 6, "frameW": 444, "frameH": 444, "originX": 222, "originY": 222, "scale": 0.5 } },
     "witness": { "opacity": 0.85, "holds": [1,2,3,3,3,3], "sprite": { "image": "hit-witness.png", "columns": 6, "rows": 1, "count": 6, "frameW": 464, "frameH": 464, "originX": 232, "originY": 232, "scale": 0.5 } }
   },
+  "riteCancel": {
+    "notes": "The Rite Cancel effect (Jay's brief, Dec 4; drawing only; src/render/rite-cancel.js works out each frame, the RITECANCEL block of fight-renderer.js draws it). length = frames it lasts (1 = the cancel); it follows the cancelling fighter's chest every frame. Sizes are the brief's, for a 434 px fighter at its 1280 x 720 preview; each fighter's are multiplied by height / 434 (height and chest from the character's art.riteCancel { height, chest: [forward, up] } px, else these defaults; chest = 57% of the height). Sheets are stored at half size (cut by scripts/rite-cancel-prep.mjs), so their scale is 2. Everything is additive. ring (behind the fighter): cells by holds from frame 'from', base scale, grows linearly to x'grow' by its last frame, fan-out from fan[0] to fan[1]. threads (in front): cells by holds from frame 1, base scale, x1 until growFrom then linearly to x'grow' by its last frame, fan-out rising from 0 to 'fan' over the same frames. fanWeights = the copies' weights (normalised). word (Jay, Dec 4: a banner like a counter hit, pinned to the screen, never mirrored): width = its width as a share of the screen width; from frame 'from' it slides along a diagonal from 'start' to 'land' ([x, y] as shares of the screen; x counted from the canceller's own side, P1 the left edge, P2 the right; y from the top), 'slide' = how far along it is on each of its first frames (above 1 = overshoot), then it holds at land; tilt = its slant in degrees for P1 (P2 gets the opposite slant, the letters still read forwards); then TV-off: from offFrom the height squashes to 'line' and the width grows to lineWidth over offMid - offFrom frames while brightness rises to 'bright', then the width shrinks to dotWidth by offEnd. dot: white core radius and colour glow radius per frame from 'from', where the word ended (dot sizes in the brief's 1280-wide preview px, scaled to the screen). flash: white radial glow at the chest, radius and brightness per frame from frame 1. tint: the whole picture blended toward 'colour' at 'alpha', fading to 0 by 'frames'. colour: the set in use (only purple is drawn so far).",
+    "length": 27,
+    "colour": "purple",
+    "colours": {
+      "purple": { "tint": "#8a3cdc", "glow": "#a070ff", "threads": "rite-threads.png", "ring": "rite-ring.png", "word": "rite-word.png" }
+    },
+    "height": 190,
+    "chestPct": 0.57,
+    "preview": 434,
+    "sheets": {
+      "threads": { "columns": 4, "rows": 2, "count": 8, "frameW": 256, "frameH": 512, "originX": 128, "originY": 250, "scale": 2, "additive": true },
+      "ring": { "columns": 3, "rows": 2, "count": 6, "frameW": 342, "frameH": 342, "originX": 170.75, "originY": 171.75, "scale": 2, "additive": true },
+      "word": { "frameW": 1024, "frameH": 400, "originX": 512, "originY": 200, "scale": 2 }
+    },
+    "fanWeights": [1.0, 0.85, 0.7, 0.55, 0.4, 0.25],
+    "ring": { "from": 12, "holds": [2, 2, 3, 3, 3, 3], "scale": 0.75, "grow": 2.0, "fan": [0.10, 0.35] },
+    "threads": { "holds": [2, 3, 3, 3, 4, 2, 2, 2], "scale": 0.85, "grow": 2.0, "growFrom": 12, "fan": 0.25 },
+    "word": { "width": 0.26, "from": 3, "start": [-0.20, 0.04], "land": [0.27, 0.24], "slide": [0.35, 0.70, 1.06, 1.0], "tilt": -8, "offFrom": 17, "offMid": 21, "offEnd": 23, "line": 0.02, "lineWidth": 1.08, "dotWidth": 0.01, "bright": 1.8 },
+    "dot": { "from": 24, "core": [14, 8], "glow": [40, 25] },
+    "flash": { "radius": [60, 80], "bright": [1.4, 0.9] },
+    "tint": { "alpha": 0.10, "frames": 24 }
+  },
   "slots": {
     "notes": "Effects of the universal systems (drawing only). Each sheet is in data/effects/ (cut from the owner's art in data/UniversalEffects/ with scripts/sprite-prep.mjs), one row of drawings, each held 'hold' frames; 'additive' sheets are drawn as light, the others as painted. A sheet with 'placeholder' in its file name is drawn by scripts/make-slot-placeholders.mjs and waits for real art. 'cues' = what plays once when the game reports something: 'on' is whose position (self = the fighter the cue is about, other = their opponent, between = halfway between the two, point = where the hit landed, screen = across the whole screen at the fighter's height), 'at' is feet / body / head, 'forward' moves it that many px the way the fighter faces. 'while' = what loops on a fighter for as long as they are in a state: it plays through once, then repeats from drawing 'loopFrom' (or stops on the last drawing with 'once'); 'behind' draws it behind the fighter, 'after' makes it wait that many frames, 'y' puts it that many px above the feet. 'flash' = the super flash: 'lines' is stretched over the whole screen, behind the fighters, while the game is frozen (screen effects are behind the fighters too). bodyY is in 'motion' below; headY = how far above the feet 'head' is. absorbPoseFrames = how long the vow_absorb drawing shows after an absorbed hit when the character's own art does not say (a character's vow_absorb state length wins). ritefulTint = how strongly a Riteful special with no art of its own is brightened (0 to 1). Rite cues: ritecancel (a Rite Cancel; the old Repel wave until it has its own art), riteful (a Riteful special starts), cashout (a Rite Cashout).",
     "absorbPoseFrames": 8,
@@ -43,7 +66,6 @@
       "absorb": { "play": "vow_absorb", "on": "other", "at": "body" },
       "vowhit": { "play": "vow_strike", "on": "point" },
       "burst": { "play": "absolve_burst", "on": "self", "at": "body" },
-      "ritecancel": { "play": "rite_wave", "on": "self", "at": "body" },
       "riteful": { "play": "riteful_flash", "on": "self", "at": "body" },
       "cashout": { "play": "absolve_burst", "on": "self", "at": "body" },
       "superflash": [{ "play": "super_flash", "on": "self", "at": "body" }, { "play": "super_slash", "on": "screen", "at": "body" }], "parry": { "play": "vow_absorb", "on": "self", "at": "body" }
