@@ -9,3 +9,6 @@ Kick drawings have no smear yet.
   sent-06 guard 4 | sent-08 lift 3 | sent-01 knee rising 3 | sent-04 knee up (chamber) 3 | sent-02 kick out 3 |
   sent-03 kick held 12 | sent-04 knee back 4 | sent-05 landing 4 | sent-06 guard 8   = 44 frames, hit on frame 17
   In-between prompts for the 3 biggest gaps: inbetween-prompts.txt
+
+2026-12-05 "a little quick" -> slowed (current pick):
+  guard 5 | lift 4 | knee rising 4 | knee up 5 | kick out 4 | kick held 16 | knee back 5 | landing 5 | guard 10  = 58 frames, hit on frame 19
