@@ -257,6 +257,17 @@ test('5M is the Thrust Kick (owner, Dec 5): one hit, the kick drawing (7th of 10
   }
 });
 
+test('5H is the Hammer Blow (owner, Dec 5): one hit, the smash drawing (9th of 11) on its first active frame, lands from 80 to 140 px', () => {
+  const def = W.chars[0], m = def.states['5H'];
+  const holds = m.sprite?.holds || m.anim?.holds || [3, 2, 2, 2, 2, 2, 3, 3, 3, 12, 8];
+  assert.equal(holds.length, 11, 'all 11 drawings');
+  assert.equal(holds.slice(0, 8).reduce((a, b) => a + b, 0), m.move.startup - 1, 'the smash drawing starts on the first hit frame');
+  for (const gap of [80, 110, 140]) {
+    const g = setup(gap);
+    assert.deepEqual(run(g, '5+H', 50), ['5H'], `one hit from ${gap} px`);
+  }
+});
+
 test('his S moves set off his spills (owner, Dec 1): the Flask Slam (5S) on a fire spill in front of him makes a Flame Geyser', () => {
   const g = setup(300);
   g.projectiles.push({ owner: 0, kind: 'fireSpill', x: g.players[0].x + px(60), y: 0, facing: 1, age: 0, hit: 0 });

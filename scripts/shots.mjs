@@ -743,7 +743,7 @@ try {
   lgn('back', 300, none, Object.assign([], { hold: 'K' }), 48, 6);
   lgn('5L', 140, none, ['L'], 16, 2);
   lgn('5M', 140, none, ['M'], 50, 2);
-  lgn('5H', 120, none, ['H'], 36, 2);
+  lgn('5H', 120, none, ['H'], 46, 2);
   lgn('2M', 140, none, ['DM'], 26, 2);
   lgn('2H', 160, none, ['DH'], 40, 3);
   lgn('bull', 300, none, ['D', 'DK', 'KL'], 36, 3);
