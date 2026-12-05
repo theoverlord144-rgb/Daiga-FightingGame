@@ -1,0 +1,15 @@
+Hammer Blow (double-fist smash), owner drawings 602-613, Dec 5.
+Sheet: Largos_5H_HammerBlow_sheet.png, 4x3 grid, 1161x1157 cells, transparent, feet lined up on one baseline.
+Play order and holds (game frames, 60 = 1 s):
+ 1 605 idle                      4
+ 2 604 guard claw                3
+ 3 603 leaning guard             3
+ 4 606 squat, hands at belly     3
+ 5 607 hands clasped low         3
+ 6 608 clasped at chest          3
+ 7 609 clasped overhead          4
+ 8 611 overhead, back arched     4
+ 9 613 smash + smear (strike)    3
+10 612 low, cape flying (hit)   12
+11 602 low, cape settled         8
+Total 50 frames. 610 (flexing, fists apart) left out - doesn't fit the swing.
