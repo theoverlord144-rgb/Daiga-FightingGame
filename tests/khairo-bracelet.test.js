@@ -30,10 +30,10 @@ function game(gap = 600, ax = -300) {
 /** Throw it. ages[n] = the bracelet at age n ({ x, y, hit, over: its x minus the opponent's }); states[f] = his state on frame f of the move. */
 function thrown(button, { gap = 600, ax = -300, frames = 120, ex = false } = {}) {
   const G = game(gap, ax);
-  if (ex) G.a.meter = 400 * D;
+  if (ex) G.a.riteful = 60; // the Riteful state a Rite Cancel leaves (this was the EX, the motion + S, until Dec 4)
   const ages = [], states = [];
   let f = 0, out = 0, anyHit = false;
-  for (const r of script(`2 3 6+${button}${ex ? 'S' : ''} 5*${frames}`)) {
+  for (const r of script(`2 3 6+${button} 5*${frames}`)) {
     step(G.g, [r, 0], G.W);
     if (G.a.state.startsWith('bracelet') || f > 0) { f++; states[f] = G.a.state; }
     const pr = G.g.projectiles[0];
@@ -124,12 +124,12 @@ test('Thrown toward a wall, it comes down inside the stage', () => {
   assert.equal(mid.ages[landed].ahead, L.land / px(1), 'mid-screen: its full distance');
 });
 
-test('EX: up the arc, then it hovers and follows the opponent (never faster than its top speed), then slams straight down', () => {
+test('Riteful (the old EX): up the arc, then it hovers and follows the opponent (never faster than its top speed), then slams straight down', () => {
   const L = LOB('braceletEX'), [rise, hang, landed] = lobAges(L), top = L.track / px(1);
   assert.ok(top > 0 && L.hang > LOB('braceletH').hang, 'it hovers longer than any other');
   const far = thrown('M', { ex: true, gap: 1200, ax: -600 });
   assert.equal(far.ages[0].kind, 'braceletEX');
-  assert.ok(far.a.meter < 400 * D, 'it costs meter');
+  assert.equal(far.a.riteful, 0, 'it uses up the Riteful state');
   const x = (n) => far.ages[n].ahead;
   assert.deepEqual([x(rise), far.ages[rise].y / px(1)], [L.land / px(1), L.apex / px(1)], 'the apex of its arc');
   for (let n = rise + 1; n <= hang; n++) assert.equal(x(n) - x(n - 1), top, `age ${n}: at its top speed toward a far opponent`);

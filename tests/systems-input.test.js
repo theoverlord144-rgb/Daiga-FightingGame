@@ -1,6 +1,7 @@
 // Universal systems, section 1 (docs/specs/universal-systems.md): five buttons and the input table.
-// One test per row of the table that exists so far, with the overlaps. Rows for Vow, Absolve, Repel / Draw and the
-// Rite moves get their tests where those systems are built.
+// One test per row of the table that exists so far, with the overlaps. Rows for Vow, Absolve and the Rite moves get
+// their tests where those systems are built. EX (motion + attack + S) was removed with the Rite meter (Jay, Dec 4): a
+// special's stronger version is its Riteful one now (tests/rite-meter.test.js has how it comes out).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, step } from '../src/core/game.js';
@@ -76,74 +77,55 @@ test('motion + attack button: the normal special of that strength', () => {
   }
 });
 
-test('motion + attack button + S: the EX version of that strength, for one bar', () => {
+test('motion + attack button + S: the normal special of that strength, whatever the meter (no EX since Dec 4); the S is used up', () => {
   for (const b of ['L', 'M', 'H']) {
-    const g = setup(300, 30000);
-    const s = seen(g, `2 3 6+${b}S 5`);
-    assert.ok(s.includes(`236${b}_ex`), `${b}: ${s.join(' ')}`);
-    assert.ok(!s.includes('5S') && !s.includes('236S'), 'never the S move');
-    assert.equal(g.players[0].meter, 30000 - M.barSize);
-  }
-});
-
-test('EX without a full bar: the normal version of that strength, and nothing is spent', () => {
-  for (const b of ['L', 'M', 'H']) {
-    for (const meter of [0, M.barSize - 1]) {
+    for (const meter of [0, M.barSize - 1, 30000]) {
       const g = setup(300, meter);
       const s = seen(g, `2 3 6+${b}S 5`);
-      assert.ok(s.includes(`236${b}`) && !s.includes(`236${b}_ex`), `${b} with ${meter}: ${s.join(' ')}`);
-      assert.equal(g.players[0].meter, meter + M.gain.special, 'nothing spent; the normal special gives its 5');
+      assert.ok(s.includes(`236${b}`) && !s.some((x) => x.endsWith('_ex') || x.endsWith('_rf')), `${b} with ${meter}: ${s.join(' ')}`);
+      assert.ok(!s.includes('5S') && !s.includes('236S'), 'never the S move');
+      assert.equal(g.players[0].meter, meter + M.gain.special, 'nothing spent; the special gives its 5');
       // The S of the pair is used up: it never starts the S move afterwards.
       assert.ok(!seen(g, '5*60').some((x) => x === '5S' || x === '236S'));
     }
   }
 });
 
-test('EX: the two buttons may land up to chordWindow frames apart, in either order', () => {
-  for (const b of ['L', 'M', 'H']) {
-    for (let gap = 0; gap <= CW; gap++) {
-      for (const [first, second] of [[b, 'S'], ['S', b]]) {
-        const g = setup(300, 20000);
-        const s = seen(g, pair('2 3', '6', first, second, gap, '5*50'));
-        assert.ok(s.includes(`236${b}_ex`), `${first} then ${second}, ${gap} apart: ${s.join(' ')}`);
-        assert.equal(g.players[0].meter, 20000 - M.barSize, 'paid once, and nothing gained on the way (not even the 5 of the normal version it replaced)');
-      }
-    }
-  }
-});
-
-test('EX: the overrides are laid over the normal move, and everything else is the normal move\'s', () => {
+test('Riteful: the overrides are laid over the normal move, and everything else is the normal move\'s', () => {
   const raw = loadJSON('data/characters/proto/proto.toska.json');
   const base = raw.moves.find((m) => m.id === '236M');
   const n = P.states['236M'].move;
-  const e = P.states['236M_ex'].move;
-  assert.equal(e.ex, true);
-  assert.equal(n.ex, false);
-  assert.equal(e.damage, base.ex.damage);
-  assert.equal(e.startup, base.ex.startup);
+  const e = P.states['236M_rf'].move;
+  assert.equal(e.riteful, true);
+  assert.equal(n.riteful, false);
+  assert.equal(e.damage, base.riteful.damage);
+  assert.equal(e.startup, base.riteful.startup);
   assert.notEqual(e.damage, n.damage);
   for (const k of ['active', 'recovery', 'hitstun', 'blockstun', 'hitstop', 'guard', 'reach', 'pushbackHit']) assert.equal(e[k], n[k], k);
-  assert.equal(e.cost.meter, M.exCost);
-  assert.equal(n.cost.meter, 0);
-  assert.deepEqual(P.states['236M_ex'].frames[e.startup - 1].hit, P.states['236M'].frames[n.startup - 1].hit, 'the same hitbox');
-  // Rush (L): its EX replaces the timeline whole, adds invincibility and a second hit.
-  const l = P.states['236L_ex'];
+  assert.deepEqual([e.cost.meter, n.cost.meter], [0, 0], 'no Devotion: the Rite Cancel before it is what pays');
+  assert.ok(!P.commands.some((c) => c.move.endsWith('_rf')), 'a Riteful version has no input of its own');
+  assert.deepEqual(P.states['236M_rf'].frames[e.startup - 1].hit, P.states['236M'].frames[n.startup - 1].hit, 'the same hitbox');
+  // Rush (L): its Riteful version replaces the timeline whole, adds invincibility and a second hit.
+  const l = P.states['236L_rf'];
   assert.ok(l.frames[0].invStrike && !P.states['236L'].frames[0].invStrike);
   assert.equal(new Set(l.frames.map((f) => f.hitId).filter(Boolean)).size, 2, 'two hits');
-  // It goes wherever the normal move goes: a normal cancels into it.
-  const g = setup(60, 10000);
-  const s = seen(g, '5+M 5*7 2 3 6+LS 5*20');
-  assert.deepEqual(s.filter((x) => ['5M', '236L', '236L_ex'].includes(x)), ['5M', '236L_ex']);
+  // 5M hits, R+S Rite Cancels it, and the next 236L is the Riteful one.
+  const g = setup(60);
+  const s = seen(g, '5+M 5*7 5+RS 5*12 2 3 6+L 5*20');
+  assert.deepEqual(s.filter((x) => ['5M', 'idle', '236L', '236L_rf'].includes(x)), ['5M', 'idle', '236L_rf']);
 });
 
-test('EX in the data: only a motion + L / M / H special can carry one, and its input must be free', () => {
+test('Riteful in the data: only a special (a motion input) can carry one, as an object of overrides; older files\' ex objects are read as one', () => {
   const file = (moves) => ({ engine: 'Toska', version: 2, character: { id: 'bad', stats: {} }, moves });
   const mv = (id, input, more = {}) => ({ id, input, startup: 5, active: 2, recovery: 9, ...more });
-  assert.throws(() => compileCharacter(file([mv('a', '5L', { ex: { damage: 1 } })]), SYSTEM), /EX version/);
-  assert.throws(() => compileCharacter(file([mv('a', '236S', { ex: { damage: 1 } })]), SYSTEM), /EX version/);
-  assert.throws(() => compileCharacter(file([mv('a', '236L', { ex: { damage: 1 } }), mv('b', '236LS')]), SYSTEM), /already uses 236LS/);
-  const ok = compileCharacter(file([mv('a', 'j.236H', { ex: { damage: 1 } })]), SYSTEM);
-  assert.ok(ok.states.a_ex && ok.commands.find((c) => c.move === 'a_ex').air, 'air specials too');
+  assert.throws(() => compileCharacter(file([mv('a', '5L', { riteful: { damage: 1 } })]), SYSTEM), /Riteful version/);
+  assert.throws(() => compileCharacter(file([mv('a', '236L', { riteful: true })]), SYSTEM), /must be an object/);
+  const ok = compileCharacter(file([mv('a', 'j.236H', { riteful: { damage: 1 } }), mv('b', '214S', { ex: { damage: 2 } }), mv('c', '623L', { ex: false })]), SYSTEM);
+  assert.ok(ok.states.a_rf, 'air specials too');
+  assert.equal(ok.states.a_rf.stance, ok.states.a.stance);
+  assert.equal(ok.states.b_rf.move.damage, 2, 'an old ex object is the Riteful version');
+  assert.equal(ok.states.c_rf, undefined, 'an old ex flag means nothing now');
+  assert.ok(!ok.commands.some((c) => c.move.endsWith('_rf')));
 });
 
 test('S alone: the launcher', () => {
@@ -196,7 +178,7 @@ test('after a chain into the launcher, a late attack button cannot swap it for a
   assert.deepEqual(moves, ['5H', '5S'], moves.join(' '));
 });
 
-test('overlaps: two attack buttons with a motion are a special, and M + S with a motion is the EX, never anything else', () => {
+test('overlaps: two attack buttons with a motion are a special, with S too (no EX any more), never anything else', () => {
   let g = setup(300, 30000);
   let moves = seen(g, '2 3 6+MH 5*40').filter((x) => P.states[x].move);
   assert.equal(moves.length, 1);
@@ -205,7 +187,8 @@ test('overlaps: two attack buttons with a motion are a special, and M + S with a
   g = setup(300, 30000);
   moves = seen(g, '2 3 6+MHS 5*40').filter((x) => P.states[x].move);
   assert.equal(moves.length, 1);
-  assert.ok(['236M_ex', '236H_ex'].includes(moves[0]), moves.join(' '));
+  assert.ok(['236M', '236H'].includes(moves[0]), moves.join(' '));
+  assert.equal(g.players[0].meter, 30000 + M.gain.special, 'nothing spent');
   // A motion with S alone is still that character's own S special (the test character's Charged Rush), not an EX.
   g = setup(300, 30000);
   g.players[0].vars.charge = 1;
@@ -214,14 +197,16 @@ test('overlaps: two attack buttons with a motion are a special, and M + S with a
   assert.equal(g.players[0].meter, 30000 + M.gain.special);
 });
 
-test('the cast: every command still compiles with five buttons, and no real move is an EX by accident', () => {
-  for (const id of ['avner', 'malik']) {
+test('the cast: every command still compiles with five buttons; Riteful versions have no input and point at their special', () => {
+  for (const id of ['avner', 'malik', 'warteun', 'khairo']) {
     const c = loadChar(`data/characters/${id}/${id}.toska.json`);
-    for (const cmd of c.commands) {
-      const mv = c.states[cmd.move].move;
-      // (An EX version made on purpose by a move's `ex` field carries `base`: Avner's specials have them now.)
-      if (mv.kind === 'special' && !cmd.base) assert.equal(mv.ex, false, `${id} ${cmd.move}`);
+    for (const cmd of c.commands) assert.ok(!cmd.move.endsWith('_rf'), `${id} ${cmd.move}: no input of its own`);
+    for (const [name, st] of Object.entries(c.states)) {
+      if (!st.move) continue;
+      assert.equal(st.move.riteful, name.endsWith('_rf'), `${id} ${name}`);
+      if (st.move.riteful) assert.equal(c.states[name.slice(0, -3)].move.kind, 'special', `${id} ${name}: the Riteful version of a special`);
     }
     assert.ok(c.sOnly.has('5S') && c.sOnly.has('j.S'), `${id}: S alone is the launcher`);
   }
 });
+

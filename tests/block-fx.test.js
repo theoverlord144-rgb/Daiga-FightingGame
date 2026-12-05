@@ -69,11 +69,7 @@ test('block effect: one layer (his sheet alone, drawn as light), drawing 3 held 
   assert.deepEqual(B.strengthOf.buttons, { L: 'light', M: 'medium' }, 'only L and M normals are light blocks; heavies, specials and supers are heavy');
   for (const st of ['stand', 'crouch', 'air']) assert.equal(B.guard[st].length, 2, `a guard point for ${st}`);
   assert.ok(B.guard.crouch[1] < B.guard.stand[1], 'lower when crouching');
-  const R = B.repel;
-  assert.equal(R.set, 'block');
-  assert.equal(R.size, 1.3);
-  assert.equal(R.outSpeed, 2, 'a Repel breaks apart twice as fast');
-  assert.equal(R.drift, 6);
+  assert.equal(B.repel, undefined, 'the Repel version went with Repel (Dec 4)');
   assert.ok(fs.existsSync(`data/effects/${S.sprite.image}`), S.sprite.image);
   assert.deepEqual(fs.readdirSync('data/effects').filter((f) => f.startsWith('block-')).sort(), ['block-glow.png'], 'no old shield or glow strips');
 });

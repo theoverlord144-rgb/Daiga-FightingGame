@@ -95,7 +95,7 @@ test('Specter: his normals are wall normals, standing taller than his own, with 
   assert.equal(g.players[0].state, 'specter5L');
 });
 
-test('Specter traps: 5R places a dormant orb that wakes when the opponent comes near, pulls them in and bursts; three at most; each costs a Rite charge', () => {
+test('Specter traps: 5R places a dormant orb that wakes when the opponent comes near, pulls them in and bursts; three at most; each costs a Rite bar', () => {
   const g = setup(700);
   const a = g.players[0], d = g.players[1];
   specter(g);
@@ -103,7 +103,7 @@ test('Specter traps: 5R places a dormant orb that wakes when the opponent comes 
   const trap = () => g.projectiles.filter((q) => q.owner === 0 && q.kind === 'specterOrb');
   assert.equal(trap().length, 1);
   assert.equal(trap()[0].woke, -1, 'it waits');
-  assert.ok(a.rite < 3, 'a Rite charge');
+  assert.equal(a.rite, a.riteMax - 1, 'one Rite bar');
   // The opponent walks into it.
   let got = false, pulled = false, prev = d.x;
   for (let i = 0; i < 200 && !got; i++) {
@@ -169,10 +169,12 @@ test("Warden's Toll: 4R claps, hits close all round him, and wakes every trap he
   assert.equal(h.players[0].state, 'rite_4');
 });
 
-test('Specter: his Rite charges come back three times as fast while he is the Specter', () => {
+// (Three times as fast when his bars took 240 frames; since the Rite meter (Dec 4) they take the shared 180, and the
+// Specter's 80 was kept as it was.)
+test('Specter: his Rite bars come back faster while he is the Specter: 80 frames a bar instead of 180', () => {
   const refill = (on) => { const g = setup(900); const a = g.players[0]; if (on) specter(g); a.rite = 0; a.riteTimer = 0; let n = 0; while (a.rite < 1 && n < 400) { step(g, [0, 0], W); n++; } return n; };
   const normal = refill(false), fast = refill(true);
-  assert.equal(normal, 240);
+  assert.equal(normal, 180);
   assert.equal(fast, 80);
 });
 

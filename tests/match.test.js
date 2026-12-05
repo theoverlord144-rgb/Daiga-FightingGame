@@ -156,3 +156,25 @@ test('a recorded match replays exactly, rounds and all', () => {
   assert.equal(r.ok, true);
   assert.equal(r.game.match.round, g.match.round);
 });
+
+test('KO: the round-ending hit freezes both fighters for koHitstop frames, a normal hit does not', () => {
+  const g = createGame(W);
+  skipIntro(g);
+  g.players[0].x = -px(30);
+  g.players[1].x = px(30);
+  g.players[1].health = 1;
+  let frames = 0;
+  for (const r of script('5+M 5*30')) { step(g, [r, 0], W); frames++; if (g.match.phase === 'ko') break; }
+  assert.equal(g.match.phase, 'ko');
+  const [a, d] = g.players;
+  assert.ok(RULES.koHitstop > 0);
+  assert.ok(d.hitstop >= RULES.koHitstop && a.hitstop >= RULES.koHitstop, `both frozen (${a.hitstop}, ${d.hitstop})`);
+  // The same hit that does not end the round freezes only for the move's own hitstop.
+  const g2 = createGame(W);
+  skipIntro(g2);
+  g2.players[0].x = -px(30);
+  g2.players[1].x = px(30);
+  for (let i = 0; i < frames; i++) step(g2, [script('5+M 5*30')[i], 0], W);
+  assert.equal(g2.match.phase, 'fight');
+  assert.ok(g2.players[1].hitstop < RULES.koHitstop, `normal hit: ${g2.players[1].hitstop}`);
+});

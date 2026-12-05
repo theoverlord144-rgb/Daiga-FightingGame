@@ -1032,12 +1032,7 @@
         "holds": [
           12
         ]
-      },
-      "ex": {
-        "name": "Sky Maul (EX)",
-        "onHitState": "skyMaulExMaul",
-        "startup": 4
-      }
+      }, "riteful": { "name": "Sky Maul (Riteful)", "onHitState": "skyMaulExMaul", "startup": 4 }
     },
     {
       "id": "skyMaulM",
@@ -1094,12 +1089,7 @@
         "holds": [
           12
         ]
-      },
-      "ex": {
-        "name": "Sky Maul (EX)",
-        "onHitState": "skyMaulExMaul",
-        "startup": 4
-      }
+      }, "riteful": { "name": "Sky Maul (Riteful)", "onHitState": "skyMaulExMaul", "startup": 4 }
     },
     {
       "id": "skyMaulH",
@@ -1156,12 +1146,7 @@
         "holds": [
           12
         ]
-      },
-      "ex": {
-        "name": "Sky Maul (EX)",
-        "onHitState": "skyMaulExMaul",
-        "startup": 4
-      }
+      }, "riteful": { "name": "Sky Maul (Riteful)", "onHitState": "skyMaulExMaul", "startup": 4 }
     },
     {
       "id": "skyMaulLMaul",
@@ -2300,15 +2285,6 @@
           "spawn": "braceletL"
         }
       ],
-      "ex": {
-        "name": "Bracelet Slam (EX)",
-        "timeline": [
-          {
-            "at": 9,
-            "spawn": "braceletEX"
-          }
-        ]
-      },
       "sprite": {
         "image": "sheets/bracelet.png",
         "columns": 12,
@@ -2334,7 +2310,7 @@
           2
         ]
       },
-      "otg": true
+      "otg": true, "riteful": { "name": "Bracelet Slam (Riteful)", "timeline": [{ "at": 9, "spawn": "braceletEX" }] }
     },
     {
       "id": "braceletM",
@@ -2372,15 +2348,6 @@
           "spawn": "braceletM"
         }
       ],
-      "ex": {
-        "name": "Bracelet Slam (EX)",
-        "timeline": [
-          {
-            "at": 9,
-            "spawn": "braceletEX"
-          }
-        ]
-      },
       "sprite": {
         "image": "sheets/bracelet.png",
         "columns": 12,
@@ -2406,7 +2373,7 @@
           2
         ]
       },
-      "otg": true
+      "otg": true, "riteful": { "name": "Bracelet Slam (Riteful)", "timeline": [{ "at": 9, "spawn": "braceletEX" }] }
     },
     {
       "id": "braceletH",
@@ -2444,15 +2411,6 @@
           "spawn": "braceletH"
         }
       ],
-      "ex": {
-        "name": "Bracelet Slam (EX)",
-        "timeline": [
-          {
-            "at": 9,
-            "spawn": "braceletEX"
-          }
-        ]
-      },
       "sprite": {
         "image": "sheets/bracelet.png",
         "columns": 12,
@@ -2478,7 +2436,7 @@
           2
         ]
       },
-      "otg": true
+      "otg": true, "riteful": { "name": "Bracelet Slam (Riteful)", "timeline": [{ "at": 9, "spawn": "braceletEX" }] }
     },
     {
       "id": "idle",

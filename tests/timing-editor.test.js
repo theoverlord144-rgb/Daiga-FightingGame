@@ -57,14 +57,14 @@ test('a character\'s own state can be retimed too', () => {
   assert.deepEqual(raw.states.pose.sprite.holds, [4, 1, 7]);
 });
 
-test('refused: a drawing would vanish, the line does not exist, the EX shares its drawings, a shared system state', () => {
+test('refused: a drawing would vanish, the line does not exist, the Riteful version (the EX until Dec 4) shares its drawings, a shared system state', () => {
   const raw = file();
   const keep = clone(raw);
   assert.throws(() => moveChange(raw, SYSTEM, '5L', 1, 4), /at least one frame/); // drawing 2 has 4
   assert.throws(() => moveChange(raw, SYSTEM, '5L', 1, -3), /at least one frame/); // drawing 1 has 3
   assert.throws(() => moveChange(raw, SYSTEM, '5L', 4, 1), /not a change/);
-  assert.throws(() => moveChange(raw, SYSTEM, '236L_ex', 1, 1), /normal version/);
-  assert.ok(!timingPlan(raw, SYSTEM, '236L_ex').ok);
+  assert.throws(() => moveChange(raw, SYSTEM, '236L_rf', 1, 1), /normal version/);
+  assert.ok(!timingPlan(raw, SYSTEM, '236L_rf').ok);
   assert.ok(!timingPlan(raw, SYSTEM, 'hitStand').ok, 'no art of its own in this file');
   assert.deepEqual(raw, keep, 'nothing changed by a refusal');
 });
@@ -113,7 +113,7 @@ test('the cast: every line of every retimeable state moves both ways, and nothin
           if (runs[b - 1].len + d < 1 || runs[b].len - d < 1) continue;
           const r = clone(raw);
           try { moveChange(r, SYSTEM, name, b, d); } catch (err) {
-            if (name.endsWith('_ex') && /normal version/.test(err.message)) continue; // drawn by the normal version
+            if (name.endsWith('_rf') && /normal version/.test(err.message)) continue; // drawn by the normal version
             throw new Error(`${id} ${name} line ${b} by ${d}: ${err.message}`);
           }
           const after = compileCharacter(r, SYSTEM).states[name];

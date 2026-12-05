@@ -1,5 +1,5 @@
-// Universal systems, sections 7 and 9 (docs/specs/universal-systems.md): Absolve (R+S while being comboed), and
-// Repel and Draw (two attack buttons during blockstun).
+// Universal systems, section 7 (docs/specs/universal-systems.md): Absolve (R+S while being comboed). Repel and Draw
+// (two attack buttons during blockstun) were removed with the Rite meter (Jay, Dec 4); their tests went with them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { compileCharacter } from '../src/core/character.js';
@@ -15,7 +15,7 @@ const BURST = loadJSON('data/system/burst.json');
 const BIG = [[0, 0, 400, 300]];
 const base = { startup: 4, active: 2, recovery: 8, damage: 500, hitstun: 20, untech: 20, blockstun: 10, hitstop: 8,
   pushbackHit: 0, pushbackBlock: 0, selfPushback: 0, hitboxes: BIG };
-const file = (archetype) => ({ engine: 'Toska', version: 2, character: { id: `g-${archetype}`, stats: {} }, meter: { archetype },
+const file = () => ({ engine: 'Toska', version: 2, character: { id: 'g-balanced', stats: {} },
   projectiles: { ball: { speed: 10, spawn: [40, 60], hitbox: [-20, -20, 40, 40], lifetime: 200, damage: 300, hitstun: 20, blockstun: 20, hitstop: 4 } },
   moves: [
     { ...base, id: '5L', input: '5L' },
@@ -25,14 +25,11 @@ const file = (archetype) => ({ engine: 'Toska', version: 2, character: { id: `g-
     { ...base, id: 'up', input: '2S', launch: { x: 0, y: 14 } },
     { ...base, id: 'throwBall', input: '214L', startup: 6, active: 0, recovery: 30, hitboxes: undefined, timeline: [{ at: 6, spawn: 'ball' }] },
   ] });
-const CH = Object.fromEntries(['balanced', 'penitent'].map((a) => [a, compileCharacter(file(a), SYSTEM)]));
-const T = CH.balanced;
+const T = compileCharacter(file(), SYSTEM);
 const W = loadWorld(T, T);
 const D = SYSTEM.meter.unit;
 const RS = RAW.R | RAW.S;
-const LM = RAW.L | RAW.M;
-const BACK2 = RAW.RIGHT; // Player 2 stands on the right: right is back, left is forward
-const FWD2 = RAW.LEFT;
+const BACK2 = RAW.RIGHT; // Player 2 stands on the right: right is back
 
 function setup(x1 = -50, x2 = 50, world = W) {
   const g = createGame(world);
@@ -79,8 +76,8 @@ test('the rules files hold the spec\'s numbers', () => {
   assert.equal(BURST.buttons, 'RS');
   assert.equal(BURST.moves.absolve.pushbackHit, 480, 'half of the 960 pixel screen');
   assert.equal(BURST.recovery.absolve_recovery.duration, 40);
-  assert.deepEqual([RULES.repel.push, RULES.repel.lockout], [320, 20]);
-  assert.deepEqual([RULES.draw.cost, RULES.draw.advantage, RULES.draw.punishWindow], [100, 4, 30]);
+  assert.equal(RULES.repel, undefined, 'Repel is gone (Dec 4)');
+  assert.equal(RULES.draw, undefined, 'Draw is gone (Dec 4)');
   assert.deepEqual([BURST.perFrame, BURST.hurtPct, BURST.start], [0, 0, BURST.gaugeMax], 'once per round: full at the start, never refills by itself');
 });
 
@@ -245,191 +242,13 @@ test('Absolve in the air: it hangs there; blocked, the burster falls helpless an
   }
 });
 
-// ---------- Repel and Draw ----------
+// ---------- Rollback ----------
 
-/** P2 has just blocked P1's `move` (P1 at x1, P2 at x2). */
-function blocked(move = 'long', x1 = -100, x2 = 100, world = W) {
-  const g = setup(x1, x2, world);
-  strike(g, move, BACK2, world);
-  assert.equal(g.players[1].state, 'blockStand');
-  return g;
-}
-
-test('Repel (two attack buttons, holding back): pushes the attacker a third of the screen away, for free', () => {
-  for (const pair of [LM, RAW.M | RAW.H, RAW.L | RAW.H]) {
-    const g = blocked();
-    const [a, d] = g.players;
-    d.meter = 30 * D;
-    const x = a.x;
-    assert.ok(until(g, 'repel', BACK2 | pair));
-    assert.equal(d.state, 'repel');
-    go(g, 14, [0, BACK2]);
-    assert.equal(x - a.x, px(320), 'a third of 960');
-    assert.equal(d.meter, 30 * D, 'free');
-    assert.equal(d.health, T.stats.health);
-  }
-  // One button, or no direction, does nothing.
-  for (const raw of [BACK2 | RAW.M, LM, RAW.DOWN | LM]) {
-    const g = blocked();
-    assert.equal(until(g, 'repel', raw, 12), null);
-    assert.equal(g.players[1].state, 'blockStand');
-  }
-});
-
-test('Repel keeps the blockstun it had, and the defender can still block the next hit', () => {
-  const plain = blocked();
-  let n = 0;
-  while (plain.players[1].state !== 'idle' && n < 100) { step(plain, [0, BACK2], W); n++; }
-  const g = blocked();
-  let m = 0;
-  while (g.players[1].state !== 'idle' && m < 100) { step(g, [0, BACK2 | (m === 0 ? LM : 0)], W); m++; }
-  assert.equal(m, n, 'same number of frames stuck');
-  // Still a block state.
-  const g2 = blocked();
-  assert.ok(until(g2, 'repel', BACK2 | LM));
-  g2.players[0].x = g2.players[1].x - px(100);
-  g2.players[0].slide = 0; g2.players[0].slideLeft = 0;
-  strike(g2, '5M', BACK2);
-  assert.ok(g2.cues.some((c) => c.type === 'block'));
-});
-
-test('Repel: a 20-frame lockout before it can be used again', () => {
-  for (const [wait, works] of [[10, false], [19, false], [20, true]]) {
-    const g = blocked();
-    const d = g.players[1];
-    assert.ok(until(g, 'repel', BACK2 | LM));
-    const at = g.frame;
-    // Blocking again (put straight into blockstun), pressing so the Repel would come out `wait` frames later.
-    while (g.frame < at + wait - 1) {
-      step(g, [0, BACK2], W);
-      enterState(d, T, 'blockStand');
-      d.stun = 30;
-      d.hitstop = 0;
-    }
-    step(g, [0, BACK2 | LM], W);
-    assert.equal(g.cues.some((c) => c.type === 'repel'), works, `${wait} frames after the first`);
-    assert.equal(g.frame - at, wait);
-  }
-});
-
-test('Repel: penitent gains 10 Devotion; a balanced character gains none', () => {
-  for (const [name, gain] of [['penitent', 10], ['balanced', 0]]) {
-    const w = loadWorld(T, CH[name]);
-    const g = blocked('long', -100, 100, w);
-    const d = g.players[1];
-    go(g, 3, [0, BACK2], w);
-    const before = d.meter;
-    assert.ok(until(g, 'repel', BACK2 | LM, 20, 0, w));
-    assert.equal(d.meter - before, gain * D, name);
-  }
-});
-
-test('Draw (two attack buttons, holding forward): costs 100, pulls the attacker a step closer, leaves them at -4', () => {
-  const g = blocked('long', -150, 150);
-  const [a, d] = g.players;
-  d.meter = 130 * D;
-  const x = a.x;
-  const dx = d.x;
-  const cue = until(g, 'draw', FWD2 | LM);
-  assert.ok(cue);
-  assert.equal(cue.whiffed, false);
-  assert.equal(d.meter, 30 * D);
-  assert.deepEqual([d.state, a.state], ['draw', 'drawn']);
-  // Frame advantage: the defender is free 4 frames before the attacker.
-  const freeAt = [null, null];
-  for (let i = 0; i < 60 && freeAt.includes(null); i++) {
-    step(g, [0, 0], W);
-    for (const p of g.players) if (freeAt[p.id] === null && p.state === 'idle') freeAt[p.id] = g.frame;
-  }
-  assert.equal(freeAt[0] - freeAt[1], 4, 'the attacker is at -4');
-  assert.equal(a.x - x, px(RULES.draw.step), 'one step toward the defender');
-  assert.equal(d.x, dx, 'the defender did not move');
-});
-
-test('Draw works the same whichever side the defender is on (neither player goes first)', () => {
-  // Mirror: P2 attacks, P1 defends.
-  const g = setup(-150, 150);
-  const [d, a] = g.players;
-  enterState(a, T, 'long');
-  a.frame = T.states.long.move.startup - 2;
-  step(g, [RAW.LEFT, 0], W);
-  assert.equal(d.state, 'blockStand');
-  d.meter = 100 * D;
-  let got = null;
-  for (let i = 0; i < 20 && !got; i++) { step(g, [RAW.RIGHT | LM, 0], W); got = g.cues.find((c) => c.type === 'draw'); }
-  assert.ok(got);
-  const freeAt = [null, null];
-  for (let i = 0; i < 60 && freeAt.includes(null); i++) {
-    step(g, [0, 0], W);
-    for (const p of g.players) if (freeAt[p.id] === null && p.state === 'idle') freeAt[p.id] = g.frame;
-  }
-  assert.equal(freeAt[1] - freeAt[0], 4);
-});
-
-test('Draw never pulls the attacker inside the defender', () => {
-  const g = blocked('long', -40, 40);
-  const [a, d] = g.players;
-  d.meter = 100 * D;
-  assert.ok(until(g, 'draw', FWD2 | LM));
-  go(g, 20);
-  assert.ok(d.x - a.x >= px(RULES.draw.minGap), `gap ${(d.x - a.x) / 100}`);
-});
-
-test('Draw cannot be used without 100 Devotion', () => {
-  const g = blocked();
-  g.players[1].meter = 99 * D;
-  assert.equal(until(g, 'draw', FWD2 | LM, 12), null);
-  assert.equal(g.players[1].meter, 99 * D);
-  assert.equal(g.players[0].state, 'long');
-});
-
-test('a Draw with no attack being blocked does nothing and still costs', () => {
-  // A projectile is blocked; its owner has already recovered.
-  const g = setup(-300, 100);
-  const [a, d] = g.players;
-  arrange(g, 0, 'throwBall', 5);
-  assert.ok(until(g, 'block', BACK2, 80));
-  enterState(a, T, 'idle');
-  d.meter = 150 * D;
-  const x = a.x;
-  const cue = until(g, 'draw', FWD2 | LM);
-  assert.ok(cue);
-  assert.equal(cue.whiffed, true);
-  assert.equal(d.meter, 50 * D, 'it still costs');
-  assert.equal(d.state, 'blockStand', 'nothing happened');
-  assert.equal(a.state, 'idle');
-  go(g, 10);
-  assert.equal(a.x, x);
-});
-
-test('penitent: a punish within 30 frames after a Draw refunds 50; later, or for anyone else, nothing', () => {
-  const run = (name, wait) => {
-    const w = loadWorld(T, CH[name]);
-    const g = blocked('long', -150, 150, w);
-    const [a, d] = g.players;
-    d.meter = 100 * D;
-    assert.ok(until(g, 'draw', FWD2 | LM, 20, 0, w));
-    const at = g.frame;
-    while (g.frame < at + wait - 1) step(g, [0, 0], w);
-    // The defender's hit lands `wait` frames after the Draw.
-    enterState(d, w.chars[1], '5L');
-    d.frame = 2;
-    if (a.state !== 'drawn') enterState(a, T, 'slow'); // (later on they are free: keep them hittable)
-    step(g, [0, 0], w);
-    assert.ok(a.combo, `${name}, ${wait} frames: the punish landed`);
-    return a.combo.by.draw ?? 0;
-  };
-  assert.equal(run('penitent', 10), 50 * D);
-  assert.equal(run('penitent', 30), 50 * D);
-  assert.equal(run('penitent', 31), 0);
-  assert.equal(run('balanced', 10), 0);
-});
-
-test('Absolve, Repel and Draw survive rollback: 4000 frames, rewinding 8 frames every frame', () => {
+test('Absolve and the Rite Cancel survive rollback: 4000 frames, rewinding 8 frames every frame', () => {
   const rnd = lcg(4242);
-  let absolves = 0, repels = 0, draws = 0;
+  let absolves = 0, cancels = 0;
   const r = runSyncTest(W, (g) => {
-    for (const c of g.cues) { if (c.type === 'burst') absolves++; if (c.type === 'repel') repels++; if (c.type === 'draw') draws++; }
+    for (const c of g.cues) { if (c.type === 'burst') absolves++; if (c.type === 'ritecancel') cancels++; }
     return [0, 1].map((i) => {
       const p = g.players[i];
       const o = g.players[1 - i];
@@ -438,12 +257,13 @@ test('Absolve, Repel and Draw survive rollback: 4000 frames, rewinding 8 frames 
       const toward = o.x > p.x ? RAW.RIGHT : RAW.LEFT;
       const awayDir = toward === RAW.RIGHT ? RAW.LEFT : RAW.RIGHT;
       const roll = rnd() % 100;
-      if (p.state.startsWith('block')) return roll < 30 ? awayDir | LM : roll < 60 ? toward | LM : awayDir;
+      if (p.state.startsWith('block')) return awayDir;
+      if (W.chars[p.id].states[p.state].move && p.contact) return roll < 30 ? RS : 0; // a Rite Cancel off a hit or block
       if (p.state === 'hitStand') return roll < 40 ? RS : 0;
       if (W.chars[o.id].states[o.state].move) return roll < 92 ? awayDir : 0;
       return roll < 8 ? toward | [RAW.L, RAW.M, RAW.H][rnd() % 3] : roll < 40 ? toward : 0;
     });
   }, { frames: 4000, distance: 8 });
   assert.ok(r.ok, `desync at frame ${r.failFrame}: ${r.diff}`);
-  assert.ok(repels > 0 && draws > 0 && absolves > 0, `Repels ${repels}, Draws ${draws}, Absolves ${absolves}`);
+  assert.ok(cancels > 0 && absolves > 0, `Rite Cancels ${cancels}, Absolves ${absolves}`);
 });

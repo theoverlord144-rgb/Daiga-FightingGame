@@ -7,7 +7,7 @@ import { RAW } from '../src/core/input.js';
 import { px } from '../src/core/fixed.js';
 import { createSystemsReadout } from '../src/ui/training/systems-readout.js';
 import { createTraining, defaultSettings, OPTIONS } from '../src/ui/training/training.js';
-import { loadWorld, loadChar } from './helpers.js';
+import { loadWorld, loadChar, script } from './helpers.js';
 
 const W = loadWorld();
 const MALIK = loadChar('data/characters/malik/malik.toska.json');
@@ -74,25 +74,29 @@ test('readout: the counter type of the hit that started the combo', () => {
   }
 });
 
-test('readout: Perfect Link timing, early and perfect', () => {
-  const press = (when) => {
-    const g = setup();
-    const r = createSystemsReadout();
-    watch(g, r, (i) => [i === 0 ? RAW.L : 0, 0], hitCue);
-    const stop = g.players[0].hitstop;
-    // Frame j of the hitstop gets the M press.
-    const j = when === 'early' ? 1 : stop;
-    for (let i = 1; i <= stop + 6; i++) { step(g, [i === j ? RAW.M : 0, 0], W); r.update(g, W); }
-    return r;
-  };
-  let r = press('early');
-  assert.equal(r.link[0].timing, 'early');
-  assert.match(r.lines(0).join('\n'), /link: \d+f early/);
-  r = press('perfect');
-  assert.equal(r.link[0].timing, 'perfect');
-  assert.match(r.lines(0).join('\n'), /link: PERFECT/);
-  assert.ok(r.combo[0].by.link > 0, 'and the Devotion it gave is listed');
-  assert.match(r.lines(0).join('\n'), /links \d+/);
+// (The Perfect Link readout went with Perfect Link, Dec 4: the Rite events took its line.)
+test('readout: the last Rite event: Rite Cancel, then the Riteful special', () => {
+  const P = loadChar('data/characters/proto/proto.toska.json');
+  const w = loadWorld(P, P);
+  const g = createGame(w);
+  g.players[0].x = -px(30);
+  g.players[1].x = px(30);
+  const r = createSystemsReadout();
+  const seq = script('5+M 5*7 5+RS 5*12 2 3 6+L 5*10');
+  let cancelled = false;
+  for (const raw of seq) {
+    step(g, [raw, 0], w);
+    r.update(g, w);
+    if (!cancelled && g.cues.some((c) => c.type === 'ritecancel')) {
+      cancelled = true;
+      assert.equal(r.rite[0], 'Rite Cancel');
+      assert.ok(r.lines(0, g).includes('Rite: Rite Cancel'));
+    }
+  }
+  assert.ok(cancelled);
+  assert.equal(r.rite[0], 'Riteful 236L');
+  assert.ok(r.lines(0, g).includes('Rite: Riteful 236L'));
+  assert.equal(r.rite[1], null, 'the other side did nothing');
 });
 
 test('readout: Debt is shown while a fighter owes any', () => {
@@ -117,7 +121,7 @@ test('training toggles: infinite meter fills Devotion and the Rite gauge; "Absol
   t.afterStep(g);
   for (const p of g.players) {
     assert.equal(p.meter, MALIK.meterMax);
-    assert.equal(p.rite, 3);
+    assert.equal(p.rite, 4, 'his four Rite bars');
     assert.equal(p.burst, 0, 'Absolve stays spent');
   }
   // Absolve available only.
@@ -130,6 +134,12 @@ test('training toggles: infinite meter fills Devotion and the Rite gauge; "Absol
     assert.equal(p.meter, 0);
     assert.equal(p.rite, 0);
   }
+  // A Cashout's lost max comes back too while the meter is always full.
+  t = createTraining(w, { ...defaultSettings(), meter: 'always full', refill: 'off' });
+  g = t.newGame();
+  g.players[0].riteMax = 3; g.players[0].rite = 0;
+  t.afterStep(g);
+  assert.deepEqual([g.players[0].riteMax, g.players[0].rite], [4, 4]);
   // Neither: nothing is touched.
   t = createTraining(w, { ...defaultSettings(), refill: 'off' });
   g = t.newGame();

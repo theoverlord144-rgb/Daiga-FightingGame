@@ -2,6 +2,10 @@
 
 Pasted by the owner on Nov 22, 2026 with the words "yes and this ... system mechanics". Nothing below is edited.
 
+**Superseded in part (Dec 4, 2026, Jay):** the Rite meter replaced EX moves, Repel and Draw, Perfect Link and the
+Devotion archetypes, and Rite moves now cost a bar of the Rite meter every character has. The rules as built are in
+`docs/toska-format.md` ("The Rite meter") and `data/system/systems.json` (`rite`); the text below is kept as written.
+
 ---
 
 Read CLAUDE.md and the existing core, character and move data first. This task adds Toska's universal systems: the button layout, the Devotion meter with archetypes, EX moves, the combo rules, Vow, Perfect Link, Absolve, the Rite button, Repel/Draw and Witness counters. Every number below is a first guess: put each in data, never in code, so it can be tuned in the training mode.

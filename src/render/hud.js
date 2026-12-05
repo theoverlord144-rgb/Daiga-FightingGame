@@ -218,39 +218,50 @@ export function createHud(ctx, W, image = () => null) {
     return y0;
   }
 
-  /** The Rite gauge: one pip per charge, the next one filling, under the Devotion meter beside its name plate. */
-  function riteGauge(p, def, H) {
+  /**
+   * The Rite meter (Jay, Dec 4): one pip per bar, the next one filling, in a row under the health bar (below the
+   * name), from the bar's outer end. Bars a Cashout took for the round are cracked; while Riteful the label lights up.
+   */
+  function riteGauge(p, def, H, frame) {
     const g = def.rite?.gauge;
     if (!g) return;
-    const D = FX.devotion;
     const left = p.id === 0;
-    const mid = D.margin + (D.frame.w * D.scale) / 2;
-    const start = mid + (D.plate.w * D.plate.scale) / 2 + 14; // distance from the screen edge to the first pip
-    const y = H - D.bottom + D.plate.gap + (D.plate.h * D.plate.scale) / 2;
+    const start = W / 2 - BAR_GAP - BAR_W + 6; // distance from the screen edge to the first pip: under the bar's outer end
+    const y = BAR_Y + BAR_H + UNDER + 20;
     const unlimited = !!g.unlimitedWhile && (p.vars[g.unlimitedWhile] | 0) > 0;
+    const need = g.fastWhile && (p.vars[g.fastWhile.var] | 0) > 0 ? g.fastWhile.rechargeFrames : g.rechargeFrames;
+    const max = p.riteMax ?? g.charges;
     for (let i = 0; i < g.charges; i++) {
       const cx = left ? start + i * 18 : W - start - i * 18;
-      const full = unlimited || i < p.rite;
+      const lost = i >= max;
+      const full = !lost && (unlimited || i < p.rite);
       ctx.beginPath();
       ctx.arc(cx, y, 6, 0, Math.PI * 2);
-      ctx.fillStyle = full ? (unlimited ? '#ffe9a8' : '#8fe3ff') : '#1c1826';
+      ctx.fillStyle = full ? (unlimited ? '#ffe9a8' : '#8fe3ff') : lost ? '#2a1414' : '#1c1826';
       ctx.fill();
-      if (!full && i === p.rite) { // the charge that is refilling
+      if (!full && !lost && i === p.rite) { // the bar that is refilling
         ctx.beginPath();
         ctx.moveTo(cx, y);
-        ctx.arc(cx, y, 6, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * p.riteTimer) / g.rechargeFrames);
+        ctx.arc(cx, y, 6, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * p.riteTimer) / need);
         ctx.closePath();
         ctx.fillStyle = '#3f6f80';
         ctx.fill();
       }
-      ctx.strokeStyle = '#0b0910';
+      ctx.strokeStyle = lost ? '#7a2a2a' : '#0b0910';
       ctx.lineWidth = 2;
       ctx.stroke();
+      if (lost) { // cracked: taken by a Cashout until the next round
+        ctx.beginPath();
+        ctx.moveTo(cx - 4, y - 4); ctx.lineTo(cx + 4, y + 4);
+        ctx.moveTo(cx + 4, y - 4); ctx.lineTo(cx - 4, y + 4);
+        ctx.stroke();
+      }
     }
+    const riteful = (p.riteful | 0) > 0;
     ctx.font = `700 10px ${FONT}`;
-    ctx.fillStyle = '#8fe3ff';
+    ctx.fillStyle = riteful ? (Math.floor(frame / 4) % 2 ? '#ffffff' : '#ffe9a8') : '#8fe3ff';
     ctx.textAlign = left ? 'left' : 'right';
-    ctx.fillText('RITE', left ? start + g.charges * 18 : W - start - g.charges * 18, y + 4);
+    ctx.fillText(riteful ? 'RITEFUL' : 'RITE', left ? start + g.charges * 18 : W - start - g.charges * 18, y + 4);
   }
 
   /** Mechanic vars shown as pips (`display: "pips"`, `per` = what one pip holds): bars beside the Devotion name plate,
@@ -259,7 +270,7 @@ export function createHud(ctx, W, image = () => null) {
     const D = FX.devotion;
     const left = p.id === 0;
     const mid = D.margin + (D.frame.w * D.scale) / 2;
-    let start = mid + (D.plate.w * D.plate.scale) / 2 + 14 + (def.rite?.gauge ? def.rite.gauge.charges * 18 + 44 : 0);
+    let start = mid + (D.plate.w * D.plate.scale) / 2 + 14; // (the Rite pips moved under the health bar, Dec 4)
     const y = H - D.bottom + D.plate.gap + (D.plate.h * D.plate.scale) / 2;
     for (const [k, v] of Object.entries(def.mechanic?.vars || {})) {
       if (v.display !== 'pips' || !v.show) continue;
@@ -368,7 +379,7 @@ export function createHud(ctx, W, image = () => null) {
       ctx.restore();
     }
     const top = devotion(p, def, world, H, game.frame);
-    riteGauge(p, def, H);
+    riteGauge(p, def, H, game.frame);
     lobIcon(p, def, H, markIcons(p, def, H, varPips(p, def, H)), game);
     // The mechanic: its gauge as a percentage, its counters as pips.
     const mech = def.mechanic;

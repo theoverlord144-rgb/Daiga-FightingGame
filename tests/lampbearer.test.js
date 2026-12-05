@@ -130,13 +130,15 @@ test('Rising Moon: a soft launch; it hits a crouching fighter; it can be blocked
   assert.notEqual(g.players[0].state, 'risingMoonL', 'no second moon while one is out');
 });
 
-test('Rising Moon EX: one bar, two moons; the second spins them and always leaves a Moonmark; about 1,300 damage', () => {
+// The EX versions of this archived kit (motion + S, one Devotion bar) are its Riteful versions since the Rite meter
+// (Jay, Dec 4): the special done in the Riteful state a Rite Cancel leaves (set by hand in these tests).
+test('Rising Moon, Riteful (the old EX): two moons; the second spins them and always leaves a Moonmark; about 1,300 damage', () => {
   for (const gap of [120, 250]) {
     const g = setup(gap);
-    g.players[0].meter = 20000;
+    g.players[0].riteful = 60;
     const hp = g.players[1].health;
-    const cues = run(g, '2 3 6+LS 5*120');
-    assert.ok(g.players[0].meter < 20000 && g.players[0].meter >= 10000, 'one bar spent (the hits give some back)');
+    const cues = run(g, '2 3 6+L 5*120');
+    assert.equal(g.players[0].riteful, 0, 'the Riteful state is used up');
     assert.deepEqual(cues.filter((c) => c.type === 'spawn').map((c) => c.name), ['risingMoonEx', 'risingMoonEx2']);
     assert.ok(hitOf(cues, 'risingMoonEx'), `the first moon hits from ${gap} px`);
     const second = hitOf(cues, 'risingMoonEx2');
@@ -155,9 +157,9 @@ test('Rising Moon EX: one bar, two moons; the second spins them and always leave
 });
 
 test('Lunar Halo: 5 startup, 6 active, invincible frames 1-8; he rises with it and lands into his own landing; very unsafe on block', () => {
-  for (const [input, id] of [['L', 'haloL'], ['M', 'haloM'], ['H', 'haloH'], ['LS', 'haloL_ex']]) {
+  for (const [input, id] of [['L', 'haloL'], ['M', 'haloM'], ['H', 'haloH'], ['L', 'haloL_rf']]) {
     const g = setup(70);
-    g.players[0].meter = 20000;
+    if (id.endsWith('_rf')) g.players[0].riteful = 60; // the Riteful version (the old EX)
     const cues = run(g, `6 2 3+${input} 5*60`);
     const hit = hitOf(cues, id);
     assert.ok(hit, `${id} hits`);
@@ -194,7 +196,7 @@ test('Lunar Halo: 5 startup, 6 active, invincible frames 1-8; he rises with it a
   // Bigger by version.
   const reach = (id) => Math.max(...A.states[id].frames.find((f) => f.hit.length).hit.map((b) => b[0] + b[2]));
   assert.ok(reach('haloL') < reach('haloM') && reach('haloM') < reach('haloH'));
-  assert.equal(reach('haloH'), reach('haloL_ex'));
+  assert.equal(reach('haloH'), reach('haloL_rf'));
   assert.deepEqual([RAW.effects.haloBurstL.sprite.scale, RAW.effects.haloBurstM.sprite.scale, RAW.effects.haloBurstH.sprite.scale].map((s) => s / RAW.effects.haloBurstM.sprite.scale), [0.7, 1, 1.3]);
   assert.deepEqual(RAW.effects.haloBurstM.holds, [2, 2, 3, 3, 3, 4, 4, 4]);
   // A cross-up: the opponent is behind him when it comes out, and is still hit.
@@ -278,14 +280,14 @@ test('Tide: the wave is released on frame 16 and hauled back when its travel end
   assert.equal(A.projectiles.tideWaveEx.move.hitsAirborne, true, 'EX always catches airborne opponents');
 });
 
-test('Tide EX: one bar, a bigger wave; it pulls them in and spins them; about 1,200 damage', () => {
+test('Tide, Riteful (the old EX): a bigger wave; it pulls them in and spins them; about 1,200 damage', () => {
   const g = setup(250);
-  g.players[0].meter = 20000;
+  g.players[0].riteful = 60;
   const hp = g.players[1].health;
-  const cues = run(g, '2 1 4+MS 5*120');
-  assert.ok(g.players[0].meter < 20000 && g.players[0].meter >= 10000, 'one bar spent (the hits give some back)');
+  const cues = run(g, '2 1 4+M 5*120');
+  assert.equal(g.players[0].riteful, 0, 'the Riteful state is used up');
   assert.ok(hitOf(cues, 'tideWaveEx'));
-  const haul = hitOf(cues, 'tideM_ex');
+  const haul = hitOf(cues, 'tideM_rf');
   assert.ok(haul, 'the haul');
   assert.equal(haul.react, 'spin');
   const dmg = hp - g.players[1].health;
@@ -310,7 +312,8 @@ test('Moonlit: R places the crescent in front, 6R far, 2R over himself, j.R from
   // Cast on frame 9 on the ground (4, 4, then the cast drawing), on frame 5 in the air.
   for (const id of ['moonlit5', 'moonlit6', 'moonlit2']) assert.deepEqual([A.states[id].move.startup, A.states[id].duration, RAW.moves.find((m) => m.id === id).timeline[0].at, A.states[id].frames[8].sprite.index], [9, 30, 8, 2], id);
   assert.deepEqual([A.states.moonlitJ.move.startup, A.states.moonlitJ.duration, RAW.moves.find((m) => m.id === 'moonlitJ').timeline[0].at, A.states.moonlitJ.frames[4].sprite.index], [5, 16, 4, 1]);
-  assert.equal(A.rite.gauge, null);
+  // (The file says no gauge; since the Rite meter every character has the systems.json bars.)
+  assert.deepEqual(A.rite.gauge, { charges: 3, rechargeFrames: 180, unlimitedWhile: null, fastWhile: null });
 });
 
 test('Moonlit: a hit on an opponent in the light marks them; only there; and they fall slower there', () => {
@@ -423,7 +426,8 @@ test('every sheet the file names is there; placeholders say so in their name', (
   assert.ok(names.size > 50);
   for (const n of names) assert.ok(fs.existsSync(`data/characters/avner/${n}`), n);
   const waiting = [...names].filter((n) => n.includes('placeholder'));
-  for (const slot of ['drawn', 'full-moon', 'lantern-phase']) assert.ok(waiting.some((n) => n.includes(`/${slot}-placeholder`)), `${slot} is marked as a placeholder`);
+  // (The 'drawn' slot went with Draw, Dec 4.)
+  for (const slot of ['full-moon', 'lantern-phase']) assert.ok(waiting.some((n) => n.includes(`/${slot}-placeholder`)), `${slot} is marked as a placeholder`);
   for (const real of ['throw-forward', 'throw-back', 'throw-tech', '2L', '2H', 'lunar-halo-land', 'moonlit-5', 'moonlit-2', 'moonlit-j', 'moon-snap', 'moonmark', 'hit-stand', 'hit-crouch', 'hit-air', 'tumble', 'knockdown', 'wakeup', 'idle', 'crouch', '5L', '5H', 'rising-moon', 'moon', 'lunar-halo', 'halo-burst', 'tide', 'tide-wave', 'crescent', 'moonbeam', 'new-moon']) assert.ok(names.has(`sheets/${real}.png`), `${real} uses the owner's art`);
 });
 

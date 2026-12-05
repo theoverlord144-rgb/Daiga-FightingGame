@@ -565,7 +565,7 @@ test('Avner: the rebound move (j.2H, his air down sheet) is a diving overhead; o
   assert.deepEqual(from(miss, 'j.2H', 3), ['j.2H', 'j2HLand', 'idle']);
 });
 
-test('Avner: Moon Phase Assault (j.236 + L, M or H) is a three-part air rekka: he hangs during each part, the next part only comes out in the window on hit or block, once per jump; the EX plays all three and the Moonfall Smash from one input', async () => {
+test('Avner: Moon Phase Assault (j.236 + L, M or H) is a three-part air rekka: he hangs during each part, the next part only comes out in the window on hit or block, once per jump; the Riteful version (the old EX) plays all three and the Moonfall Smash from one input', async () => {
   const { loadWorld } = await import('./helpers.js');
   const f = (id) => (id === 'avner' ? 'data/characters/_archive/avner_lantern/avner.toska.json' : `data/characters/${id}/${id}.toska.json`); // the lantern kit's move, archived Nov 29
   const w = loadWorld(f('avner'), f('malik'));
@@ -598,7 +598,7 @@ test('Avner: Moon Phase Assault (j.236 + L, M or H) is a three-part air rekka: h
     assert.equal(A.states[`waxing${b}`].move.damage, 220);
     assert.equal(A.states[`halfMoon${b}`].move.damage, 160);
     assert.equal(A.states[`fullPhase${b}`].move.damage, 850);
-    assert.equal(A.states[`waxing${b}_ex`].move.damage, 308, 'EX: about 1.4 times');
+    assert.equal(A.states[`waxing${b}_rf`].move.damage, 308, 'Riteful (the old EX): about 1.4 times');
   }
   assert.equal(A.states.fullPhaseLand.duration, 10);
   assert.equal(A.states.fullPhaseEx.move.damage, 1190);
@@ -627,11 +627,12 @@ test('Avner: Moon Phase Assault (j.236 + L, M or H) is a three-part air rekka: h
    * Jump straight up, do the motion + `first` from frame `T`; `again(move, landed, frame)` says when to start the motion
    * again (move = the rekka part he is in, landed = how many of its hits have hit or been blocked, frame = his frame in it).
    */
-  const play = ({ gap = 120, T = 28, first = RAW.L, again = () => false, p2 = () => 0, meter = 0, setup = null }) => {
+  const play = ({ gap = 120, T = 28, first = RAW.L, again = () => false, p2 = () => 0, meter = 0, riteful = 0, setup = null }) => {
     const g = createGame(w);
     g.players[0].x = px(-gap / 2);
     g.players[1].x = px(gap / 2);
     g.players[0].meter = meter;
+    g.players[0].riteful = riteful;
     if (setup) setup(g);
     const seen = [], cues = [], ys = {}, landed = {}, air = [];
     const queue = new Map();
@@ -690,21 +691,23 @@ test('Avner: Moon Phase Assault (j.236 + L, M or H) is a three-part air rekka: h
   for (const c of A.commands.filter((x) => /^(halfMoon|fullPhase)[LMH]$/.test(x.move))) assert.equal(c.neutral, false, `${c.move} is a follow-up only`);
   for (const id of ['halfMoonEndL', 'halfMoonEndM', 'halfMoonEndH', 'halfMoonEx', 'halfMoonEndEx', 'fullPhaseEx', 'moonSmash']) assert.ok(!A.commands.some((x) => x.move === id), `${id} has no input of its own`);
 
-  // EX (j.236 + attack + S, one bar): one input plays all three parts on hit, then the Moonfall Smash.
-  const bar = 40000;
-  const ex = play({ first: RAW.L | RAW.S, meter: bar });
-  assert.deepEqual(ex.seen.slice(ex.seen.indexOf('waxingL_ex')), ['waxingL_ex', 'halfMoonEx', 'halfMoonEndEx', 'fullPhaseEx', 'moonSmash', 'moonSmashLand', 'idle']);
-  assert.deepEqual(['waxingL_ex', 'halfMoonEx', 'halfMoonEndEx', 'fullPhaseEx', 'moonSmash'].map((id) => count(ex, `hit:${id}`)), [3, 3, 1, 1, 1]);
+  // Riteful (the old EX, j.236 + attack + S for one bar, until the Rite meter, Dec 4: now the j.236 done in the Riteful
+  // state a Rite Cancel leaves, set by hand here): one input plays all three parts on hit, then the Moonfall Smash.
+  const ex = play({ riteful: 60 });
+  assert.deepEqual(ex.seen.slice(ex.seen.indexOf('waxingL_rf')), ['waxingL_rf', 'halfMoonEx', 'halfMoonEndEx', 'fullPhaseEx', 'moonSmash', 'moonSmashLand', 'idle']);
+  assert.deepEqual(['waxingL_rf', 'halfMoonEx', 'halfMoonEndEx', 'fullPhaseEx', 'moonSmash'].map((id) => count(ex, `hit:${id}`)), [3, 3, 1, 1, 1]);
   // A second EX in the same round that is blocked still stops after Part 1 (the hidden counter is cleared each time).
   assert.equal(raw.moves.find((x) => x.id === 'fullPhaseEx').timeline.find((e) => e.setVar)?.at, 1);
-  assert.ok(ex.g.players[0].meter < bar, 'it cost meter');
+  assert.equal(ex.g.players[0].riteful, 0, 'it used up the Riteful state');
   assert.ok(ex.ys.moonSmash, 'the smash came out');
-  // Blocked, it stops after Part 1; whiffed too; and with no meter the plain version comes out.
-  const exBlocked = play({ first: RAW.L | RAW.S, meter: bar, p2: guard, gap: 90 });
-  assert.equal(count(exBlocked, 'block:waxingL_ex'), 3);
-  assert.deepEqual(exBlocked.seen.slice(exBlocked.seen.indexOf('waxingL_ex'), exBlocked.seen.indexOf('waxingL_ex') + 2), ['waxingL_ex', 'fall']);
-  const exWhiff = play({ gap: 600, first: RAW.L | RAW.S, meter: bar });
-  assert.ok(exWhiff.seen.includes('waxingL_ex') && !exWhiff.seen.includes('halfMoonEx'));
+  // Blocked, it stops after Part 1; whiffed too; and outside the Riteful state the plain version comes out, S or not.
+  const exBlocked = play({ riteful: 60, p2: guard, gap: 90 });
+  assert.equal(count(exBlocked, 'block:waxingL_rf'), 3);
+  assert.deepEqual(exBlocked.seen.slice(exBlocked.seen.indexOf('waxingL_rf'), exBlocked.seen.indexOf('waxingL_rf') + 2), ['waxingL_rf', 'fall']);
+  const exWhiff = play({ gap: 600, riteful: 60 });
+  assert.ok(exWhiff.seen.includes('waxingL_rf') && !exWhiff.seen.includes('halfMoonEx'));
+  const plainS = play({ first: RAW.L | RAW.S, meter: 40000 });
+  assert.ok(plainS.seen.includes('waxingL') && !plainS.seen.includes('waxingL_rf'), 'not Riteful: the plain Part 1');
   // Part 3 that connects but is not followed (the plain one) never starts the smash.
   assert.ok(!full.seen.includes('moonSmash'));
 });
