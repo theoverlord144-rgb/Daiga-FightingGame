@@ -85,6 +85,10 @@ set of holds follows this unless he says otherwise:
 - **Follow-through:** coat, hair, sash and vials trail the body by a drawing and keep moving after the strike stops.
   When asking for in-betweens, ask for the arc (body leans into it, then settles), not just halfway poses.
 - A move with only 3 or 4 keys can't look like this; say so and offer in-between prompts for the biggest gaps.
+- This applies to **every** animation, including moves already in the game, whenever they are touched.
+- "Smooth it out" means: more drawings, never blending. Reuse a drawing where the motion passes the same pose
+  (e.g. a knee-up used for both the chamber and the retract), keep the holds short and even, and write in-between
+  prompts for the biggest remaining gaps.
 
 **Standing rules from the owner:** never push to GitHub; everything must be original; never change his prompt rules
 without asking. **His prompt format** (one drawing per prompt): IMAGE 1 clean idle; IMAGE 2 the previous key;

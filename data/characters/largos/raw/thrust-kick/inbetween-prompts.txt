@@ -1,0 +1,73 @@
+16 138 312106
+===== 5M Thrust Kick in-between: Knee-up to kick out =====
+
+IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
+IMAGE 2: The knee-up chamber (his knee pulled high to his chest, foot hanging under it). This frame is the in-between where the kick is shooting out that follows it. Match its scale, line weight and colours exactly.
+
+CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right.
+
+POSE: Single frame. Facing right. Weight on his back leg, standing leg bent and planted, hips starting to push forward, torso tipping back a little to balance, teeth bared. The front leg halfway between the knee-up of IMAGE 2 and a fully straight kick: thigh still raised at stomach height, the shin swinging forward and halfway straight, the flat sole of the foot turning to lead, toes up. Every part about halfway there, moving on a natural arc, the body leading and the limbs following.
+
+ARMS: Fists pulling back toward his ribs for balance, elbows out.
+
+CLOAK/COAT AND HAIR: Coat starting to fly back off the kicking leg, the front hem lifting. Hair whipping back a beat behind his head.
+
+VIALS: All five vials (black, blue, red, orange, purple) stay on his belt, swinging with the motion.
+
+STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines.
+
+KEEP: Same face, hair, costume, colours and proportions as IMAGE 1. Same size and line weight as IMAGE 2. His body is the same size as in every other frame. Never draw him smaller to fit. Full body visible. No imp.
+
+LAYOUT: One full-body figure, standing foot on the same ground line as IMAGE 1, back heel at the same spot. Nothing cropped. No numbers, labels or text.
+
+BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
+
+
+===== 5M Thrust Kick in-between: Kick held to knee back =====
+
+IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
+IMAGE 2: The kick held fully out. This frame is the in-between where the leg folds back that follows it. Match its scale, line weight and colours exactly.
+
+CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right.
+
+POSE: Single frame. Facing right. Standing leg bent and planted, hips pulling back under him, torso coming upright, still grinning. The front leg halfway between the straight kick of IMAGE 2 and the knee pulled up to his chest: thigh still high, knee bending, the shin folding back under it, foot relaxed. Every part about halfway there, moving on a natural arc, the body leading and the limbs following.
+
+ARMS: Fists rising back up toward his guard in front of his chest.
+
+CLOAK/COAT AND HAIR: Coat swinging back down around the leg a beat behind it. Hair still drifting forward from the kick, starting to fall.
+
+VIALS: All five vials (black, blue, red, orange, purple) stay on his belt, swinging with the motion.
+
+STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines.
+
+KEEP: Same face, hair, costume, colours and proportions as IMAGE 1. Same size and line weight as IMAGE 2. His body is the same size as in every other frame. Never draw him smaller to fit. Full body visible. No imp.
+
+LAYOUT: One full-body figure, standing foot on the same ground line as IMAGE 1, back heel at the same spot. Nothing cropped. No numbers, labels or text.
+
+BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
+
+
+===== 5M Thrust Kick in-between: Knee back to landing =====
+
+IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
+IMAGE 2: The knee pulled up after the kick. This frame is the in-between where the foot comes down that follows it. Match its scale, line weight and colours exactly.
+
+CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right.
+
+POSE: Single frame. Facing right. Weight still on his back leg, torso upright, starting to lean forward to step down, eyes on the opponent. The front leg halfway between the knee-up of IMAGE 2 and planting into a wide stance: knee lowering and reaching forward, the foot just above the ground, toes about to touch, a wide step. Every part about halfway there, moving on a natural arc, the body leading and the limbs following.
+
+ARMS: Both fists up guarding in front of his chest, elbows in.
+
+CLOAK/COAT AND HAIR: Coat hem swinging forward and down, about to settle. Hair falling back onto his shoulders, still moving.
+
+VIALS: All five vials (black, blue, red, orange, purple) stay on his belt, swinging with the motion.
+
+STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines.
+
+KEEP: Same face, hair, costume, colours and proportions as IMAGE 1. Same size and line weight as IMAGE 2. His body is the same size as in every other frame. Never draw him smaller to fit. Full body visible. No imp.
+
+LAYOUT: One full-body figure, standing foot on the same ground line as IMAGE 1, back heel at the same spot. Nothing cropped. No numbers, labels or text.
+
+BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
+
+

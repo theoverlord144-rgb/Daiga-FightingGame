@@ -4,3 +4,8 @@ Flip book order (reference style, 60 = 1 s):
   sent-04 knee pulled back 4 | sent-05 foot landing wide 3 | sent-06 guard 8   = 41 frames
 Not used: sent-07 (open-hand reach; doesn't fit the kick). sent-08 is missing the black vial.
 Kick drawings have no smear yet.
+
+2026-12-05 "smooth it out" (current pick):
+  sent-06 guard 4 | sent-08 lift 3 | sent-01 knee rising 3 | sent-04 knee up (chamber) 3 | sent-02 kick out 3 |
+  sent-03 kick held 12 | sent-04 knee back 4 | sent-05 landing 4 | sent-06 guard 8   = 44 frames, hit on frame 17
+  In-between prompts for the 3 biggest gaps: inbetween-prompts.txt
