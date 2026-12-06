@@ -89,7 +89,18 @@ Current through **Phase 9** (all phases of the brief done), plus **Avner: Brand 
   top of `decide`; late takeover of a Rite move refunds it; states reached by `onHitState` / `onBlockState` with no
   move get `handOff`), 1 bar, both freeze 8, then Riteful 60 (`p.riteful`, ticks only unfrozen): the next special
   becomes `<id>_rf` (`ritefulVersions` in character.js, keeps the move's stance). Cashout (`cashout: true`): full bars,
-  costs 3, `riteMax` -1 for the round (match.js recreates fighters). Parry costs 1, refunds half on a catch. A special
+  costs 3, `riteMax` -1 for the round (match.js recreates fighters). **Momentum** (Jay, Dec 5): `rite.cancel.momentum`
+  `"stop"` = a Rite Cancel leaves no speed (in the air he falls straight down from where he is; skid and landing slide
+  cleared too); `"rising"` cuts only upward speed, `"keep"` carries it on (fighter.js `riteCancel`). **Whiff Rite
+  Cancel** (Jay, Dec 5; tests in `rite-meter.test.js`): `rite.cancel.whiff { cost 2, riteful false, freezeOpponent
+  false }` (null = off) lets a normal or special that touched nothing be cancelled: 2 bars, no Riteful, only the
+  canceller freezes; cue `ritecancel { whiff: true }` draws the green set (`effects.json` `riteCancel.whiffColour`,
+  sheets `rite-*-green.png` from `Game_RiteCancel_Green_*.png` via `node scripts/rite-cancel-prep.mjs green`, now
+  ffmpeg-free; `Game_RiteCancel_Green_Effect2.png` is empty, the `(1)` copy is used). `tests/rite.test.js`' Malik
+  rollback test runs with whiff off (its random plans chord R+S by accident). Film `shots.mjs <folder> rite-whiff`. **Drawn bar**
+  (Jay, Dec 5): `effects.json` `riteBar` (frame + full / empty slot from `Game_RiteBar.png`, cut by
+  `node scripts/rite-bar-prep.mjs`); hud.js `riteGauge` lays any number of slots across the frame's row, stretching
+  only each slot's middle; mirrored for P2; without the block the old pips draw. Parry costs 1, refunds half on a catch. A special
   paid with Devotion (War'Teun's Swap) gives no +5. HUD: the Rite row sits under each health bar's name, lost bars
   cracked, "RITEFUL" flashing (hud.js `riteGauge`). Placeholder effect `riteful_flash`. **The Rite Cancel effect**
   (Jay's brief, Dec 4; drawing only; tests `tests/rite-cancel-fx.test.js`): 27 frames from the `ritecancel` cue,

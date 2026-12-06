@@ -231,6 +231,60 @@ export function createHud(ctx, W, image = () => null) {
     const unlimited = !!g.unlimitedWhile && (p.vars[g.unlimitedWhile] | 0) > 0;
     const need = g.fastWhile && (p.vars[g.fastWhile.var] | 0) > 0 ? g.fastWhile.rechargeFrames : g.rechargeFrames;
     const max = p.riteMax ?? g.charges;
+    const riteful = (p.riteful | 0) > 0;
+    const label = () => {
+      ctx.font = `700 10px ${FONT}`;
+      ctx.fillStyle = riteful ? (Math.floor(frame / 4) % 2 ? '#ffffff' : '#ffe9a8') : '#c9a2ff';
+      ctx.textAlign = left ? 'left' : 'right';
+    };
+    // Jay's drawn bar (effects.json `riteBar`, Dec 5): the frame, then one slot per bar laid across its row.
+    const RB = FX.riteBar;
+    const frameImg = RB ? image(RB.frame.image) : null, fullImg = RB ? image(RB.full) : null, emptyImg = RB ? image(RB.empty) : null;
+    if (frameImg && fullImg && emptyImg) {
+      const s = RB.scale, top = y + RB.drop;
+      ctx.save();
+      ctx.translate(left ? start : W - start, top);
+      if (!left) ctx.scale(-1, 1); // Player 2's bar is the mirror image, filling from the screen edge
+      ctx.scale(s, s);
+      ctx.drawImage(frameImg, 0, 0, RB.frame.w, RB.frame.h);
+      const n = g.charges, [rx0, ry, rx1] = RB.row, sw = RB.slot.w, sh = RB.slot.h, e = RB.ends;
+      const w = (rx1 - rx0 + (n - 1) * RB.overlap) / n; // each slot's width so n of them fill the row
+      // One slot: its two slanted ends as drawn, the middle stretched; `share` (0..1) of it from the outer side.
+      const slot = (img, x, share = 1) => {
+        ctx.save();
+        if (share < 1) { ctx.beginPath(); ctx.rect(x, ry, w * share, sh); ctx.clip(); }
+        ctx.drawImage(img, 0, 0, e, sh, x, ry, e, sh);
+        ctx.drawImage(img, e, 0, sw - 2 * e, sh, x + e, ry, w - 2 * e, sh);
+        ctx.drawImage(img, sw - e, 0, e, sh, x + w - e, ry, e, sh);
+        ctx.restore();
+      };
+      for (let i = 0; i < n; i++) {
+        const x = rx0 + i * (w - RB.overlap);
+        const lost = i >= max;
+        const full = !lost && (unlimited || i < p.rite);
+        if (lost) { // taken by a Cashout until the next round: dark, crossed out
+          ctx.globalAlpha = 0.35; slot(emptyImg, x); ctx.globalAlpha = 1;
+          ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 8;
+          ctx.beginPath();
+          ctx.moveTo(x + w * 0.35, ry + sh * 0.2); ctx.lineTo(x + w * 0.65, ry + sh * 0.8);
+          ctx.moveTo(x + w * 0.65, ry + sh * 0.2); ctx.lineTo(x + w * 0.35, ry + sh * 0.8);
+          ctx.stroke();
+          continue;
+        }
+        slot(full ? fullImg : emptyImg, x);
+        if (!full && i === p.rite) slot(fullImg, x, Math.min(1, p.riteTimer / need) * 0.999); // refilling
+        if (full && unlimited) { // free while unlimited: lit gold
+          ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35;
+          slot(fullImg, x);
+          ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+        }
+      }
+      ctx.restore();
+      label();
+      const end = start + RB.frame.w * s + 4;
+      ctx.fillText(riteful ? 'RITEFUL' : 'RITE', left ? end : W - end, top + (RB.frame.h * s) / 2 + 4);
+      return;
+    }
     for (let i = 0; i < g.charges; i++) {
       const cx = left ? start + i * 18 : W - start - i * 18;
       const lost = i >= max;
@@ -257,10 +311,7 @@ export function createHud(ctx, W, image = () => null) {
         ctx.stroke();
       }
     }
-    const riteful = (p.riteful | 0) > 0;
-    ctx.font = `700 10px ${FONT}`;
-    ctx.fillStyle = riteful ? (Math.floor(frame / 4) % 2 ? '#ffffff' : '#ffe9a8') : '#8fe3ff';
-    ctx.textAlign = left ? 'left' : 'right';
+    label();
     ctx.fillText(riteful ? 'RITEFUL' : 'RITE', left ? start + g.charges * 18 : W - start - g.charges * 18, y + 4);
   }
 

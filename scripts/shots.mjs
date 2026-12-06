@@ -373,6 +373,13 @@ try {
     s.go('', '', 8); qcfA(s, 'M');
     for (let i = 0; i < 24; i++) { s.go('', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
   });
+  // Whiff Rite Cancel (Jay, Dec 5): 5H whiffs from far away, R+S cancels it for 2 bars: the green set, every 3 frames.
+  scene('rite-whiff', 'avner', 'malik', 500, (s) => {
+    s.go('', '', 4); s.go('H', '', 1); s.go('', '', 4);
+    s.go('RS', '', 1);
+    if (!s.cue('ritecancel')(s.game) && !s.until('', '', s.cue('ritecancel'), 14)) throw new Error('no whiff Rite Cancel');
+    for (let f = 1; f <= 27; f++) { if (f % 3 === 1) s.shot(`f${String(f).padStart(2, '0')}`); s.go('', '', 1); }
+  });
   // Big moments (Jay, Dec 2): the camera push-in and slow motion, fight camera on, drawn every frame, a still every 2
   // (km-ko: the round-ending 5H on Malik; km-super: Halved Moon's flash; km-witness: a Witness counter 5H). The label
   // carries the screen speed (x1 / x0.35 ...), which stills cannot show.

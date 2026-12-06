@@ -449,7 +449,10 @@ test('Rite moves and the gauge survive rollback: 4000 frames of Malik against Ma
   const plans = ['5+R', '2+R', '6+R', '9 5*10 5+R', '5+L', '5+M', '6*8', '4*5', '5*6', '2 5 2+HS', '2 3 6+L'];
   const queues = [[], []];
   let palms = 0;
-  const r = runSyncTest(WM, (g) => {
+  // Whiff Rite Cancels off here (Dec 5): these random back-to-back plans put an S right beside another plan's R, a real
+  // R+S chord now. This test is about Malik's Rite moves; whiff cancels under rollback are in rite-meter.test.js.
+  const w = { ...WM, sys: { ...WM.sys, rite: { ...WM.sys.rite, cancel: { ...WM.sys.rite.cancel, whiff: null } } } };
+  const r = runSyncTest(w, (g) => {
     palms += g.cues.filter((c) => c.type === 'hit' || c.type === 'block').length;
     for (const i of [0, 1]) {
       if (g.frame === 0) g.players[i].meter = 20000;

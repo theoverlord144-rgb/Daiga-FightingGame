@@ -66,7 +66,7 @@ function cancelled() {
 // ---------- The bars ----------
 
 test('the rules file holds Jay\'s numbers, and every character has bars: Avner 5, Malik 4, the rest 3, 180 frames each', () => {
-  assert.deepEqual(RULES, { bars: 3, barFrames: 180, cancel: { cost: 1, freeze: 8, window: 60 }, cashout: { cost: 3, maxLoss: 1 }, parryCost: 1, parryRefund: 0.5 });
+  assert.deepEqual(RULES, { bars: 3, barFrames: 180, cancel: { cost: 1, freeze: 8, window: 60, momentum: 'stop', whiff: { cost: 2, riteful: false, freezeOpponent: false } }, cashout: { cost: 3, maxLoss: 1 }, parryCost: 1, parryRefund: 0.5 });
   assert.equal(R.parryRefundPct, 5000);
   for (const [id, bars] of [['avner', 5], ['malik', 4], ['warteun', 3], ['khairo', 3], ['toyle', 3]]) {
     const c = loadChar(`data/characters/${id}/${id}.toska.json`);
@@ -112,19 +112,49 @@ test('Rite Cancel on hit: R+S costs a bar; both fighters freeze 8 frames; then h
   assert.equal(a.riteful, R.cancel.window - 10);
 });
 
-test('Rite Cancel on block works too; on a whiff it does nothing', () => {
+test('Rite Cancel on block works too', () => {
   const g = landed(true);
   const r = run(g, '5+RS 5*12', RAW.RIGHT);
   assert.ok(r.has('ritecancel'));
+  assert.equal(r.cues.find((c) => c.type === 'ritecancel').whiff, false, 'drawn purple');
   assert.equal(g.players[0].rite, 2);
-  // Whiffed: R+S during the 5L that touched nothing.
-  const w = setup(900);
-  run(w, '5+L 5*3');
-  assert.equal(w.players[0].state, '5L');
-  const r2 = run(w, '5+RS 5*3');
-  assert.ok(!r2.has('ritecancel'));
-  assert.equal(w.players[0].state, '5L', 'still in the 5L');
-  assert.equal(w.players[0].riteful, 0);
+});
+
+/** P1's 5L whiffs from far away; R+S during it. Returns the step's cues. */
+function whiffCancel(world = W, bars = 3) {
+  const g = setup(900, world);
+  g.players[0].rite = bars;
+  run(g, '5+L 5*3', 0, world);
+  assert.equal(g.players[0].state, '5L');
+  const r = run(g, '5+RS', 0, world);
+  return { g, r };
+}
+
+test('Rite Cancel on a whiff (Jay, Dec 5): 2 bars, no Riteful, only the canceller freezes, the cue says whiff (drawn green)', () => {
+  const { g, r } = whiffCancel();
+  const [a, d] = g.players;
+  const c = r.cues.find((x) => x.type === 'ritecancel');
+  assert.ok(c, 'it came out');
+  assert.equal(c.whiff, true);
+  assert.equal(a.state, 'idle', 'free, standing');
+  assert.equal(a.rite, 1, 'two bars');
+  assert.equal(a.riteful, 0, 'no Riteful for a whiff');
+  assert.deepEqual([a.hitstop, d.hitstop], [R.cancel.freeze, 0], 'he freezes, the opponent does not');
+});
+
+test('a whiff Rite Cancel needs both bars: with one, R+S leaves the move alone', () => {
+  const { g, r } = whiffCancel(W, 1);
+  assert.ok(!r.has('ritecancel'));
+  run(g, '5*2');
+  assert.equal(g.players[0].state, '5L', 'still in the 5L');
+  assert.equal(g.players[0].rite, 1);
+});
+
+test('whiff Rite Cancels are a setting: without rite.cancel.whiff, R+S on a whiff does nothing', () => {
+  const w = { ...W, sys: { ...W.sys, rite: { ...R, cancel: { ...R.cancel, whiff: null } } } };
+  const { g, r } = whiffCancel(w);
+  assert.ok(!r.has('ritecancel'));
+  assert.equal(g.players[0].rite, 3);
 });
 
 test('Rite Cancel needs a bar: with none, R+S does not cancel', () => {
@@ -137,17 +167,58 @@ test('Rite Cancel needs a bar: with none, R+S does not cancel', () => {
   assert.equal(g.players[0].riteful, 0);
 });
 
-test('Rite Cancel in the air: he falls, keeping his speed, Riteful', () => {
-  const g = setup(60);
+/** P1 forward-jumps and his j.M hits on the way up: the step of the hit. */
+function airHit(world = W) {
+  const g = setup(160, world); // far enough apart that the bodies never push each other
   const a = g.players[0];
   let hit = false;
-  for (const r of script('9 5*6 5+M 5*20')) { step(g, [r, 0], W); if (g.cues.some((c) => c.type === 'hit')) { hit = true; break; } }
+  for (const r of script('9 5*6 5+M 5*20')) { step(g, [r, 0], world); if (g.cues.some((c) => c.type === 'hit')) { hit = true; break; } }
   assert.ok(hit && a.y > 0, 'j.M hit in the air');
-  const r = run(g, '5+RS 5*10');
-  assert.ok(r.has('ritecancel'));
-  assert.ok(r.cues.find((c) => c.type === 'ritecancel').air);
-  assert.ok(r.states.includes('fall'));
+  assert.ok(a.vy > 0 && a.vx !== 0, 'still rising and drifting forward when it hit');
+  return g;
+}
+
+/** R+S pressed after airHit: steps until the cancel comes out (it waits out the hit's freeze). Returns where he was
+ *  and how fast he was going on the step before, and the cancel's cues. */
+function airCancel(g, world = W) {
+  const a = g.players[0];
+  let before = null, cues = [];
+  for (let i = 0; i < 20; i++) {
+    before = { x: a.x, y: a.y, vx: a.vx, vy: a.vy };
+    step(g, [i === 0 ? RAW.R | RAW.S : 0, 0], world);
+    if (g.cues.some((c) => c.type === 'ritecancel')) { cues = g.cues.slice(); break; }
+  }
+  assert.ok(cues.length, 'the Rite Cancel came out');
+  return { before, cues };
+}
+
+test('Rite Cancel in the air: full stop (Jay, Dec 5): no speed left, he falls straight down from where he was, Riteful', () => {
+  const g = airHit();
+  const a = g.players[0];
+  const { before, cues } = airCancel(g);
+  assert.ok(cues.find((c) => c.type === 'ritecancel').air);
+  assert.equal(a.state, 'fall');
+  assert.equal(a.x, before.x, 'no drift on the cancel');
+  assert.ok(a.y <= before.y, 'no rise on the cancel');
+  const x = a.x;
+  let top = a.y;
+  for (let i = 0; i < 90 && a.y > 0; i++) { run(g, '5'); top = Math.max(top, a.y); assert.equal(a.x, x, 'straight down: no drift'); }
+  assert.ok(top <= before.y, 'never rises again');
+  assert.equal(a.y, 0, 'he lands');
   assert.ok(a.riteful > 0);
+});
+
+test('Rite Cancel momentum is a setting: "rising" cuts only the upward speed, "keep" carries the move speed on', () => {
+  for (const mo of ['rising', 'keep']) {
+    const w = { ...W, sys: { ...W.sys, rite: { ...R, cancel: { ...R.cancel, momentum: mo } } } };
+    const g = airHit(w);
+    const a = g.players[0];
+    const { before } = airCancel(g, w);
+    assert.equal(a.state, 'fall', mo);
+    assert.equal(a.x, before.x + before.vx, `${mo}: the forward drift carries on`);
+    if (mo === 'keep') assert.ok(a.y > before.y, 'keep: still rising');
+    else assert.ok(a.y <= before.y, 'rising: the rise is cut');
+  }
 });
 
 test('the R+S chord: up to chordWindow frames apart in either order, even when the first button already started a move; further apart, no cancel', () => {
@@ -276,13 +347,13 @@ test('Parry: costs a bar (none without it); a caught strike gives half a bar bac
 
 // ---------- Rollback ----------
 
-test('the Rite meter survives rollback: Rite Cancels, Riteful specials, Rite moves, Cashouts and parries, rewinding 8 frames every frame', () => {
+test('the Rite meter survives rollback: Rite Cancels (on hit, block and whiff), Riteful specials, Rite moves, Cashouts and parries, rewinding 8 frames every frame', () => {
   const rnd = lcg(1204);
-  const plans = ['5+L 5*4 5+RS 5*12 2 3 6+L', '5+L 5*6 5+S 5+R', '5+M 5*3 5+R 5+S 5*8 2 1 4+L', '2 3 6+L', '5+R', '2 3 6+R', '5+MH', '9 5*5 5+M 5*3 5+RS', '6*8', '4*8', '5*10'];
+  const plans = ['5+L 5*4 5+RS 5*12 2 3 6+L', '5+L 5*6 5+S 5+R', '5+M 5*3 5+R 5+S 5*8 2 1 4+L', '2 3 6+L', '5+R', '2 3 6+R', '5+MH', '9 5*5 5+M 5*3 5+RS', '5+H 5+RS 5*10', '6*8', '4*8', '5*10'];
   const queues = [[], []];
-  const count = { ritecancel: 0, riteful: 0, cashout: 0, parry: 0 };
+  const count = { ritecancel: 0, riteful: 0, cashout: 0, parry: 0, whiff: 0 };
   const r = runSyncTest(W, (g) => {
-    for (const c of g.cues) if (c.type in count) count[c.type]++;
+    for (const c of g.cues) { if (c.type in count) count[c.type]++; if (c.type === 'ritecancel' && c.whiff) count.whiff++; }
     return [0, 1].map((i) => {
       if (!queues[i].length) {
         let raws = script(plans[rnd() % plans.length]);
@@ -293,5 +364,5 @@ test('the Rite meter survives rollback: Rite Cancels, Riteful specials, Rite mov
     });
   }, { frames: 4000, distance: 8 });
   assert.ok(r.ok, `desync at frame ${r.failFrame}: ${r.diff}`);
-  assert.ok(count.ritecancel > 0 && count.riteful > 0, JSON.stringify(count));
+  assert.ok(count.ritecancel > 0 && count.riteful > 0 && count.whiff > 0, JSON.stringify(count));
 });

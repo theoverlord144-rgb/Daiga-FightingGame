@@ -1585,11 +1585,11 @@ export function createFightRenderer(ctx, W, H) {
   // fight (riteTop), the tint over the whole picture once the zoom ends (riteTint), and on top of that the RITE word
   // and end dot, a banner pinned to the screen that slides in from the canceller's side like a counter hit (riteBanner).
   const RC = FX.riteCancel;
-  const riteFx = []; // { p, f }
+  const riteFx = []; // { p, f, set }: set = the colour set (a whiff cancel uses whiffColour, Jay Dec 5)
   function riteTrack(game) {
     if (!RC) return;
     for (let i = riteFx.length - 1; i >= 0; i--) if (++riteFx[i].f > RC.length) riteFx.splice(i, 1);
-    for (const c of game.cues) if (c.type === 'ritecancel') riteFx.push({ p: c.p, f: 1 });
+    for (const c of game.cues) if (c.type === 'ritecancel') riteFx.push({ p: c.p, f: 1, set: RC.colours[(c.whiff && RC.whiffColour) || RC.colour] ?? RC.colours[RC.colour] });
   }
   /** The cancelling fighter's chest on screen and the size factor (their height / the brief's 434 px). */
   function riteChest(p, def) {
@@ -1599,7 +1599,7 @@ export function createFightRenderer(ctx, W, H) {
     const [x, y] = toScreen(p.x + p.facing * chest[0] * UNIT, p.y + chest[1] * UNIT);
     return { x, y, k: h / RC.preview };
   }
-  const riteSheet = (name) => ({ ...RC.sheets[name], image: RC.colours[RC.colour][name] });
+  const riteSheet = (name, set) => ({ ...RC.sheets[name], image: set[name] });
   function riteLayer(p, def, name) {
     if (!RC) return;
     for (const e of riteFx) {
@@ -1607,7 +1607,7 @@ export function createFightRenderer(ctx, W, H) {
       const L = fr && fr[name];
       if (!L) continue;
       const { x, y, k } = riteChest(p, def);
-      const sheet = riteSheet(name);
+      const sheet = riteSheet(name, e.set);
       for (const c of L.fan) {
         ctx.save();
         ctx.globalAlpha *= c.w; // the copies' weights add up to 1, so the burst never washes out
@@ -1652,7 +1652,7 @@ export function createFightRenderer(ctx, W, H) {
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       if (fr.word) {
-        const img = spriteImage(null, RC.colours[RC.colour].word);
+        const img = spriteImage(null, e.set.word);
         const sc = (Wd.width * width) / S.frameW;
         if (img) for (let a = fr.word.bright; a > 0; a -= 1) {
           ctx.save();
@@ -1666,7 +1666,7 @@ export function createFightRenderer(ctx, W, H) {
       }
       if (fr.dot) {
         const d = width / 1280; // the brief's preview px
-        riteGlow(pl.x, pl.y, fr.dot.glow * d, RC.colours[RC.colour].glow, 1);
+        riteGlow(pl.x, pl.y, fr.dot.glow * d, e.set.glow, 1);
         riteGlow(pl.x, pl.y, fr.dot.core * d, '#ffffff', 1);
       }
       ctx.restore();
@@ -1674,12 +1674,12 @@ export function createFightRenderer(ctx, W, H) {
   }
   function riteTint(width, height) {
     if (!RC) return;
-    let a = 0;
-    for (const e of riteFx) a = Math.max(a, riteFrame(RC, e.f)?.tint ?? 0);
+    let a = 0, tint = null;
+    for (const e of riteFx) { const t = riteFrame(RC, e.f)?.tint ?? 0; if (t > a) { a = t; tint = e.set.tint; } }
     if (a <= 0) return;
     ctx.save();
     ctx.globalAlpha = a;
-    ctx.fillStyle = RC.colours[RC.colour].tint;
+    ctx.fillStyle = tint;
     ctx.fillRect(0, 0, width, height);
     ctx.restore();
   }

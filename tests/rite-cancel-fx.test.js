@@ -71,3 +71,16 @@ test('the sheets it names are cut, and a Rite Cancel no longer plays the old wav
   for (const n of Object.values(R.colours[R.colour]).filter((v) => v.endsWith('.png'))) assert.ok(existsSync(`data/effects/${n}`), n);
   assert.equal(loadJSON('data/system/effects.json').slots.cues.ritecancel, undefined);
 });
+
+test('a whiff Rite Cancel is green (Jay, Dec 5): its set names the same three sheets as purple, all cut, the same size', async () => {
+  const { decodePng } = await import('../scripts/png.mjs');
+  const { readFileSync } = await import('node:fs');
+  assert.equal(R.whiffColour, 'green');
+  const purple = R.colours.purple, green = R.colours[R.whiffColour];
+  assert.deepEqual(Object.keys(green).sort(), Object.keys(purple).sort());
+  for (const k of ['threads', 'ring', 'word']) {
+    assert.ok(existsSync(`data/effects/${green[k]}`), green[k]);
+    const a = decodePng(readFileSync(`data/effects/${purple[k]}`)), b = decodePng(readFileSync(`data/effects/${green[k]}`));
+    assert.deepEqual([b.width, b.height], [a.width, a.height], `${k}: laid out like purple, so the same cells and sizes work`);
+  }
+});

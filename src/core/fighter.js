@@ -675,7 +675,10 @@ function riteChord(game, p, world, reuse = '') {
  * bars; both fighters freeze rite.cancel.freeze frames (so the advantage is what it was); the canceller is free at
  * once (standing, or falling in the air, keeping its speed) and Riteful for rite.cancel.window frames. If the move
  * it cancels was itself started a frame or two ago by R or S out of such a move (the chord's other button came
- * late), it takes over from that move and refunds it. Returns true when it happened.
+ * late), it takes over from that move and refunds it. On a whiff (Jay, Dec 5; rite.cancel.whiff, null = not
+ * allowed): a normal or special that has touched nothing can be cancelled too, for whiff.cost bars, Riteful only if
+ * whiff.riteful, the opponent frozen only if whiff.freezeOpponent; its cue says whiff (drawn green). Returns true when
+ * it happened.
  */
 function riteCancel(game, p, opp, def, world, st) {
   const RS = world.sys.rite;
@@ -684,11 +687,13 @@ function riteCancel(game, p, opp, def, world, st) {
   // (Or the state such a move handed over to when it hit or was blocked: j.S's crashFall. It keeps the contact.)
   const direct = p.contact !== CONTACT.NONE && ((kindOk && !!st.move) || !!st.handOff);
   const late = !direct && kindOk && p.rcOk === 1 && p.frame <= (world.input.chordWindow ?? 3) && /[RS]/.test(p.cmdBtns);
-  if (!direct && !late) return false;
+  const whiff = !direct && !late && !!RS.cancel.whiff && kindOk && !!st.move && p.contact === CONTACT.NONE;
+  if (!direct && !late && !whiff) return false;
+  const cost = whiff ? RS.cancel.whiff.cost : RS.cancel.cost;
   // The move the first button started gives its Rite bar back when the cancel takes over from it.
   const cmd = late ? def.commands.find((c) => c.move === p.state || `${c.move}_rf` === p.state) : null;
   const back = cmd && !riteUnlimited(p, def) ? riteCost(world, cmd) : 0;
-  if (!riteUnlimited(p, def) && p.rite + back < RS.cancel.cost) return false;
+  if (!riteUnlimited(p, def) && p.rite + back < cost) return false;
   const presses = riteChord(game, p, world, late ? p.cmdBtns : '');
   if (!presses) return false;
   if (late) {
@@ -699,16 +704,21 @@ function riteCancel(game, p, opp, def, world, st) {
   }
   p.consumed[BTN_INDEX.R] = presses[0];
   p.consumed[BTN_INDEX.S] = presses[1];
-  spendRite(p, def, RS.cancel.cost);
+  spendRite(p, def, cost);
   const air = isAirborne(def, p);
   p.contact = CONTACT.HIT; // no on-whiff effects for the cancelled move
   enterState(p, def, air ? 'fall' : 'idle');
+  // Momentum (Jay, Dec 5: full stop): 'stop' = no speed left, in the air he falls straight down from where he is;
+  // 'rising' = only the upward part is cut; 'keep' = the move's speed carries on.
+  const mo = RS.cancel.momentum;
+  if (mo === 'stop') { p.vx = 0; p.vy = 0; p.skid = 0; p.landKeep = 0; p.landVx = 0; }
+  else if (mo === 'rising' && p.vy > 0) p.vy = 0;
   p.viaCancel = 0;
   p.string = {};
-  p.riteful = RS.cancel.window;
+  if (!whiff || RS.cancel.whiff.riteful) p.riteful = RS.cancel.window;
   p.hitstop = Math.max(p.hitstop, RS.cancel.freeze);
-  opp.hitstop = Math.max(opp.hitstop, RS.cancel.freeze);
-  game.cues.push({ p: p.id, type: 'ritecancel', x: p.x, y: p.y, air });
+  if (!whiff || RS.cancel.whiff.freezeOpponent) opp.hitstop = Math.max(opp.hitstop, RS.cancel.freeze);
+  game.cues.push({ p: p.id, type: 'ritecancel', x: p.x, y: p.y, air, whiff });
   return true;
 }
 

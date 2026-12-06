@@ -45,7 +45,9 @@ export function compileSystems(raw) {
     rite: r.rite ? {
       bars: rt.bars ?? 3,
       barFrames: Math.max(1, rt.barFrames ?? 180),
-      cancel: { cost: rt.cancel?.cost ?? 1, freeze: rt.cancel?.freeze ?? 8, window: rt.cancel?.window ?? 60 },
+      cancel: { cost: rt.cancel?.cost ?? 1, freeze: rt.cancel?.freeze ?? 8, window: rt.cancel?.window ?? 60, momentum: rt.cancel?.momentum ?? 'stop',
+        // On a whiff (Jay, Dec 5): null = not allowed.
+        whiff: rt.cancel?.whiff ? { cost: rt.cancel.whiff.cost ?? 2, riteful: !!rt.cancel.whiff.riteful, freezeOpponent: !!rt.cancel.whiff.freezeOpponent } : null },
       cashout: { cost: rt.cashout?.cost ?? 3, maxLoss: rt.cashout?.maxLoss ?? 1 },
       parryCost: rt.parryCost ?? 1,
       parryRefundPct: toPct(rt.parryRefund ?? 0.5), // share of a bar a caught strike gives back
