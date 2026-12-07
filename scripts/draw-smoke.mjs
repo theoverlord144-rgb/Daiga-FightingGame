@@ -23,17 +23,21 @@ try {
     for (const p of game.players) p.meter = 40000;
     if (game.match) { game.match.phase = 'fight'; }
     game.players[0].x = -6000; game.players[1].x = 6000;
-    const MH = RAW.M | RAW.H, RS = RAW.R | RAW.S, LM = RAW.L | RAW.M;
+    const MH = RAW.M | RAW.H, RS = RAW.R | RAW.S;
     let seed = 7;
     const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) >>> 8;
     const seen = new Set();
-    const hold = [0, 0], cur = [0, 0];
+    const hold = [0, 0], cur = [0, 0], queue = [[], []];
     for (let f = 0; f < 3000; f++) {
       const raw = [0, 1].map((k) => {
         const p = game.players[k], o = game.players[1 - k];
         const toward = o.x > p.x ? RAW.RIGHT : RAW.LEFT, away = toward === RAW.RIGHT ? RAW.LEFT : RAW.RIGHT;
-        if (p.state.startsWith('block')) return (rnd() % 2 ? away : toward) | LM;
+        if (queue[k].length) return queue[k].shift();
+        if (p.state.startsWith('block')) return away;
         if (p.state.startsWith('hit')) return rnd() % 3 ? 0 : RS;
+        // The Rite meter: Rite Cancel a move that touched, then a special in the Riteful state (236 + L / M / H).
+        if (world.chars[k].states[p.state].move && p.contact && rnd() % 3 === 0) return RS;
+        if (p.riteful > 0 && !p.hitstop && rnd() % 2) { queue[k] = [RAW.DOWN, RAW.DOWN | toward, toward | [RAW.L, RAW.M, RAW.H][rnd() % 3]]; return queue[k].shift(); }
         if (hold[k]-- > 0) return cur[k];
         const r = rnd() % 100;
         hold[k] = 1 + (rnd() % 10);
@@ -49,7 +53,7 @@ try {
       frames++;
       if (f % 400 === 399) for (const p of game.players) { p.health = world.chars[p.id].stats.health; p.meter = 40000; p.burst = world.burst.gaugeMax; }
     }
-    const want = ['absorb', 'vowrelease', 'burst', 'repel', 'draw', 'witness', 'counter', 'state:vow_hold', 'state:crumple', 'state:absolve'];
+    const want = ['burst', 'ritecancel', 'riteful', 'parry', 'witness', 'counter', 'state:crumple', 'state:absolve'];
     console.log(a, 'vs', b, 'drew', 3000, 'frames; missing:', want.filter((w) => !seen.has(w)).join(' ') || 'none', '| rite states:', [...seen].filter((x) => /state:(rite_|vigil$)/.test(x)).join(' '));
   }
   console.log('SMOKE OK', frames, ids.join(' '));

@@ -419,16 +419,20 @@ test('hit settings: Ground bounce (owner, Nov 28): yes writes a bounce the game 
   writeSetting(raw, t, 'groundBounce.on', true, RULES);
   resetSetting(raw, t, 'groundBounce.on');
   assert.equal('groundBounce' in t.write, false);
-  // An EX version over a bouncing move must write "none" for itself, and leaves the normal version's bounce alone.
-  const m = raw.moves.find((x) => x.id === 'spiritOrb'); // a special: only specials have EX versions
-  m.groundBounce = { y: 13 };
-  m.ex = { damage: 700 };
-  const ex = settingsTarget(raw, SYSTEM, 'spiritOrb_ex');
-  assert.equal(readSetting(raw, ex, 'groundBounce.on', RULES).value, true, 'inherited from the normal version');
-  writeSetting(raw, ex, 'groundBounce.on', false, RULES);
-  assert.equal(m.ex.groundBounce, null);
-  assert.deepEqual(m.groundBounce, { y: 13 });
-  assert.equal(compileCharacter(raw, SYSTEM).states['spiritOrb_ex'].move.groundBounce, null);
+  // A Riteful version (the EX until Dec 4) over a bouncing move must write "none" for itself, and leaves the normal
+  // version's bounce alone. In an older file its overrides are still under `ex`: written there.
+  for (const key of ['riteful', 'ex']) {
+    const r2 = fixture();
+    const m = r2.moves.find((x) => x.id === 'spiritOrb'); // a special: only specials have Riteful versions
+    m.groundBounce = { y: 13 };
+    m[key] = { damage: 700 };
+    const rf = settingsTarget(r2, SYSTEM, 'spiritOrb_rf');
+    assert.equal(readSetting(r2, rf, 'groundBounce.on', RULES).value, true, `${key}: inherited from the normal version`);
+    writeSetting(r2, rf, 'groundBounce.on', false, RULES);
+    assert.equal(m[key].groundBounce, null, key);
+    assert.deepEqual(m.groundBounce, { y: 13 });
+    assert.equal(compileCharacter(r2, SYSTEM).states['spiritOrb_rf'].move.groundBounce, null);
+  }
 });
 
 test('hit settings: a ground bounce set on the page makes a juggled opponent bounce in the real game', () => {

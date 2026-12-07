@@ -3,8 +3,7 @@
 // Format reference: docs/toska-format.md.
 
 import { px, PCT } from './fixed.js';
-import { compileArchetype } from './devotion.js';
-import { universalContent, HIT_REACTIONS } from './systems.js';
+import { universalContent, HIT_REACTIONS, compileSystems } from './systems.js';
 
 export const LATEST_VERSION = 2;
 const SUPPORTED = [1, 2];
@@ -128,15 +127,13 @@ function compileMoveData(m, ctx = {}) {
   const kind = ctx.kind ?? 'normal';
   const M = ctx.meter;
   const U = M?.unit ?? 1;
-  // An EX move: flagged (`ex: true`), or a special done with two buttons (attack + S). An `ex` OBJECT is the EX
-  // version's overrides on a normal special (see exVersions), not a flag on the move that carries it.
-  const ex = typeof m.ex === 'boolean' ? m.ex : kind === 'special' && ctx.chord === true;
   const cost = resources(m.cost, U) ?? { meter: 0, gauge: 0, vars: {} };
-  // A super's level (1 or 3) sets its cost; an EX costs exCost; a move may name its own (`meterCost`, Devotion).
+  // A super's level (1 or 3) sets its cost; a move may name its own (`meterCost`, Devotion). EX moves are gone
+  // (Jay, Dec 4): a special's stronger version is its Riteful one, paid for in Rite bars by the Rite Cancel.
   const level = kind === 'super' ? m.level ?? 1 : 0;
   if (M && level && M.superCost[level] === undefined) throw new Error(`A super's level must be one of ${Object.keys(M.superCost).join(', ')} (got ${level})`);
   if (m.meterCost !== undefined) cost.meter = Math.round(m.meterCost * U);
-  else if (!m.cost?.meter && M) cost.meter = kind === 'super' ? M.superCost[level] : ex ? M.exCost : 0;
+  else if (!m.cost?.meter && M) cost.meter = kind === 'super' ? M.superCost[level] : 0;
   const own = (v) => (v === undefined ? null : Math.round(v * U));
   // Launch: "hard" | "soft" (the system's speeds) or { type, x, y } (its own). No type = soft; `launcher: true` = hard.
   const lsrc = m.launch;
@@ -160,7 +157,8 @@ function compileMoveData(m, ctx = {}) {
   const launchVel = lsrc && typeof lsrc === 'object' && (lsrc.x !== undefined || lsrc.y !== undefined) ? { x: px(lsrc.x ?? 0), y: px(lsrc.y ?? 0) } : null;
   return {
     kind,
-    ex: !!ex,
+    riteful: !!m.ritefulOf, // the Riteful version of a special (made by ritefulVersions)
+    cashout: !!m.cashout, // the character's Rite Cashout (only with every Rite bar full; lowers the max)
     level,
     startup: m.startup ?? 1,
     active: m.active ?? 0,
@@ -562,22 +560,28 @@ function compileRelic(src, meter) {
 }
 
 /**
- * EX versions. A special with `ex: { ...overrides }` gets a second move, `<id>_ex`, made of the normal move with
- * the overrides laid over it (a field the overrides name replaces the normal one whole). Its input is the same
- * motion and attack button plus S, so the attack button still picks the strength.
+ * Riteful versions (Jay, Dec 4). A special with `riteful: { ...overrides }` gets a second move, `<id>_rf`, made of
+ * the normal move with the overrides laid over it (a field the overrides name replaces the normal one whole). It
+ * has no input of its own: a fighter in the Riteful state (after a Rite Cancel) who starts the special gets this
+ * version instead (fighter.js startCommand).
  */
-function exVersions(charId, moves) {
+/** Where a move keeps its Riteful overrides: 'riteful', or 'ex' in older files, or null (the editors use it too). */
+export const ritefulKey = (m) => (m?.riteful && typeof m.riteful === 'object' ? 'riteful' : m?.ex && typeof m.ex === 'object' ? 'ex' : null);
+
+function ritefulVersions(charId, moves) {
   const out = [];
-  for (const m of moves) {
-    if (!m.ex || typeof m.ex !== 'object') continue;
+  for (const mm of moves) {
+    // Older files (the archived kits) still say `ex`: an overrides object is read as the Riteful version, the flag is
+    // ignored (EX moves are gone).
+    const m = mm.ex && typeof mm.ex === 'object' && !mm.riteful ? { ...mm, riteful: mm.ex } : mm;
+    if (!m.riteful) continue;
+    if (typeof m.riteful !== 'object') throw new Error(`${charId}: move ${m.id}: "riteful" must be an object of overrides`);
     const p = parseInput(m.input);
-    if (!p || !p.motion || p.buttons.length !== 1 || !'LMH'.includes(p.buttons)) {
-      throw new Error(`${charId}: move ${m.id} has an EX version, so its input must be a motion and one of L, M, H (got ${m.input})`);
-    }
-    const { ex, ...base } = m;
-    const input = `${m.input}S`;
-    if (moves.some((o) => o.input === input)) throw new Error(`${charId}: move ${m.id} has an EX version, but another move already uses ${input}`);
-    out.push({ ...base, ...ex, id: `${m.id}_ex`, name: ex.name ?? `${m.name ?? m.id} (EX)`, input, exOf: m.id });
+    if (!p || !p.motion) throw new Error(`${charId}: move ${m.id} has a Riteful version, so it must be a special (an input with a motion; got ${m.input})`);
+    const { riteful, input, ex, ...base } = m;
+    // It has no input, so it keeps the stance the special's input gave it (an air special stays in the air).
+    out.push({ ...base, ...riteful, id: `${m.id}_rf`, name: riteful.name ?? `${m.name ?? m.id} (Riteful)`, kind: 'special', ritefulOf: m.id,
+      stance: riteful.stance ?? inferStance(m, p) });
   }
   return out;
 }
@@ -678,7 +682,9 @@ function compileState(name, src, stats, extra = {}) {
           // sameHit: the hit changes shape (a longer reach on one drawing) but stays the hit already out: one hit, not two.
           if (k === 'hit') curHitId = v.length ? (fields.sameHit && curHitId ? curHitId : ++hitId) : 0;
         } else if (ONE_SHOT.includes(k)) {
-          shots.push({ type: k, value: v });
+          // when: the event fires only if the fighter meets it then (fighter.js meets: held button, vars). One object
+          // per event, so all its one-shots are judged together, before any of them runs (Halved Moon's spends).
+          shots.push(fields.when ? { type: k, value: v, when: fields.when } : { type: k, value: v });
         }
       }
     }
@@ -723,7 +729,7 @@ function compileState(name, src, stats, extra = {}) {
     ownVel: onEnter.some((shots) => shots.some((s) => s.type === 'vel' || s.type === 'addVel')), // moves itself (a step): no dash skid
     throwVictim: !!src.throwVictim,
     vow: !!src.vow, // Vow's guard: hits are absorbed into Debt
-    blocking: !!src.blocking, // counts as a block state (Repel's and Draw's poses): further hits can be blocked
+    blocking: !!src.blocking, // counts as a block state: further hits can be blocked
     guardFrom: src.guardFrom ?? null, // from this frame on, holding back blocks here (a feint he can block out of)
     techable: !!src.techable,
     floor: !!src.floor, // lying in a hard knockdown: only an OTG move can touch the fighter
@@ -817,9 +823,9 @@ export function compileCharacter(file, system) {
   const sheets = {};
   const commands = [];
   const mechanic = compileMechanic(t.mechanic ?? file.mechanic);
-  const exMoves = exVersions(ch.id, t.moves);
-  const moveIds = new Set([...t.moves, ...exMoves].map((m) => m.id));
-  if (moveIds.size !== t.moves.length + exMoves.length) throw new Error(`${ch.id}: duplicate move ids`);
+  const rfMoves = ritefulVersions(ch.id, t.moves);
+  const moveIds = new Set([...t.moves, ...rfMoves].map((m) => m.id));
+  if (moveIds.size !== t.moves.length + rfMoves.length) throw new Error(`${ch.id}: duplicate move ids`);
 
   // System states, with character overrides (v2 "states") and v1-style sprite moves sharing a system name.
   const content = universalContent(system);
@@ -862,9 +868,11 @@ export function compileCharacter(file, system) {
     const art = m.sprite ? null : borrowArt(t, m.artFrom); // drawn as another move until it has its own
     return { ...m, id, ...(art ? { sprite: art.sprite } : {}) };
   });
-  // Rite moves (the R button): `rite: { gauge: { charges, rechargeFrames, unlimitedWhile } | null, moves: [ids] }`.
-  // The ids name moves in the list above whose input uses R. They count as specials unless they say otherwise, and
-  // each use spends a charge when there is a gauge.
+  // The Rite meter and Rite moves (the R button): `rite: { gauge: { charges, rechargeFrames, unlimitedWhile,
+  // fastWhile }, moves: [ids] }`. Every character has the gauge (Jay, Dec 4: the Rite meter): its bars default to
+  // systems.json rite.bars, refilling every rite.barFrames; a character's own numbers win (how many bars it has is
+  // what tells the cast apart). The ids name moves in the list above whose input uses R: they count as specials
+  // unless they say otherwise, and each use spends a bar.
   const riteSrc = t.rite ?? file.rite ?? null;
   const riteIds = new Set(riteSrc?.moves || []);
   for (const id of riteIds) {
@@ -872,16 +880,17 @@ export function compileCharacter(file, system) {
     if (!m) throw new Error(`${ch.id}: rite names unknown move ${id}`);
     if (!String(m.input || '').includes('R')) throw new Error(`${ch.id}: Rite move ${id} must use the R button (its input is "${m.input}")`);
   }
-  const rg = riteSrc?.gauge ?? null;
+  const RS = compileSystems(system.systems).rite;
+  const rg = riteSrc?.gauge ?? (RS ? {} : null);
   if (rg && rg.unlimitedWhile && !mechanic.vars[rg.unlimitedWhile]) throw new Error(`${ch.id}: rite gauge names unknown var ${rg.unlimitedWhile}`);
   if (rg && rg.fastWhile && !mechanic.vars[rg.fastWhile.var]) throw new Error(`${ch.id}: rite gauge names unknown var ${rg.fastWhile.var}`);
-  const rite = riteSrc ? { moves: [...riteIds],
-    gauge: rg ? { charges: rg.charges ?? 1, rechargeFrames: rg.rechargeFrames ?? 60, unlimitedWhile: rg.unlimitedWhile ?? null, fastWhile: rg.fastWhile ? { var: rg.fastWhile.var, rechargeFrames: Math.max(1, rg.fastWhile.rechargeFrames | 0) } : null } : null } : null;
+  const rite = riteSrc || rg ? { moves: [...riteIds],
+    gauge: rg ? { charges: rg.charges ?? RS?.bars ?? 1, rechargeFrames: rg.rechargeFrames ?? RS?.barFrames ?? 60, unlimitedWhile: rg.unlimitedWhile ?? null, fastWhile: rg.fastWhile ? { var: rg.fastWhile.var, rechargeFrames: Math.max(1, rg.fastWhile.rechargeFrames | 0) } : null } : null } : null;
   const own = t.moves.map((m) => (content.moves[m.id] ? { ...content.moves[m.id], ...m } : m))
     .map((m) => (riteIds.has(m.id) && !m.kind ? { ...m, kind: 'special' } : m));
 
   // Moves.
-  for (const m of [...own, ...exMoves, ...universal]) {
+  for (const m of [...own, ...rfMoves, ...universal]) {
     if (common[m.id]) continue; // a sprite for a system state, handled above
     const parsed = parseInput(m.input);
     const kind = inferKind(m, parsed);
@@ -890,20 +899,21 @@ export function compileCharacter(file, system) {
     checkVars(ch.id, m.id, mechanic, [move.cost, move.requires, move.onHit, move.onBlock, move.onWhiff, move.hitRequires, move.stagger?.when]);
     for (const name of [...(move.oneAtATime || []), move.needsOut].filter(Boolean)) if (!projectiles[name]) throw new Error(`${ch.id}: move ${m.id} names unknown projectile ${name}`);
     if (m.sprite) sheets[m.id] = m.sprite;
-    const cancels = [...(m.cancels || []), ...gatlingCancels(m, t.gatlings?.[m.id] ?? t.gatlings?.[m.exOf], kind, move)];
+    const cancels = [...(m.cancels || []), ...gatlingCancels(m, t.gatlings?.[m.id] ?? t.gatlings?.[m.ritefulOf], kind, move)];
     states[m.id] = compileState(m.id, { ...m, stance, next: m.next ?? (stance === 'air' ? 'fall' : stance === 'crouch' ? 'crouch' : 'idle') }, stats, {
       move, kind, sheet: m.sprite, sheetName: m.id, hitboxes: m.hitboxes, throwboxes: m.throwboxes, hurtboxes: m.hurtboxes, counterHit: m.counterHit, cancels,
     });
     if (parsed) {
       commands.push({
         move: m.id,
-        base: m.exOf ?? null, // an EX version: the normal move it is laid over (it goes wherever that move can)
         kind,
         air: parsed.air,
         motion: parsed.motion,
         dir: parsed.dir,
         anyDir: !!m.anyDir, // a plain button that works whatever direction is held (stance follow-ups)
-        rite: riteIds.has(m.id) && !!rite.gauge, // spends a charge of the Rite gauge
+        rite: riteIds.has(m.id) && !!rite?.gauge, // spends a bar of the Rite gauge
+        riteMove: riteIds.has(m.id), // a Rite move: doesn't use up the Riteful state
+        cashout: !!m.cashout, // the Rite Cashout: every bar full, costs rite.cashout.cost bars and lowers the max
         oneAtATime: move.oneAtATime,
         needsOut: move.needsOut,
         perJump: move.perJump,
@@ -923,6 +933,7 @@ export function compileCharacter(file, system) {
   for (const st of Object.values(states)) {
     for (const shots of st.onEnter) {
       for (const s of shots) {
+        if (s.when?.vars) checkVars(ch.id, st.name, mechanic, [{ vars: s.when.vars }]);
         if (s.type === 'addVar' || s.type === 'setVar') checkVars(ch.id, st.name, mechanic, [{ vars: s.value }]);
         if (s.type === 'meter') s.value = Math.round(s.value * (system.meter?.unit ?? 1)); // written in Devotion points
         if (s.type === 'gauge' && !mechanic.gauge) throw new Error(`${ch.id}: ${st.name} changes the gauge, but the mechanic has none`);
@@ -940,6 +951,12 @@ export function compileCharacter(file, system) {
       if (to && !states[to]) throw new Error(`${ch.id}: state ${st.name} goes to unknown state ${to}`);
     }
     for (const b of [...st.nextIf, ...st.branchIf]) checkVars(ch.id, st.name, mechanic, [b.when]);
+  }
+  // The states a normal or special hands over to on hit or block (onHitState / onBlockState) are still that use of
+  // the move (combat.js keeps its contact), so a Rite Cancel can come out of them too (fighter.js riteCancel).
+  for (const st of Object.values(states)) {
+    if (st.move?.kind !== 'normal' && st.move?.kind !== 'special') continue;
+    for (const to of [st.move.onHitState, st.move.onBlockState]) if (to && !states[to].move) states[to].handOff = true;
   }
   for (const p of Object.values(projectiles)) if (p.move.varHit && !mechanic.vars[p.move.varHit.var]) throw new Error(`${ch.id}: projectile ${p.name} reads var "${p.move.varHit.var}", which the mechanic doesn't declare`);
   for (const st of Object.values(states)) if (st.move?.varHit && !mechanic.vars[st.move.varHit.var]) throw new Error(`${ch.id}: move ${st.name} reads var "${st.move.varHit.var}", which the mechanic doesn't declare`);
@@ -962,7 +979,7 @@ export function compileCharacter(file, system) {
     b.buttons.length - a.buttons.length ||
     dirRank(a.dir) - dirRank(b.dir));
 
-  // EX upgrades: a chord command (236LS) can take over its one-button version (236L) during the chord
+  // Chord upgrades: a chord command (the parry's M+H) can take over its one-button version (5M) during the chord
   // window, because a player's two buttons rarely land on the very same frame.
   const upgrades = {};
   for (const c of commands) {
@@ -982,9 +999,8 @@ export function compileCharacter(file, system) {
 
   const meterMax = stats.units.meterBars * (system.meter?.barSize ?? 10000);
   const meterStart = stats.units.meterStart * (system.meter?.unit ?? 1);
-  const devotion = compileArchetype(system.meter, t.meter ?? file.meter, ch.id);
   return { id: ch.id, name: ch.name ?? ch.id, version: t.version, upgradedFrom: t.upgradedFrom ?? null, stats: stats.units, states, commands,
-    sheets, mechanic, meterMax, meterStart, devotion, rite, upgrades, sOnly, attackOnly, projectiles, relic, puppet, moon, airMomentum, palettes: compilePalettes(ch.id, t.palettes),
+    sheets, mechanic, meterMax, meterStart, rite, upgrades, sOnly, attackOnly, projectiles, relic, puppet, moon, airMomentum, palettes: compilePalettes(ch.id, t.palettes),
     effects: t.effects ?? file.effects ?? {},
     art: t.art ?? file.art ?? {} }; // drawing only: carried-over drawings, the guard pose, the lantern's moon phase // drawing only: named sheet effects for `fx` cues
 }

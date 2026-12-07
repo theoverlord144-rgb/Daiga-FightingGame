@@ -2,6 +2,7 @@
 // is this move's damage / pushback / launch, and where is that written?" and edits that place. It reads the file
 // the way compileMoveData does (src/core/character.js); tests/move-editor.test.js checks the two agree.
 import { universalContent } from '../core/systems.js';
+import { ritefulKey } from '../core/character.js';
 
 const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
 const moveId = (m) => m.id ?? m.input ?? m.name;
@@ -70,9 +71,9 @@ export function settingsTarget(raw, system, name) {
   if (uni.states[name]) return { kind: 'none', write: null, layers: [], why: 'This is a state, not an attack: it has no hit settings.' };
   const own = raw.moves.find((m) => moveId(m) === name);
   if (own) return { kind: 'move', write: own, layers: uni.moves[name] ? [own, uni.moves[name]] : [own] };
-  if (name.endsWith('_ex')) {
-    const base = raw.moves.find((m) => moveId(m) === name.slice(0, -3) && m.ex && typeof m.ex === 'object');
-    if (base) return { kind: 'ex', write: base.ex, layers: [base.ex, base] };
+  if (name.endsWith('_rf')) {
+    const base = raw.moves.find((m) => moveId(m) === name.slice(0, -3) && ritefulKey(m));
+    if (base) return { kind: 'ex', write: base[ritefulKey(base)], layers: [base[ritefulKey(base)], base] };
   }
   if (uni.moves[name]) return { kind: 'none', write: null, layers: [uni.moves[name]], why: 'This move is shared by every character (data/system).' };
   return { kind: 'none', write: null, layers: [], why: 'This is a state, not an attack: it has no hit settings.' };
@@ -87,10 +88,10 @@ const BOUNCE_Y = 12;
 /** The ground bounce as written, resolved the way the game does: { y } or null (an EX version may say null = none). */
 const bounceOf = (layers) => find(layers, 'groundBounce')?.groundBounce ?? null;
 
-/** Every timeline event in the file (moves and their EX versions) that releases this projectile. */
+/** Every timeline event in the file (moves and their Riteful versions) that releases this projectile. */
 function spawnEvents(raw, name) {
   const out = [];
-  for (const m of raw.moves || []) for (const list of [m.timeline, m.ex && typeof m.ex === 'object' ? m.ex.timeline : null]) {
+  for (const m of raw.moves || []) for (const list of [m.timeline, ritefulKey(m) ? m[ritefulKey(m)].timeline : null]) {
     for (const e of list || []) if (e.spawn !== undefined && (typeof e.spawn === 'string' ? e.spawn : e.spawn?.name) === name) out.push(e);
   }
   return out;
@@ -167,7 +168,7 @@ const sum = (list) => list.reduce((a, b) => a + b, 0);
  */
 export function retime(target, key, value) {
   const w = target.write;
-  if (target.kind !== 'move') throw new Error(target.kind === 'ex' ? 'An EX version follows the timing of its normal version: change it there.' : 'Only a move has startup, active and recovery.');
+  if (target.kind !== 'move') throw new Error(target.kind === 'ex' ? 'A Riteful version follows the timing of its normal version: change it there.' : 'Only a move has startup, active and recovery.');
   if (target.layers.length > 1 && !(key in w)) throw new Error('This move is shared by every character: its timing is set in data/system.');
   if (w.duration !== undefined) throw new Error('This move sets its own length (duration) in the file, so its timing is not editable here.');
   const field = fieldOf(key);
@@ -210,7 +211,8 @@ export function retime(target, key, value) {
   };
   shift(w.timeline, ['at', 'from', 'to']);
   shift(w.cancels, ['from', 'to']);
-  if (w.ex && typeof w.ex === 'object' && !TIMING.some((k) => k in w.ex)) { shift(w.ex.timeline, ['at', 'from', 'to']); shift(w.ex.cancels, ['from', 'to']); }
+  const rk = ritefulKey(w);
+  if (rk && !TIMING.some((k) => k in w[rk])) { shift(w[rk].timeline, ['at', 'from', 'to']); shift(w[rk].cancels, ['from', 'to']); }
   for (const k of ['cancelFrom', 'cancelTo']) if (k in w) w[k] = move(w[k]);
   w[key] = next;
 }

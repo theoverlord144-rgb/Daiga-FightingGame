@@ -15,11 +15,11 @@ const FILE = loadJSON(PATH);
 const move = (id) => FILE.moves.find((m) => m.id === id);
 
 /** Both in the air, the opponent just in front of him in `their` state; he does j.214 + buttons. Returns what happened. */
-function run(buttons = 'L', their = 'hitAir', { meter = 0, frames = 260, grounded = false } = {}) {
+function run(buttons = 'L', their = 'hitAir', { meter = 0, riteful = 0, frames = 260, grounded = false } = {}) {
   const world = loadWorld(PATH, MALIK);
   const game = createGame(world);
   const [a, d] = game.players;
-  a.x = -px(40); d.x = px(30); a.meter = meter;
+  a.x = -px(40); d.x = px(30); a.meter = meter; a.riteful = riteful;
   enterState(a, world.chars[0], 'jump'); a.y = px(200); a.vy = 0; a.vx = 0;
   if (!grounded) { enterState(d, world.chars[1], their); d.y = px(230); d.vy = 0; d.stun = 40; }
   const out = { world, game, a, d, states: [], theirs: [], hits: [], held: [], hp: d.health };
@@ -111,13 +111,15 @@ test('Sky Maul: a miss holds the lunge, falls helpless and lands in 14 frames of
   assert.equal(def.states.skyMaulFall.cancels.length, 0, 'nothing can be done on the way down');
 });
 
-test('Sky Maul EX: the motion with S for one bar; four rakes and the hardest slam', () => {
-  const none = run('LS', 'hitAir', { meter: 0 });
-  assert.ok(none.states.includes('skyMaulL') && !none.states.includes('skyMaulL_ex'), 'no bar: the plain version');
-  const r = run('LS', 'hitAir', { meter: 10000 });
-  assert.ok(r.states.includes('skyMaulL_ex'));
+// It was the EX (the motion with S, one Devotion bar) until the Rite meter (Jay, Dec 4): now it is the Sky Maul that
+// comes out in the Riteful state a Rite Cancel leaves (set by hand here; tests/rite-meter.test.js tests the cancel).
+test('Sky Maul, Riteful: the Sky Maul done in the Riteful state; four rakes and the hardest slam', () => {
+  const none = run('LS', 'hitAir', { meter: 10000 });
+  assert.ok(none.states.includes('skyMaulL') && !none.states.includes('skyMaulL_rf'), 'not Riteful: the plain version, S or not');
+  const r = run('L', 'hitAir', { riteful: 60 });
+  assert.ok(r.states.includes('skyMaulL_rf'));
   assert.ok(r.states.includes('skyMaulExMaul') && r.states.includes('skyMaulExRide') && r.states.includes('skyMaulExSlam'));
-  assert.equal(r.a.meter < 10000, true, 'it cost Devotion');
+  assert.equal(r.a.riteful, 0, 'it used up the Riteful state');
   assert.equal(r.hits.filter((h) => h === 'skyMaulExMaul').length, 4);
   assert.ok(move('skyMaulExSlam').damage > move('skyMaulHSlam').damage);
 });

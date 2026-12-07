@@ -2,7 +2,7 @@
 // throws and throw techs, hitstop, hitstun/blockstun, pushback (and corner pushback), damage with guts.
 
 import { frameOf } from './character.js';
-import { CONTACT, enterState, isAirborne, inZone, startSlide, applyResources, meets, gainDevotion, fallState, modeOf } from './fighter.js';
+import { CONTACT, enterState, isAirborne, inZone, startSlide, applyResources, meets, gainDevotion, fallState, modeOf, refundRite } from './fighter.js';
 import { perPercent } from './devotion.js';
 import { soften } from './systems.js';
 import { BTN, dirOf, frameAt, pressedAt, mirrorDir } from './input.js';
@@ -281,10 +281,11 @@ function resolveStrike(game, world, a, d, rect, snap) {
   return out;
 }
 
-/** A parry landed (systems.json parry): the defender gains its Devotion, and the cue for the screen. */
+/** A parry landed (systems.json parry): the defender gains its Devotion and part of its Rite bar back, and the cue for the screen. */
 function parried(game, world, d, ddef, rect, moveId) {
   const P = world.sys.parry;
   if (world.meter && P?.devotion) gainDevotion(game, d, ddef, P.devotion, 'parry');
+  if (world.sys.rite) refundRite(d, ddef, world.sys.rite.parryRefundPct);
   cue(game, 'parry', d, rect, { move: moveId });
 }
 
@@ -306,39 +307,29 @@ function cashDebt(game, world, d) {
 
 /**
  * Devotion and mechanic gains when a strike connects.
- * Devotion (rules in data/system/systems.json): the attacker builds from the damage dealt, or from what a blocked
- * hit would have done, times their give; the defender builds from the health lost, times their take, capped per
- * combo. info = { fresh, switched } for the trickster's variety (a move new to the combo; a high / low / side switch).
+ * Devotion (rules in data/system/systems.json, the same for everyone): the attacker builds from the damage dealt,
+ * or from what a blocked hit would have done; the defender builds from the health lost, capped per combo.
  */
-function gains(game, world, a, d, move, kind, dmg, info = {}) {
+function gains(game, world, a, d, move, kind, dmg) {
   const adef = world.chars[a.id];
   const ddef = world.chars[d.id];
   const g = adef.mechanic.gauge;
   const M = world.meter;
-  const A = adef.devotion;
-  const D = ddef.devotion;
   const maxHp = ddef.stats.health;
   if (kind === 'block') {
     applyResources(a, adef, { gauge: g ? g.onBlock : 0 });
     applyResources(a, adef, move.onBlock);
     if (M) {
-      gainDevotion(game, a, adef, pct(move.devGain?.block ?? perPercent(move.damage, maxHp, M.gain.blockedPerPct), A.give), 'blocked', true);
-      if (D.extras.guardPerPct) gainDevotion(game, d, ddef, pct(perPercent(move.damage, maxHp, D.extras.guardPerPct), D.take), 'guard');
+      gainDevotion(game, a, adef, move.devGain?.block ?? perPercent(move.damage, maxHp, M.gain.blockedPerPct), 'blocked', true);
     }
     return;
   }
   applyResources(a, adef, { gauge: g ? g.onHit : 0 });
   applyResources(a, adef, move.onHit);
   if (M) {
-    let give = pct(move.devGain?.hit ?? perPercent(dmg, maxHp, M.gain.hitPerPct), A.give);
-    const v = A.extras.variety;
-    if (v && d.combo) {
-      give = pct(give, info.fresh ? v.newMove : v.repeat);
-      if (info.switched) give += v.switch;
-    }
-    gainDevotion(game, a, adef, give, 'hit', true);
+    gainDevotion(game, a, adef, move.devGain?.hit ?? perPercent(dmg, maxHp, M.gain.hitPerPct), 'hit', true);
     // The defender: from the health lost, with a cap on what one combo can hand them.
-    let take = pct(perPercent(dmg, maxHp, M.gain.hurtPerPct), D.take);
+    let take = perPercent(dmg, maxHp, M.gain.hurtPerPct);
     if (d.combo) take = Math.min(take, Math.max(0, M.takeCap - d.combo.took));
     gainDevotion(game, d, ddef, take, 'hurt');
     if (d.combo) d.combo.took += take;
@@ -378,9 +369,8 @@ function applyStrike(game, world, r) {
     if (body) { a.contact = CONTACT.BLOCK; a.hitstop = V.absorbHitstop; }
     if (M) {
       // The attacker builds as from a blocked hit; the guard builds a share of what taking the hit would give.
-      gainDevotion(game, a, adef, pct(perPercent(move.damage, maxHp, M.gain.blockedPerPct), adef.devotion.give), 'blocked', true);
-      const share = ddef.devotion.extras.vowAbsorb ?? M.gain.vowAbsorb;
-      gainDevotion(game, d, ddef, pct(pct(perPercent(owed, maxHp, M.gain.hurtPerPct), share), ddef.devotion.take), 'vow');
+      gainDevotion(game, a, adef, perPercent(move.damage, maxHp, M.gain.blockedPerPct), 'blocked', true);
+      gainDevotion(game, d, ddef, pct(perPercent(owed, maxHp, M.gain.hurtPerPct), M.gain.vowAbsorb), 'vow');
     }
     cue(game, 'absorb', a, rect, { move: r.moveId, damage: owed, debt: d.debt });
     return;
@@ -458,13 +448,12 @@ function applyStrike(game, world, r) {
 
   // The combo this hit belongs to (a new one if the defender wasn't already being comboed).
   const starter = !d.combo;
-  // links: Perfect Links so far; witness: it began with a Witness counter; extend: frames its decay timer runs late.
+  // witness: it began with a Witness counter; extend: frames its decay timer runs late.
   // hard: hard launches so far; juggle: the juggle total (see combo.json).
   // took / gave: Devotion this combo has given its victim (capped) and its attacker (Absolve wipes it); by: the
   // same per source, for the training readouts.
-  // cls / side: the last hit's guard class and the attacker's side, for the trickster's variety.
   // otg / crumple / slide: how many of each this combo has had (each is limited, see combo.json hitStates).
-  if (starter) d.combo = { hits: 0, damage: 0, time: 0, scale: 10000, used: {}, wb: 0, gb: 0, took: 0, gave: 0, by: {}, cls: '', side: 0, hard: 0, juggle: 0, links: 0, otg: 0, crumple: 0, slide: 0,
+  if (starter) d.combo = { hits: 0, damage: 0, time: 0, scale: 10000, used: {}, wb: 0, gb: 0, took: 0, gave: 0, by: {}, hard: 0, juggle: 0, otg: 0, crumple: 0, slide: 0,
     witness: witness ? 1 : 0, extend: witness ? world.sys.witness.decayExtend : 0 };
   const combo = d.combo;
   const moveId = r.moveId;
@@ -485,33 +474,19 @@ function applyStrike(game, world, r) {
   applyDamage(d, ddef, dmg);
   combo.damage += cashDebt(game, world, d); // hit while Debt remains: it comes due, with the penalty
   if (move.vowStrike && body) { a.debt = 0; a.debtRate = 0; } // landing Vow's strike forgives the Debt
-  // A punish soon after a Draw gives back a share of its cost (the penitent's extra).
-  if (starter && game.frame - a.drawAt <= world.sys.draw.punishWindow) {
-    const adef = world.chars[a.id];
-    a.drawAt = -1000;
-    gainDevotion(game, a, adef, pct(world.sys.draw.cost, adef.devotion.extras.drawRefund), 'draw', true);
-  }
 
   // Proration for the hits that follow: the starter's own proration once, then every hit's combo proration.
-  // A Witness combo's first hits scale it less; a Perfect Link's hit doesn't scale it at all.
-  const linked = body && a.link === 1 && !starter;
-  if (linked) a.link = 0;
+  // A Witness combo's first hits scale it less.
   const easeBy = combo.witness && combo.hits < world.sys.witness.softHits ? world.sys.witness.softenPct : 0;
   const ease = (p) => (easeBy ? soften(p, easeBy) : p);
   let scale = combo.scale;
   if (starter) scale = pct(scale, ease(move.starterProration ?? C.starterProration));
-  if (!linked) scale = pct(scale, ease(move.comboProration ?? C.comboProration));
+  scale = pct(scale, ease(move.comboProration ?? C.comboProration));
   combo.scale = Math.max(C.minScale, scale);
-  const cls = move.guard === 'high' || move.guard === 'low' ? move.guard : '';
-  const side = a.x < d.x ? -1 : a.x > d.x ? 1 : -a.facing;
-  const switched = combo.hits > 0 && ((cls !== '' && combo.cls !== '' && cls !== combo.cls) || (combo.side !== 0 && side !== combo.side));
-  if (cls) combo.cls = cls;
-  combo.side = side;
   combo.hits++;
   combo.damage += dmg;
   if (r.firstOfUse) combo.used[moveId] = used + 1;
-  gains(game, world, a, d, move, 'hit', dmg, { fresh: uses === 0, switched });
-  if (witness) gainDevotion(game, a, world.chars[a.id], world.chars[a.id].devotion.extras.witness, 'witness', true);
+  gains(game, world, a, d, move, 'hit', dmg);
 
   d.hitstop = move.hitstop + (special ? ch.hitstopAdd : 0);
   if (body) a.hitstop = d.hitstop;
@@ -632,7 +607,7 @@ function applyStrike(game, world, r) {
     enterState(a, world.chars[a.id], move.onHitState);
     a.contact = CONTACT.HIT;
   }
-  const extra = { move: moveId, damage: dmg, hits: combo.hits, scale: combo.scale, stagger: r.stagger | 0, fellOut: out, linked, react, otg: floored };
+  const extra = { move: moveId, damage: dmg, hits: combo.hits, scale: combo.scale, stagger: r.stagger | 0, fellOut: out, react, otg: floored };
   if (witness) extra.slow = world.sys.witness.slowFrames;
   cue(game, witness ? 'witness' : counter ? 'counter' : 'hit', a, rect, extra);
 }

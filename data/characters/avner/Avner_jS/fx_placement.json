@@ -1,0 +1,21 @@
+{
+ "tip_windup": [
+  571,
+  531
+ ],
+ "tip_dive": [
+  961,
+  677
+ ],
+ "tip_landing": [
+  1059,
+  950
+ ],
+ "drawback_px": [
+  -60.0,
+  -25.0
+ ],
+ "drawback_frames": 6,
+ "hold_frames": 4,
+ "land_frame": 40
+}

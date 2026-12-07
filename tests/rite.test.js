@@ -1,5 +1,5 @@
 // Universal systems, section 8 (docs/specs/universal-systems.md): the Rite button. Avner's Vigil on R; Malik's
-// Guardian Palm and its gauge of three charges.
+// Guardian Palm and his Rite bars (four since the Rite meter, Jay Dec 4; tests/rite-meter.test.js has the rest).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { compileCharacter } from '../src/core/character.js';
@@ -33,16 +33,17 @@ const run = (g, world, s, p2 = '') => {
 // ---------- Avner ----------
 
 test('Avner: R enters Vigil; the old input (down, down, S) no longer does', () => {
-  assert.deepEqual(AVNER.rite, { moves: ['vigil'], gauge: null });
+  // (This archived kit's file says gauge: null; since the Rite meter every character has the systems.json bars, and
+  // a Rite move costs one.)
+  assert.deepEqual(AVNER.rite, { moves: ['vigil'], gauge: { charges: 3, rechargeFrames: 180, unlimitedWhile: null, fastWhile: null } });
   const g = setup(WA, 800);
   const a = g.players[0];
   run(g, WA, '5+R');
   assert.equal(a.state, 'vigil');
+  assert.equal(a.rite, 2, 'one bar');
   run(g, WA, '5*24');
   assert.equal(a.state, 'vigilStance');
-  // No gauge: it never runs out.
-  assert.equal(a.rite, 0);
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 2; i++) {
     run(g, WA, '4 5*20'); // back out of the stance
     assert.notEqual(a.state, 'vigilStance');
     run(g, WA, '5*20 5+R 5*2');
@@ -66,12 +67,13 @@ test('Avner: the Vigil follow-ups still come out of the stance entered with R', 
 
 // ---------- Malik: Guardian Palm ----------
 
-test('Malik: the Rite data: a gauge of 3 charges, 240 frames each (80 while he is the Specter), four Rite moves and the Specter\'s three', () => {
-  assert.deepEqual(MALIK_FILE.rite, { gauge: { charges: 3, rechargeFrames: 240, fastWhile: { var: 'specter', rechargeFrames: 80 } },
+test('Malik: the Rite data: 4 bars, refilling at the shared rate (80 frames while he is the Specter); four Rite moves and the Specter\'s three', () => {
+  assert.deepEqual(MALIK_FILE.rite, { gauge: { charges: 4, fastWhile: { var: 'specter', rechargeFrames: 80 } },
     moves: ['rite_4', 'rite_5', 'rite_2', 'rite_j', 'specterTrap5', 'specterTrap2', 'specterToll'] });
   const inputs = Object.fromEntries(MALIK_FILE.moves.filter((m) => m.id.startsWith('rite_')).map((m) => [m.id, m.input]));
   assert.deepEqual(inputs, { rite_4: '4R', rite_5: '5R', rite_2: '2R', rite_j: 'j.R' });
-  assert.equal(createGame(WM).players[0].rite, 3, 'a round starts with all three');
+  assert.equal(MALIK.rite.gauge.rechargeFrames, 180, 'systems.json rite.barFrames');
+  assert.equal(createGame(WM).players[0].rite, 4, 'a round starts with all four');
 });
 
 /** Malik does `input` and the spirit hand comes out. Returns its path: [{ x, y }] per frame, and what it did. */
@@ -246,13 +248,13 @@ test("Malik j.R: once per jump, one charge", () => {
   run(g, WM, '8+9 5 2*2 8 5*4 5+R'); // (a super jump, to have the air time for a second try)
   if (a.state !== 'rite_j') { g.players[0].x = -px(450); run(g, WM, '5*80 8 5*3 5+R'); }
   assert.equal(a.state, 'rite_j');
-  assert.equal(a.rite, 2);
+  assert.equal(a.rite, 3);
   for (let i = 0; i < 80 && a.y > 0; i++) {
     const free = a.state !== 'rite_j';
     step(g, [free && i % 2 ? RAW.R : 0, 0], WM);
     if (free && a.y > 0) assert.notEqual(a.state, 'rite_j', 'no second one in the same jump');
   }
-  assert.equal(a.rite, 2, 'and no second charge spent');
+  assert.equal(a.rite, 3, 'and no second bar spent');
 });
 
 // 4R is Colossus Clap since Nov 27 (owner): the guardian swells to giant size and claps overhead; it replaces Guardian's Wrath.
@@ -275,7 +277,7 @@ test("Malik 4R, Colossus Clap: invincible to strikes through its startup, not to
   const a = g.players[0];
   step(g, [RAW.LEFT | RAW.R, RAW.L], WM);
   assert.equal(a.state, 'rite_4');
-  assert.equal(a.rite, 2);
+  assert.equal(a.rite, 3);
   for (let i = 0; i < 8; i++) step(g, [0, 0], WM);
   assert.equal(a.health, MALIK.stats.health, 'nothing touched him');
 });
@@ -317,13 +319,13 @@ test('Malik 4R never overlaps Absolve: in hitstun back + R does nothing and spen
   g = stun();
   a = g.players[0];
   for (let i = 0; i < stunned - 1; i++) { step(g, [i % 2 ? RAW.LEFT | RAW.R : RAW.LEFT, 0], WM); assert.equal(a.state, 'hitStand', 'mashing it changes nothing while he is hit'); }
-  assert.equal(a.rite, 3);
+  assert.equal(a.rite, 4);
   g = stun();
   a = g.players[0];
   a.meter = MALIK.meterMax;
   for (let i = 0; i < 20 && a.state === 'hitStand'; i++) step(g, [RAW.R | RAW.S, 0], WM);
   assert.equal(a.state, 'absolve');
-  assert.equal(a.rite, 3, 'Absolve costs Devotion, not a charge');
+  assert.equal(a.rite, 4, 'Absolve costs Devotion, not a bar');
 });
 
 test('Malik: Energy Sphere cancels into his ground Rite moves once the orb has left his hand, not before; it still costs a charge', () => {
@@ -345,7 +347,7 @@ test('Malik: Energy Sphere cancels into his ground Rite moves once the orb has l
       assert.equal(a.state, rite, `${id} into ${rite}`);
       assert.ok(out, 'the orb came out first');
       assert.ok(MALIK.states[id].duration - a.frame > 10 && at < MALIK.states[id].duration - 10, 'well before the sphere would have ended by itself');
-      assert.equal(a.rite, 2, 'one charge');
+      assert.equal(a.rite, 3, 'one bar');
     }
   }
   // With no charge there is nothing to cancel into.
@@ -356,10 +358,10 @@ test('Malik: Energy Sphere cancels into his ground Rite moves once the orb has l
   for (let i = 0; i < 30; i++) { step(g, [i % 2 ? RAW.R : 0, 0], WM); a.riteTimer = 0; assert.ok(!a.state.startsWith('rite_')); }
 });
 
-test('the gauge: each Rite move spends a charge; with none left R does nothing', () => {
+test('the gauge: each Rite move spends a bar; with none left R does nothing', () => {
   const g = setup(WM, 900);
   const a = g.players[0];
-  for (const [left, input, move] of [[2, '5+R', 'rite_5'], [1, '2+R', 'rite_2'], [0, '4+R', 'rite_4']]) {
+  for (const [left, input, move] of [[3, '5+R', 'rite_5'], [2, '2+R', 'rite_2'], [1, '4+R', 'rite_4'], [0, '5+R', 'rite_5']]) {
     run(g, WM, input);
     assert.equal(a.state, move);
     assert.equal(a.rite, left);
@@ -374,35 +376,38 @@ test('the gauge: each Rite move spends a charge; with none left R does nothing',
   assert.ok(!a.state.startsWith('rite_'));
 });
 
-test('the gauge: charges refill one at a time, 240 frames each, up to three', () => {
+test('the gauge: bars refill one at a time, 180 frames each (systems.json rite.barFrames), up to his four', () => {
   const g = setup(WM, 900);
   const a = g.players[0];
   a.rite = 0;
   a.riteTimer = 0;
-  run(g, WM, '5*239');
+  run(g, WM, '5*179');
   assert.equal(a.rite, 0);
   run(g, WM, '5');
-  assert.equal(a.rite, 1, 'the first after 240 frames');
-  run(g, WM, '5*240');
+  assert.equal(a.rite, 1, 'the first after 180 frames');
+  run(g, WM, '5*180');
   assert.equal(a.rite, 2);
-  run(g, WM, '5*240');
+  run(g, WM, '5*180');
   assert.equal(a.rite, 3);
+  run(g, WM, '5*180');
+  assert.equal(a.rite, 4);
   run(g, WM, '5*300');
-  assert.equal(a.rite, 3, 'never more than three');
+  assert.equal(a.rite, 4, 'never more than four');
   assert.equal(a.riteTimer, 0);
   // Spending one starts the clock from zero.
   run(g, WM, '5+R');
-  assert.equal(a.rite, 2);
-  run(g, WM, '5*238');
-  assert.equal(a.rite, 2);
-  run(g, WM, '5*2');
   assert.equal(a.rite, 3);
+  run(g, WM, '5*178');
+  assert.equal(a.rite, 3);
+  run(g, WM, '5*2');
+  assert.equal(a.rite, 4);
 });
 
-test('a new round gives the charges back', () => {
+test('a new game starts with every bar', () => {
   const w = loadWorld(MALIK, MALIK, { match: loadJSON('data/system/match.json') });
   const g = createGame(w);
-  assert.equal(g.players[0].rite, 3);
+  assert.equal(g.players[0].rite, 4);
+  assert.equal(g.players[0].riteMax, 4);
 });
 
 test('the Rite data is checked when the character loads', () => {
@@ -414,7 +419,8 @@ test('the Rite data is checked when the character loads', () => {
   const ok = compileCharacter(file({ gauge: { charges: 2, rechargeFrames: 60 }, moves: ['a'] }), SYSTEM);
   assert.deepEqual(ok.rite, { moves: ['a'], gauge: { charges: 2, rechargeFrames: 60, unlimitedWhile: null, fastWhile: null } });
   assert.throws(() => compileCharacter(file({ gauge: { charges: 2, rechargeFrames: 60, fastWhile: { var: 'ghost', rechargeFrames: 20 } }, moves: ['a'] }), SYSTEM), /unknown var ghost/);
-  assert.equal(compileCharacter(file(undefined), SYSTEM).rite, null, 'a character with no Rite moves');
+  assert.deepEqual(compileCharacter(file(undefined), SYSTEM).rite, { moves: [], gauge: { charges: 3, rechargeFrames: 180, unlimitedWhile: null, fastWhile: null } },
+    'a character with no Rite moves still has the Rite meter, with the systems.json bars');
 });
 
 test('Rite moves and the gauge survive rollback: 4000 frames of Malik against Malik, rewinding 8 frames every frame', () => {
@@ -422,7 +428,10 @@ test('Rite moves and the gauge survive rollback: 4000 frames of Malik against Ma
   const plans = ['5+R', '2+R', '6+R', '9 5*10 5+R', '5+L', '5+M', '6*8', '4*5', '5*6', '2 5 2+HS', '2 3 6+L'];
   const queues = [[], []];
   let palms = 0;
-  const r = runSyncTest(WM, (g) => {
+  // Whiff Rite Cancels off here (Dec 5): these random back-to-back plans put an S right beside another plan's R, a real
+  // R+S chord now. This test is about Malik's Rite moves; whiff cancels under rollback are in rite-meter.test.js.
+  const w = { ...WM, sys: { ...WM.sys, rite: { ...WM.sys.rite, cancel: { ...WM.sys.rite.cancel, whiff: null } } } };
+  const r = runSyncTest(w, (g) => {
     palms += g.cues.filter((c) => c.type === 'hit' || c.type === 'block').length;
     for (const i of [0, 1]) {
       if (g.frame === 0) g.players[i].meter = 20000;

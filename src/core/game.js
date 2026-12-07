@@ -6,7 +6,7 @@
 
 import { createInputState, pushInput, BTN } from './input.js';
 import { compileMatch, createMatch, matchBefore, matchAfter, controlsLive } from './match.js';
-import { createFighter, advanceAndDecide, move, land, resolveGuardActions, tickRite, tickDrains } from './fighter.js';
+import { createFighter, advanceAndDecide, move, land, tickRite, tickDrains } from './fighter.js';
 import { separate, holdTogether, holdVictims, resolveHits, checkThrowBreaks, throwLands, throwTurns, throwStrikes, moveProjectiles, resolveProjectiles, pickUps, swats } from './combat.js';
 import { moveRelics, resolveRelics } from './relic.js';
 import { movePuppets, resolvePuppets } from './puppet.js';
@@ -23,7 +23,7 @@ export const COMBO_STATES = new Set(['hitStand', 'hitStandHeavy', 'hitCrouch', '
 export function createWorld({ input, battle, combo, meter = null, burst = null, match = null, systems = null, chars }) {
   return {
     input,
-    sys: compileSystems(systems), // counters, Witness, Perfect Link, ... (data/system/systems.json)
+    sys: compileSystems(systems), // counters, Witness, the Rite meter, ... (data/system/systems.json)
     match: compileMatch(match),
     combo: {
       ...combo,
@@ -125,12 +125,13 @@ export function step(state, rawInputs, world) {
 
   // Combo time runs while a combo is alive, not during hitstop (the hit frame itself is time 0).
   for (const p of ps) if (p.combo && !frozen[p.id]) p.combo.time++;
+  // The Riteful state runs down while its fighter isn't frozen (the Rite Cancel's own freeze doesn't eat into it).
+  for (const p of ps) if (p.riteful > 0 && !frozen[p.id]) p.riteful--;
 
   checkThrowBreaks(state, world, frozen);
 
   const hooks = { throwLands: (p) => throwLands(state, world, p), throwTurns: (p) => throwTurns(state, world, p), throwStrikes: (p) => throwStrikes(state, world, p) };
   for (const p of ps) if (!frozen[p.id]) advanceAndDecide(state, p, ps[1 - p.id], world.chars[p.id], world, hooks);
-  resolveGuardActions(state, world);
   // Remember when each fighter was last in an attack's active or recovery frames ("mid-string", for Vow's strike).
   for (const p of ps) {
     const mv = world.chars[p.id].states[p.state].move;

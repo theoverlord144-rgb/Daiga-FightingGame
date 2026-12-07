@@ -4,5 +4,12 @@
   "zoom": { "near": 1.5, "far": 1.0, "nearGap": 460, "farGap": 820, "sideMargin": 70, "ease": 0.12 },
   "jump": { "headroom": 170, "topMargin": 40, "zoomOut": true, "ease": 0.25 },
   "wallMargin": 20,
-  "render": { "native": true, "maxScale": 4 }
+  "render": { "native": true, "maxScale": 4 },
+  "punch": {
+    "notes": "Camera push-in on big moments (drawing only). Each kind is how much extra zoom it adds (0.2 = 20% closer), toward where it happened: super = the super flash, toward its user, held while the game is frozen; counter / witness = a counter hit / Witness counter, toward the hit, held through its hit freeze; big = a crumple, hard launch or hard knockdown; ko = the round-ending hit, toward the loser, held through the KO freeze. 0 turns a kind off; light and medium hits never push. A smaller push never cuts off a bigger one still playing. maxZoom caps the camera (the fight camera is 1.0 to 1.5 on its own). in / out: the share of the remaining change made each drawn frame (bigger = snappier). on: false turns all of it off.",
+    "on": true,
+    "super": 0.22, "counter": 0.1, "witness": 0.14, "big": 0.06, "ko": 0.3,
+    "maxZoom": 2.0,
+    "in": 0.35, "out": 0.07
+  }
 }

@@ -1,0 +1,66 @@
+{
+ "frames": {
+  "idle": {
+   "anchor": "clasp",
+   "at": [
+    700,
+    400
+   ]
+  },
+  "A": {
+   "anchor": "clasp",
+   "at": [
+    700,
+    400
+   ]
+  },
+  "T": {
+   "anchor": "clasp",
+   "at": [
+    700,
+    400
+   ]
+  },
+  "B": {
+   "anchor": "clasp",
+   "at": [
+    700,
+    400
+   ]
+  },
+  "B2": {
+   "anchor": "clasp",
+   "at": [
+    700,
+    400
+   ]
+  },
+  "L": {
+   "anchor": "back heel",
+   "at": [
+    420,
+    960
+   ]
+  },
+  "U": {
+   "anchor": "back heel",
+   "at": [
+    420,
+    960
+   ]
+  },
+  "stand": {
+   "anchor": "back heel",
+   "at": [
+    420,
+    960
+   ]
+  }
+ },
+ "dive_angle_deg": 40,
+ "landing_clasp_in_canvas": [
+  789,
+  681
+ ],
+ "dive_frames_in_preview": 26
+}

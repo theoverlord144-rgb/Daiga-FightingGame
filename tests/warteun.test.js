@@ -52,7 +52,7 @@ test("War'Teun: every move's drawings add up to its frame data, and the frame da
     assert.equal(sum, WT.states[m.id].duration, `${m.id}: holds ${sum}, length ${WT.states[m.id].duration}`);
   }
   assert.equal(WT.stats.health, 10000);
-  assert.equal(FILE.meter.archetype, 'trickster');
+  assert.equal(FILE.meter, undefined, 'no Devotion archetype any more (they went with the Rite meter, Dec 4)');
   assert.equal(rawMove('2M').startup + rawMove('2M').recovery - 1, 9 - 1 + 4 + 16, '2M lasts what the brief says (its active frames are the ripple)');
 });
 

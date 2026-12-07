@@ -16,61 +16,33 @@ const ATTACK = ['L', 'M', 'H'];
 /** Is the Rite gauge unlimited right now (the character's `unlimitedWhile` var is running)? */
 export const riteUnlimited = (p, def) => !!def.rite?.gauge?.unlimitedWhile && (p.vars[def.rite.gauge.unlimitedWhile] | 0) > 0;
 
-/** The Rite gauge refills one charge at a time, each taking rechargeFrames. */
+/** Frames the next Rite bar takes to refill (fastWhile: while that var of the fighter's runs, its own shorter time). */
+const riteNeed = (p, g) => (g.fastWhile && (p.vars[g.fastWhile.var] | 0) > 0 ? g.fastWhile.rechargeFrames : g.rechargeFrames);
+
+/** The Rite gauge refills one bar at a time, each taking rechargeFrames, up to the fighter's max (a Cashout lowers it). */
 export function tickRite(p, def) {
   const g = def.rite?.gauge;
   if (!g) return;
-  if (p.rite >= g.charges) { p.riteTimer = 0; return; }
-  // fastWhile: while that var of the fighter's runs, a charge comes back in its own (shorter) time.
-  const need = g.fastWhile && (p.vars[g.fastWhile.var] | 0) > 0 ? g.fastWhile.rechargeFrames : g.rechargeFrames;
-  if (++p.riteTimer >= need) { p.rite++; p.riteTimer = 0; }
+  if (p.rite >= p.riteMax) { p.rite = p.riteMax; p.riteTimer = 0; return; }
+  if (++p.riteTimer >= riteNeed(p, g)) { p.rite++; p.riteTimer = 0; }
 }
 
-/** The button pairs that Repel or Draw during blockstun: any two of the three attack buttons. */
-const GUARD_PAIRS = [['M', 'H'], ['L', 'M'], ['L', 'H']];
-
-/**
- * Apply this frame's Repel and Draw requests (p.guardAct), after both fighters have advanced and decided.
- * Repel: the attacker slides far away; free; locked out for a while after. Draw: costs Devotion; an attacker on
- * the ground and in an attack is pulled a step closer and left at a disadvantage; otherwise nothing happens.
- */
-export function resolveGuardActions(game, world) {
-  for (const p of game.players) {
-    const act = p.guardAct;
-    if (!act) continue;
-    p.guardAct = 0;
-    const opp = game.players[1 - p.id];
-    const def = world.chars[p.id];
-    const odef = world.chars[opp.id];
-    const away = opp.x > p.x || (opp.x === p.x && p.facing > 0) ? 1 : -1; // from the defender toward the attacker
-    const stun = p.stun;
-    if (act === 1) {
-      const R = world.sys.repel;
-      p.repelAt = game.frame;
-      startSlide(opp, away * R.push, R.frames);
-      enterState(p, def, 'repel');
-      p.stun = Math.max(1, stun); // the blockstun runs on as it was
-      gainDevotion(game, p, def, def.devotion.extras.repel, 'repel');
-      game.cues.push({ p: p.id, type: 'repel', x: p.x, y: p.y });
-      continue;
-    }
-    const D = world.sys.draw;
-    p.meter = Math.max(0, p.meter - D.cost);
-    const ost = odef.states[opp.state];
-    const works = !!ost.move && ost.move.active > 0 && !isAirborne(odef, opp);
-    if (works) {
-      p.drawAt = game.frame;
-      const gap = Math.abs(opp.x - p.x);
-      startSlide(opp, -away * Math.max(0, Math.min(D.step, gap - D.minGap)), D.frames);
-      enterState(opp, odef, 'drawn');
-      opp.stun = D.stun + D.advantage;
-      opp.hitstop = 0;
-      enterState(p, def, 'draw');
-      p.stun = D.stun;
-    }
-    game.cues.push({ p: p.id, type: 'draw', x: p.x, y: p.y, whiffed: !works });
-  }
+/** Spend Rite bars (none while the gauge is unlimited). */
+function spendRite(p, def, n) {
+  if (!riteUnlimited(p, def)) p.rite = Math.max(0, p.rite - n);
 }
+
+/** Give back part of a Rite bar (pctOfBar out of 10000): it goes into the bar that is refilling. */
+export function refundRite(p, def, pctOfBar) {
+  const g = def.rite?.gauge;
+  if (!g || p.rite >= p.riteMax || pctOfBar <= 0) return;
+  const need = riteNeed(p, g);
+  p.riteTimer += Math.trunc((need * pctOfBar) / 10000);
+  if (p.riteTimer >= need) { p.rite++; p.riteTimer = p.rite >= p.riteMax ? 0 : p.riteTimer - need; }
+}
+
+/** Does the fighter have n Rite bars to spend (or an unlimited gauge)? */
+const hasRite = (p, def, n) => n <= 0 || riteUnlimited(p, def) || p.rite >= n;
 
 /** Hitstun states a fighter can tech out of once the combo has run past combo.json techOutAt. */
 const TECH_OUT_STATES = new Set(['hitStand', 'hitStandHeavy', 'hitCrouch', 'hitAir', 'hitSpin', 'hitTumble', 'slide', 'crumple']);
@@ -109,17 +81,15 @@ export function createFighter(def, side, x) {
     consumed: [-1, -1, -1, -1, -1], // game frame of the last press used per button, so one press = one move
     viaCancel: 0, // 1 = the current move was cancelled into (not started from a free state)
     string: {}, // reverse beat: how many times each normal has come out in the current string of chained normals
-    hsEnd: -1, // the game frame this fighter came out of the hitstop of its current move's hit (-1 = it hasn't)
-    hsLen: 0, // how long that hitstop was
-    link: 0, // 1 = the current move was a Perfect Link: its first hit adds nothing to the combo's scaling
     debt: 0, // Vow: damage absorbed and still owed (health units)
     debtRate: 0, // how much of it drains away per frame once Vow is over
     atkFrame: -1000, // the last game frame this fighter was in an attack's active or recovery frames
-    repelAt: -1000, // the game frame of this fighter's last Repel (its lockout counts from here)
-    drawAt: -1000, // the game frame of this fighter's last Draw that pulled the attacker in (for the punish refund)
-    rite: def.rite?.gauge ? def.rite.gauge.charges : 0, // Rite gauge: charges ready
-    riteTimer: 0, // frames into refilling the next charge
-    guardAct: 0, // this frame's request: 1 = Repel, 2 = Draw (resolved after both fighters have acted)
+    rite: def.rite?.gauge ? def.rite.gauge.charges : 0, // Rite meter: bars ready
+    riteMax: def.rite?.gauge ? def.rite.gauge.charges : 0, // the most bars it holds this round (each Cashout lowers it)
+    riteTimer: 0, // frames into refilling the next bar
+    riteful: 0, // frames left of the Riteful state (after a Rite Cancel: the next special is its Riteful version)
+    rcOk: 0, // 1 = the current move was cancelled into from a normal or special that had touched (a Rite Cancel can still take over in its first frames)
+    cmdBtns: '', // the buttons of the command that started the current move ('' = not started by a command)
     jumpDir: 8,
     airJumpsUsed: 0,
     airDashesUsed: 0,
@@ -259,9 +229,8 @@ export function enterState(p, def, name) {
   p.state = name;
   p.frame = 0;
   p.stateTime = 0;
-  p.hsEnd = -1;
-  p.hsLen = 0;
-  p.link = 0;
+  p.rcOk = 0;
+  p.cmdBtns = '';
   p.contact = CONTACT.NONE;
   p.hitsDone = 0;
   p.armorUsed = 0;
@@ -295,7 +264,14 @@ export function fireOnEnter(game, p, def, world) {
   const st = def.states[p.state];
   const shots = st.onEnter[p.frame < st.onEnter.length ? p.frame : st.onEnter.length - 1];
   if (!shots || !shots.length) return;
+  // An event's `when` is judged once, before its first one-shot runs (its own addVar can't stop its setVar).
+  let judged = null;
   for (const s of shots) {
+    if (s.when) {
+      judged ??= new Map();
+      if (!judged.has(s.when)) judged.set(s.when, meets(p, s.when));
+      if (!judged.get(s.when)) continue;
+    }
     const v = s.value;
     switch (s.type) {
       case 'vel':
@@ -528,7 +504,7 @@ function pickCommand(game, p, def, world, allowed, reuse = '') {
       if (pass === 0 && cmd.buttons === 'S' && !cmd.motion) continue; // first, everything but the plain S moves
       if (!allowed(cmd) || !stanceOk(cmd, def, p, dir)) continue;
       if (!affords(p, cmd.cost) || !meets(p, cmd.requires)) continue;
-      if (cmd.rite && p.rite < 1 && !riteUnlimited(p, def)) continue;
+      if (!riteAffords(p, def, world, cmd)) continue;
       if (cmd.perCombo && overCombo(game.players[1 - p.id], cmd)) continue;
       if (cmd.throw && !throwInRange(game, p, def, world, cmd)) continue;
       if (cmd.oneAtATime && game.projectiles.some((q) => q.owner === p.id && cmd.oneAtATime.includes(q.kind))) continue;
@@ -542,6 +518,26 @@ function pickCommand(game, p, def, world, allowed, reuse = '') {
     }
   }
   return null;
+}
+
+/** What a command costs in Rite bars: a Rite move 1, the parry rite.parryCost, the Cashout rite.cashout.cost. */
+function riteCost(world, cmd) {
+  const RS = world.sys.rite;
+  if (cmd.cashout) return RS ? RS.cashout.cost : 0;
+  if (cmd.kind === 'parry') return RS ? RS.parryCost : 0;
+  return cmd.rite ? 1 : 0;
+}
+
+/**
+ * Can the fighter pay the command's Rite bars? The Cashout also needs every bar full and the max still at its cost
+ * or more (an unlimited gauge doesn't make it free: it is the character's last resort, paid in max bars).
+ */
+function riteAffords(p, def, world, cmd) {
+  if (cmd.cashout) {
+    const RS = world.sys.rite;
+    return !!RS && !!def.rite?.gauge && p.riteMax >= RS.cashout.cost && p.rite >= p.riteMax;
+  }
+  return hasRite(p, def, riteCost(world, cmd));
 }
 
 /** The opponent's current combo already took this move as many times as it's allowed. */
@@ -581,56 +577,108 @@ function throwInRange(game, p, def, world, cmd) {
 }
 
 /**
- * Perfect Link timing of a cancel after a hit: was the button pressed in the last `window` frames of the hit's
- * hitstop? Returns { timing: 'early' | 'perfect' | 'late', frames } (frames = how far from the window), or null
- * when the move being cancelled hasn't hit.
+ * Start a command's move: mark its presses used and pay its cost. In the Riteful state a special (not a Rite move)
+ * comes out as its Riteful version when it has one, and uses the state up either way.
  */
-function linkTiming(game, p, world, pick) {
-  if (p.contact !== CONTACT.HIT || p.hsEnd < 0) return null;
-  const f = Math.max(...[...pick.cmd.buttons].map((b) => pick.presses[b] ?? -1));
-  const first = p.hsEnd - Math.min(world.sys.link.window, p.hsLen);
-  if (f < first) return { timing: 'early', frames: first - f };
-  if (f < p.hsEnd) return { timing: 'perfect', frames: p.hsEnd - f };
-  return { timing: 'late', frames: f - p.hsEnd + 1 };
+function startCommand(game, p, def, world, pick, viaCancel = p.viaCancel) {
+  const old = def.states[p.state];
+  // A Rite Cancel can still take over this move in its first frames if it was cancelled out of a normal or special
+  // that had touched (the R+S chord's second button arriving a frame or two late).
+  const rcOk = viaCancel && (old.kind === 'normal' || old.kind === 'special') && p.contact !== CONTACT.NONE ? 1 : 0;
+  // A string is normals chained one into the next. Anything else before this move starts a new one.
+  if (!viaCancel || old.kind !== 'normal') p.string = {};
+  if (pick.cmd.kind === 'normal') p.string[pick.cmd.move] = (p.string[pick.cmd.move] || 0) + 1;
+  p.viaCancel = viaCancel ? 1 : 0;
+  for (const [b, f] of Object.entries(pick.presses)) p.consumed[BTN_INDEX[b]] = f;
+  if (pick.cmd.perJump && !p.airUsed.includes(pick.cmd.perJump)) p.airUsed.push(pick.cmd.perJump);
+  let to = pick.to ?? pick.cmd.move;
+  let riteful = false;
+  if (p.riteful > 0 && pick.cmd.kind === 'special' && !pick.cmd.riteMove && !pick.cmd.cashout) {
+    p.riteful = 0;
+    if (!pick.to && def.states[`${pick.cmd.move}_rf`]) { to = `${pick.cmd.move}_rf`; riteful = true; }
+  }
+  enterState(p, def, to);
+  p.rcOk = rcOk;
+  p.cmdBtns = pick.cmd.buttons;
+  applyResources(p, def, negate(pick.cmd.cost));
+  if (pick.cmd.cashout) {
+    // The Cashout: its bars, and the max comes down for the rest of the round.
+    const C = world.sys.rite.cashout;
+    p.rite = Math.max(0, p.rite - C.cost);
+    p.riteMax = Math.max(0, p.riteMax - C.maxLoss);
+    p.rite = Math.min(p.rite, p.riteMax);
+    p.riteTimer = 0;
+    game.cues.push({ p: p.id, type: 'cashout', move: to, max: p.riteMax, x: p.x, y: p.y });
+  } else spendRite(p, def, riteCost(world, pick.cmd)); // a Rite move's bar, the parry's
+  if (riteful) game.cues.push({ p: p.id, type: 'riteful', move: to, x: p.x, y: p.y });
+  // Vow is free from neutral; cancelling a normal into it costs Devotion.
+  if (pick.cmd.move === 'vow_start' && p.viaCancel) p.meter = Math.max(0, p.meter - world.sys.vow.cancelCost);
+  // Doing a special move builds a little Devotion (not one paid for with Devotion, like War'Teun's Swap: as the EX was).
+  const mv = def.states[to].move;
+  p.spGain = mv.kind === 'special' && !pick.cmd.cost.meter ? gainDevotion(game, p, def, world.meter?.gain.special ?? 0, 'special', true) : 0;
+}
+
+/** The R+S chord of a Rite Cancel, its presses unused (reuse: letters a move being replaced already used). */
+function riteChord(game, p, world, reuse = '') {
+  const cw = world.input.chordWindow ?? 3;
+  const ch = chordWithin(p.input, [BTN.R, BTN.S], world.input.pressBuffer + p.freezeAge, cw);
+  if (!ch) return null;
+  const f = [game.frame - ch.ages[0], game.frame - ch.ages[1]];
+  const used = [p.consumed[BTN_INDEX.R], p.consumed[BTN_INDEX.S]];
+  for (let i = 0; i < 2; i++) if (f[i] < used[i] || (f[i] === used[i] && !reuse.includes('RS'[i]))) return null;
+  return f;
 }
 
 /**
- * Start a command's move: mark its presses used and pay its cost. `link` = this is a cancel the player timed
- * (not an EX upgrade or a launcher swap): check it for a Perfect Link.
+ * Rite Cancel (Jay, Dec 4): R+S during a normal or special that has hit or been blocked. Costs rite.cancel.cost
+ * bars; both fighters freeze rite.cancel.freeze frames (so the advantage is what it was); the canceller is free at
+ * once (standing, or falling in the air, keeping its speed) and Riteful for rite.cancel.window frames. If the move
+ * it cancels was itself started a frame or two ago by R or S out of such a move (the chord's other button came
+ * late), it takes over from that move and refunds it. On a whiff (Jay, Dec 5; rite.cancel.whiff, null = not
+ * allowed): a normal or special that has touched nothing can be cancelled too, for whiff.cost bars, Riteful only if
+ * whiff.riteful, the opponent frozen only if whiff.freezeOpponent; its cue says whiff (drawn green). Returns true when
+ * it happened.
  */
-function startCommand(game, p, def, world, pick, viaCancel = p.viaCancel, link = false) {
-  // A string is normals chained one into the next. Anything else before this move starts a new one.
-  if (!viaCancel || def.states[p.state].kind !== 'normal') p.string = {};
-  if (pick.cmd.kind === 'normal') p.string[pick.cmd.move] = (p.string[pick.cmd.move] || 0) + 1;
-  p.viaCancel = viaCancel ? 1 : 0;
-  const timing = link ? linkTiming(game, p, world, pick) : null;
-  const keepLink = link ? 0 : p.link;
-  for (const [b, f] of Object.entries(pick.presses)) p.consumed[BTN_INDEX[b]] = f;
-  if (pick.cmd.perJump && !p.airUsed.includes(pick.cmd.perJump)) p.airUsed.push(pick.cmd.perJump);
-  enterState(p, def, pick.to ?? pick.cmd.move);
-  p.link = keepLink;
-  if (timing) {
-    // Perfect Link: the hit of this move adds nothing to the combo's scaling, a little Devotion, and an event for
-    // the flash and sound. At most `max` per combo; every timed cancel reports its timing (training mode shows it).
-    const c = game.players[1 - p.id].combo;
-    const rewarded = timing.timing === 'perfect' && !!c && c.links < world.sys.link.max;
-    if (rewarded) {
-      c.links++;
-      p.link = 1;
-      const amount = def.devotion.extras.perfectLink ?? world.meter?.gain.perfectLink ?? 0;
-      gainDevotion(game, p, def, pct(amount, def.devotion.give), 'link', true);
-      game.cues.push({ p: p.id, type: 'perfect', x: p.x, y: p.y });
-    }
-    game.cues.push({ p: p.id, type: 'link', timing: timing.timing, frames: timing.frames, rewarded });
+function riteCancel(game, p, opp, def, world, st) {
+  const RS = world.sys.rite;
+  if (!RS || !def.rite?.gauge) return false;
+  const kindOk = st.kind === 'normal' || st.kind === 'special';
+  // (Or the state such a move handed over to when it hit or was blocked: j.S's crashFall. It keeps the contact.)
+  const direct = p.contact !== CONTACT.NONE && ((kindOk && !!st.move) || !!st.handOff);
+  const late = !direct && kindOk && p.rcOk === 1 && p.frame <= (world.input.chordWindow ?? 3) && /[RS]/.test(p.cmdBtns);
+  const whiff = !direct && !late && !!RS.cancel.whiff && kindOk && !!st.move && p.contact === CONTACT.NONE;
+  if (!direct && !late && !whiff) return false;
+  const cost = whiff ? RS.cancel.whiff.cost : RS.cancel.cost;
+  // The move the first button started gives its Rite bar back when the cancel takes over from it.
+  const cmd = late ? def.commands.find((c) => c.move === p.state || `${c.move}_rf` === p.state) : null;
+  const back = cmd && !riteUnlimited(p, def) ? riteCost(world, cmd) : 0;
+  if (!riteUnlimited(p, def) && p.rite + back < cost) return false;
+  const presses = riteChord(game, p, world, late ? p.cmdBtns : '');
+  if (!presses) return false;
+  if (late) {
+    // Take back that move: its costs, its Rite bar, its Devotion for being a special.
+    applyResources(p, def, st.move.cost);
+    p.rite = Math.min(p.riteMax, p.rite + back);
+    undoSpecialGain(game, p);
   }
-  applyResources(p, def, negate(pick.cmd.cost));
-  // A Rite move spends a charge of the Rite gauge (none while the gauge is unlimited).
-  if (pick.cmd.rite && !riteUnlimited(p, def)) p.rite = Math.max(0, p.rite - 1);
-  // Vow is free from neutral; cancelling a normal into it costs Devotion.
-  if (pick.cmd.move === 'vow_start' && p.viaCancel) p.meter = Math.max(0, p.meter - world.sys.vow.cancelCost);
-  // Doing a special move builds a little Devotion (not its EX version, which costs a bar).
-  const mv = def.states[pick.to ?? pick.cmd.move].move;
-  p.spGain = mv.kind === 'special' && !mv.ex ? gainDevotion(game, p, def, def.devotion.special, 'special', true) : 0;
+  p.consumed[BTN_INDEX.R] = presses[0];
+  p.consumed[BTN_INDEX.S] = presses[1];
+  spendRite(p, def, cost);
+  const air = isAirborne(def, p);
+  p.contact = CONTACT.HIT; // no on-whiff effects for the cancelled move
+  enterState(p, def, air ? 'fall' : 'idle');
+  // Momentum (Jay, Dec 5: full stop): 'stop' = no speed left, in the air he falls straight down from where he is;
+  // 'rising' = only the upward part is cut; 'keep' = the move's speed carries on.
+  const mo = RS.cancel.momentum;
+  if (mo === 'stop') { p.vx = 0; p.vy = 0; p.skid = 0; p.landKeep = 0; p.landVx = 0; }
+  else if (mo === 'rising' && p.vy > 0) p.vy = 0;
+  p.viaCancel = 0;
+  p.string = {};
+  if (!whiff || RS.cancel.whiff.riteful) p.riteful = RS.cancel.window;
+  p.hitstop = Math.max(p.hitstop, RS.cancel.freeze);
+  if (!whiff || RS.cancel.whiff.freezeOpponent) opp.hitstop = Math.max(opp.hitstop, RS.cancel.freeze);
+  game.cues.push({ p: p.id, type: 'ritecancel', x: p.x, y: p.y, air, whiff });
+  return true;
 }
 
 /** Take back what the current move gave for being a special (it is being replaced before it did anything). */
@@ -657,15 +705,15 @@ function openCancels(st, p) {
 function decide(game, p, opp, def, world) {
   const st = def.states[p.state];
   const air = st.stance === 'air';
-  // First frame out of the hitstop of a hit this move landed: remember it, for Perfect Link timing.
-  if (p.freezeAge > 0 && p.contact === CONTACT.HIT && st.move) { p.hsEnd = game.frame; p.hsLen = p.freezeAge; }
+  // Rite Cancel: R+S out of a normal or special that has touched (before anything else the buttons could start).
+  if (riteCancel(game, p, opp, def, world, st)) return;
 
-  // EX upgrade: the second button of a chord arrived a frame or two after the one-button version started.
+  // Chord upgrade: the second button of a chord arrived a frame or two after the one-button version started.
   const ups = def.upgrades[p.state];
   if (ups && p.frame <= (world.input.chordWindow ?? 3)) {
     const buffer = world.input.pressBuffer + p.freezeAge;
     for (const cmd of ups) {
-      if (!meets(p, cmd.requires)) continue;
+      if (!meets(p, cmd.requires) || !riteAffords(p, def, world, cmd)) continue;
       const paid = def.states[p.state].move.cost;
       // What the fighter had before the one-button version started: its cost back, and without the Devotion it
       // gave for being a special (that must never be what pays for the EX).
@@ -747,12 +795,12 @@ function decide(game, p, opp, def, world) {
     : st.kind === 'normal' && p.meter >= world.sys.vow.cancelCost && windows.some((w) => w.into.has('#special')));
   const allowed = st.free
     ? (cmd) => cmd.neutral && (cmd.kind !== 'vow' || vowOk)
-    : (cmd) => (cmd.kind === 'vow' ? vowOk : false) || (!(st.kind === 'normal' && usedUp(p, cmd, world)) && windows.some((w) => w.into.has(cmd.move) || (cmd.base && w.into.has(cmd.base)) || (cmd.neutral && w.into.has(`#${cmd.kind}`))));
+    : (cmd) => (cmd.kind === 'vow' ? vowOk : false) || (!(st.kind === 'normal' && usedUp(p, cmd, world)) && windows.some((w) => w.into.has(cmd.move) || (cmd.neutral && w.into.has(`#${cmd.kind}`))));
   const pick = pickCommand(game, p, def, world, allowed);
   if (pick) {
     // A chase: cancelled into from a move that hit, a move with `chase` starts that state instead (no tell).
     if (!st.free && p.contact === CONTACT.HIT && pick.cmd.chase) pick.to = pick.cmd.chase;
-    startCommand(game, p, def, world, pick, !st.free, !st.free);
+    startCommand(game, p, def, world, pick, !st.free);
     return;
   }
   if (backOut()) return;
@@ -857,26 +905,6 @@ export function advanceAndDecide(game, p, opp, def, world, hooks) {
       game.cues.push({ p: p.id, type: 'burst', x: p.x, y: p.y, cost: absolveCost, wiped });
       p.freezeAge = 0;
       return;
-    }
-  }
-  // Repel and Draw: two attack buttons together during ground blockstun, holding back or forward. Only the
-  // request is noted here; resolveGuardActions applies it once both fighters have acted, so neither goes first.
-  const R = world.sys.repel;
-  const Dw = world.sys.draw;
-  if ((R.enabled || Dw.enabled) && (p.state === 'blockStand' || p.state === 'blockCrouch')) {
-    const dir = relDirAt(p.input, 0, p.facing);
-    const back = dir === 4 || dir === 1 || dir === 7;
-    const fwd = dir === 6 || dir === 3 || dir === 9;
-    const can = (back && R.enabled && game.frame - p.repelAt >= R.lockout) || (fwd && Dw.enabled && p.meter >= Dw.cost);
-    if (can) {
-      for (const pair of GUARD_PAIRS) {
-        const ch = chordWithin(p.input, pair.map((b) => BTN[b]), world.input.pressBuffer + p.freezeAge, world.input.chordWindow ?? 3);
-        if (!ch || !ch.ages.every((a, i) => game.frame - a > p.consumed[BTN_INDEX[pair[i]]])) continue;
-        ch.ages.forEach((a, i) => { p.consumed[BTN_INDEX[pair[i]]] = game.frame - a; });
-        p.guardAct = back ? 1 : 2;
-        p.freezeAge = 0;
-        return;
-      }
     }
   }
   // Air tech: once the untechable time is over, any button recovers. And once a combo has run past techOutAt,

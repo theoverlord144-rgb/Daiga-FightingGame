@@ -433,12 +433,12 @@ test('Malik: Air S hits on drawings 6-8 (the spirit arm at full reach), Standing
   assert.ok(seen.includes('j.S'), seen.join('>'));
 });
 
-// Costs follow the owner's universal systems spec (section 2): a bar is 100 Devotion, the meter holds 400, an EX
-// costs 100, a super 100 (level 1) or 300 (level 3). (For a while every super cost two bars.)
-test('Devotion meter: four bars of 100, supers cost one or three, and every piece of the meter art is there with a slot per bar', () => {
+// Costs follow the owner's universal systems spec (section 2): a bar is 100 Devotion, the meter holds 400, a super 100
+// (level 1) or 300 (level 3). (For a while every super cost two bars. EX moves, 100, went with the Rite meter, Dec 4.)
+test('Devotion meter: four bars of 100, supers cost one or three (no EX cost any more), and every piece of the meter art is there with a slot per bar', () => {
   const world = loadWorld('data/characters/_archive/malik/malik.toska.json', AVNER);
   const meter = JSON.parse(fs.readFileSync('data/system/systems.json', 'utf8')).devotion;
-  assert.deepEqual([meter.barSize, meter.exCost, meter.superCost[1], meter.superCost[3]], [100, 100, 100, 300]);
+  assert.deepEqual([meter.barSize, meter.exCost, meter.superCost[1], meter.superCost[3]], [100, undefined, 100, 300]);
   for (const c of world.chars) assert.equal(c.meterMax, 4 * meter.barSize * meter.unit, c.id);
   const D = JSON.parse(fs.readFileSync('data/system/effects.json', 'utf8')).devotion;
   assert.equal(D.windows.length, 4, 'a slot per bar');
@@ -454,7 +454,8 @@ test('universal hit effects: one strip per kind with the holds the owner gave; c
   const fx = loadJSON('data/system/effects.json');
   // The slash was redrawn Nov 29 as 8 drawings (star flash + spray): no holds came with it, so it takes the owner's
   // own 8-drawing timing from the heavy spark (was [1, 2, 2, 2, 3, 3] for the earlier 6-drawing slash).
-  const holds = { light: [1, 2, 2, 2, 2], medium: [1, 2, 2, 2, 3, 3], heavy: [1, 2, 2, 2, 3, 3, 3, 4], projectile: [1, 2, 2, 3, 3, 3], slash: [1, 2, 2, 2, 3, 3, 3, 4] };
+  // Light and medium were redrawn Dec 4 (Jay) as one 6-drawing sheet: light gets a sixth hold (2), mine.
+  const holds = { light: [1, 2, 2, 2, 2, 2], medium: [1, 2, 2, 2, 3, 3], heavy: [1, 2, 2, 2, 3, 3, 3, 4], projectile: [1, 2, 2, 3, 3, 3], slash: [1, 2, 2, 2, 3, 3, 3, 4] };
   for (const [k, h] of Object.entries(holds)) assert.deepEqual(fx.sparks[k].holds, h, k);
   for (const size of fx.hit) assert.ok(fx.sparks[size.name], `a strip for ${size.name} hits`);
   assert.deepEqual(fx.sparkFor, { witness: 'witness', counter: 'counter', projectile: 'projectile' });

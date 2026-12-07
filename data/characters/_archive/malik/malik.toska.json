@@ -20,9 +20,6 @@
       "crouchHurt": [[-32, 0, 64, 100], [5, 2, 62, 62], [25, 5, 54, 40]]
     }
   },
-  "meter": {
-    "archetype": "penitent"
-  },
   "mechanic": {
     "name": "Ancestral Specter",
     "vars": {
@@ -72,8 +69,7 @@
   },
   "rite": {
     "gauge": {
-      "charges": 3,
-      "rechargeFrames": 240,
+      "charges": 4,
       "fastWhile": { "var": "specter", "rechargeFrames": 80 }
     },
     "moves": [
@@ -2224,66 +2220,6 @@
         "holds": [
           8,
           52
-        ]
-      }
-    },
-    {
-      "id": "repel",
-      "name": "Repel",
-      "sprite": {
-        "image": "sheets/repel.png",
-        "columns": 4,
-        "rows": 1,
-        "count": 4,
-        "frameW": 249,
-        "frameH": 372,
-        "originX": 106,
-        "originY": 370,
-        "scale": 0.5,
-        "holds": [
-          2,
-          3,
-          6,
-          1
-        ]
-      }
-    },
-    {
-      "id": "draw",
-      "name": "Draw",
-      "sprite": {
-        "image": "sheets/draw.png",
-        "columns": 4,
-        "rows": 1,
-        "count": 4,
-        "frameW": 245,
-        "frameH": 372,
-        "originX": 108,
-        "originY": 370,
-        "scale": 0.5,
-        "holds": [
-          2,
-          3,
-          6,
-          1
-        ]
-      }
-    },
-    {
-      "id": "drawn",
-      "name": "pulled in by a Draw (placeholder art: a copy of hitStand)",
-      "sprite": {
-        "image": "sheets/drawn-placeholder.png",
-        "columns": 3,
-        "rows": 1,
-        "count": 3,
-        "frameW": 252,
-        "frameH": 391,
-        "originX": 126,
-        "originY": 389,
-        "scale": 0.5,
-        "holds": [
-          1
         ]
       }
     },

@@ -13,11 +13,9 @@ export function compileSystems(raw) {
   const r = raw || {};
   const c = r.counter || {};
   const w = r.witness || {};
-  const l = r.perfectLink || {};
   const v = r.vow || {};
   const ab = r.absolve || {};
-  const rp = r.repel || {};
-  const dr = r.draw || {};
+  const rt = r.rite || {};
   const unit = r.devotion?.unit ?? 100;
   return {
     // Counter hit: a hit during the opponent's startup (or a normal's active frames).
@@ -37,33 +35,23 @@ export function compileSystems(raw) {
       slowFrames: w.slowFrames ?? 10, // slow motion, drawing only (the game runs normally)
       mustBeWhiff: w.activeMustBeWhiff ?? true,
     },
-    // Perfect Link: the next attack pressed in the last `window` frames of a hit's hitstop.
-    link: {
-      window: l.window ?? 3,
-      max: l.maxPerCombo ?? 3,
-    },
     // Absolve: what the combo breaker costs (the move and its once-per-round gauge are burst.json).
     absolve: {
       cost: Math.round((ab.cost ?? 0) * unit),
       witnessCost: Math.round((ab.witnessCost ?? ab.cost ?? 0) * unit),
     },
-    // Repel and Draw: two attack buttons during blockstun.
-    repel: {
-      enabled: !!r.repel,
-      push: px(rp.push ?? 320),
-      frames: rp.pushFrames ?? 12,
-      lockout: rp.lockout ?? 20,
-    },
-    draw: {
-      enabled: !!r.draw,
-      cost: Math.round((dr.cost ?? 100) * unit),
-      step: px(dr.step ?? 60),
-      frames: dr.stepFrames ?? 6,
-      minGap: px(dr.minGap ?? 70),
-      stun: dr.stun ?? 12,
-      advantage: dr.advantage ?? 4,
-      punishWindow: dr.punishWindow ?? 30,
-    },
+    // The Rite meter (Jay, Dec 4): bars every character has, refilling all the time. Without a rite block (older
+    // test worlds) there is no Rite Cancel and the parry is free, as before.
+    rite: r.rite ? {
+      bars: rt.bars ?? 3,
+      barFrames: Math.max(1, rt.barFrames ?? 180),
+      cancel: { cost: rt.cancel?.cost ?? 1, freeze: rt.cancel?.freeze ?? 8, window: rt.cancel?.window ?? 60, momentum: rt.cancel?.momentum ?? 'stop',
+        // On a whiff (Jay, Dec 5): null = not allowed.
+        whiff: rt.cancel?.whiff ? { cost: rt.cancel.whiff.cost ?? 2, riteful: !!rt.cancel.whiff.riteful, freezeOpponent: !!rt.cancel.whiff.freezeOpponent } : null },
+      cashout: { cost: rt.cashout?.cost ?? 3, maxLoss: rt.cashout?.maxLoss ?? 1 },
+      parryCost: rt.parryCost ?? 1,
+      parryRefundPct: toPct(rt.parryRefund ?? 0.5), // share of a bar a caught strike gives back
+    } : null,
     // Parry (owner, Nov 28, an experiment): M+H when guardButton is "parry" (then Vow is off).
     parry: {
       enabled: parryOn(r),
@@ -100,12 +88,6 @@ export function universalContent(system) {
   const moves = {};
   for (const [id, m] of Object.entries(system.burst?.moves || {})) moves[id] = { ...m, kind: 'burst' };
   Object.assign(states, system.burst?.recovery || {}); // Absolve's baited recovery
-  if (system.systems?.repel || system.systems?.draw) {
-    // Repel and Draw: the defender's two poses (still blocking), and the attacker pulled in by a Draw.
-    states.repel = { stance: 'stand', stun: true, next: 'idle', blocking: true };
-    states.draw = { stance: 'stand', stun: true, next: 'idle', blocking: true };
-    states.drawn = { stance: 'stand', stun: true, next: 'idle' };
-  }
   const v = system.systems?.vow;
   const parry = parryOn(system.systems) ? system.systems.parry : null;
   if (v) {

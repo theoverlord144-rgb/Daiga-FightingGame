@@ -36,8 +36,9 @@ dead stop. A teleporting dash (no velocity) has none.
 | `id` | Unique name, also the state name (`"5L"`, `"236H"`). Defaults to `input`. |
 | `name` | Display name. |
 | `input` | Command in numpad notation: `5L`, `2M`, `6H`, `j.H`, `236L`, `j.214S`, `[4]6H`, `5R`, `22HS` (two buttons = a chord: pressed together, up to `chordWindow` frames apart in either order). Buttons: `L`, `M`, `H` (the attack buttons), `S`, `R` (Rite). `5` = any non-down direction, `2` = any down direction, other single digits are exact. `j.` = in the air. |
-| `kind` | `normal`, `special` or `super`. Inferred from `input` if missing (a motion = special, a double motion like `236236` = super). A special with a two-button input is an **EX** move (written by hand; the usual way is the `ex` field below). |
-| `ex` | `{ ...overrides }` on a special whose input is a motion + `L`, `M` or `H`: its **EX version**. The engine builds a second move, `<id>_ex`, from this move with the overrides laid over it (a field named in `ex` replaces the move's own whole, so an `ex.timeline` replaces the timeline; `"hitboxes": null` drops them). Input: the same motion and attack button plus `S`. It costs `exCost` (one bar), takes the move's gatling row, and goes wherever the move can (cancels that name the move take its EX too). With no `sprite` of its own it is drawn with the move's. |
+| `kind` | `normal`, `special` or `super`. Inferred from `input` if missing (a motion = special, a double motion like `236236` = super). A special with a two-button input is written by hand (Malik's install on `22HS`). |
+| `riteful` | `{ ...overrides }` on a special: its **Riteful version** (the Rite meter, Dec 4). The engine builds a second move, `<id>_rf`, from this move with the overrides laid over it (a field named here replaces the move's own whole; `"hitboxes": null` drops them), kind `special`, no input of its own, the move's stance unless it names one. It comes out in the move's place when the move starts while the fighter is Riteful (after a Rite Cancel); it costs nothing more. With no `sprite` of its own it is drawn with the move's. An older file's `ex` object is read as `riteful`. |
+| `cashout` | `true`: a **Cashout** move (the Rite meter). Only with every Rite bar full and a max of at least `cashout.cost`; it spends that many bars and lowers the fighter's max by `cashout.maxLoss` until the next round (the lost bars show cracked). |
 | `startup` | Frames until the first active frame, counting it (a 4-frame move hits on its 4th frame). |
 | `active` | Frames the hitbox is out. |
 | `recovery` | Frames after the last active frame. Total length = startup − 1 + active + recovery. |
@@ -114,18 +115,14 @@ Version 2 adds per move:
 | Field | Meaning |
 | --- | --- |
 | `meter` | `{ hit, block }`: Devotion points this move builds on hit / when blocked, in place of the usual amount from its damage (still times the character's give). Leave it out for the usual rule (`data/system/systems.json`). A whiff builds nothing. |
-| `cost` | `{ meter, gauge, vars: { name: n } }`: paid when the move starts; the move can't be done without it. `meter` is in Devotion points (a bar is 100). Default: by `level` for supers, `exCost` (100) for EX moves, nothing otherwise. `meterCost: n` is a short way to set just the Devotion cost. If an EX can't be afforded, the one-button version comes out instead. |
+| `cost` | `{ meter, gauge, vars: { name: n } }`: paid when the move starts; the move can't be done without it. `meter` is in Devotion points (a bar is 100). Default: by `level` for supers, nothing otherwise. `meterCost: n` is a short way to set just the Devotion cost. A special paid for with Devotion gives no special gain. |
 | `level` | Supers only: `1` (costs 100 Devotion, the default) or `3` (costs 300). The costs are `superCost` in `data/system/systems.json`. |
 | `requires` | `{ gauge: n, vars: { name: n or [min, max] } }`: must be true to start the move; nothing is spent. |
 | `onHit`, `onBlock`, `onWhiff` | `{ meter, gauge, vars: { name: +n } }`: changes to the attacker's resources when the move hits, is blocked or whiffs (`meter` in Devotion points, added as written: no give multiplier). |
 | `neutral` | `false`: the move only comes out from a cancel window that names it. For chain follow-ups ("214L, then L, then L"): the follow-up's input can be a plain button without taking that button over in neutral. |
 
-**EX upgrade:** if the one-button version starts and the second button arrives within `chordWindow` frames, the move
-becomes the EX version (the one-button cost is refunded).
-
 **S next to an attack button** (`pickCommand` and `decide` in fighter.js): S pressed within `chordWindow` frames
-of L, M or H, in either order, is never the S move. With a motion and a full bar it is the EX version; otherwise the
-attack button's own move comes out and that S press is used up. If the S move (a launcher) had already started when
+of L, M or H, in either order, is never the S move. The attack button's own move comes out and that S press is used up. If the S move (a launcher) had already started when
 the attack button arrived, it is swapped for what the attack button asks for, at no cost and with no whiff meter
 (after a cancel only a special or super may take over, never a normal the chain didn't allow).
 
@@ -217,6 +214,11 @@ spot) with its age starting at -n, so its phases, drawing and lifetime all come 
 the warning). `"byVar": { "var": name, "names": [...] }` in place of `name` picks the projectile by the owner's var
 now (`names[value]`; a null entry makes nothing). `endProjectile` (one-shot): a projectile name;
 the fighter's own projectiles of that kind end this frame.
+
+Any event's one-shots can carry `"when": { "held": button, "vars": { name: [min, max] } }`: they run only if the
+fighter meets it on that frame (the same test as a move's `requires`). It is judged once per event, before any of its
+one-shots run, so an event's own `addVar` can't stop its `setVar`. Avner's Halved Moon: three checks during the blade
+raise, each `{ "held": "S", "vars": { "moonStage": [1, 3], "moonSpent": [i, i] } }` spending one phase.
 
 More move fields: `perJump` (a group name: one move of that group per jump, until the fighter lands), `oneAtATime` (a projectile name or a list: the move can't start while one is out), `needsOut` (a
 projectile name: the move only starts while one is out), `hitsAirborne: false` (the hit passes through a fighter in
@@ -363,7 +365,7 @@ Heights are pixels above the ground line.
   universal ones), or a state `vow_hold` / `crumple` under `states`.
 - **Art slots of the universal systems.** Every character has these states and moves whether it lists them or not:
   `vow_start`, `vow_hold`, `vow_absorb`, `vow_strike_quick`, `vow_strike`, `vow_strike_full`, `absolve`,
-  `absolve_air`, `absolve_recovery`, `absolve_recovery_air`, `repel`, `draw`, `drawn`, `crumple`. To give one its art,
+  `absolve_air`, `absolve_recovery`, `absolve_recovery_air`, `crumple`. To give one its art,
   list an entry in `moves` with that `id` and a `sprite` (nothing else is needed; the rules stay the universal ones).
   For a move, the sprite's `holds` must add up to the move's length. `scripts/make-slot-placeholders.mjs` fills
   every empty slot with a copy of one of the character's own sheets, named `sheets/<slot>-placeholder.png`.
@@ -377,29 +379,34 @@ Heights are pixels above the ground line.
   the floor under the projectile; `"rooted": true` keeps it where the projectile's path began (a hand growing
   out of the fighter's palm while the hitbox travels along it); `"angle": 45` tilts an upright sheet forward by
   that many degrees.
-- **Rite** (the R button), top level of the character file:
-  `"rite": { "gauge": { "charges": 3, "rechargeFrames": 240, "unlimitedWhile": "install" } | null, "moves": ["rite_5", ...] }`.
-  `moves` lists ids of moves in the character's own `moves` whose input uses R (`5R`, `2R`, `6R`, `j.R`); they count
-  as specials unless they set `kind`. With a `gauge`, each use spends a charge; charges refill one at a time, each
-  taking `rechargeFrames`; `unlimitedWhile` names a mechanic var, and while it is above 0 nothing is spent.
-  `null` gauge = no limit. Projectiles take `speedY` (pixels per frame, up is positive) beside `speed`. `wake: { range, reachY, pull, delay, active, limit, endVar }` makes a trap: it waits with no hitbox until the opponent is that near, pulls them in at `pull` px a frame, hits `delay` frames after waking for `active` frames, then is gone; at most `limit` out (a new one ends the oldest); every waiting one wakes when the owner's var `endVar` runs out. A trap's `anim.wake` (holds) plays from the moment it woke, after `release` and `loop` and before `impact` (drawing only). Timeline `"wakeTraps": ["<projectile>", ...]` (one frame) wakes every waiting trap of those kinds the fighter owns (Malik's Warden's Toll). `minY` (px) keeps a projectile from going below that height: it dives, then skims along (Malik's Roar orb). A projectile's `hitbox` may be a list of boxes (a slanted beam as a staircase). `wakesTraps: { names, range }` wakes its owner's waiting traps of those kinds it passes within `range` px. The gauge's `fastWhile: { var, rechargeFrames }` refills a charge in that time instead while the var is above 0 (Malik's Specter: 80). A mechanic var's `mode: { states: { state: other }, noJump, pushbackPct, keepFooting }` changes the rules while the var is above 0. `track` (pixels per frame) makes one slide along x toward the opponent, at most that far a frame, until it has touched something (Malik's 2R seal).
-- **Absolve, Repel, Draw** (`absolve`, `repel`, `draw` in `data/system/systems.json`; the Absolve move itself is in
+- **The Rite meter** (Jay, Dec 4; `rite` in `data/system/systems.json`: `bars` 3, `barFrames` 180, `cancel { cost 1,
+  freeze 8, window 60 }`, `cashout { cost 3, maxLoss 1 }`, `parryCost` 1, `parryRefund` 0.5). Every character has Rite
+  bars (`p.rite`, max `p.riteMax`), refilling one at a time all the time, even in hit freezes. Top level of the file:
+  `"rite": { "gauge": { "charges": 5, "rechargeFrames": 180, "unlimitedWhile": "install" }, "moves": ["rite_5", ...] }`;
+  a missing gauge (or `null`) gets the system's (3 bars, 180 frames). `moves` lists ids of moves whose input uses R;
+  they count as specials unless they set `kind` and each costs one bar (`unlimitedWhile`: free while that var is above
+  0). **Rite Cancel**: R+S (up to `chordWindow` frames apart, either order) out of a normal or special that has hit or
+  been blocked (not a whiff), for `cancel.cost` bars: the fighter is free at once (idle on the ground, `fall` in the
+  air, keeping speed), both fighters freeze `cancel.freeze` frames, and he is **Riteful** for `cancel.window` frames
+  (`p.riteful`, which only runs while he is not frozen): his next special comes out as its `riteful` version, and any
+  special uses the state up (Rite moves and normals don't). If the first of the two buttons already started a Rite
+  move, that move is taken over and its bar given back. A state a move's `onHitState` / `onBlockState` leads to that
+  has no move of its own (Avner's `crashFall`) can be Rite Cancelled too (compiled flag `handOff`). **Parry** (M+H)
+  costs `parryCost` bars and is refused without them; a caught strike gives back `parryRefund` of a bar (time on the
+  refilling one). Cues: `ritecancel { air }`, `riteful { move }`, `cashout { max }`. Projectiles take `speedY` (pixels per frame, up is positive) beside `speed`. `wake: { range, reachY, pull, delay, active, limit, endVar }` makes a trap: it waits with no hitbox until the opponent is that near, pulls them in at `pull` px a frame, hits `delay` frames after waking for `active` frames, then is gone; at most `limit` out (a new one ends the oldest); every waiting one wakes when the owner's var `endVar` runs out. A trap's `anim.wake` (holds) plays from the moment it woke, after `release` and `loop` and before `impact` (drawing only). Timeline `"wakeTraps": ["<projectile>", ...]` (one frame) wakes every waiting trap of those kinds the fighter owns (Malik's Warden's Toll). `minY` (px) keeps a projectile from going below that height: it dives, then skims along (Malik's Roar orb). A projectile's `hitbox` may be a list of boxes (a slanted beam as a staircase). `wakesTraps: { names, range }` wakes its owner's waiting traps of those kinds it passes within `range` px. The gauge's `fastWhile: { var, rechargeFrames }` refills a charge in that time instead while the var is above 0 (Malik's Specter: 80). A mechanic var's `mode: { states: { state: other }, noJump, pushbackPct, keepFooting }` changes the rules while the var is above 0. `track` (pixels per frame) makes one slide along x toward the opponent, at most that far a frame, until it has touched something (Malik's 2R seal).
+- **Absolve** (`absolve` in `data/system/systems.json`; the Absolve move itself is in
   `data/system/burst.json`, whose notes explain it). Move field `onBlockState`: when the move is blocked the attacker
   switches to that state. State field `blocking: true`: the state counts as a block state. Like Vow, a character can
-  lay its own art or boxes over `absolve`, `absolve_air`, or the states `absolve_recovery`, `repel`, `draw`, `drawn`.
-- **Counters, Witness, Perfect Link** (`counter`, `witness`, `perfectLink` in `data/system/systems.json`; the file's
+  lay its own art or boxes over `absolve`, `absolve_air`, or the state `absolve_recovery`. (Repel and Draw were removed
+  Dec 4.)
+- **Counters, Witness** (`counter`, `witness` in `data/system/systems.json`; the file's
   notes explain every number). A move's `counterHit: "none"` makes it immune to both kinds of counter;
   `"startup+active"` makes its recovery safe from Witness only.
 - **Devotion** (the meter; `devotion` in `data/system/systems.json`, every field explained in that file's notes).
-  Written in Devotion points: `barSize` 100, `exCost` 100, `superCost` by level `{ "1": 100, "3": 300 }`,
-  `gain` (`hitPerPct` 3, `blockedPerPct` 1, `special` 5, `perfectLink` 2, `hurtPerPct` 2, `vowAbsorb` 0.5),
-  `takeCapPerCombo` 150, and the `archetypes` presets (balanced, martyr, zealot, penitent, trickster: `give`,
-  `take`, `extras`). `unit` (100) is how many game units a point is: the game keeps whole numbers only, so a bar
+  Written in Devotion points: `barSize` 100, `superCost` by level `{ "1": 100, "3": 300 }`,
+  `gain` (`hitPerPct` 3, `blockedPerPct` 1, `special` 5, `hurtPerPct` 2, `vowAbsorb` 0.5),
+  `takeCapPerCombo` 150. The archetypes were removed Dec 4: every character builds the same way. `unit` (100) is how many game units a point is: the game keeps whole numbers only, so a bar
   is 10000 units in `p.meter`. Bars per character: `stats.meterBars` (default 4), `stats.meterStart` (points).
-- **A character's Devotion profile**: top-level `"meter": { "archetype": "penitent" }` in its file (default
-  balanced). Optional overrides beside it: `give`, `take` (plain multipliers, `0.6`) and `extras` (any of
-  `vowAbsorb`, `perfectLink`, `witness`, `guardPerPct`, `repel`, `drawRefund`, `variety { newMove, repeat,
-  switch }`), each replacing the preset's value.
 - **Burst** (`data/system/burst.json`): `enabled`, `buttons` (default `"HS"` pressed together), `gaugeMax`,
   `start`, `perFrame`, `hurtPct` (gauge from damage taken), `states` (where it's allowed: being comboed) and the
   `burst` / `burstAir` moves every character gets (invincible, knocks the attacker away, ends the combo).

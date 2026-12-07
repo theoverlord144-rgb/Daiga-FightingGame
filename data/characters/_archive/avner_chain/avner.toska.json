@@ -286,12 +286,6 @@
       "sprite": { "image": "sheets/absolve_recovery-placeholder.png", "columns": 7, "rows": 1, "count": 7, "frameW": 207, "frameH": 429, "originX": 103, "originY": 427, "scale": 0.5, "holds": [2, 2, 11, 11, 11, 11, 12] } },
     { "id": "absolve_recovery_air", "name": "Absolve: the baited recovery, falling (placeholder art: a copy of fall)",
       "sprite": { "image": "sheets/absolve_recovery_air-placeholder.png", "columns": 3, "rows": 1, "count": 3, "frameW": 188, "frameH": 478, "originX": 94, "originY": 476, "scale": 0.5, "holds": [6, 6, 48] } },
-    { "id": "repel", "name": "Repel (placeholder art: a copy of blockStand)",
-      "sprite": { "image": "sheets/repel-placeholder.png", "columns": 2, "rows": 1, "count": 2, "frameW": 312, "frameH": 362, "originX": 156, "originY": 360, "scale": 0.5, "holds": [8, 1] } },
-    { "id": "draw", "name": "Draw (placeholder art: a copy of blockStand)",
-      "sprite": { "image": "sheets/draw-placeholder.png", "columns": 2, "rows": 1, "count": 2, "frameW": 312, "frameH": 362, "originX": 156, "originY": 360, "scale": 0.5, "holds": [8, 1] } },
-    { "id": "drawn", "name": "pulled in by a Draw (placeholder art: a copy of hitStand)",
-      "sprite": { "image": "sheets/drawn-placeholder.png", "columns": 4, "rows": 1, "count": 4, "frameW": 256, "frameH": 378, "originX": 128, "originY": 376, "scale": 0.5, "holds": [3, 4, 5, 1] } },
     { "id": "crumple", "name": "crumple (hit by a Vow strike) (placeholder art: a copy of hitCrouch)",
       "sprite": { "image": "sheets/crumple-placeholder.png", "columns": 4, "rows": 1, "count": 4, "frameW": 216, "frameH": 273, "originX": 108, "originY": 271, "scale": 0.5, "holds": [3, 4, 5, 1] } }
   ]
