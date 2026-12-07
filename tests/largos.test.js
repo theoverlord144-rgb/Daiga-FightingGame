@@ -268,13 +268,17 @@ test('5H is the Hammer Blow (owner, Dec 5): one hit, the smash drawing (9th of 1
   }
 });
 
-test('4H is the new Bear Trap (owner, Dec 5): guard, arms wide, the clap with its smear on the first hit frame, the clap held, guard; the hit sits up round his head', () => {
+test('4H is the Thunder Clap (owner, Dec 7): a big rear-back, then a forward clap with a shockwave; the clap drawing on the first hit frame, and a hit crumples them', () => {
   const st = L.states.backHeavy, m = st.move;
   const sp = loadJSON(FILE).moves.find((x) => x.id === 'backHeavy').sprite;
-  assert.equal(sp.image, 'sheets/n9-4H.png');
   assert.equal(sp.holds.slice(0, 2).reduce((a, b) => a + b, 0), m.startup - 1, 'the clap drawing starts on the first hit frame');
   assert.equal(sp.holds.reduce((a, b) => a + b, 0), m.startup + m.active + m.recovery, 'the drawings last exactly as long as the move');
   assert.ok(st.frames[m.startup - 1].hit.length > 0, 'it hits on the clap');
+  for (const gap of [140, 170]) { // closer than that, 4H is his back throw
+    const g2 = setup(gap); const states = [];
+    const a = script('4+H'); for (let i = 0; i < a.length + 40; i++) { step(g2, [a[i] ?? 0, 0], W); states.push(g2.players[1].state); }
+    assert.ok(states.includes('crumple'), `crumples from ${gap} px (${[...new Set(states)].join(' ')})`);
+  }
 });
 
 test('his new moves are drawn the size of the rest of him (owner, Dec 5: "fix the size issue"): the Dec 5 sheets are cut at 186, not 172', () => {
