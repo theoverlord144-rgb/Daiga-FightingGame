@@ -1873,6 +1873,7 @@ export function createFightRenderer(ctx, W, H) {
       const named = c.type === 'fx' && world.chars[c.p]?.effects?.[c.name];
       if (named) {
         const at = named.at ?? [0, 0];
+        if (named.shake) jolt(named.shake); // a named effect's `shake`: the screen jolts that many px as it starts (Largos's dash push-off)
         // `follow: true` keeps it on the fighter as they move; `behind: true` draws it behind their body.
         const e = { sheet: named, def: world.chars[c.p], x: c.x + c.facing * at[0] * UNIT, y: c.y + at[1] * UNIT, facing: c.facing, age: 0, life: named.life ?? lifeOf(named), owner: named.follow || named.behind ? c.p : undefined, off: at, by: c.p, state: game.players[c.p].state };
         // `onHit: true` (214's crescent and shards): only if this move hits; then it plays from where and when it was
