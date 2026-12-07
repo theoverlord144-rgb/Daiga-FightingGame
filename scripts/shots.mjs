@@ -757,7 +757,7 @@ try {
   lgn('6S', 140, none, ['FS'], 30, 3);
   lgn('jump', 300, none, ['U'], 60, 5);
   lgn('5H', 150, none, ['H'], 36, 3);
-  lgn('4H', 300, none, ['KH'], 34, 3);
+  lgn('4H', 170, none, ['KH'], 44, 3);
   lgn('jL', 200, none, ['U', '', '', '', '', '', '', '', '', '', 'L'], 18, 2);
   lgn('jM', 200, none, ['U', '', '', '', '', '', '', '', '', '', 'M'], 24, 2);
   lgn('j2H', 260, none, ['U', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'DH'], 30, 3);
@@ -772,10 +772,10 @@ try {
   lgn('backdash', 400, none, ['K', '', 'K'], 22, 2);
   // the imp corner man (Dec 3)
   const imp = (p) => { p.puppet.x = p.x - 12000; p.puppet.y = 18500; };
-  lgn('imp5R', 300, imp, ['R'], 40, 3);
-  lgn('imp2R', 300, imp, ['DR'], 40, 3);
+  lgn('imp5R', 400, imp, ['R'], 64, 4);
+  lgn('imp2R', 400, imp, ['DR'], 64, 4);
   lgn('imp4R', 260, imp, ['KR'], 36, 3);
-  lgn('imp6R', 500, imp, ['FR'], 60, 4);
+  lgn('imp6R', 200, imp, ['FR'], 36, 3);
   lgn('impjR', 300, imp, [...up10, 'R'], 40, 3);
   lgn('impPost', 500, imp, ['D', 'DK', 'KR', ...Array(30).fill(''), 'R'], 40, 4);
   // Dec 3 batch: the Feral form, the new base drawings, the imp kept on screen
