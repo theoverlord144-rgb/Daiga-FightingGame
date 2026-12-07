@@ -62,7 +62,7 @@ test('the Rites (owner, Dec 7): the imp drinks the vial Largos names and changes
   assert.equal(at[1] - at[0], 14, 'the second orb 14 frames after the first');
   const k = setup(500);
   run(k, '2+R', 24);
-  assert.deepEqual(k.projectiles.map((q) => q.kind).sort(), ['iceCreep', 'iceLance', 'iceLance']);
+  assert.deepEqual(k.projectiles.map((q) => q.kind).sort(), ['iceLance', 'iceLance'], 'two lances, no ice spill (owner, Dec 7)');
   assert.equal(k.players[0].vars.lastVial, 2);
   assert.ok(k.players[0].vars.cdFrost > 150);
   const m = setup(160);
@@ -82,14 +82,13 @@ test('the fire wisp (owner, Dec 7): its orbs fly straight at the opponent, down 
   assert.ok(h.players[1].y > px(100) && up.vy > 0, 'up at one jumping');
 });
 
-test('the ice fan zones (owner, Dec 7): the straight lance hits a standing opponent 600 px away, the rising one a jumping opponent, the low crawl must be blocked low and makes them slip', () => {
+test('the ice fan zones (owner, Dec 7): the straight lance hits a standing opponent 600 px away, the rising one a jumping opponent; no ice spill on the floor (owner, later Dec 7)', () => {
   assert.ok(run(setup(600), '2+R', 110).includes('iceLance'), 'the straight lance crosses the screen');
   assert.ok(run(setup(350), '2+R', 100, hold('8')).includes('iceLance'), 'the rising lance catches a jump');
   const g = setup(300), o = g.players[1], s2 = script('2+R'), seen = [];
   for (let i = 0; i < s2.length + 130; i++) { step(g, [s2[i] ?? 0, script('6')[0]], W); for (const c of g.cues) if ((HIT.includes(c.type) && c.p === 0) || c.type === 'block') seen.push(`${c.type}:${c.move}:${o.state}`); }
   assert.ok(seen.includes('block:iceLance:blockStand'), `the lance is blocked standing (${seen.join(' ')})`);
-  assert.ok(seen.includes('hit:iceCreep:slide'), 'the crawl hits under a standing guard and they slip');
-  assert.equal(loadJSON(FILE).projectiles.iceCreep.guard, 'low');
+  assert.ok(!seen.some((x) => x.includes('iceCreep')), 'no ice spill');
 });
 
 test('the blast imp (owner, Dec 7): it flies to just in front of Largos and bursts; blocked, Largos is 12 frames ahead', () => {
@@ -271,19 +270,36 @@ test('throws: the forward throw hits twice (owner, Dec 1: the bottle smash, then
   assert.ok(g.players[0].x > g.players[1].x, 'sides swapped');
 });
 
-test('5M is the Cross Chop (owner, Dec 7): two chops, the first chop drawing (4th of 7) on its first active frame, the X (5th) on the second hit and held longest; both land from 60 to 110 px', () => {
+test('5M is the Thrust Kick again (owner, later Dec 7: "i dont like the chop"), faster: the kick drawing (6th of 10) on its first active frame, lands from 80 to 140 px', () => {
   const m = W.chars[0].states['5M'].move;
   const sp = loadJSON(FILE).moves.find((x) => x.id === '5M').sprite;
+  assert.equal(sp.image, 'sheets/n9-5M.png');
+  assert.equal(sp.holds.slice(0, 5).reduce((a, b) => a + b, 0), m.startup - 1, 'the kick drawing starts on the first hit frame');
+  assert.equal(m.startup, 12, 'faster than the first Thrust Kick (19)');
+  for (const gap of [80, 110, 140]) {
+    const g = setup(gap);
+    assert.deepEqual(run(g, '5+M', 40), ['5M'], `one hit from ${gap} px`);
+  }
+});
+
+test('2M is the Cross Chop (owner, later Dec 7: "make his 2M the 2 hitting move"): two chops, the first chop drawing (4th of 7) on its first active frame, the X (5th) on the second hit and held longest; both land from 60 to 110 px', () => {
+  const m = W.chars[0].states['2M'].move;
+  const sp = loadJSON(FILE).moves.find((x) => x.id === '2M').sprite;
   assert.equal(sp.image, 'sheets/n9-5M-chop.png');
   assert.equal(sp.count, 7);
   assert.equal(sp.holds.slice(0, 3).reduce((a, b) => a + b, 0), m.startup - 1, 'the first chop starts on the first hit frame');
-  const x = loadJSON(FILE).moves.find((y) => y.id === '5M').timeline.find((e) => e.hit);
+  const x = loadJSON(FILE).moves.find((y) => y.id === '2M').timeline.find((e) => e.hit);
   assert.equal(sp.holds.slice(0, 4).reduce((a, b) => a + b, 0), x.from, 'the X drawing starts on the second hit');
   assert.equal(sp.holds[4], Math.max(...sp.holds), 'the X is the longest hold');
   for (const gap of [60, 90, 110]) {
     const g = setup(gap);
-    assert.deepEqual(run(g, '5+M', 45), ['5M', '5M'], `both chops from ${gap} px`);
+    assert.deepEqual(run(g, '2+M', 45), ['2M', '2M'], `both chops from ${gap} px`);
   }
+});
+
+test('2H has no slash effect (owner, later Dec 7)', () => {
+  const tl = loadJSON(FILE).moves.find((x) => x.id === '2H').timeline || [];
+  assert.ok(!tl.some((e) => e.fx), 'no fx on 2H');
 });
 
 test('5H is the Hammer Blow (owner, Dec 5): one hit, the smash drawing (9th of 11) on its first active frame, lands from 80 to 140 px', () => {
@@ -499,22 +515,19 @@ test('others can still jump over Largos', () => {
   assert.ok(crossed);
 });
 
-test('5L > 5M > 5H > 4H > 5S is one combo (owner, Dec 7: "the frame data is off"): both Cross Chops, from point blank to 5L\'s far range, and cancelling after the first chop', () => {
-  for (const [gap, both] of [[70, true], [120, true], [120, false]]) {
+test('5L > 5M > 5H > 4H > 5S is one combo (owner, Dec 7: "the frame data is off"), with the faster Thrust Kick as 5M, from point blank to 5L\'s far range', () => {
+  for (const gap of [70, 120, 150]) {
     const g = createGame(W); g.players[0].x = -px(gap / 2); g.players[1].x = px(gap / 2);
     const chain = ['5+L', '5+M', '5+H', '4+H 4*12', '5+S'], hits = [];
-    let k = 0, press = script(chain[0]), chops = 0;
+    let k = 0, press = script(chain[0]);
     for (let i = 0; i < 260; i++) {
       step(g, [press.length ? press.shift() : 0, 0], W);
       for (const c of g.cues) if (HIT.includes(c.type) && c.p === 0) {
         hits.push(`${c.move}#${g.players[1].combo?.hits}`);
-        if (c.move === '5M') chops++;
-        const ready = c.move !== '5M' || !both || chops === 2;
-        if (ready && k + 1 < chain.length && !press.length) press = script(`5*4 ${chain[++k]}`);
+        if (k + 1 < chain.length && !press.length) press = script(`5*4 ${chain[++k]}`);
       }
     }
-    const want = both ? ['5L', '5M', '5M', '5H', 'backHeavy', '5S'] : ['5L', '5M', '5H', 'backHeavy', '5S'];
-    assert.deepEqual(hits, want.map((m, i) => `${m}#${i + 1}`), `from ${gap} px (${both ? 'both chops' : 'one chop'})`);
+    assert.deepEqual(hits, ['5L', '5M', '5H', 'backHeavy', '5S'].map((m, i) => `${m}#${i + 1}`), `from ${gap} px`);
   }
 });
 
