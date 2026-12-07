@@ -461,17 +461,27 @@ test('the imp (owner, Dec 3): Hex Spiral lowers it to his stomach first', () => 
   assert.ok(Math.abs(lowest - px(90)) <= px(2), `down to his stomach (${lowest / px(1)} px)`);
 });
 
-test('Largos cannot jump or super jump over an opponent (noCrossOver), base or Feral', () => {
+test('Largos can jump over his opponent, and a jump-in Cannonball crosses them up', () => {
+  // Owner, Dec 7: he must be able to jump over and hit from behind. From 70 px apart, a forward jump
+  // with j.S late in the jump lands behind Avner. Guarding the old side is hit; guarding the new side blocks.
   const W = loadWorld('data/characters/largos/largos.toska.json', 'data/characters/avner/avner.toska.json');
   W.battle.maxGapUnits = 0;
-  for (const gap of [60, 100, 150, 200]) for (const inp of ['9', '2 8']) for (const feral of [0, 900]) {
-    const g = createGame(W); g.players[0].x = -px(gap / 2); g.players[1].x = px(gap / 2); g.players[0].vars.feral = feral;
-    const a = script(inp + ' 9*60');
-    for (let i = 0; i < a.length; i++) {
-      step(g, [a[i], 0], W);
-      assert.ok(g.players[0].x <= g.players[1].x, `crossed at gap ${gap}, input ${inp}, feral ${feral}`);
+  const run1 = (guard) => {
+    const g = createGame(W); g.players[0].x = -px(35); g.players[1].x = px(35);
+    const s = script('9 9*24 5+S'); const log = []; let crossed = false;
+    for (let i = 0; i < s.length + 50; i++) {
+      step(g, [s[i] ?? 0, i >= s.length - 1 ? script(guard)[0] : 0], W);
+      const behind = g.players[0].x > g.players[1].x; if (behind) crossed = true;
+      for (const c of g.cues) if (c.move === 'j.S' && ['hit', 'block', 'counter'].includes(c.type)) log.push(c.type + (behind ? '@behind' : ''));
     }
-  }
+    return { crossed, log };
+  };
+  const wrong = run1('6'), right = run1('4');
+  assert.ok(wrong.crossed && right.crossed, 'he passes over Avner');
+  assert.ok(wrong.log.some((x) => x !== 'block@behind' && x.endsWith('@behind')), `guarding the old side is hit from behind: ${wrong.log}`);
+  assert.deepEqual(right.log.filter((x) => x.startsWith('block')).length > 0, true, `guarding the new side blocks: ${right.log}`);
+  const def = JSON.parse(readFileSync('data/characters/largos/largos.toska.json', 'utf8'));
+  assert.ok(!(def.character?.stats ?? def.stats ?? {}).noCrossOver, 'noCrossOver is off');
 });
 
 test('others can still jump over Largos', () => {

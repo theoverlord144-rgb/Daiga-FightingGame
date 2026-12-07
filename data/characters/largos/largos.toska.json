@@ -11,19 +11,12 @@
    "walkBack": 3.6,
    "jumpUp": 15.5,
    "throwHold": 14,
-   "standHurt": [[-48, 0, 96, 210]],
-   "crouchHurt": [[-48, 0, 96, 135]],
-   "airHurt": [
-    [
-     -35,
-     10,
-     70,
-     150
-    ]
-   ],
-   "standPush": [[-40, 0, 80, 190]],
-   "crouchPush": [[-40, 0, 80, 110]],
-   "airPush": [[-34, 20, 68, 130]], "superJumpUp": 19, "noCrossOver": true
+   "standHurt": [[-52, 0, 103, 226]],
+   "crouchHurt": [[-52, 0, 103, 145]],
+   "airHurt": [[-38, 11, 75, 161]],
+   "standPush": [[-43, 0, 86, 204]],
+   "crouchPush": [[-43, 0, 86, 118]],
+   "airPush": [[-37, 70, 73, 92]], "superJumpUp": 19
   }
  },
  "meter": {
@@ -368,15 +361,15 @@
   "throwFinish": {
    "duration": 30
   },
-  "feralIdle": { "stance": "stand", "free": true, "loop": true, "duration": 60, "sprite": { "image": "sheets/f-idle.png", "columns": 8, "rows": 1, "count": 8, "frameW": 263, "frameH": 447, "originX": 131, "originY": 435, "scale": 0.5, "holds": [6, 6, 6, 12, 6, 6, 6, 12] } },
-  "feralDash": { "stance": "stand", "duration": 22, "next": "idle", "timeline": [{ "at": 0, "vel": { "x": 18 } }, { "at": 14, "vel": { "x": 0 } }], "cancels": [{ "from": 4, "into": ["#normal", "#special", "#super"], "on": ["whiff", "hit", "block"] }], "sprite": { "image": "sheets/f-dash-all.png", "columns": 6, "rows": 1, "count": 6, "frameW": 737, "frameH": 408, "originX": 261, "originY": 392, "scale": 0.5, "holds": [3, 3, 3, 3, 5, 5] } },
-  "feralBack": { "stance": "stand", "duration": 22, "next": "idle", "timeline": [{ "at": 0, "vel": { "x": -14 } }, { "at": 14, "vel": { "x": 0 } }, { "from": 0, "to": 7, "invuln": { "strike": true, "throw": true } }], "sprite": { "image": "sheets/f-backdash-all.png", "columns": 6, "rows": 1, "count": 6, "frameW": 421, "frameH": 434, "originX": 213, "originY": 424, "scale": 0.5, "holds": [3, 3, 3, 3, 5, 5] } },
-  "feralCrouch": { "stance": "crouch", "loop": true, "duration": 39, "loopFrom": 3, "sprite": { "image": "sheets/f-crouch.png", "columns": 8, "rows": 1, "count": 8, "frameW": 287, "frameH": 409, "originX": 144, "originY": 399, "scale": 0.5, "holds": [1, 2, 6, 6, 6, 6, 6, 6] } },
-  "feralJumpSquat": { "stance": "stand", "duration": 3, "sprite": { "image": "sheets/f-jumpsquat.png", "columns": 1, "rows": 1, "count": 1, "frameW": 217, "frameH": 251, "originX": 108, "originY": 240, "scale": 0.5, "holds": [3] } },
-  "feralJump": { "stance": "air", "duration": 60, "sprite": { "image": "sheets/f-jump.png", "columns": 3, "rows": 1, "count": 3, "frameW": 301, "frameH": 479, "originX": 102, "originY": 467, "scale": 0.5, "holds": [6, 12, 42] } },
-  "feralFall": { "stance": "air", "duration": 60, "sprite": { "image": "sheets/f-fall.png", "columns": 2, "rows": 1, "count": 2, "frameW": 303, "frameH": 449, "originX": 232, "originY": 438, "scale": 0.5, "holds": [8, 52] } },
-  "feralLand": { "stance": "stand", "duration": 4, "sprite": { "image": "sheets/f-land.png", "columns": 2, "rows": 1, "count": 2, "frameW": 303, "frameH": 391, "originX": 151, "originY": 380, "scale": 0.5, "holds": [2, 2] } },
-  "comedown": { "stance": "stand", "duration": 32, "next": "idle", "timeline": [{ "at": 30, "setVar": { "comedownDue": 0 } }], "sprite": { "image": "sheets/n8-comedown.png", "columns": 10, "rows": 1, "count": 10, "frameW": 268, "frameH": 466, "originX": 134, "originY": 458, "scale": 0.5, "holds": [3, 3, 3, 3, 3, 3, 3, 3, 3, 5] } }, "feralDiveLand": { "duration": 16, "sprite": { "image": "sheets/f-plummet-land.png", "columns": 3, "rows": 1, "count": 3, "frameW": 382, "frameH": 485, "originX": 188, "originY": 476, "scale": 0.5, "holds": [5, 5, 6] } }, "barrageTurn": { "duration": 50, "timeline": [{ "from": 0, "to": 49, "invuln": { "strike": true, "throw": true } }, { "at": 27, "fx": "primalRoar" }, { "at": 47, "setVar": { "feral": 720, "primal": 1 } }], "sprite": { "image": "sheets/n8-transform.png", "columns": 12, "rows": 1, "count": 12, "frameW": 358, "frameH": 516, "originX": 173, "originY": 505, "scale": 0.5, "holds": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5] } }, "feralAirdashF": { "stance": "air", "duration": 14, "sprite": { "image": "sheets/f-airdash.png", "columns": 4, "rows": 1, "count": 4, "frameW": 576, "frameH": 472, "originX": 289, "originY": 457, "scale": 0.5, "holds": [3, 4, 4, 3] } }, "feralAirdashB": { "stance": "air", "duration": 12, "sprite": { "image": "sheets/f-airdash-back.png", "columns": 4, "rows": 1, "count": 4, "frameW": 534, "frameH": 397, "originX": 266, "originY": 445, "scale": 0.5, "holds": [3, 3, 3, 3] } }, "feralBlockStand": { "stance": "stand", "duration": 64, "sprite": { "image": "sheets/f-block-stand.png", "columns": 3, "rows": 1, "count": 3, "frameW": 468, "frameH": 390, "originX": 277, "originY": 380, "scale": 0.5, "holds": [2, 2, 60] } }, "feralBlockCrouch": { "stance": "crouch", "duration": 64, "sprite": { "image": "sheets/f-block-crouch.png", "columns": 3, "rows": 1, "count": 3, "frameW": 475, "frameH": 320, "originX": 285, "originY": 309, "scale": 0.5, "holds": [2, 2, 60] } }, "feralBlockAir": { "stance": "air", "duration": 64, "sprite": { "image": "sheets/f-block-air.png", "columns": 3, "rows": 1, "count": 3, "frameW": 405, "frameH": 393, "originX": 203, "originY": 436, "scale": 0.5, "holds": [2, 2, 60] } }, "feralHitStand": { "stance": "stand", "duration": 43, "sprite": { "image": "sheets/f-hit-high.png", "columns": 4, "rows": 1, "count": 4, "frameW": 390, "frameH": 384, "originX": 228, "originY": 373, "scale": 0.5, "holds": [3, 4, 6, 30] } }, "feralHitCrouch": { "stance": "crouch", "duration": 43, "sprite": { "image": "sheets/f-hit-crouch.png", "columns": 4, "rows": 1, "count": 4, "frameW": 431, "frameH": 379, "originX": 226, "originY": 365, "scale": 0.5, "holds": [3, 4, 6, 30] } }, "feralHitAir": { "stance": "air", "duration": 64, "sprite": { "image": "sheets/f-launched.png", "columns": 6, "rows": 1, "count": 6, "frameW": 336, "frameH": 411, "originX": 166, "originY": 462, "scale": 0.5, "holds": [4, 4, 5, 5, 6, 40] } }, "feralTumble": { "stance": "air", "duration": 12, "sprite": { "image": "sheets/f-air-recover.png", "columns": 6, "rows": 1, "count": 6, "frameW": 338, "frameH": 454, "originX": 168, "originY": 457, "scale": 0.5, "holds": [2, 2, 2, 2, 2, 2] } }, "feralKnockdown": { "stance": "stand", "duration": 67, "sprite": { "image": "sheets/f-knockdown.png", "columns": 3, "rows": 1, "count": 3, "frameW": 328, "frameH": 281, "originX": 163, "originY": 271, "scale": 0.5, "holds": [3, 4, 60] } }, "feralWakeup": { "stance": "stand", "duration": 12, "sprite": { "image": "sheets/f-wakeup.png", "columns": 3, "rows": 1, "count": 3, "frameW": 325, "frameH": 409, "originX": 163, "originY": 392, "scale": 0.5, "holds": [4, 4, 4] } }
+  "feralIdle": { "stance": "stand", "free": true, "loop": true, "duration": 60, "sprite": { "image": "sheets/f-idle.png", "columns": 8, "rows": 1, "count": 8, "frameW": 263, "frameH": 447, "originX": 131, "originY": 435, "scale": 0.5375, "holds": [6, 6, 6, 12, 6, 6, 6, 12] } },
+  "feralDash": { "stance": "stand", "duration": 22, "next": "idle", "timeline": [{ "at": 0, "vel": { "x": 18 } }, { "at": 14, "vel": { "x": 0 } }], "cancels": [{ "from": 4, "into": ["#normal", "#special", "#super"], "on": ["whiff", "hit", "block"] }], "sprite": { "image": "sheets/f-dash-all.png", "columns": 6, "rows": 1, "count": 6, "frameW": 737, "frameH": 408, "originX": 261, "originY": 392, "scale": 0.5375, "holds": [3, 3, 3, 3, 5, 5] } },
+  "feralBack": { "stance": "stand", "duration": 22, "next": "idle", "timeline": [{ "at": 0, "vel": { "x": -14 } }, { "at": 14, "vel": { "x": 0 } }, { "from": 0, "to": 7, "invuln": { "strike": true, "throw": true } }], "sprite": { "image": "sheets/f-backdash-all.png", "columns": 6, "rows": 1, "count": 6, "frameW": 421, "frameH": 434, "originX": 213, "originY": 424, "scale": 0.5375, "holds": [3, 3, 3, 3, 5, 5] } },
+  "feralCrouch": { "stance": "crouch", "loop": true, "duration": 39, "loopFrom": 3, "sprite": { "image": "sheets/f-crouch.png", "columns": 8, "rows": 1, "count": 8, "frameW": 287, "frameH": 409, "originX": 144, "originY": 399, "scale": 0.5375, "holds": [1, 2, 6, 6, 6, 6, 6, 6] } },
+  "feralJumpSquat": { "stance": "stand", "duration": 3, "sprite": { "image": "sheets/f-jumpsquat.png", "columns": 1, "rows": 1, "count": 1, "frameW": 217, "frameH": 251, "originX": 108, "originY": 240, "scale": 0.5375, "holds": [3] } },
+  "feralJump": { "stance": "air", "duration": 60, "sprite": { "image": "sheets/f-jump.png", "columns": 3, "rows": 1, "count": 3, "frameW": 301, "frameH": 479, "originX": 102, "originY": 467, "scale": 0.5375, "holds": [6, 12, 42] } },
+  "feralFall": { "stance": "air", "duration": 60, "sprite": { "image": "sheets/f-fall.png", "columns": 2, "rows": 1, "count": 2, "frameW": 303, "frameH": 449, "originX": 232, "originY": 438, "scale": 0.5375, "holds": [8, 52] } },
+  "feralLand": { "stance": "stand", "duration": 4, "sprite": { "image": "sheets/f-land.png", "columns": 2, "rows": 1, "count": 2, "frameW": 303, "frameH": 391, "originX": 151, "originY": 380, "scale": 0.5375, "holds": [2, 2] } },
+  "comedown": { "stance": "stand", "duration": 32, "next": "idle", "timeline": [{ "at": 30, "setVar": { "comedownDue": 0 } }], "sprite": { "image": "sheets/n8-comedown.png", "columns": 10, "rows": 1, "count": 10, "frameW": 268, "frameH": 466, "originX": 134, "originY": 458, "scale": 0.5375, "holds": [3, 3, 3, 3, 3, 3, 3, 3, 3, 5] } }, "feralDiveLand": { "duration": 16, "sprite": { "image": "sheets/f-plummet-land.png", "columns": 3, "rows": 1, "count": 3, "frameW": 382, "frameH": 485, "originX": 188, "originY": 476, "scale": 0.5375, "holds": [5, 5, 6] } }, "barrageTurn": { "duration": 50, "timeline": [{ "from": 0, "to": 49, "invuln": { "strike": true, "throw": true } }, { "at": 27, "fx": "primalRoar" }, { "at": 47, "setVar": { "feral": 720, "primal": 1 } }], "sprite": { "image": "sheets/n8-transform.png", "columns": 12, "rows": 1, "count": 12, "frameW": 358, "frameH": 516, "originX": 173, "originY": 505, "scale": 0.5375, "holds": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5] } }, "feralAirdashF": { "stance": "air", "duration": 14, "sprite": { "image": "sheets/f-airdash.png", "columns": 4, "rows": 1, "count": 4, "frameW": 576, "frameH": 472, "originX": 289, "originY": 457, "scale": 0.5375, "holds": [3, 4, 4, 3] } }, "feralAirdashB": { "stance": "air", "duration": 12, "sprite": { "image": "sheets/f-airdash-back.png", "columns": 4, "rows": 1, "count": 4, "frameW": 534, "frameH": 397, "originX": 266, "originY": 445, "scale": 0.5375, "holds": [3, 3, 3, 3] } }, "feralBlockStand": { "stance": "stand", "duration": 64, "sprite": { "image": "sheets/f-block-stand.png", "columns": 3, "rows": 1, "count": 3, "frameW": 468, "frameH": 390, "originX": 277, "originY": 380, "scale": 0.5375, "holds": [2, 2, 60] } }, "feralBlockCrouch": { "stance": "crouch", "duration": 64, "sprite": { "image": "sheets/f-block-crouch.png", "columns": 3, "rows": 1, "count": 3, "frameW": 475, "frameH": 320, "originX": 285, "originY": 309, "scale": 0.5375, "holds": [2, 2, 60] } }, "feralBlockAir": { "stance": "air", "duration": 64, "sprite": { "image": "sheets/f-block-air.png", "columns": 3, "rows": 1, "count": 3, "frameW": 405, "frameH": 393, "originX": 203, "originY": 436, "scale": 0.5375, "holds": [2, 2, 60] } }, "feralHitStand": { "stance": "stand", "duration": 43, "sprite": { "image": "sheets/f-hit-high.png", "columns": 4, "rows": 1, "count": 4, "frameW": 390, "frameH": 384, "originX": 228, "originY": 373, "scale": 0.5375, "holds": [3, 4, 6, 30] } }, "feralHitCrouch": { "stance": "crouch", "duration": 43, "sprite": { "image": "sheets/f-hit-crouch.png", "columns": 4, "rows": 1, "count": 4, "frameW": 431, "frameH": 379, "originX": 226, "originY": 365, "scale": 0.5375, "holds": [3, 4, 6, 30] } }, "feralHitAir": { "stance": "air", "duration": 64, "sprite": { "image": "sheets/f-launched.png", "columns": 6, "rows": 1, "count": 6, "frameW": 336, "frameH": 411, "originX": 166, "originY": 462, "scale": 0.5375, "holds": [4, 4, 5, 5, 6, 40] } }, "feralTumble": { "stance": "air", "duration": 12, "sprite": { "image": "sheets/f-air-recover.png", "columns": 6, "rows": 1, "count": 6, "frameW": 338, "frameH": 454, "originX": 168, "originY": 457, "scale": 0.5375, "holds": [2, 2, 2, 2, 2, 2] } }, "feralKnockdown": { "stance": "stand", "duration": 67, "sprite": { "image": "sheets/f-knockdown.png", "columns": 3, "rows": 1, "count": 3, "frameW": 328, "frameH": 281, "originX": 163, "originY": 271, "scale": 0.5375, "holds": [3, 4, 60] } }, "feralWakeup": { "stance": "stand", "duration": 12, "sprite": { "image": "sheets/f-wakeup.png", "columns": 3, "rows": 1, "count": 3, "frameW": 325, "frameH": 409, "originX": 163, "originY": 392, "scale": 0.5375, "holds": [4, 4, 4] } }
  },
  "rite": {
   "gauge": null,
@@ -848,7 +841,7 @@
    "feral5H": "default"
   },
   "motion": {},
-  "throws": { "6H": { "throwHold": { "holds": [6, 8], "sprite": { "image": "sheets/n8-throw-f-grab.png", "columns": 2, "rows": 1, "count": 2, "frameW": 291, "frameH": 375, "originX": 144, "originY": 367, "scale": 0.5, "holds": [6, 8] } }, "throwFinish": { "holds": [10, 8, 6, 6], "sprite": { "image": "sheets/n8-throw-f-fin.png", "columns": 4, "rows": 1, "count": 4, "frameW": 370, "frameH": 391, "originX": 197, "originY": 383, "scale": 0.5, "holds": [10, 8, 6, 6] } } }, "4H": { "throwHold": { "holds": [6, 8], "sprite": { "image": "sheets/n8-throw-b-grab.png", "columns": 2, "rows": 1, "count": 2, "frameW": 286, "frameH": 358, "originX": 133, "originY": 351, "scale": 0.5, "holds": [6, 8] } }, "throwFinish": { "holds": [3, 10, 8, 9], "sprite": { "image": "sheets/n8-throw-b-fin.png", "columns": 4, "rows": 1, "count": 4, "frameW": 309, "frameH": 474, "originX": 157, "originY": 466, "scale": 0.5, "holds": [3, 10, 8, 9] } } } }, "puppet": { "idle": { "image": "sheets/imp-idle.png", "columns": 6, "rows": 1, "count": 6, "frameW": 141, "frameH": 237, "originX": 70, "originY": 116, "scale": 0.5, "holds": [6, 6, 6, 12, 6, 6] }, "post": { "image": "sheets/imp-post.png", "columns": 6, "rows": 1, "count": 6, "frameW": 218, "frameH": 231, "originX": 110, "originY": 112, "scale": 0.5, "holds": [2, 2, 2, 2, 2, 2] }, "fireLob": { "image": "sheets/imp-fire-lob.png", "columns": 6, "rows": 1, "count": 6, "frameW": 173, "frameH": 240, "originX": 86, "originY": 112, "scale": 0.5, "holds": [4, 4, 4, 4, 4, 4] }, "frostPour": { "image": "sheets/imp-frost-pour.png", "columns": 6, "rows": 1, "count": 6, "frameW": 169, "frameH": 239, "originX": 84, "originY": 119, "scale": 0.5, "holds": [4, 4, 4, 4, 4, 4] }, "blastThrow": { "image": "sheets/imp-blast-throw.png", "columns": 6, "rows": 1, "count": 6, "frameW": 174, "frameH": 243, "originX": 86, "originY": 115, "scale": 0.5, "holds": [4, 4, 4, 4, 4, 4] }, "airDrop": { "image": "sheets/imp-air-drop.png", "columns": 6, "rows": 1, "count": 6, "frameW": 179, "frameH": 266, "originX": 89, "originY": 128, "scale": 0.5, "holds": [4, 4, 4, 4, 4, 4] }, "hexSpiral": { "image": "sheets/imp-hex-twist.png", "columns": 6, "rows": 1, "count": 6, "frameW": 153, "frameH": 234, "originX": 76, "originY": 117, "scale": 0.5, "holds": [10, 2, 2, 2, 2, 22] }, "fireWisp": { "image": "sheets/imp-fire-lob.png", "columns": 6, "rows": 1, "count": 6, "frameW": 173, "frameH": 240, "originX": 86, "originY": 112, "scale": 0.5, "holds": [4, 4, 6, 6, 14, 14], "tint": "#ffb070" }, "iceZone": { "image": "sheets/imp-frost-pour.png", "columns": 6, "rows": 1, "count": 6, "frameW": 169, "frameH": 239, "originX": 84, "originY": 119, "scale": 0.5, "holds": [4, 4, 4, 6, 12, 14], "tint": "#a8d8ff" }, "blastBurst": { "image": "sheets/imp-blast-throw.png", "columns": 6, "rows": 1, "count": 6, "frameW": 174, "frameH": 243, "originX": 86, "originY": 115, "scale": 0.5, "holds": [3, 3, 3, 3, 4, 14] } }
+  "throws": { "6H": { "throwHold": { "holds": [6, 8], "sprite": { "image": "sheets/n8-throw-f-grab.png", "columns": 2, "rows": 1, "count": 2, "frameW": 291, "frameH": 375, "originX": 144, "originY": 367, "scale": 0.5375, "holds": [6, 8] } }, "throwFinish": { "holds": [10, 8, 6, 6], "sprite": { "image": "sheets/n8-throw-f-fin.png", "columns": 4, "rows": 1, "count": 4, "frameW": 370, "frameH": 391, "originX": 197, "originY": 383, "scale": 0.5375, "holds": [10, 8, 6, 6] } } }, "4H": { "throwHold": { "holds": [6, 8], "sprite": { "image": "sheets/n8-throw-b-grab.png", "columns": 2, "rows": 1, "count": 2, "frameW": 286, "frameH": 358, "originX": 133, "originY": 351, "scale": 0.5375, "holds": [6, 8] } }, "throwFinish": { "holds": [3, 10, 8, 9], "sprite": { "image": "sheets/n8-throw-b-fin.png", "columns": 4, "rows": 1, "count": 4, "frameW": 309, "frameH": 474, "originX": 157, "originY": 466, "scale": 0.5375, "holds": [3, 10, 8, 9] } } } }, "puppet": { "idle": { "image": "sheets/imp-idle.png", "columns": 6, "rows": 1, "count": 6, "frameW": 141, "frameH": 237, "originX": 70, "originY": 116, "scale": 0.5, "holds": [6, 6, 6, 12, 6, 6] }, "post": { "image": "sheets/imp-post.png", "columns": 6, "rows": 1, "count": 6, "frameW": 218, "frameH": 231, "originX": 110, "originY": 112, "scale": 0.5, "holds": [2, 2, 2, 2, 2, 2] }, "fireLob": { "image": "sheets/imp-fire-lob.png", "columns": 6, "rows": 1, "count": 6, "frameW": 173, "frameH": 240, "originX": 86, "originY": 112, "scale": 0.5, "holds": [4, 4, 4, 4, 4, 4] }, "frostPour": { "image": "sheets/imp-frost-pour.png", "columns": 6, "rows": 1, "count": 6, "frameW": 169, "frameH": 239, "originX": 84, "originY": 119, "scale": 0.5, "holds": [4, 4, 4, 4, 4, 4] }, "blastThrow": { "image": "sheets/imp-blast-throw.png", "columns": 6, "rows": 1, "count": 6, "frameW": 174, "frameH": 243, "originX": 86, "originY": 115, "scale": 0.5, "holds": [4, 4, 4, 4, 4, 4] }, "airDrop": { "image": "sheets/imp-air-drop.png", "columns": 6, "rows": 1, "count": 6, "frameW": 179, "frameH": 266, "originX": 89, "originY": 128, "scale": 0.5, "holds": [4, 4, 4, 4, 4, 4] }, "hexSpiral": { "image": "sheets/imp-hex-twist.png", "columns": 6, "rows": 1, "count": 6, "frameW": 153, "frameH": 234, "originX": 76, "originY": 117, "scale": 0.5, "holds": [10, 2, 2, 2, 2, 22] }, "fireWisp": { "image": "sheets/imp-fire-lob.png", "columns": 6, "rows": 1, "count": 6, "frameW": 173, "frameH": 240, "originX": 86, "originY": 112, "scale": 0.5, "holds": [4, 4, 6, 6, 14, 14], "tint": "#ffb070" }, "iceZone": { "image": "sheets/imp-frost-pour.png", "columns": 6, "rows": 1, "count": 6, "frameW": 169, "frameH": 239, "originX": 84, "originY": 119, "scale": 0.5, "holds": [4, 4, 4, 6, 12, 14], "tint": "#a8d8ff" }, "blastBurst": { "image": "sheets/imp-blast-throw.png", "columns": 6, "rows": 1, "count": 6, "frameW": 174, "frameH": 243, "originX": 86, "originY": 115, "scale": 0.5, "holds": [3, 3, 3, 3, 4, 14] } }
  },
  "effects": {
   "shatterRed": {
@@ -1004,12 +997,10 @@
    "pushbackBlock": 22,
    "selfPushback": 12,
    "guard": "mid",
-   "reach": 106,
+   "reach": 114,
    "starterProration": 8000,
-   "hitboxes": [
-    [30, 90, 76, 55]
-   ],
-   "sprite": { "image": "sheets/f-5L.png", "columns": 4, "rows": 1, "count": 4, "frameW": 342, "frameH": 408, "originX": 151, "originY": 400, "scale": 0.5, "holds": [3, 3, 4, 4] }
+   "hitboxes": [[32, 97, 82, 59]],
+   "sprite": { "image": "sheets/f-5L.png", "columns": 4, "rows": 1, "count": 4, "frameW": 342, "frameH": 408, "originX": 151, "originY": 400, "scale": 0.5375, "holds": [3, 3, 4, 4] }
   },
   {
    "id": "feral5M",
@@ -1031,10 +1022,8 @@
    "pushbackBlock": 28,
    "selfPushback": 16,
    "guard": "mid",
-   "reach": 133,
-   "hitboxes": [
-    [40, 70, 93, 75]
-   ],
+   "reach": 143,
+   "hitboxes": [[43, 75, 100, 81]],
    "timeline": [
     {
      "at": 2,
@@ -1049,7 +1038,7 @@
      }
     }
    ],
-   "sprite": { "image": "sheets/f-5M.png", "columns": 5, "rows": 1, "count": 5, "frameW": 288, "frameH": 414, "originX": 144, "originY": 405, "scale": 0.5, "holds": [3, 3, 4, 6, 7] }
+   "sprite": { "image": "sheets/f-5M.png", "columns": 5, "rows": 1, "count": 5, "frameW": 288, "frameH": 414, "originX": 144, "originY": 405, "scale": 0.5375, "holds": [3, 3, 4, 6, 7] }
   },
   {
    "id": "feral5H",
@@ -1071,11 +1060,9 @@
    "pushbackBlock": 30,
    "selfPushback": 18,
    "guard": "mid",
-   "reach": 107,
-   "hitboxes": [
-    [20, 60, 87, 115]
-   ],
-   "sprite": { "image": "sheets/f-5H.png", "columns": 6, "rows": 1, "count": 6, "frameW": 366, "frameH": 427, "originX": 156, "originY": 418, "scale": 0.5, "holds": [3, 3, 4, 3, 7, 12] }, "timeline": [{ "at": 10, "fx": "feral5HX" }]
+   "reach": 115,
+   "hitboxes": [[22, 65, 94, 124]],
+   "sprite": { "image": "sheets/f-5H.png", "columns": 6, "rows": 1, "count": 6, "frameW": 366, "frameH": 427, "originX": 156, "originY": 418, "scale": 0.5375, "holds": [3, 3, 4, 3, 7, 12] }, "timeline": [{ "at": 10, "fx": "feral5HX" }]
   },
   {
    "id": "feral2L",
@@ -1098,12 +1085,10 @@
    "pushbackBlock": 20,
    "selfPushback": 12,
    "guard": "low",
-   "reach": 84,
+   "reach": 90,
    "starterProration": 8000,
-   "hitboxes": [
-    [30, 0, 54, 35]
-   ],
-   "sprite": { "image": "sheets/f-2L.png", "columns": 4, "rows": 1, "count": 4, "frameW": 535, "frameH": 334, "originX": 275, "originY": 326, "scale": 0.5, "holds": [3, 3, 4, 4] }
+   "hitboxes": [[32, 0, 58, 38]],
+   "sprite": { "image": "sheets/f-2L.png", "columns": 4, "rows": 1, "count": 4, "frameW": 535, "frameH": 334, "originX": 275, "originY": 326, "scale": 0.5375, "holds": [3, 3, 4, 4] }
   },
   {
    "id": "feral2M",
@@ -1126,9 +1111,9 @@
    "pushbackBlock": 26,
    "selfPushback": 14,
    "guard": "low",
-   "reach": 140,
-   "hitboxes": [[40, 0, 100, 35]],
-   "sprite": { "image": "sheets/f-2M.png", "columns": 6, "rows": 1, "count": 6, "frameW": 764, "frameH": 368, "originX": 382, "originY": 326, "scale": 0.5, "holds": [3, 3, 3, 5, 5, 5] }, "timeline": [{ "at": 1, "vel": { "x": 10 } }, { "at": 7, "vel": { "x": 0 } }]
+   "reach": 151,
+   "hitboxes": [[43, 0, 108, 38]],
+   "sprite": { "image": "sheets/f-2M.png", "columns": 6, "rows": 1, "count": 6, "frameW": 764, "frameH": 368, "originX": 382, "originY": 326, "scale": 0.5375, "holds": [3, 3, 3, 5, 5, 5] }, "timeline": [{ "at": 1, "vel": { "x": 10 } }, { "at": 7, "vel": { "x": 0 } }]
   },
   {
    "id": "feral2H",
@@ -1151,10 +1136,10 @@
    "pushbackBlock": 30,
    "selfPushback": 18,
    "guard": "low",
-   "reach": 108,
+   "reach": 116,
    "hitReaction": "softKD",
-   "hitboxes": [[20, 0, 88, 40]],
-   "sprite": { "image": "sheets/f-2H.png", "columns": 6, "rows": 1, "count": 6, "frameW": 583, "frameH": 336, "originX": 283, "originY": 325, "scale": 0.5, "holds": [3, 3, 3, 4, 10, 13] }, "timeline": [{ "at": 2, "vel": { "x": 8 } }, { "at": 10, "vel": { "x": 0 } }, { "at": 9, "fx": "feral2HSweep" }]
+   "hitboxes": [[22, 0, 95, 43]],
+   "sprite": { "image": "sheets/f-2H.png", "columns": 6, "rows": 1, "count": 6, "frameW": 583, "frameH": 336, "originX": 283, "originY": 325, "scale": 0.5375, "holds": [3, 3, 3, 4, 10, 13] }, "timeline": [{ "at": 2, "vel": { "x": 8 } }, { "at": 10, "vel": { "x": 0 } }, { "at": 9, "fx": "feral2HSweep" }]
   },
   {
    "id": "feral5S",
@@ -1178,16 +1163,14 @@
    "pushbackBlock": 30,
    "selfPushback": 22,
    "guard": "mid",
-   "reach": 93,
+   "reach": 100,
    "launcher": true,
    "launch": {
     "x": 0,
     "y": 24
    },
-   "hitboxes": [
-    [15, 90, 78, 165]
-   ],
-   "sprite": { "image": "sheets/f-5S.png", "columns": 6, "rows": 1, "count": 6, "frameW": 299, "frameH": 504, "originX": 163, "originY": 495, "scale": 0.5, "holds": [4, 4, 3, 4, 9, 10] }
+   "hitboxes": [[16, 97, 84, 177]],
+   "sprite": { "image": "sheets/f-5S.png", "columns": 6, "rows": 1, "count": 6, "frameW": 299, "frameH": 504, "originX": 163, "originY": 495, "scale": 0.5375, "holds": [4, 4, 3, 4, 9, 10] }
   },
   {
    "id": "feralJL",
@@ -1209,11 +1192,9 @@
    "pushbackBlock": 18,
    "selfPushback": 0,
    "guard": "high",
-   "reach": 84,
-   "hitboxes": [
-    [20, 20, 64, 60]
-   ],
-   "sprite": { "image": "sheets/f-jL.png", "columns": 4, "rows": 1, "count": 4, "frameW": 432, "frameH": 384, "originX": 215, "originY": 428, "scale": 0.5, "holds": [3, 3, 4, 5] }
+   "reach": 90,
+   "hitboxes": [[22, 22, 69, 65]],
+   "sprite": { "image": "sheets/f-jL.png", "columns": 4, "rows": 1, "count": 4, "frameW": 432, "frameH": 384, "originX": 215, "originY": 428, "scale": 0.5375, "holds": [3, 3, 4, 5] }
   },
   {
    "id": "feralJM",
@@ -1235,11 +1216,9 @@
    "pushbackBlock": 22,
    "selfPushback": 0,
    "guard": "high",
-   "reach": 110,
-   "hitboxes": [
-    [40, 50, 70, 55]
-   ],
-   "sprite": { "image": "sheets/f-jM.png", "columns": 4, "rows": 1, "count": 4, "frameW": 459, "frameH": 380, "originX": 228, "originY": 427, "scale": 0.5, "holds": [5, 3, 5, 7] }
+   "reach": 118,
+   "hitboxes": [[43, 54, 75, 59]],
+   "sprite": { "image": "sheets/f-jM.png", "columns": 4, "rows": 1, "count": 4, "frameW": 459, "frameH": 380, "originX": 228, "originY": 427, "scale": 0.5375, "holds": [5, 3, 5, 7] }
   },
   {
    "id": "feralJH",
@@ -1261,11 +1240,9 @@
    "pushbackBlock": 22,
    "selfPushback": 0,
    "guard": "high",
-   "reach": 92,
-   "hitboxes": [
-    [15, -25, 77, 100]
-   ],
-   "sprite": { "image": "sheets/f-jH.png", "columns": 4, "rows": 1, "count": 4, "frameW": 436, "frameH": 394, "originX": 217, "originY": 440, "scale": 0.5, "holds": [8, 3, 5, 8] }, "timeline": [{ "at": 8, "fx": "feralJHHammer" }]
+   "reach": 99,
+   "hitboxes": [[16, -27, 83, 108]],
+   "sprite": { "image": "sheets/f-jH.png", "columns": 4, "rows": 1, "count": 4, "frameW": 436, "frameH": 394, "originX": 217, "originY": 440, "scale": 0.5375, "holds": [8, 3, 5, 8] }, "timeline": [{ "at": 8, "fx": "feralJHHammer" }]
   },
   {
    "id": "frenzyL",
@@ -1289,7 +1266,7 @@
    "pushbackBlock": 26,
    "selfPushback": 0,
    "guard": "mid",
-   "reach": 124,
+   "reach": 133,
    "juggleCost": 0,
    "bounceLimit": 2,
    "launch": {
@@ -1297,9 +1274,7 @@
     "x": 1,
     "y": 15
    },
-   "hitboxes": [
-    [20, 0, 104, 150]
-   ],
+   "hitboxes": [[22, 0, 112, 161]],
    "timeline": [
     {
      "at": 2,
@@ -1316,21 +1291,12 @@
     {
      "from": 13,
      "to": 30,
-     "hurt": [
-      [
-       -35,
-       90,
-       70,
-       150
-      ]
-     ]
+     "hurt": [[-38, 97, 75, 161]]
     },
     {
      "from": 25,
      "to": 28,
-     "hit": [
-      [0, 40, 124, 240]
-     ],
+     "hit": [[0, 43, 133, 258]],
      "hitProps": {
       "damage": 650,
       "hitstun": 26,
@@ -1358,7 +1324,7 @@
     "frameH": 455,
     "originX": 373,
     "originY": 385,
-    "scale": 0.5,
+    "scale": 0.5375,
     "holds": [
      3,
      3,
@@ -1401,7 +1367,7 @@
    "pushbackBlock": 26,
    "selfPushback": 0,
    "guard": "mid",
-   "reach": 124,
+   "reach": 133,
    "juggleCost": 0,
    "bounceLimit": 2,
    "launch": {
@@ -1409,9 +1375,7 @@
     "x": 1,
     "y": 15
    },
-   "hitboxes": [
-    [20, 0, 104, 150]
-   ],
+   "hitboxes": [[22, 0, 112, 161]],
    "timeline": [
     {
      "at": 2,
@@ -1428,21 +1392,12 @@
     {
      "from": 13,
      "to": 30,
-     "hurt": [
-      [
-       -35,
-       90,
-       70,
-       150
-      ]
-     ]
+     "hurt": [[-38, 97, 75, 161]]
     },
     {
      "from": 25,
      "to": 28,
-     "hit": [
-      [0, 40, 124, 240]
-     ],
+     "hit": [[0, 43, 133, 258]],
      "hitProps": {
       "damage": 650,
       "hitstun": 26,
@@ -1470,7 +1425,7 @@
     "frameH": 455,
     "originX": 373,
     "originY": 385,
-    "scale": 0.5,
+    "scale": 0.5375,
     "holds": [
      3,
      3,
@@ -1513,7 +1468,7 @@
    "pushbackBlock": 26,
    "selfPushback": 0,
    "guard": "mid",
-   "reach": 124,
+   "reach": 133,
    "juggleCost": 0,
    "bounceLimit": 2,
    "launch": {
@@ -1521,9 +1476,7 @@
     "x": 1,
     "y": 15
    },
-   "hitboxes": [
-    [20, 0, 104, 150]
-   ],
+   "hitboxes": [[22, 0, 112, 161]],
    "timeline": [
     {
      "at": 2,
@@ -1540,21 +1493,12 @@
     {
      "from": 13,
      "to": 30,
-     "hurt": [
-      [
-       -35,
-       90,
-       70,
-       150
-      ]
-     ]
+     "hurt": [[-38, 97, 75, 161]]
     },
     {
      "from": 25,
      "to": 28,
-     "hit": [
-      [0, 40, 124, 240]
-     ],
+     "hit": [[0, 43, 133, 258]],
      "hitProps": {
       "damage": 650,
       "hitstun": 26,
@@ -1582,7 +1526,7 @@
     "frameH": 455,
     "originX": 373,
     "originY": 385,
-    "scale": 0.5,
+    "scale": 0.5375,
     "holds": [
      3,
      3,
@@ -1624,16 +1568,9 @@
    "pushbackBlock": 30,
    "selfPushback": 10,
    "guard": "high",
-   "reach": 140,
+   "reach": 151,
    "hitReaction": "softKD",
-   "hitboxes": [
-    [
-     20,
-     40,
-     115,
-     125
-    ]
-   ],
+   "hitboxes": [[22, 43, 124, 134]],
    "timeline": [
     {
      "at": 3,
@@ -1650,17 +1587,10 @@
     {
      "from": 4,
      "to": 18,
-     "hurt": [
-      [
-       -40,
-       40,
-       80,
-       150
-      ]
-     ]
+     "hurt": [[-43, 43, 86, 161]]
     }
    ],
-   "sprite": { "image": "sheets/f-pounce.png", "columns": 6, "rows": 1, "count": 6, "frameW": 559, "frameH": 439, "originX": 260, "originY": 427, "scale": 0.5, "holds": [5, 5, 5, 4, 10, 11] }
+   "sprite": { "image": "sheets/f-pounce.png", "columns": 6, "rows": 1, "count": 6, "frameW": 559, "frameH": 439, "originX": 260, "originY": 427, "scale": 0.5375, "holds": [5, 5, 5, 4, 10, 11] }
   },
   {
    "id": "pounceM",
@@ -1683,16 +1613,9 @@
    "pushbackBlock": 30,
    "selfPushback": 10,
    "guard": "high",
-   "reach": 140,
+   "reach": 151,
    "hitReaction": "softKD",
-   "hitboxes": [
-    [
-     20,
-     40,
-     115,
-     125
-    ]
-   ],
+   "hitboxes": [[22, 43, 124, 134]],
    "timeline": [
     {
      "at": 3,
@@ -1709,17 +1632,10 @@
     {
      "from": 4,
      "to": 20,
-     "hurt": [
-      [
-       -40,
-       40,
-       80,
-       150
-      ]
-     ]
+     "hurt": [[-43, 43, 86, 161]]
     }
    ],
-   "sprite": { "image": "sheets/f-pounce.png", "columns": 6, "rows": 1, "count": 6, "frameW": 559, "frameH": 439, "originX": 260, "originY": 427, "scale": 0.5, "holds": [6, 6, 5, 4, 10, 11] }
+   "sprite": { "image": "sheets/f-pounce.png", "columns": 6, "rows": 1, "count": 6, "frameW": 559, "frameH": 439, "originX": 260, "originY": 427, "scale": 0.5375, "holds": [6, 6, 5, 4, 10, 11] }
   },
   {
    "id": "pounceH",
@@ -1742,16 +1658,9 @@
    "pushbackBlock": 30,
    "selfPushback": 10,
    "guard": "high",
-   "reach": 140,
+   "reach": 151,
    "hitReaction": "softKD",
-   "hitboxes": [
-    [
-     20,
-     40,
-     115,
-     125
-    ]
-   ],
+   "hitboxes": [[22, 43, 124, 134]],
    "timeline": [
     {
      "at": 3,
@@ -1768,17 +1677,10 @@
     {
      "from": 4,
      "to": 22,
-     "hurt": [
-      [
-       -40,
-       40,
-       80,
-       150
-      ]
-     ]
+     "hurt": [[-43, 43, 86, 161]]
     }
    ],
-   "sprite": { "image": "sheets/f-pounce.png", "columns": 6, "rows": 1, "count": 6, "frameW": 559, "frameH": 439, "originX": 260, "originY": 427, "scale": 0.5, "holds": [7, 6, 6, 4, 10, 11] }
+   "sprite": { "image": "sheets/f-pounce.png", "columns": 6, "rows": 1, "count": 6, "frameW": 559, "frameH": 439, "originX": 260, "originY": 427, "scale": 0.5375, "holds": [7, 6, 6, 4, 10, 11] }
   },
   {
    "id": "upperL",
@@ -1802,36 +1704,22 @@
    "pushbackBlock": 30,
    "selfPushback": 10,
    "guard": "mid",
-   "reach": 130,
+   "reach": 140,
    "launch": {
     "type": "soft",
     "x": 2,
     "y": 15
    },
    "airReaction": "softKD",
-   "hitboxes": [
-    [
-     -15,
-     70,
-     130,
-     220
-    ]
-   ],
+   "hitboxes": [[-16, 75, 140, 237]],
    "timeline": [
     {
      "from": 3,
      "to": 20,
-     "hurt": [
-      [
-       -35,
-       70,
-       70,
-       170
-      ]
-     ]
+     "hurt": [[-38, 75, 75, 183]]
     }
    ],
-   "sprite": { "image": "sheets/f-upper.png", "columns": 6, "rows": 1, "count": 6, "frameW": 333, "frameH": 721, "originX": 164, "originY": 712, "scale": 0.5, "holds": [2, 2, 4, 4, 12, 15] }
+   "sprite": { "image": "sheets/f-upper.png", "columns": 6, "rows": 1, "count": 6, "frameW": 333, "frameH": 721, "originX": 164, "originY": 712, "scale": 0.5375, "holds": [2, 2, 4, 4, 12, 15] }
   },
   {
    "id": "upperM",
@@ -1855,21 +1743,14 @@
    "pushbackBlock": 30,
    "selfPushback": 10,
    "guard": "mid",
-   "reach": 130,
+   "reach": 140,
    "launch": {
     "type": "soft",
     "x": 2,
     "y": 15
    },
    "airReaction": "softKD",
-   "hitboxes": [
-    [
-     -15,
-     70,
-     130,
-     220
-    ]
-   ],
+   "hitboxes": [[-16, 75, 140, 237]],
    "timeline": [
     {
      "from": 0,
@@ -1882,17 +1763,10 @@
     {
      "from": 3,
      "to": 20,
-     "hurt": [
-      [
-       -35,
-       70,
-       70,
-       170
-      ]
-     ]
+     "hurt": [[-38, 75, 75, 183]]
     }
    ],
-   "sprite": { "image": "sheets/f-upper.png", "columns": 6, "rows": 1, "count": 6, "frameW": 333, "frameH": 721, "originX": 164, "originY": 712, "scale": 0.5, "holds": [3, 2, 4, 4, 12, 15] }
+   "sprite": { "image": "sheets/f-upper.png", "columns": 6, "rows": 1, "count": 6, "frameW": 333, "frameH": 721, "originX": 164, "originY": 712, "scale": 0.5375, "holds": [3, 2, 4, 4, 12, 15] }
   },
   {
    "id": "upperH",
@@ -1916,21 +1790,14 @@
    "pushbackBlock": 30,
    "selfPushback": 10,
    "guard": "mid",
-   "reach": 130,
+   "reach": 140,
    "launch": {
     "type": "soft",
     "x": 2,
     "y": 15
    },
    "airReaction": "softKD",
-   "hitboxes": [
-    [
-     -15,
-     70,
-     130,
-     220
-    ]
-   ],
+   "hitboxes": [[-16, 75, 140, 237]],
    "timeline": [
     {
      "from": 0,
@@ -1943,17 +1810,10 @@
     {
      "from": 3,
      "to": 20,
-     "hurt": [
-      [
-       -35,
-       70,
-       70,
-       170
-      ]
-     ]
+     "hurt": [[-38, 75, 75, 183]]
     }
    ],
-   "sprite": { "image": "sheets/f-upper.png", "columns": 6, "rows": 1, "count": 6, "frameW": 333, "frameH": 721, "originX": 164, "originY": 712, "scale": 0.5, "holds": [3, 3, 4, 4, 12, 15] }
+   "sprite": { "image": "sheets/f-upper.png", "columns": 6, "rows": 1, "count": 6, "frameW": 333, "frameH": 721, "originX": 164, "originY": 712, "scale": 0.5375, "holds": [3, 3, 4, 4, 12, 15] }
   },
   {
    "id": "5L",
@@ -1970,10 +1830,10 @@
    "pushbackBlock": 22,
    "selfPushback": 12,
    "guard": "mid",
-   "reach": 109,
+   "reach": 117,
    "starterProration": 8000,
-   "hitboxes": [[35, 110, 74, 45]],
-   "sprite": { "image": "sheets/n7-5L.png", "columns": 5, "rows": 1, "count": 5, "frameW": 473, "frameH": 375, "originX": 242, "originY": 367, "scale": 0.5, "holds": [2, 2, 3, 3, 6] }
+   "hitboxes": [[38, 118, 80, 48]],
+   "sprite": { "image": "sheets/n7-5L.png", "columns": 5, "rows": 1, "count": 5, "frameW": 473, "frameH": 375, "originX": 242, "originY": 367, "scale": 0.5375, "holds": [2, 2, 3, 3, 6] }
   },
   {
    "id": "5M",
@@ -1990,9 +1850,9 @@
    "pushbackBlock": 30,
    "selfPushback": 16,
    "guard": "mid",
-   "reach": 157,
-   "hitboxes": [[65, 86, 92, 49]],
-   "sprite": { "image": "sheets/n9-5M.png", "columns": 10, "rows": 1, "count": 10, "frameW": 514, "frameH": 387, "originX": 201, "originY": 380, "scale": 0.5, "holds": [5, 4, 3, 3, 3, 3, 10, 4, 5, 8] }
+   "reach": 169,
+   "hitboxes": [[70, 92, 99, 53]],
+   "sprite": { "image": "sheets/n9-5M.png", "columns": 10, "rows": 1, "count": 10, "frameW": 514, "frameH": 387, "originX": 201, "originY": 380, "scale": 0.5375, "holds": [5, 4, 3, 3, 3, 3, 10, 4, 5, 8] }
   },
   {
    "id": "5H",
@@ -2009,9 +1869,9 @@
    "pushbackBlock": 32,
    "selfPushback": 18,
    "guard": "mid",
-   "reach": 130,
-   "hitboxes": [[38, 16, 92, 103]],
-   "sprite": { "image": "sheets/n9-5H.png", "columns": 11, "rows": 1, "count": 11, "frameW": 392, "frameH": 392, "originX": 178, "originY": 384, "scale": 0.5, "holds": [3, 2, 2, 2, 2, 2, 3, 3, 3, 12, 8] }
+   "reach": 140,
+   "hitboxes": [[41, 17, 99, 111]],
+   "sprite": { "image": "sheets/n9-5H.png", "columns": 11, "rows": 1, "count": 11, "frameW": 392, "frameH": 392, "originX": 178, "originY": 384, "scale": 0.5375, "holds": [3, 2, 2, 2, 2, 2, 3, 3, 3, 12, 8] }
   },
   {
    "id": "2L",
@@ -2029,10 +1889,10 @@
    "pushbackBlock": 20,
    "selfPushback": 12,
    "guard": "low",
-   "reach": 100,
+   "reach": 108,
    "starterProration": 8000,
-   "hitboxes": [[40, 0, 60, 40]],
-   "sprite": {"image": "sheets/n9-2L.png", "columns": 6, "rows": 1, "count": 6, "frameW": 421, "frameH": 355, "originX": 219, "originY": 348, "scale": 0.5, "holds": [2, 2, 2, 5, 3, 2]}
+   "hitboxes": [[43, 0, 65, 43]],
+   "sprite": {"image": "sheets/n9-2L.png", "columns": 6, "rows": 1, "count": 6, "frameW": 421, "frameH": 355, "originX": 219, "originY": 348, "scale": 0.5375, "holds": [2, 2, 2, 5, 3, 2]}
   },
   {
    "id": "2M",
@@ -2050,9 +1910,9 @@
    "pushbackBlock": 26,
    "selfPushback": 14,
    "guard": "low",
-   "reach": 165,
-   "hitboxes": [[60, 0, 105, 35]],
-   "sprite": { "image": "sheets/n7-2M.png", "columns": 5, "rows": 1, "count": 5, "frameW": 658, "frameH": 311, "originX": 354, "originY": 290, "scale": 0.5, "holds": [3, 4, 6, 7, 6] }
+   "reach": 177,
+   "hitboxes": [[65, 0, 113, 38]],
+   "sprite": { "image": "sheets/n7-2M.png", "columns": 5, "rows": 1, "count": 5, "frameW": 658, "frameH": 311, "originX": 354, "originY": 290, "scale": 0.5375, "holds": [3, 4, 6, 7, 6] }
   },
   {
    "id": "2H",
@@ -2070,9 +1930,9 @@
    "pushbackBlock": 30,
    "selfPushback": 18,
    "guard": "low",
-   "reach": 130,
+   "reach": 140,
    "hitReaction": "softKD",
-   "hitboxes": [[30, 0, 100, 40]],
+   "hitboxes": [[32, 0, 108, 43]],
    "sprite": {"image": "sheets/n9-2H.png", "columns": 8, "rows": 1, "count": 8, "frameW": 668, "frameH": 390, "originX": 382, "originY": 380, "scale": 0.5, "holds": [2, 2, 2, 2, 2, 12, 8, 9]}, "timeline": [{ "at": 10, "fx": "heavySlashLow" }]
   },
   {
@@ -2092,14 +1952,14 @@
    "pushbackBlock": 30,
    "selfPushback": 22,
    "guard": "mid",
-   "reach": 70,
+   "reach": 75,
    "launcher": true,
    "launch": {
     "x": 0,
     "y": 24
    },
-   "hitboxes": [[10, 0, 60, 150]],
-   "sprite": { "image": "sheets/n7-5S.png", "columns": 6, "rows": 1, "count": 6, "frameW": 328, "frameH": 468, "originX": 169, "originY": 459, "scale": 0.5, "holds": [2, 2, 3, 4, 10, 10] }, "timeline": [{ "at": 7, "fx": "launchBlast" }, { "at": 7, "spawn": "igniteSlam" }]
+   "hitboxes": [[11, 0, 65, 161]],
+   "sprite": { "image": "sheets/n7-5S.png", "columns": 6, "rows": 1, "count": 6, "frameW": 328, "frameH": 468, "originX": 169, "originY": 459, "scale": 0.5375, "holds": [2, 2, 3, 4, 10, 10] }, "timeline": [{ "at": 7, "fx": "launchBlast" }, { "at": 7, "spawn": "igniteSlam" }]
   },
   {
    "id": "6M",
@@ -2116,9 +1976,9 @@
    "pushbackBlock": 24,
    "selfPushback": 14,
    "guard": "high",
-   "reach": 80,
-   "hitboxes": [[10, 40, 70, 150]],
-   "sprite": { "image": "sheets/n7-6M.png", "columns": 6, "rows": 1, "count": 6, "frameW": 344, "frameH": 489, "originX": 178, "originY": 481, "scale": 0.5, "holds": [6, 6, 7, 5, 7, 6] }
+   "reach": 86,
+   "hitboxes": [[11, 43, 75, 161]],
+   "sprite": { "image": "sheets/n7-6M.png", "columns": 6, "rows": 1, "count": 6, "frameW": 344, "frameH": 489, "originX": 178, "originY": 481, "scale": 0.5375, "holds": [6, 6, 7, 5, 7, 6] }
   },
   {
    "id": "6H",
@@ -2132,19 +1992,12 @@
    "throwFx": [95, 95],
    "pushbackHit": 60,
    "guard": "unblockable",
-   "reach": 70,
+   "reach": 75,
    "counterHit": "none",
    "specialCancel": false,
-   "throwboxes": [
-    [
-     10,
-     20,
-     60,
-     130
-    ]
-   ],
+   "throwboxes": [[11, 22, 65, 140]],
    "throwDistance": 75,
-   "sprite": { "image": "sheets/n8-throw-f-grab.png", "columns": 2, "rows": 1, "count": 2, "frameW": 291, "frameH": 375, "originX": 144, "originY": 367, "scale": 0.5, "holds": [4, 22] }, "throwHits": [{ "at": 4, "damage": 500, "fx": [80, 150] }]
+   "sprite": { "image": "sheets/n8-throw-f-grab.png", "columns": 2, "rows": 1, "count": 2, "frameW": 291, "frameH": 375, "originX": 144, "originY": 367, "scale": 0.5375, "holds": [4, 22] }, "throwHits": [{ "at": 4, "damage": 500, "fx": [80, 150] }]
   },
   {
    "id": "4H",
@@ -2158,20 +2011,13 @@
    "throwFx": [135, 125],
    "pushbackHit": 60,
    "guard": "unblockable",
-   "reach": 70,
+   "reach": 75,
    "counterHit": "none",
    "specialCancel": false,
-   "throwboxes": [
-    [
-     10,
-     20,
-     60,
-     130
-    ]
-   ],
+   "throwboxes": [[11, 22, 65, 140]],
    "throwDistance": 75,
    "throwSwap": true,
-   "sprite": { "image": "sheets/n8-throw-b-grab.png", "columns": 2, "rows": 1, "count": 2, "frameW": 286, "frameH": 358, "originX": 133, "originY": 351, "scale": 0.5, "holds": [4, 22] }
+   "sprite": { "image": "sheets/n8-throw-b-grab.png", "columns": 2, "rows": 1, "count": 2, "frameW": 286, "frameH": 358, "originX": 133, "originY": 351, "scale": 0.5375, "holds": [4, 22] }
   },
   {
    "id": "backHeavy",
@@ -2189,14 +2035,14 @@
    "pushbackBlock": 24,
    "selfPushback": 16,
    "guard": "mid",
-   "reach": 150,
+   "reach": 161,
    "airHit": {
     "x": 2,
     "y": 8
    },
-   "hitboxes": [[20, 40, 130, 120]], "hitReaction": "crumple",
+   "hitboxes": [[22, 43, 140, 129]], "hitReaction": "crumple",
    "timeline": [{ "at": 15, "fx": "cannonShock" }],
-   "sprite": { "image": "sheets/n9-4H-clap.png", "columns": 9, "rows": 1, "count": 9, "frameW": 414, "frameH": 404, "originX": 187, "originY": 397, "scale": 0.5, "holds": [3, 4, 4, 4, 4, 12, 4, 3, 4] }, "requires": { "vars": { "feral": [0, 0] } }
+   "sprite": { "image": "sheets/n9-4H-clap.png", "columns": 9, "rows": 1, "count": 9, "frameW": 384, "frameH": 404, "originX": 187, "originY": 397, "scale": 0.5375, "holds": [3, 4, 4, 4, 4, 12, 4, 3, 4] }, "requires": { "vars": { "feral": [0, 0] } }
   },
   {
    "id": "j.L",
@@ -2213,9 +2059,9 @@
    "pushbackBlock": 18,
    "selfPushback": 0,
    "guard": "high",
-   "reach": 72,
-   "hitboxes": [[15, 95, 57, 65]],
-   "sprite": { "image": "sheets/n7-jL.png", "columns": 5, "rows": 1, "count": 5, "frameW": 309, "frameH": 411, "originX": 154, "originY": 430, "scale": 0.5, "holds": [2, 2, 4, 4, 4] }
+   "reach": 77,
+   "hitboxes": [[16, 102, 61, 70]],
+   "sprite": { "image": "sheets/n7-jL.png", "columns": 5, "rows": 1, "count": 5, "frameW": 309, "frameH": 411, "originX": 154, "originY": 430, "scale": 0.5375, "holds": [2, 2, 4, 4, 4] }
   },
   {
    "id": "j.M",
@@ -2232,9 +2078,9 @@
    "pushbackBlock": 22,
    "selfPushback": 0,
    "guard": "high",
-   "reach": 114,
-   "hitboxes": [[0, 105, 114, 70]],
-   "sprite": { "image": "sheets/n7-jM.png", "columns": 6, "rows": 1, "count": 6, "frameW": 472, "frameH": 373, "originX": 236, "originY": 417, "scale": 0.5, "holds": [3, 3, 5, 4, 3, 4] }
+   "reach": 123,
+   "hitboxes": [[0, 113, 123, 75]],
+   "sprite": { "image": "sheets/n7-jM.png", "columns": 6, "rows": 1, "count": 6, "frameW": 472, "frameH": 373, "originX": 236, "originY": 417, "scale": 0.5375, "holds": [3, 3, 5, 4, 3, 4] }
   },
   {
    "id": "j.2H",
@@ -2253,7 +2099,7 @@
    "pushbackBlock": 18,
    "selfPushback": 0,
    "guard": "high",
-   "reach": 102,
+   "reach": 110,
    "airHit": {
     "x": 1,
     "y": -14
@@ -2261,14 +2107,14 @@
    "groundBounce": {
     "y": 13
    },
-   "hitboxes": [[40, 0, 62, 80]],
+   "hitboxes": [[43, 0, 67, 86]],
    "timeline": [
     {
      "at": 8,
      "vel": { "x": 9, "y": -9 }
     }
    ],
-   "sprite": { "image": "sheets/n7-j2H.png", "columns": 6, "rows": 1, "count": 6, "frameW": 422, "frameH": 554, "originX": 217, "originY": 495, "scale": 0.5, "holds": [4, 4, 4, 4, 6, 7] }
+   "sprite": { "image": "sheets/n7-j2H.png", "columns": 6, "rows": 1, "count": 6, "frameW": 422, "frameH": 554, "originX": 217, "originY": 495, "scale": 0.5375, "holds": [4, 4, 4, 4, 6, 7] }
   },
   {
    "id": "j.H",
@@ -2285,11 +2131,11 @@
    "pushbackBlock": 22,
    "selfPushback": 0,
    "guard": "high",
-   "reach": 75,
-   "hitboxes": [[5, 10, 70, 150]],
-   "sprite": {"image": "sheets/n9-jH.png", "columns": 9, "rows": 1, "count": 9, "frameW": 336, "frameH": 408, "originX": 168, "originY": 440, "scale": 0.5, "holds": [2, 2, 2, 3, 3, 5, 3, 2, 3]}
+   "reach": 81,
+   "hitboxes": [[5, 11, 75, 161]],
+   "sprite": {"image": "sheets/n9-jH.png", "columns": 9, "rows": 1, "count": 9, "frameW": 336, "frameH": 408, "originX": 168, "originY": 440, "scale": 0.5375, "holds": [2, 2, 2, 3, 3, 5, 3, 2, 3]}
   },
-  { "id": "j.S", "name": "Cannonball Drop (straight down; a low shockwave both sides on landing)", "input": "j.S", "perJump": "flop", "requires": { "vars": { "feral": [0, 0] } }, "landTo": "cannonImpact", "startup": 8, "active": 40, "recovery": 1, "damage": 700, "hitstun": 20, "untech": 30, "blockstun": 14, "hitstop": 10, "pushbackHit": 8, "pushbackBlock": 14, "selfPushback": 0, "guard": "high", "reach": 50, "hitboxes": [[-50, -20, 100, 120]], "jumpCancel": false, "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 7, "vel": { "x": 0, "y": -18 } }], "sprite": { "image": "sheets/n7-jS.png", "columns": 3, "rows": 1, "count": 3, "frameW": 338, "frameH": 646, "originX": 168, "originY": 617, "scale": 0.5, "holds": [3, 4, 42] } },
+  { "id": "j.S", "name": "Cannonball Drop (straight down; a low shockwave both sides on landing)", "input": "j.S", "perJump": "flop", "requires": { "vars": { "feral": [0, 0] } }, "landTo": "cannonImpact", "startup": 8, "active": 40, "recovery": 1, "damage": 700, "hitstun": 20, "untech": 30, "blockstun": 14, "hitstop": 10, "pushbackHit": 8, "pushbackBlock": 14, "selfPushback": 0, "guard": "high", "reach": 54, "hitboxes": [[-54, -21, 108, 129]], "jumpCancel": false, "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 7, "vel": { "x": 0, "y": -18 } }], "sprite": { "image": "sheets/n7-jS.png", "columns": 3, "rows": 1, "count": 3, "frameW": 338, "frameH": 646, "originX": 168, "originY": 617, "scale": 0.5375, "holds": [3, 4, 42] } },
   {
    "id": "bullRushL",
    "name": "Bull Rush (L)",
@@ -2314,11 +2160,11 @@
    "pushbackBlock": 30,
    "selfPushback": 12,
    "guard": "mid",
-   "reach": 123,
+   "reach": 132,
    "hitReaction": "normal",
-   "hitboxes": [[33, 91, 90, 78]],
+   "hitboxes": [[35, 98, 97, 84]],
    "timeline": [{ "at": 3, "vel": { "x": 11 } }, { "at": 13, "vel": { "x": 0 } }],
-   "sprite": { "image": "sheets/n8-bull.png", "columns": 6, "rows": 1, "count": 6, "frameW": 422, "frameH": 361, "originX": 191, "originY": 352, "scale": 0.5, "holds": [3, 4, 4, 4, 8, 11] }, "pickUp": { "range": 90, "into": { "fireSpill": { "state": "bullRushFireL" }, "frostSlick": { "state": "bullRushFrostL" }, "hexImp": { "state": "bullRushHexL" } } }
+   "sprite": { "image": "sheets/n8-bull.png", "columns": 6, "rows": 1, "count": 6, "frameW": 422, "frameH": 361, "originX": 191, "originY": 352, "scale": 0.5375, "holds": [3, 4, 4, 4, 8, 11] }, "pickUp": { "range": 90, "into": { "fireSpill": { "state": "bullRushFireL" }, "frostSlick": { "state": "bullRushFrostL" }, "hexImp": { "state": "bullRushHexL" } } }
   },
   {
    "id": "bullRushM",
@@ -2344,11 +2190,11 @@
    "pushbackBlock": 30,
    "selfPushback": 12,
    "guard": "mid",
-   "reach": 123,
+   "reach": 132,
    "hitReaction": "normal",
-   "hitboxes": [[33, 91, 90, 78]],
+   "hitboxes": [[35, 98, 97, 84]],
    "timeline": [{ "at": 3, "vel": { "x": 15 } }, { "at": 15, "vel": { "x": 0 } }],
-   "sprite": { "image": "sheets/n8-bull.png", "columns": 6, "rows": 1, "count": 6, "frameW": 422, "frameH": 361, "originX": 191, "originY": 352, "scale": 0.5, "holds": [4, 5, 4, 4, 8, 11] }, "pickUp": { "range": 90, "into": { "fireSpill": { "state": "bullRushFireM" }, "frostSlick": { "state": "bullRushFrostM" }, "hexImp": { "state": "bullRushHexM" } } }
+   "sprite": { "image": "sheets/n8-bull.png", "columns": 6, "rows": 1, "count": 6, "frameW": 422, "frameH": 361, "originX": 191, "originY": 352, "scale": 0.5375, "holds": [4, 5, 4, 4, 8, 11] }, "pickUp": { "range": 90, "into": { "fireSpill": { "state": "bullRushFireM" }, "frostSlick": { "state": "bullRushFrostM" }, "hexImp": { "state": "bullRushHexM" } } }
   },
   {
    "id": "bullRushH",
@@ -2374,11 +2220,11 @@
    "pushbackBlock": 30,
    "selfPushback": 12,
    "guard": "mid",
-   "reach": 123,
+   "reach": 132,
    "hitReaction": "softKD",
-   "hitboxes": [[33, 91, 90, 78]],
+   "hitboxes": [[35, 98, 97, 84]],
    "timeline": [{ "at": 3, "vel": { "x": 19 } }, { "at": 17, "vel": { "x": 0 } }, { "from": 3, "to": 15, "armor": 1 }],
-   "sprite": { "image": "sheets/n8-bull.png", "columns": 6, "rows": 1, "count": 6, "frameW": 422, "frameH": 361, "originX": 191, "originY": 352, "scale": 0.5, "holds": [5, 5, 5, 4, 8, 11] },
+   "sprite": { "image": "sheets/n8-bull.png", "columns": 6, "rows": 1, "count": 6, "frameW": 422, "frameH": 361, "originX": 191, "originY": 352, "scale": 0.5375, "holds": [5, 5, 5, 4, 8, 11] },
    "wallBounce": {
     "x": 10,
     "y": 8
@@ -2409,29 +2255,22 @@
    "pushbackBlock": 30,
    "selfPushback": 10,
    "guard": "mid",
-   "reach": 94,
+   "reach": 101,
    "launch": {
     "type": "soft",
     "x": 2,
     "y": 16
    },
    "airReaction": "softKD",
-   "hitboxes": [[-13, 98, 107, 195]],
+   "hitboxes": [[-14, 105, 115, 210]],
    "timeline": [
     {
      "from": 3,
      "to": 22,
-     "hurt": [
-      [
-       -35,
-       70,
-       70,
-       170
-      ]
-     ]
+     "hurt": [[-38, 75, 75, 183]]
     }
    ],
-   "sprite": { "image": "sheets/n8-cork.png", "columns": 6, "rows": 1, "count": 6, "frameW": 279, "frameH": 609, "originX": 138, "originY": 601, "scale": 0.5, "holds": [2, 3, 8, 8, 9, 12] }
+   "sprite": { "image": "sheets/n8-cork.png", "columns": 6, "rows": 1, "count": 6, "frameW": 279, "frameH": 609, "originX": 138, "originY": 601, "scale": 0.5375, "holds": [2, 3, 8, 8, 9, 12] }
   },
   {
    "id": "corkM",
@@ -2458,14 +2297,14 @@
    "pushbackBlock": 30,
    "selfPushback": 10,
    "guard": "mid",
-   "reach": 94,
+   "reach": 101,
    "launch": {
     "type": "soft",
     "x": 2,
     "y": 16
    },
    "airReaction": "softKD",
-   "hitboxes": [[-13, 98, 107, 195]],
+   "hitboxes": [[-14, 105, 115, 210]],
    "timeline": [
     {
      "from": 0,
@@ -2478,17 +2317,10 @@
     {
      "from": 3,
      "to": 22,
-     "hurt": [
-      [
-       -35,
-       70,
-       70,
-       170
-      ]
-     ]
+     "hurt": [[-38, 75, 75, 183]]
     }
    ],
-   "sprite": { "image": "sheets/n8-cork.png", "columns": 6, "rows": 1, "count": 6, "frameW": 279, "frameH": 609, "originX": 138, "originY": 601, "scale": 0.5, "holds": [3, 3, 8, 8, 9, 12] }
+   "sprite": { "image": "sheets/n8-cork.png", "columns": 6, "rows": 1, "count": 6, "frameW": 279, "frameH": 609, "originX": 138, "originY": 601, "scale": 0.5375, "holds": [3, 3, 8, 8, 9, 12] }
   },
   {
    "id": "corkH",
@@ -2515,14 +2347,14 @@
    "pushbackBlock": 30,
    "selfPushback": 10,
    "guard": "mid",
-   "reach": 94,
+   "reach": 101,
    "launch": {
     "type": "soft",
     "x": 2,
     "y": 16
    },
    "airReaction": "softKD",
-   "hitboxes": [[-13, 98, 107, 195]],
+   "hitboxes": [[-14, 105, 115, 210]],
    "timeline": [
     {
      "from": 0,
@@ -2535,17 +2367,10 @@
     {
      "from": 3,
      "to": 22,
-     "hurt": [
-      [
-       -35,
-       70,
-       70,
-       170
-      ]
-     ]
+     "hurt": [[-38, 75, 75, 183]]
     }
    ],
-   "sprite": { "image": "sheets/n8-cork.png", "columns": 6, "rows": 1, "count": 6, "frameW": 279, "frameH": 609, "originX": 138, "originY": 601, "scale": 0.5, "holds": [3, 4, 8, 8, 9, 12] }
+   "sprite": { "image": "sheets/n8-cork.png", "columns": 6, "rows": 1, "count": 6, "frameW": 279, "frameH": 609, "originX": 138, "originY": 601, "scale": 0.5375, "holds": [3, 4, 8, 8, 9, 12] }
   },
   {
    "id": "tossL",
@@ -2564,7 +2389,7 @@
    "active": 0,
    "recovery": 41,
    "cancels": [],
-   "sprite": { "image": "sheets/n8-bottle-toss.png", "columns": 6, "rows": 1, "count": 6, "frameW": 264, "frameH": 484, "originX": 124, "originY": 475, "scale": 0.5, "holds": [3, 4, 4, 6, 12, 13] }, "timeline": [{ "at": 11, "spawn": "tossBottleL" }, { "at": 0, "setVar": { "riteLock": 90 } }]
+   "sprite": { "image": "sheets/n8-bottle-toss.png", "columns": 6, "rows": 1, "count": 6, "frameW": 264, "frameH": 484, "originX": 124, "originY": 475, "scale": 0.5375, "holds": [3, 4, 4, 6, 12, 13] }, "timeline": [{ "at": 11, "spawn": "tossBottleL" }, { "at": 0, "setVar": { "riteLock": 90 } }]
   },
   {
    "id": "tossM",
@@ -2583,7 +2408,7 @@
    "active": 0,
    "recovery": 41,
    "cancels": [],
-   "sprite": { "image": "sheets/n8-bottle-toss.png", "columns": 6, "rows": 1, "count": 6, "frameW": 264, "frameH": 484, "originX": 124, "originY": 475, "scale": 0.5, "holds": [3, 4, 4, 6, 12, 13] }, "timeline": [{ "at": 11, "spawn": "tossBottleM" }, { "at": 0, "setVar": { "riteLock": 90 } }]
+   "sprite": { "image": "sheets/n8-bottle-toss.png", "columns": 6, "rows": 1, "count": 6, "frameW": 264, "frameH": 484, "originX": 124, "originY": 475, "scale": 0.5375, "holds": [3, 4, 4, 6, 12, 13] }, "timeline": [{ "at": 11, "spawn": "tossBottleM" }, { "at": 0, "setVar": { "riteLock": 90 } }]
   },
   {
    "id": "tossH",
@@ -2602,7 +2427,7 @@
    "active": 0,
    "recovery": 41,
    "cancels": [{ "from": 12, "into": ["flaskSwat"], "on": ["whiff", "hit", "block"] }],
-   "sprite": { "image": "sheets/n8-bottle-toss.png", "columns": 6, "rows": 1, "count": 6, "frameW": 264, "frameH": 484, "originX": 124, "originY": 475, "scale": 0.5, "holds": [3, 4, 4, 6, 12, 13] }, "timeline": [{ "at": 11, "spawn": "tossBottleH" }, { "at": 0, "setVar": { "riteLock": 90 } }]
+   "sprite": { "image": "sheets/n8-bottle-toss.png", "columns": 6, "rows": 1, "count": 6, "frameW": 264, "frameH": 484, "originX": 124, "originY": 475, "scale": 0.5375, "holds": [3, 4, 4, 6, 12, 13] }, "timeline": [{ "at": 11, "spawn": "tossBottleH" }, { "at": 0, "setVar": { "riteLock": 90 } }]
   },
   {
    "id": "bottleRed",
@@ -2633,10 +2458,10 @@
    "selfPushback": 0,
    "guard": "unblockable",
    "hitsAirborne": false,
-   "reach": 91,
+   "reach": 98,
    "onHitState": "bottleSmashRed",
-   "hitboxes": [[26, 0, 65, 195]],
-   "sprite": { "image": "sheets/n8-vial-draw.png", "columns": 6, "rows": 1, "count": 6, "frameW": 339, "frameH": 465, "originX": 136, "originY": 457, "scale": 0.5, "holds": [6, 3, 6, 7, 7, 7] }
+   "hitboxes": [[28, 0, 70, 210]],
+   "sprite": { "image": "sheets/n8-vial-draw.png", "columns": 6, "rows": 1, "count": 6, "frameW": 339, "frameH": 465, "originX": 136, "originY": 457, "scale": 0.5375, "holds": [6, 3, 6, 7, 7, 7] }
   },
   {
    "id": "bottleBlue",
@@ -2667,10 +2492,10 @@
    "selfPushback": 0,
    "guard": "unblockable",
    "hitsAirborne": false,
-   "reach": 91,
+   "reach": 98,
    "onHitState": "bottleSmashBlue",
-   "hitboxes": [[26, 0, 65, 195]],
-   "sprite": { "image": "sheets/n8-vial-draw.png", "columns": 6, "rows": 1, "count": 6, "frameW": 339, "frameH": 465, "originX": 136, "originY": 457, "scale": 0.5, "holds": [6, 3, 6, 7, 7, 7] }
+   "hitboxes": [[28, 0, 70, 210]],
+   "sprite": { "image": "sheets/n8-vial-draw.png", "columns": 6, "rows": 1, "count": 6, "frameW": 339, "frameH": 465, "originX": 136, "originY": 457, "scale": 0.5375, "holds": [6, 3, 6, 7, 7, 7] }
   },
   {
    "id": "bottlePurple",
@@ -2701,10 +2526,10 @@
    "selfPushback": 0,
    "guard": "unblockable",
    "hitsAirborne": false,
-   "reach": 91,
+   "reach": 98,
    "onHitState": "bottleSmashPurple",
-   "hitboxes": [[26, 0, 65, 195]],
-   "sprite": { "image": "sheets/n8-vial-draw.png", "columns": 6, "rows": 1, "count": 6, "frameW": 339, "frameH": 465, "originX": 136, "originY": 457, "scale": 0.5, "holds": [6, 3, 6, 7, 7, 7] }
+   "hitboxes": [[28, 0, 70, 210]],
+   "sprite": { "image": "sheets/n8-vial-draw.png", "columns": 6, "rows": 1, "count": 6, "frameW": 339, "frameH": 465, "originX": 136, "originY": 457, "scale": 0.5375, "holds": [6, 3, 6, 7, 7, 7] }
   },
   {
    "id": "bottleOrange",
@@ -2735,10 +2560,10 @@
    "selfPushback": 0,
    "guard": "unblockable",
    "hitsAirborne": false,
-   "reach": 91,
+   "reach": 98,
    "onHitState": "bottleSmashOrange",
-   "hitboxes": [[26, 0, 65, 195]],
-   "sprite": { "image": "sheets/n8-vial-draw.png", "columns": 6, "rows": 1, "count": 6, "frameW": 339, "frameH": 465, "originX": 136, "originY": 457, "scale": 0.5, "holds": [6, 3, 6, 7, 7, 7] }
+   "hitboxes": [[28, 0, 70, 210]],
+   "sprite": { "image": "sheets/n8-vial-draw.png", "columns": 6, "rows": 1, "count": 6, "frameW": 339, "frameH": 465, "originX": 136, "originY": 457, "scale": 0.5375, "holds": [6, 3, 6, 7, 7, 7] }
   },
   {
    "id": "rite5",
@@ -2751,7 +2576,7 @@
    "active": 0,
    "recovery": 10,
    "timeline": [{ "at": 0, "setVar": { "cdFire": 240, "lastVial": 1, "riteLock": 90 } }, { "at": 0, "addVar": { "fume": 1 } }, { "at": 3, "puppet": "fireWisp" }],
-   "sprite": { "image": "sheets/n7-command.png", "columns": 3, "rows": 1, "count": 3, "frameW": 393, "frameH": 367, "originX": 211, "originY": 358, "scale": 0.5, "holds": [3, 9, 4] }
+   "sprite": { "image": "sheets/n7-command.png", "columns": 3, "rows": 1, "count": 3, "frameW": 393, "frameH": 367, "originX": 211, "originY": 358, "scale": 0.5375, "holds": [3, 9, 4] }
   },
   {
    "id": "rite2",
@@ -2764,7 +2589,7 @@
    "active": 0,
    "recovery": 10,
    "timeline": [{ "at": 0, "setVar": { "cdFrost": 240, "lastVial": 2, "riteLock": 90 } }, { "at": 0, "addVar": { "fume": 1 } }, { "at": 3, "puppet": "iceZone" }],
-   "sprite": { "image": "sheets/n7-command.png", "columns": 3, "rows": 1, "count": 3, "frameW": 393, "frameH": 367, "originX": 211, "originY": 358, "scale": 0.5, "holds": [3, 9, 4] }
+   "sprite": { "image": "sheets/n7-command.png", "columns": 3, "rows": 1, "count": 3, "frameW": 393, "frameH": 367, "originX": 211, "originY": 358, "scale": 0.5375, "holds": [3, 9, 4] }
   },
   {
    "id": "rite4",
@@ -2777,7 +2602,7 @@
    "active": 0,
    "recovery": 10,
    "timeline": [{ "at": 0, "setVar": { "cdHex": 240, "lastVial": 3, "riteLock": 90 } }, { "at": 0, "addVar": { "fume": 1 } }, { "at": 3, "puppet": "hexSpiral" }],
-   "sprite": { "image": "sheets/n7-command.png", "columns": 3, "rows": 1, "count": 3, "frameW": 393, "frameH": 367, "originX": 211, "originY": 358, "scale": 0.5, "holds": [3, 9, 4] }
+   "sprite": { "image": "sheets/n7-command.png", "columns": 3, "rows": 1, "count": 3, "frameW": 393, "frameH": 367, "originX": 211, "originY": 358, "scale": 0.5375, "holds": [3, 9, 4] }
   },
   {
    "id": "rite6",
@@ -2790,7 +2615,7 @@
    "active": 0,
    "recovery": 24,
    "timeline": [{ "at": 0, "setVar": { "cdBlast": 240, "lastVial": 4, "riteLock": 90 } }, { "at": 0, "addVar": { "fume": 1 } }, { "at": 3, "puppet": "blastBurst" }],
-   "sprite": { "image": "sheets/n7-command.png", "columns": 3, "rows": 1, "count": 3, "frameW": 393, "frameH": 367, "originX": 211, "originY": 358, "scale": 0.5, "holds": [3, 23, 4] }
+   "sprite": { "image": "sheets/n7-command.png", "columns": 3, "rows": 1, "count": 3, "frameW": 393, "frameH": 367, "originX": 211, "originY": 358, "scale": 0.5375, "holds": [3, 23, 4] }
   },
   {
    "id": "riteJ",
@@ -2804,7 +2629,7 @@
    "recovery": 10,
    "timeline": [{ "at": 0, "setVar": { "cdBlast": 240, "lastVial": 4, "riteLock": 90 } }, { "at": 0, "addVar": { "fume": 1 } }, { "at": 0, "puppet": "airDrop" }, { "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 12, "gravity": true }],
    "perJump": "rite",
-   "sprite": { "image": "sheets/n8-flick.png", "columns": 6, "rows": 1, "count": 6, "frameW": 239, "frameH": 376, "originX": 119, "originY": 434, "scale": 0.5, "holds": [2, 2, 3, 3, 3, 3] }
+   "sprite": { "image": "sheets/n8-flick.png", "columns": 6, "rows": 1, "count": 6, "frameW": 239, "frameH": 376, "originX": 119, "originY": 434, "scale": 0.5375, "holds": [2, 2, 3, 3, 3, 3] }
   },
   {
    "id": "drink",
@@ -2836,12 +2661,10 @@
    "pushbackBlock": 180,
    "selfPushback": 0,
    "guard": "mid",
-   "reach": 119,
-   "hitboxes": [
-    [-60, 0, 179, 230]
-   ],
+   "reach": 128,
+   "hitboxes": [[-64, 0, 192, 247]],
    "timeline": [{ "at": 0, "setVar": { "fume": 0 } }, { "from": 28, "to": 165, "invuln": { "strike": true, "throw": true } }, { "at": 114, "setVar": { "feral": 780 } }],
-   "sprite": { "image": "sheets/n8-transform.png", "columns": 12, "rows": 1, "count": 12, "frameW": 358, "frameH": 516, "originX": 173, "originY": 505, "scale": 0.5, "holds": [8, 10, 12, 10, 12, 14, 10, 8, 8, 21, 30, 23] }, "parkedInput": "22R"
+   "sprite": { "image": "sheets/n8-transform.png", "columns": 12, "rows": 1, "count": 12, "frameW": 358, "frameH": 516, "originX": 173, "originY": 505, "scale": 0.5375, "holds": [8, 10, 12, 10, 12, 14, 10, 8, 8, 21, 30, 23] }, "parkedInput": "22R"
   },
   {
    "id": "lastCall",
@@ -2887,7 +2710,7 @@
     "frameH": 347,
     "originX": 278,
     "originY": 343,
-    "scale": 0.5,
+    "scale": 0.5375,
     "holds": [
      4,
      3,
@@ -2938,7 +2761,7 @@
      "fx": "shatterRed"
     }
    ],
-   "sprite": { "image": "sheets/n8-vial-crush.png", "columns": 6, "rows": 1, "count": 6, "frameW": 255, "frameH": 465, "originX": 133, "originY": 456, "scale": 0.5, "holds": [5, 6, 6, 6, 6, 6] }
+   "sprite": { "image": "sheets/n8-vial-crush.png", "columns": 6, "rows": 1, "count": 6, "frameW": 255, "frameH": 465, "originX": 133, "originY": 456, "scale": 0.5375, "holds": [5, 6, 6, 6, 6, 6] }
   },
   {
    "id": "bottleSmashBlue",
@@ -2965,7 +2788,7 @@
      "fx": "shatterBlue"
     }
    ],
-   "sprite": { "image": "sheets/n8-vial-crush.png", "columns": 6, "rows": 1, "count": 6, "frameW": 255, "frameH": 465, "originX": 133, "originY": 456, "scale": 0.5, "holds": [5, 6, 6, 6, 6, 6] }
+   "sprite": { "image": "sheets/n8-vial-crush.png", "columns": 6, "rows": 1, "count": 6, "frameW": 255, "frameH": 465, "originX": 133, "originY": 456, "scale": 0.5375, "holds": [5, 6, 6, 6, 6, 6] }
   },
   {
    "id": "bottleSmashPurple",
@@ -2991,7 +2814,7 @@
      "fx": "shatterPurple"
     }
    ],
-   "sprite": { "image": "sheets/n8-vial-crush.png", "columns": 6, "rows": 1, "count": 6, "frameW": 255, "frameH": 465, "originX": 133, "originY": 456, "scale": 0.5, "holds": [5, 6, 6, 6, 6, 6] }
+   "sprite": { "image": "sheets/n8-vial-crush.png", "columns": 6, "rows": 1, "count": 6, "frameW": 255, "frameH": 465, "originX": 133, "originY": 456, "scale": 0.5375, "holds": [5, 6, 6, 6, 6, 6] }
   },
   {
    "id": "bottleSmashOrange",
@@ -3019,57 +2842,57 @@
      "fx": "shatterOrange"
     }
    ],
-   "sprite": { "image": "sheets/n8-vial-crush.png", "columns": 6, "rows": 1, "count": 6, "frameW": 255, "frameH": 465, "originX": 133, "originY": 456, "scale": 0.5, "holds": [5, 6, 6, 6, 6, 6] }
+   "sprite": { "image": "sheets/n8-vial-crush.png", "columns": 6, "rows": 1, "count": 6, "frameW": 255, "frameH": 465, "originX": 133, "originY": 456, "scale": 0.5375, "holds": [5, 6, 6, 6, 6, 6] }
   },
   {
    "id": "dashF",
    "name": "Dash (system state art)",
-   "sprite": {"image": "sheets/n7-dash.png", "columns": 4, "rows": 1, "count": 4, "frameW": 465, "frameH": 309, "originX": 216, "originY": 290, "scale": 0.5, "holds": [3, 3, 3, 3]}
+   "sprite": {"image": "sheets/n7-dash.png", "columns": 4, "rows": 1, "count": 4, "frameW": 465, "frameH": 309, "originX": 216, "originY": 290, "scale": 0.5375, "holds": [3, 3, 3, 3]}
   },
   {
    "id": "dashStop",
    "name": "Dash stop",
-   "sprite": {"image": "sheets/n7-dash-stop.png", "columns": 2, "rows": 1, "count": 2, "frameW": 365, "frameH": 362, "originX": 188, "originY": 353, "scale": 0.5, "holds": [1, 2]}
+   "sprite": {"image": "sheets/n7-dash-stop.png", "columns": 2, "rows": 1, "count": 2, "frameW": 365, "frameH": 362, "originX": 188, "originY": 353, "scale": 0.5375, "holds": [1, 2]}
   },
   {
    "id": "backdash",
    "name": "Back dash",
-   "sprite": { "image": "sheets/n7-backdash.png", "columns": 4, "rows": 1, "count": 4, "frameW": 356, "frameH": 417, "originX": 160, "originY": 408, "scale": 0.5, "holds": [2, 4, 4, 4] }
+   "sprite": { "image": "sheets/n7-backdash.png", "columns": 4, "rows": 1, "count": 4, "frameW": 356, "frameH": 417, "originX": 160, "originY": 408, "scale": 0.5375, "holds": [2, 4, 4, 4] }
   },
   {
    "id": "backdashStop",
    "name": "Back dash stop",
-   "sprite": { "image": "sheets/n7-backdash-stop.png", "columns": 2, "rows": 1, "count": 2, "frameW": 336, "frameH": 396, "originX": 173, "originY": 386, "scale": 0.5, "holds": [3, 3] }
+   "sprite": { "image": "sheets/n7-backdash-stop.png", "columns": 2, "rows": 1, "count": 2, "frameW": 336, "frameH": 396, "originX": 173, "originY": 386, "scale": 0.5375, "holds": [3, 3] }
   },
   {
    "id": "airdashF",
    "name": "Air dash",
-   "sprite": { "image": "sheets/n7-airdash.png", "columns": 4, "rows": 1, "count": 4, "frameW": 598, "frameH": 355, "originX": 307, "originY": 412, "scale": 0.5, "holds": [3, 4, 4, 3] }
+   "sprite": { "image": "sheets/n7-airdash.png", "columns": 4, "rows": 1, "count": 4, "frameW": 598, "frameH": 355, "originX": 307, "originY": 412, "scale": 0.5375, "holds": [3, 4, 4, 3] }
   },
   {
    "id": "airdashB",
    "name": "Back air dash",
-   "sprite": { "image": "sheets/n7-airdash-back.png", "columns": 4, "rows": 1, "count": 4, "frameW": 480, "frameH": 408, "originX": 234, "originY": 442, "scale": 0.5, "holds": [3, 3, 3, 3] }
+   "sprite": { "image": "sheets/n7-airdash-back.png", "columns": 4, "rows": 1, "count": 4, "frameW": 480, "frameH": 408, "originX": 234, "originY": 442, "scale": 0.5375, "holds": [3, 3, 3, 3] }
   },
   {
    "id": "airdashEnd",
    "name": "After an air dash",
-   "sprite": { "image": "sheets/n7-airdash-end.png", "columns": 2, "rows": 1, "count": 2, "frameW": 293, "frameH": 355, "originX": 146, "originY": 412, "scale": 0.5, "holds": [4, 56] }
+   "sprite": { "image": "sheets/n7-airdash-end.png", "columns": 2, "rows": 1, "count": 2, "frameW": 293, "frameH": 355, "originX": 146, "originY": 412, "scale": 0.5375, "holds": [4, 56] }
   },
   {
    "id": "blockStand",
    "name": "Standing block",
-   "sprite": { "image": "sheets/n7-block-stand.png", "columns": 3, "rows": 1, "count": 3, "frameW": 384, "frameH": 367, "originX": 215, "originY": 358, "scale": 0.5, "holds": [4, 1] }
+   "sprite": { "image": "sheets/n7-block-stand.png", "columns": 3, "rows": 1, "count": 3, "frameW": 384, "frameH": 367, "originX": 215, "originY": 358, "scale": 0.5375, "holds": [4, 1] }
   },
   {
    "id": "blockCrouch",
    "name": "Crouching block",
-   "sprite": { "image": "sheets/n7-block-crouch.png", "columns": 3, "rows": 1, "count": 3, "frameW": 364, "frameH": 278, "originX": 191, "originY": 270, "scale": 0.5, "holds": [4, 1] }
+   "sprite": { "image": "sheets/n7-block-crouch.png", "columns": 3, "rows": 1, "count": 3, "frameW": 364, "frameH": 278, "originX": 191, "originY": 270, "scale": 0.5375, "holds": [4, 1] }
   },
   {
    "id": "blockAir",
    "name": "Air block",
-   "sprite": { "image": "sheets/n7-block-air.png", "columns": 3, "rows": 1, "count": 3, "frameW": 353, "frameH": 360, "originX": 176, "originY": 407, "scale": 0.5, "holds": [4, 1] }
+   "sprite": { "image": "sheets/n7-block-air.png", "columns": 3, "rows": 1, "count": 3, "frameW": 353, "frameH": 360, "originX": 176, "originY": 407, "scale": 0.5375, "holds": [4, 1] }
   },
   {
    "id": "hitStand",
@@ -3083,7 +2906,7 @@
     "frameH": 381,
     "originX": 148,
     "originY": 378,
-    "scale": 0.5,
+    "scale": 0.5375,
     "holds": [
      6,
      1
@@ -3102,7 +2925,7 @@
     "frameH": 300,
     "originX": 140,
     "originY": 297,
-    "scale": 0.5,
+    "scale": 0.5375,
     "holds": [
      6,
      1
@@ -3112,7 +2935,7 @@
   {
    "id": "hitAir",
    "name": "Hit in the air",
-   "sprite": { "image": "sheets/n8-launched.png", "columns": 6, "rows": 1, "count": 6, "frameW": 448, "frameH": 478, "originX": 223, "originY": 477, "scale": 0.5, "holds": [4, 4, 5, 5, 6, 30] }
+   "sprite": { "image": "sheets/n8-launched.png", "columns": 6, "rows": 1, "count": 6, "frameW": 448, "frameH": 478, "originX": 223, "originY": 477, "scale": 0.5375, "holds": [4, 4, 5, 5, 6, 30] }
   },
   {
    "id": "airTech",
@@ -3126,7 +2949,7 @@
     "frameH": 333,
     "originX": 159,
     "originY": 376,
-    "scale": 0.5,
+    "scale": 0.5375,
     "holds": [
      6,
      6
@@ -3145,7 +2968,7 @@
     "frameH": 333,
     "originX": 159,
     "originY": 376,
-    "scale": 0.5,
+    "scale": 0.5375,
     "holds": [
      6,
      6
@@ -3155,12 +2978,12 @@
   {
    "id": "knockdown",
    "name": "Knocked down",
-   "sprite": { "image": "sheets/n8-knockdown.png", "columns": 6, "rows": 1, "count": 6, "frameW": 484, "frameH": 372, "originX": 245, "originY": 354, "scale": 0.5, "holds": [4, 5, 6, 7, 8, 10] }
+   "sprite": { "image": "sheets/n8-knockdown.png", "columns": 6, "rows": 1, "count": 6, "frameW": 484, "frameH": 372, "originX": 245, "originY": 354, "scale": 0.5375, "holds": [4, 5, 6, 7, 8, 10] }
   },
   {
    "id": "hitSpin",
    "name": "Spin (the air hit drawings)",
-   "sprite": { "image": "sheets/n8-launched.png", "columns": 6, "rows": 1, "count": 6, "frameW": 448, "frameH": 478, "originX": 223, "originY": 477, "scale": 0.5, "holds": [4, 4, 5, 5, 6, 30] }
+   "sprite": { "image": "sheets/n8-launched.png", "columns": 6, "rows": 1, "count": 6, "frameW": 448, "frameH": 478, "originX": 223, "originY": 477, "scale": 0.5375, "holds": [4, 4, 5, 5, 6, 30] }
   },
   {
    "id": "hitTumble",
@@ -3174,7 +2997,7 @@
     "frameH": 333,
     "originX": 159,
     "originY": 376,
-    "scale": 0.5,
+    "scale": 0.5375,
     "holds": [
      6,
      6
@@ -3184,17 +3007,17 @@
   {
    "id": "slide",
    "name": "Slide (the knockdown drawings)",
-   "sprite": { "image": "sheets/n8-knockdown.png", "columns": 6, "rows": 1, "count": 6, "frameW": 484, "frameH": 372, "originX": 245, "originY": 354, "scale": 0.5, "holds": [4, 5, 6, 7, 8, 10] }
+   "sprite": { "image": "sheets/n8-knockdown.png", "columns": 6, "rows": 1, "count": 6, "frameW": 484, "frameH": 372, "originX": 245, "originY": 354, "scale": 0.5375, "holds": [4, 5, 6, 7, 8, 10] }
   },
   {
    "id": "knockdownSoft",
    "name": "Soft knockdown",
-   "sprite": { "image": "sheets/n8-knockdown.png", "columns": 6, "rows": 1, "count": 6, "frameW": 484, "frameH": 372, "originX": 245, "originY": 354, "scale": 0.5, "holds": [4, 5, 6, 7, 8, 10] }
+   "sprite": { "image": "sheets/n8-knockdown.png", "columns": 6, "rows": 1, "count": 6, "frameW": 484, "frameH": 372, "originX": 245, "originY": 354, "scale": 0.5375, "holds": [4, 5, 6, 7, 8, 10] }
   },
   {
    "id": "koDown",
    "name": "Down after a KO (lying flat)",
-   "sprite": { "image": "sheets/n8-knockdown.png", "columns": 6, "rows": 1, "count": 6, "frameW": 484, "frameH": 372, "originX": 245, "originY": 354, "scale": 0.5, "holds": [4, 5, 6, 7, 8, 30] },
+   "sprite": { "image": "sheets/n8-knockdown.png", "columns": 6, "rows": 1, "count": 6, "frameW": 484, "frameH": 372, "originX": 245, "originY": 354, "scale": 0.5375, "holds": [4, 5, 6, 7, 8, 30] },
    "timeline": [
     {
      "at": 0,
@@ -3205,7 +3028,7 @@
   {
    "id": "wakeup",
    "name": "Getting up (the kip-up)",
-   "sprite": { "image": "sheets/n8-wakeup.png", "columns": 6, "rows": 1, "count": 6, "frameW": 371, "frameH": 471, "originX": 181, "originY": 457, "scale": 0.5, "holds": [2, 2, 2, 2, 2, 2] }
+   "sprite": { "image": "sheets/n8-wakeup.png", "columns": 6, "rows": 1, "count": 6, "frameW": 371, "frameH": 471, "originX": 181, "originY": 457, "scale": 0.5375, "holds": [2, 2, 2, 2, 2, 2] }
   },
   {
    "id": "thrown",
@@ -3219,7 +3042,7 @@
     "frameH": 421,
     "originX": 204,
     "originY": 418,
-    "scale": 0.5,
+    "scale": 0.5375,
     "holds": [
      1
     ]
@@ -3228,12 +3051,12 @@
   {
    "id": "throwHold",
    "name": "Holding the opponent (forward throw: the bottle comes up)",
-   "sprite": { "image": "sheets/n8-throw-f-grab.png", "columns": 2, "rows": 1, "count": 2, "frameW": 291, "frameH": 375, "originX": 144, "originY": 367, "scale": 0.5, "holds": [6, 8] }
+   "sprite": { "image": "sheets/n8-throw-f-grab.png", "columns": 2, "rows": 1, "count": 2, "frameW": 291, "frameH": 375, "originX": 144, "originY": 367, "scale": 0.5375, "holds": [6, 8] }
   },
   {
    "id": "throwFinish",
    "name": "The bottle smashed, the kick away",
-   "sprite": { "image": "sheets/n8-throw-f-fin.png", "columns": 4, "rows": 1, "count": 4, "frameW": 370, "frameH": 391, "originX": 197, "originY": 383, "scale": 0.5, "holds": [10, 8, 6, 6] }
+   "sprite": { "image": "sheets/n8-throw-f-fin.png", "columns": 4, "rows": 1, "count": 4, "frameW": 370, "frameH": 391, "originX": 197, "originY": 383, "scale": 0.5375, "holds": [10, 8, 6, 6] }
   },
   {
    "id": "throwTech",
@@ -3247,7 +3070,7 @@
     "frameH": 397,
     "originX": 179,
     "originY": 393,
-    "scale": 0.5,
+    "scale": 0.5375,
     "holds": [
      2,
      2,
@@ -3263,57 +3086,57 @@
   {
    "id": "crouch",
    "name": "Crouch",
-   "sprite": { "image": "sheets/n8-crouch.png", "columns": 8, "rows": 1, "count": 8, "frameW": 290, "frameH": 442, "originX": 133, "originY": 433, "scale": 0.5, "holds": [1, 2, 6, 6, 6, 6, 6, 6] }
+   "sprite": { "image": "sheets/n8-crouch.png", "columns": 8, "rows": 1, "count": 8, "frameW": 290, "frameH": 442, "originX": 133, "originY": 433, "scale": 0.5375, "holds": [1, 2, 6, 6, 6, 6, 6, 6] }
   },
   {
    "id": "jumpSquat",
    "name": "Jump squat",
-   "sprite": { "image": "sheets/n7-jumpsquat.png", "columns": 1, "rows": 1, "count": 1, "frameW": 298, "frameH": 283, "originX": 149, "originY": 274, "scale": 0.5 }
+   "sprite": { "image": "sheets/n7-jumpsquat.png", "columns": 1, "rows": 1, "count": 1, "frameW": 298, "frameH": 283, "originX": 149, "originY": 274, "scale": 0.5375 }
   },
   {
    "id": "superJumpSquat",
    "name": "Super jump squat",
-   "sprite": { "image": "sheets/n7-jumpsquat.png", "columns": 1, "rows": 1, "count": 1, "frameW": 298, "frameH": 283, "originX": 149, "originY": 274, "scale": 0.5 }
+   "sprite": { "image": "sheets/n7-jumpsquat.png", "columns": 1, "rows": 1, "count": 1, "frameW": 298, "frameH": 283, "originX": 149, "originY": 274, "scale": 0.5375 }
   },
   {
    "id": "jump",
    "name": "Jump",
-   "sprite": { "image": "sheets/n7-jump.png", "columns": 3, "rows": 1, "count": 3, "frameW": 261, "frameH": 478, "originX": 114, "originY": 469, "scale": 0.5, "holds": [6, 12, 41] }
+   "sprite": { "image": "sheets/n7-jump.png", "columns": 3, "rows": 1, "count": 3, "frameW": 261, "frameH": 478, "originX": 114, "originY": 469, "scale": 0.5375, "holds": [6, 12, 41] }
   },
   {
    "id": "superJump",
    "name": "Super jump",
-   "sprite": { "image": "sheets/n7-jump.png", "columns": 3, "rows": 1, "count": 3, "frameW": 261, "frameH": 478, "originX": 114, "originY": 469, "scale": 0.5, "holds": [6, 12, 41] }
+   "sprite": { "image": "sheets/n7-jump.png", "columns": 3, "rows": 1, "count": 3, "frameW": 261, "frameH": 478, "originX": 114, "originY": 469, "scale": 0.5375, "holds": [6, 12, 41] }
   },
   {
    "id": "airJump",
    "name": "Air jump",
-   "sprite": { "image": "sheets/n7-jump.png", "columns": 3, "rows": 1, "count": 3, "frameW": 261, "frameH": 478, "originX": 114, "originY": 469, "scale": 0.5, "holds": [6, 12, 41] }
+   "sprite": { "image": "sheets/n7-jump.png", "columns": 3, "rows": 1, "count": 3, "frameW": 261, "frameH": 478, "originX": 114, "originY": 469, "scale": 0.5375, "holds": [6, 12, 41] }
   },
   {
    "id": "fall",
    "name": "Fall",
-   "sprite": { "image": "sheets/n7-fall.png", "columns": 3, "rows": 1, "count": 3, "frameW": 296, "frameH": 480, "originX": 165, "originY": 472, "scale": 0.5, "holds": [6, 8, 46] }
+   "sprite": { "image": "sheets/n7-fall.png", "columns": 3, "rows": 1, "count": 3, "frameW": 296, "frameH": 480, "originX": 165, "originY": 472, "scale": 0.5375, "holds": [6, 8, 46] }
   },
   {
    "id": "land",
    "name": "Landing",
-   "sprite": { "image": "sheets/n7-land.png", "columns": 2, "rows": 1, "count": 2, "frameW": 336, "frameH": 300, "originX": 166, "originY": 292, "scale": 0.5, "holds": [1, 2] }
+   "sprite": { "image": "sheets/n7-land.png", "columns": 2, "rows": 1, "count": 2, "frameW": 336, "frameH": 300, "originX": 166, "originY": 292, "scale": 0.5375, "holds": [1, 2] }
   },
   {
    "id": "idle",
    "name": "Idle",
-   "sprite": {"image": "sheets/n9-idle.png", "columns": 8, "rows": 1, "count": 8, "frameW": 353, "frameH": 391, "originX": 186, "originY": 382, "scale": 0.5, "holds": [15, 5, 5, 5, 15, 5, 5, 5]}
+   "sprite": {"image": "sheets/n9-idle.png", "columns": 8, "rows": 1, "count": 8, "frameW": 353, "frameH": 391, "originX": 186, "originY": 382, "scale": 0.5375, "holds": [15, 5, 5, 5, 15, 5, 5, 5]}
   },
   {
    "id": "walkF",
    "name": "Walk forward",
-   "sprite": { "image": "sheets/n8-walk.png", "columns": 5, "rows": 1, "count": 5, "frameW": 372, "frameH": 458, "originX": 201, "originY": 449, "scale": 0.5, "holds": [6, 6, 6, 6, 6] }
+   "sprite": { "image": "sheets/n8-walk.png", "columns": 5, "rows": 1, "count": 5, "frameW": 372, "frameH": 458, "originX": 201, "originY": 449, "scale": 0.5375, "holds": [6, 6, 6, 6, 6] }
   },
   {
    "id": "walkB",
    "name": "Walk back (his own backpedal)",
-   "sprite": { "image": "sheets/n8-walk-back.png", "columns": 8, "rows": 1, "count": 8, "frameW": 239, "frameH": 464, "originX": 121, "originY": 455, "scale": 0.5, "holds": [6, 6, 6, 6, 6, 6, 6, 6] }
+   "sprite": { "image": "sheets/n8-walk-back.png", "columns": 8, "rows": 1, "count": 8, "frameW": 239, "frameH": 464, "originX": 121, "originY": 455, "scale": 0.5375, "holds": [6, 6, 6, 6, 6, 6, 6, 6] }
   },
   {
    "id": "absolve",
@@ -3327,7 +3150,7 @@
     "frameH": 397,
     "originX": 179,
     "originY": 393,
-    "scale": 0.5,
+    "scale": 0.5375,
     "holds": [
      2,
      2,
@@ -3343,27 +3166,27 @@
   {
    "id": "absolve_air",
    "name": "Absolve in the air (stand-in: the air block)",
-   "sprite": { "image": "sheets/n7-block-air.png", "columns": 3, "rows": 1, "count": 3, "frameW": 353, "frameH": 360, "originX": 176, "originY": 407, "scale": 0.5, "holds": [4, 19] }
+   "sprite": { "image": "sheets/n7-block-air.png", "columns": 3, "rows": 1, "count": 3, "frameW": 353, "frameH": 360, "originX": 176, "originY": 407, "scale": 0.5375, "holds": [4, 19] }
   },
   {
    "id": "absolve_recovery",
    "name": "Absolve: the baited recovery (stand-in: the Comedown pant)",
-   "sprite": { "image": "sheets/n8-cough.png", "columns": 4, "rows": 1, "count": 4, "frameW": 235, "frameH": 464, "originX": 126, "originY": 456, "scale": 0.5, "holds": [10, 10, 10, 10] }
+   "sprite": { "image": "sheets/n8-cough.png", "columns": 4, "rows": 1, "count": 4, "frameW": 235, "frameH": 464, "originX": 126, "originY": 456, "scale": 0.5375, "holds": [10, 10, 10, 10] }
   },
   {
    "id": "absolve_recovery_air",
    "name": "Absolve: the baited recovery, falling",
-   "sprite": { "image": "sheets/n7-fall.png", "columns": 3, "rows": 1, "count": 3, "frameW": 296, "frameH": 480, "originX": 165, "originY": 472, "scale": 0.5, "holds": [8, 8, 44] }
+   "sprite": { "image": "sheets/n7-fall.png", "columns": 3, "rows": 1, "count": 3, "frameW": 296, "frameH": 480, "originX": 165, "originY": 472, "scale": 0.5375, "holds": [8, 8, 44] }
   },
   {
    "id": "repel",
    "name": "Repel (stand-in: the block impact)",
-   "sprite": { "image": "sheets/n7-block-stand.png", "columns": 3, "rows": 1, "count": 3, "frameW": 384, "frameH": 367, "originX": 215, "originY": 358, "scale": 0.5, "holds": [6, 6] }
+   "sprite": { "image": "sheets/n7-block-stand.png", "columns": 3, "rows": 1, "count": 3, "frameW": 384, "frameH": 367, "originX": 215, "originY": 358, "scale": 0.5375, "holds": [6, 6] }
   },
   {
    "id": "draw",
    "name": "Draw (stand-in: the block impact)",
-   "sprite": { "image": "sheets/n7-block-stand.png", "columns": 3, "rows": 1, "count": 3, "frameW": 384, "frameH": 367, "originX": 215, "originY": 358, "scale": 0.5, "holds": [6, 6] }
+   "sprite": { "image": "sheets/n7-block-stand.png", "columns": 3, "rows": 1, "count": 3, "frameW": 384, "frameH": 367, "originX": 215, "originY": 358, "scale": 0.5375, "holds": [6, 6] }
   },
   {
    "id": "drawn",
@@ -3377,7 +3200,7 @@
     "frameH": 381,
     "originX": 148,
     "originY": 378,
-    "scale": 0.5,
+    "scale": 0.5375,
     "holds": [
      1
     ]
@@ -3395,7 +3218,7 @@
     "frameH": 381,
     "originX": 148,
     "originY": 378,
-    "scale": 0.5,
+    "scale": 0.5375,
     "holds": [
      16,
      17
@@ -3405,12 +3228,12 @@
   {
    "id": "parry_start",
    "name": "Parry (drawn as his standing guard)",
-   "sprite": { "image": "sheets/n7-block-stand.png", "columns": 3, "rows": 1, "count": 3, "frameW": 384, "frameH": 367, "originX": 215, "originY": 358, "scale": 0.5, "holds": [27] }
+   "sprite": { "image": "sheets/n7-block-stand.png", "columns": 3, "rows": 1, "count": 3, "frameW": 384, "frameH": 367, "originX": 215, "originY": 358, "scale": 0.5375, "holds": [27] }
   },
   {
    "id": "parry_success",
    "name": "Parry caught (his guard impact drawing)",
-   "sprite": { "image": "sheets/n7-block-stand.png", "columns": 3, "rows": 1, "count": 3, "frameW": 384, "frameH": 367, "originX": 215, "originY": 358, "scale": 0.5, "holds": [8] }
-  }, { "id": "bullRushFireL", "name": "Bull Rush (L, fire)", "kind": "special", "startup": 12, "active": 4, "recovery": 18, "damage": 1200, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 90, "hitboxes": [[25, 60, 65, 100]], "timeline": [{ "at": 3, "vel": { "x": 11 } }, { "at": 13, "vel": { "x": 0 } }], "sprite": { "image": "sheets/n8-bull-fire.png", "columns": 6, "rows": 1, "count": 6, "frameW": 431, "frameH": 412, "originX": 199, "originY": 404, "scale": 0.5, "holds": [3, 4, 4, 4, 8, 11] }, "launch": { "type": "soft", "x": 3, "y": 16 }, "untech": 40 }, { "id": "bullRushFrostL", "name": "Bull Rush (L, frost)", "kind": "special", "startup": 12, "active": 4, "recovery": 18, "damage": 1050, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 90, "hitReaction": "slide", "hitboxes": [[25, 60, 65, 100]], "timeline": [{ "at": 3, "vel": { "x": 11 } }, { "at": 13, "vel": { "x": 0 } }], "sprite": { "image": "sheets/n8-bull-frost.png", "columns": 6, "rows": 1, "count": 6, "frameW": 438, "frameH": 360, "originX": 201, "originY": 351, "scale": 0.5, "holds": [3, 4, 4, 4, 8, 11] } }, { "id": "bullRushHexL", "name": "Bull Rush (L, hex)", "kind": "special", "startup": 12, "active": 4, "recovery": 18, "damage": 1050, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 90, "hitReaction": "crumple", "hitboxes": [[25, 60, 65, 100]], "timeline": [{ "at": 3, "vel": { "x": 11 } }, { "at": 13, "vel": { "x": 0 } }], "sprite": { "image": "sheets/n8-bull-hex.png", "columns": 6, "rows": 1, "count": 6, "frameW": 449, "frameH": 376, "originX": 183, "originY": 367, "scale": 0.5, "holds": [3, 4, 4, 4, 8, 11] } }, { "id": "bullRushFireM", "name": "Bull Rush (M, fire)", "kind": "special", "startup": 14, "active": 4, "recovery": 18, "damage": 1300, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 90, "hitboxes": [[25, 60, 65, 100]], "timeline": [{ "at": 3, "vel": { "x": 15 } }, { "at": 15, "vel": { "x": 0 } }], "sprite": { "image": "sheets/n8-bull-fire.png", "columns": 6, "rows": 1, "count": 6, "frameW": 431, "frameH": 412, "originX": 199, "originY": 404, "scale": 0.5, "holds": [4, 5, 4, 4, 8, 11] }, "launch": { "type": "soft", "x": 3, "y": 16 }, "untech": 40 }, { "id": "bullRushFrostM", "name": "Bull Rush (M, frost)", "kind": "special", "startup": 14, "active": 4, "recovery": 18, "damage": 1150, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 90, "hitReaction": "slide", "hitboxes": [[25, 60, 65, 100]], "timeline": [{ "at": 3, "vel": { "x": 15 } }, { "at": 15, "vel": { "x": 0 } }], "sprite": { "image": "sheets/n8-bull-frost.png", "columns": 6, "rows": 1, "count": 6, "frameW": 438, "frameH": 360, "originX": 201, "originY": 351, "scale": 0.5, "holds": [4, 5, 4, 4, 8, 11] } }, { "id": "bullRushHexM", "name": "Bull Rush (M, hex)", "kind": "special", "startup": 14, "active": 4, "recovery": 18, "damage": 1150, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 90, "hitReaction": "crumple", "hitboxes": [[25, 60, 65, 100]], "timeline": [{ "at": 3, "vel": { "x": 15 } }, { "at": 15, "vel": { "x": 0 } }], "sprite": { "image": "sheets/n8-bull-hex.png", "columns": 6, "rows": 1, "count": 6, "frameW": 449, "frameH": 376, "originX": 183, "originY": 367, "scale": 0.5, "holds": [4, 5, 4, 4, 8, 11] } }, { "id": "bullRushFireH", "name": "Bull Rush (H, fire)", "kind": "special", "startup": 16, "active": 4, "recovery": 18, "damage": 1400, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 90, "hitboxes": [[25, 60, 65, 100]], "timeline": [{ "at": 3, "vel": { "x": 19 } }, { "at": 17, "vel": { "x": 0 } }, { "from": 3, "to": 15, "armor": 1 }], "sprite": { "image": "sheets/n8-bull-fire.png", "columns": 6, "rows": 1, "count": 6, "frameW": 431, "frameH": 412, "originX": 199, "originY": 404, "scale": 0.5, "holds": [5, 5, 5, 4, 8, 11] }, "wallBounce": { "x": 10, "y": 8 }, "launch": { "type": "soft", "x": 3, "y": 16 }, "untech": 40 }, { "id": "bullRushFrostH", "name": "Bull Rush (H, frost)", "kind": "special", "startup": 16, "active": 4, "recovery": 18, "damage": 1250, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 90, "hitReaction": "slide", "hitboxes": [[25, 60, 65, 100]], "timeline": [{ "at": 3, "vel": { "x": 19 } }, { "at": 17, "vel": { "x": 0 } }, { "from": 3, "to": 15, "armor": 1 }], "sprite": { "image": "sheets/n8-bull-frost.png", "columns": 6, "rows": 1, "count": 6, "frameW": 438, "frameH": 360, "originX": 201, "originY": 351, "scale": 0.5, "holds": [5, 5, 5, 4, 8, 11] }, "wallBounce": { "x": 10, "y": 8 } }, { "id": "bullRushHexH", "name": "Bull Rush (H, hex)", "kind": "special", "startup": 16, "active": 4, "recovery": 18, "damage": 1250, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 90, "hitReaction": "crumple", "hitboxes": [[25, 60, 65, 100]], "timeline": [{ "at": 3, "vel": { "x": 19 } }, { "at": 17, "vel": { "x": 0 } }, { "from": 3, "to": 15, "armor": 1 }], "sprite": { "image": "sheets/n8-bull-hex.png", "columns": 6, "rows": 1, "count": 6, "frameW": 449, "frameH": 376, "originX": 183, "originY": 367, "scale": 0.5, "holds": [5, 5, 5, 4, 8, 11] }, "wallBounce": { "x": 10, "y": 8 } }, { "id": "feralHowl", "name": "Black Howl (Feral Rite: a roar that blasts them away)", "input": "5R", "requires": { "vars": { "feral": [1, 1020], "cdHowl": [0, 0], "riteLock": [0, 0] } }, "startup": 14, "active": 4, "recovery": 18, "damage": 700, "hitstun": 20, "blockstun": 16, "hitstop": 10, "pushbackHit": 46, "pushbackBlock": 40, "selfPushback": 0, "guard": "mid", "reach": 180, "hitboxes": [[40, 110, 140, 90]], "timeline": [{ "at": 0, "setVar": { "cdHowl": 180, "riteLock": 90 } }, { "at": 13, "fx": "howlBlast" }], "sprite": { "image": "sheets/f-howl.png", "columns": 6, "rows": 1, "count": 6, "frameW": 353, "frameH": 421, "originX": 178, "originY": 412, "scale": 0.5, "holds": [4, 5, 4, 4, 8, 11] }, "hitFx": { "sprite": { "image": "sheets/fx-howl-impact.png", "columns": 8, "rows": 1, "count": 8, "frameW": 468, "frameH": 456, "originX": 233, "originY": 228, "scale": 0.5, "holds": [2, 2, 2, 2, 3, 3, 3, 4] }, "holds": [2, 2, 2, 2, 3, 3, 3, 4] } }, { "id": "feralRend", "name": "Ground Rend (Feral Rite: a claw wave along the floor)", "input": "2R", "requires": { "vars": { "feral": [1, 1020], "cdRend": [0, 0], "riteLock": [0, 0] } }, "startup": 16, "active": 0, "recovery": 20, "timeline": [{ "at": 0, "setVar": { "cdRend": 180, "riteLock": 90 } }, { "at": 15, "spawn": "rendWave" }], "sprite": { "image": "sheets/f-rend.png", "columns": 6, "rows": 1, "count": 6, "frameW": 338, "frameH": 512, "originX": 170, "originY": 502, "scale": 0.5, "holds": [5, 5, 5, 4, 8, 9] } }, { "id": "feralDive", "name": "Plummet Claw (Feral Rite: a diving claw)", "input": "j.R", "perJump": "rite", "requires": { "vars": { "feral": [1, 1020], "cdDive": [0, 0], "riteLock": [0, 0] } }, "landTo": "feralDiveLand", "startup": 10, "active": 40, "recovery": 1, "damage": 900, "hitstun": 22, "untech": 30, "blockstun": 16, "hitstop": 11, "pushbackHit": 10, "pushbackBlock": 18, "selfPushback": 0, "guard": "high", "reach": 110, "hitboxes": [[0, -40, 110, 110]], "jumpCancel": false, "timeline": [{ "at": 0, "setVar": { "cdDive": 180, "riteLock": 90 } }, { "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 9, "vel": { "x": 9, "y": -15 } }], "sprite": { "image": "sheets/f-plummet.png", "columns": 3, "rows": 1, "count": 3, "frameW": 301, "frameH": 693, "originX": 150, "originY": 598, "scale": 0.5, "holds": [4, 5, -1] } }, { "id": "feral4H", "name": "Skyward Rend (Feral anti-air)", "input": "4H", "requires": { "vars": { "feral": [1, 1020] } }, "startup": 10, "active": 4, "recovery": 20, "damage": 900, "hitstun": 24, "untech": 32, "blockstun": 14, "hitstop": 12, "pushbackHit": 14, "pushbackBlock": 22, "selfPushback": 14, "guard": "mid", "reach": 115, "airHit": { "x": 2, "y": 9 }, "hitboxes": [[-10, 140, 125, 130]], "timeline": [{ "from": 3, "to": 14, "hurt": [[-40, 0, 80, 120]] }], "sprite": { "image": "sheets/f-4H.png", "columns": 6, "rows": 1, "count": 6, "frameW": 277, "frameH": 529, "originX": 144, "originY": 519, "scale": 0.5, "holds": [4, 5, 4, 5, 8, 8] } }, { "id": "feralJS", "name": "Whirling Rake (Feral air S: hits all round him)", "input": "j.S", "perJump": "flop", "requires": { "vars": { "feral": [1, 1020] } }, "startup": 9, "active": 12, "recovery": 10, "damage": 800, "hitstun": 20, "untech": 28, "blockstun": 14, "hitstop": 10, "pushbackHit": 14, "pushbackBlock": 20, "selfPushback": 0, "guard": "mid", "reach": 110, "hitboxes": [[-110, -10, 220, 160]], "sprite": { "image": "sheets/f-jS.png", "columns": 6, "rows": 1, "count": 6, "frameW": 383, "frameH": 401, "originX": 192, "originY": 452, "scale": 0.5, "holds": [4, 4, 4, 4, 4, 11] } }, { "id": "vialBarrage", "name": "Vial Barrage (level 3: every vial, then the giant flask; then he turns Feral, no Comedown)", "input": "214214S", "kind": "super", "level": 3, "requires": { "vars": { "feral": [0, 0] } }, "startup": 24, "active": 0, "recovery": 121, "timeline": [{ "at": 2, "superFlash": 40 }, { "from": 0, "to": 93, "invuln": { "strike": true, "throw": true } }, { "at": 24, "spawn": "barrageRed" }, { "at": 36, "spawn": "barrageBlue" }, { "at": 48, "spawn": "barragePurple" }, { "at": 60, "spawn": "barrageOrange" }, { "at": 90, "spawn": "grandFlask" }], "sprite": { "image": "sheets/barrage.png", "columns": 16, "rows": 1, "count": 16, "frameW": 513, "frameH": 365, "originX": 253, "originY": 361, "scale": 0.5, "holds": [9, 9, 6, 6, 6, 6, 6, 6, 6, 6, 12, 12, 6, 15, 15, 18] }, "parkedNext": "barrageTurn" }, { "id": "cannonImpact", "name": "Cannonball Drop: the landing shockwave", "neutral": false, "startup": 2, "active": 3, "recovery": 16, "damage": 500, "hitstun": 18, "blockstun": 12, "hitstop": 8, "pushbackHit": 22, "pushbackBlock": 20, "selfPushback": 0, "guard": "low", "reach": 120, "specialCancel": false, "hitboxes": [[-120, 0, 240, 45]], "sprite": { "image": "sheets/n7-jS-land.png", "columns": 3, "rows": 1, "count": 3, "frameW": 325, "frameH": 359, "originX": 171, "originY": 350, "scale": 0.5, "holds": [6, 7, 8] }, "timeline": [{ "at": 0, "fx": "cannonShock" }, { "at": 0, "spawn": "igniteCannon" }] }, { "id": "airTossL", "name": "Air Toss (L: a bottle thrown down at the floor)", "input": "j.236L", "kind": "special", "perJump": "airSpecial", "requires": { "vars": { "feral": [0, 0] } }, "startup": 14, "active": 0, "recovery": 17, "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 13, "spawn": "airBottleL" }, { "at": 22, "gravity": true }], "sprite": { "image": "sheets/n8-air-toss.png", "columns": 6, "rows": 1, "count": 6, "frameW": 257, "frameH": 388, "originX": 128, "originY": 431, "scale": 0.5, "holds": [3, 4, 6, 4, 6, 8] } }, { "id": "airTossM", "name": "Air Toss (M: a bottle thrown down at the floor)", "input": "j.236M", "kind": "special", "perJump": "airSpecial", "requires": { "vars": { "feral": [0, 0] } }, "startup": 14, "active": 0, "recovery": 17, "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 13, "spawn": "airBottleM" }, { "at": 22, "gravity": true }], "sprite": { "image": "sheets/n8-air-toss.png", "columns": 6, "rows": 1, "count": 6, "frameW": 257, "frameH": 388, "originX": 128, "originY": 431, "scale": 0.5, "holds": [3, 4, 6, 4, 6, 8] } }, { "id": "airTossH", "name": "Air Toss (H: a bottle thrown down at the floor)", "input": "j.236H", "kind": "special", "perJump": "airSpecial", "requires": { "vars": { "feral": [0, 0] } }, "startup": 14, "active": 0, "recovery": 17, "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 13, "spawn": "airBottleH" }, { "at": 22, "gravity": true }], "sprite": { "image": "sheets/n8-air-toss.png", "columns": 6, "rows": 1, "count": 6, "frameW": 257, "frameH": 388, "originX": 128, "originY": 431, "scale": 0.5, "holds": [3, 4, 6, 4, 6, 8] } }, { "id": "airLariatL", "name": "Flying Lariat (L)", "input": "j.214L", "kind": "special", "perJump": "airSpecial", "requires": { "vars": { "feral": [0, 0] } }, "startup": 10, "active": 8, "recovery": 16, "damage": 800, "hitstun": 22, "untech": 32, "blockstun": 16, "hitstop": 12, "pushbackHit": 24, "pushbackBlock": 26, "selfPushback": 0, "guard": "mid", "reach": 90, "airHit": { "x": 6, "y": 6 }, "hitboxes": [[20, 60, 70, 90]], "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 4, "vel": { "x": 9, "y": 0 } }, { "at": 18, "vel": { "x": 2, "y": 0 } }, { "at": 22, "gravity": true }, { "at": 4, "fx": "lariatTrail" }], "sprite": { "image": "sheets/n8-air-lariat.png", "columns": 6, "rows": 1, "count": 6, "frameW": 497, "frameH": 360, "originX": 248, "originY": 414, "scale": 0.5, "holds": [3, 3, 3, 8, 8, 9] } }, { "id": "airLariatM", "name": "Flying Lariat (M)", "input": "j.214M", "kind": "special", "perJump": "airSpecial", "requires": { "vars": { "feral": [0, 0] } }, "startup": 10, "active": 10, "recovery": 16, "damage": 900, "hitstun": 22, "untech": 32, "blockstun": 16, "hitstop": 12, "pushbackHit": 24, "pushbackBlock": 26, "selfPushback": 0, "guard": "mid", "reach": 90, "airHit": { "x": 6, "y": 6 }, "hitboxes": [[20, 60, 70, 90]], "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 4, "vel": { "x": 11, "y": 0 } }, { "at": 20, "vel": { "x": 2, "y": 0 } }, { "at": 24, "gravity": true }, { "at": 4, "fx": "lariatTrail" }], "sprite": { "image": "sheets/n8-air-lariat.png", "columns": 6, "rows": 1, "count": 6, "frameW": 497, "frameH": 360, "originX": 248, "originY": 414, "scale": 0.5, "holds": [3, 3, 3, 10, 8, 9] } }, { "id": "airLariatH", "name": "Flying Lariat (H)", "input": "j.214H", "kind": "special", "perJump": "airSpecial", "requires": { "vars": { "feral": [0, 0] } }, "startup": 10, "active": 12, "recovery": 16, "damage": 1000, "hitstun": 22, "untech": 32, "blockstun": 16, "hitstop": 12, "pushbackHit": 24, "pushbackBlock": 26, "selfPushback": 0, "guard": "mid", "reach": 90, "airHit": { "x": 6, "y": 6 }, "hitboxes": [[20, 60, 70, 90]], "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 4, "vel": { "x": 13, "y": 0 } }, { "at": 22, "vel": { "x": 2, "y": 0 } }, { "at": 26, "gravity": true }, { "at": 4, "fx": "lariatTrail" }], "sprite": { "image": "sheets/n8-air-lariat.png", "columns": 6, "rows": 1, "count": 6, "frameW": 497, "frameH": 360, "originX": 248, "originY": 414, "scale": 0.5, "holds": [3, 3, 3, 12, 8, 9] } }, { "id": "skyPounceL", "name": "Sky Pounce (L: a diving pounce; it slams them into the floor)", "input": "j.214L", "kind": "special", "perJump": "airSpecial", "requires": { "vars": { "feral": [1, 1020] } }, "landTo": "feralDiveLand", "startup": 9, "active": 40, "recovery": 1, "damage": 950, "hitstun": 24, "untech": 34, "blockstun": 16, "hitstop": 12, "pushbackHit": 10, "pushbackBlock": 18, "selfPushback": 0, "guard": "high", "reach": 120, "groundBounce": { "y": 10 }, "hitboxes": [[10, -20, 110, 120]], "jumpCancel": false, "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 8, "vel": { "x": 7, "y": -12 } }], "sprite": { "image": "sheets/f-sky-pounce.png", "columns": 6, "rows": 1, "count": 6, "frameW": 448, "frameH": 527, "originX": 224, "originY": 497, "scale": 0.5, "holds": [3, 3, 2, 4, 4, -1] } }, { "id": "skyPounceM", "name": "Sky Pounce (M: a diving pounce; it slams them into the floor)", "input": "j.214M", "kind": "special", "perJump": "airSpecial", "requires": { "vars": { "feral": [1, 1020] } }, "landTo": "feralDiveLand", "startup": 9, "active": 40, "recovery": 1, "damage": 950, "hitstun": 24, "untech": 34, "blockstun": 16, "hitstop": 12, "pushbackHit": 10, "pushbackBlock": 18, "selfPushback": 0, "guard": "high", "reach": 120, "groundBounce": { "y": 10 }, "hitboxes": [[10, -20, 110, 120]], "jumpCancel": false, "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 8, "vel": { "x": 9, "y": -12 } }], "sprite": { "image": "sheets/f-sky-pounce.png", "columns": 6, "rows": 1, "count": 6, "frameW": 448, "frameH": 527, "originX": 224, "originY": 497, "scale": 0.5, "holds": [3, 3, 2, 4, 4, -1] } }, { "id": "skyPounceH", "name": "Sky Pounce (H: a diving pounce; it slams them into the floor)", "input": "j.214H", "kind": "special", "perJump": "airSpecial", "requires": { "vars": { "feral": [1, 1020] } }, "landTo": "feralDiveLand", "startup": 9, "active": 40, "recovery": 1, "damage": 950, "hitstun": 24, "untech": 34, "blockstun": 16, "hitstop": 12, "pushbackHit": 10, "pushbackBlock": 18, "selfPushback": 0, "guard": "high", "reach": 120, "groundBounce": { "y": 10 }, "hitboxes": [[10, -20, 110, 120]], "jumpCancel": false, "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 8, "vel": { "x": 11, "y": -12 } }], "sprite": { "image": "sheets/f-sky-pounce.png", "columns": 6, "rows": 1, "count": 6, "frameW": 448, "frameH": 527, "originX": 224, "originY": 497, "scale": 0.5, "holds": [3, 3, 2, 4, 4, -1] } }, { "id": "flaskSwat", "name": "Flask Snatch (6S: snatches his tossed bottle out of the air and crushes it into the last vial's power)", "input": "6S", "requires": { "vars": { "feral": [0, 0] } }, "startup": 8, "active": 6, "recovery": 16, "damage": 800, "hitstun": 20, "blockstun": 16, "hitstop": 11, "pushbackHit": 22, "pushbackBlock": 26, "selfPushback": 14, "guard": "mid", "reach": 109, "hitboxes": [[10, 80, 99, 200]], "swat": { "kinds": ["tossBottleL", "tossBottleM", "tossBottleH"], "by": "lastVial", "into": { "1": { "spawn": [{ "name": "lavaOrb" }] }, "2": { "spawn": [{ "name": "icePillar", "under": "opponent" }] }, "3": { "setVar": { "hexArms": 360 }, "fx": "hexArmsBurst" }, "4": { "spawn": [{ "name": "swatBlast", "ground": true }, { "name": "swatBlast2", "x": 190, "wait": 12, "ground": true }] } }, "else": { "spawn": [{ "name": "swatBlast", "ground": true }] } }, "sprite": { "image": "sheets/n7-6S.png", "columns": 6, "rows": 1, "count": 6, "frameW": 421, "frameH": 560, "originX": 194, "originY": 552, "scale": 0.5, "holds": [3, 4, 6, 5, 5, 7] }, "timeline": [{ "at": 7, "spawn": "igniteSwat" }] }, { "id": "4S", "name": "Gatekeeper's Guard (4S: wraps the cape round him, soaking one hit, then lashes out)", "input": "4S", "requires": { "vars": { "feral": [0, 0] } }, "startup": 18, "active": 4, "recovery": 18, "damage": 900, "hitstun": 22, "blockstun": 16, "hitstop": 12, "pushbackHit": 30, "pushbackBlock": 30, "selfPushback": 14, "guard": "mid", "reach": 96, "hitboxes": [[20, 60, 76, 90]], "timeline": [{ "from": 3, "to": 15, "armor": 1 }, { "at": 17, "fx": "heavySlash" }], "sprite": { "image": "sheets/n7-4S.png", "columns": 8, "rows": 1, "count": 8, "frameW": 397, "frameH": 377, "originX": 197, "originY": 367, "scale": 0.5, "holds": [3, 3, 4, 4, 3, 6, 8, 9] } }, { "id": "holdTheLine", "name": "Hold the Line (214R: sends the imp to hold a spot ahead; again, calls it back)", "input": "214R", "requires": { "vars": { "feral": [0, 0], "impOut": [1, 1] } }, "startup": 6, "active": 0, "recovery": 10, "timeline": [{ "at": 3, "puppet": "post" }], "sprite": { "image": "sheets/n7-command.png", "columns": 3, "rows": 1, "count": 3, "frameW": 393, "frameH": 367, "originX": 211, "originY": 358, "scale": 0.5, "holds": [3, 9, 4] } }
- ], "editsReset": 17, "editsSuperseded": ["5L", "5M", "5H", "5S", "6M", "4H", "flaskSwat", "idle", "2L", "2M", "2H", "tossL", "tossM", "tossH", "6H", "bottleRed", "bottleBlue", "bottlePurple", "bottleOrange", "bottleSmashRed", "bottleSmashBlue", "bottleSmashPurple", "bottleSmashOrange", "bullRushL", "bullRushM", "bullRushH", "corkL", "corkM", "corkH", "rite5", "rite2", "rite4", "rite6", "riteJ", "airTossL", "airTossM", "airTossH", "airLariatL", "airLariatM", "airLariatH", "drink", "dashF", "dashStop", "walkF", "walkB", "crouch", "jumpSquat", "jump", "superJump", "airJump", "fall", "land", "backHeavy", "j.L", "j.M", "j.2H", "j.H", "j.S", "cannonImpact", "backdash", "backdashStop", "airdashF", "airdashB", "airdashEnd", "blockStand", "blockCrouch", "blockAir", "repel", "draw", "parry_start", "parry_success", "absolve_air", "4S", "holdTheLine", "feral2M", "feral2H", "feral5L", "feral5M", "feral5H", "feral2L", "feral5S", "feral4H", "feralJL", "feralJM", "feralJH", "feralJS", "pounceL", "pounceM", "pounceH", "upperL", "upperM", "upperH", "skyPounceL", "skyPounceM", "skyPounceH", "feralDive", "feralHowl", "feralRend", "bullRushFireL", "bullRushFireM", "bullRushFireH", "bullRushFrostL", "bullRushFrostM", "bullRushFrostH", "bullRushHexL", "bullRushHexM", "bullRushHexH", "throwHold", "throwFinish", "knockdown", "knockdownSoft", "slide", "koDown", "hitAir", "hitSpin", "wakeup"], "puppet": { "vars": { "out": "impOut", "posted": "impPosted", "down": "impDown" }, "hp": 3, "downFrames": 300, "strikeLock": 20, "struckShow": 8, "follow": [120, 185], "speed": 14, "dashSpeed": 40, "margin": 40, "hurtbox": [-35, -50, 70, 100], "fx": { "down": "hexArmsBurst", "back": "hexArmsBurst" }, "actions": { "fireLob": { "frames": 24, "at": 8, "spawn": "fireSpill", "x": 290, "y": 0, "postX": 60 }, "frostPour": { "frames": 24, "at": 8, "spawn": "frostSlick", "x": 0, "y": 0, "postX": 0, "goto": { "x": 130, "y": 150, "frames": 8 } }, "blastThrow": { "frames": 24, "at": 12, "spawn": "blastVial", "x": 40, "y": -15 }, "airDrop": { "frames": 24, "at": 8, "spawn": "blastVialJ", "x": 0, "y": -20, "goto": { "x": 70, "y": 40, "frames": 7 } }, "post": { "type": "post", "dist": 260, "height": 150, "frames": 12 }, "hexSpiral": { "frames": 40, "at": 18, "spawn": "hexSpiral", "x": 30, "y": 0, "goto": { "x": 70, "y": 90, "frames": 10 }, "hideFrom": 18 }, "fireWisp": { "frames": 48, "at": 20, "spawns": [{ "at": 20, "name": "wispOrb", "x": 30, "y": 0, "aim": true, "aimY": 100 }, { "at": 34, "name": "wispOrb", "x": 30, "y": 0, "aim": true, "aimY": 100 }] }, "iceZone": { "frames": 44, "at": 18, "spawns": [{ "at": 18, "name": "iceLance", "x": 40, "y": -95, "dir": [1, 0] }, { "at": 18, "name": "iceLance", "x": 40, "y": -40, "dir": [2, 1] }, { "at": 18, "name": "iceCreep", "x": 60, "y": 0, "postX": 0 }] }, "blastBurst": { "frames": 30, "at": 14, "spawns": [{ "at": 14, "name": "impBlast", "x": 0, "y": 0 }], "goto": { "x": 110, "y": 70, "frames": 8 }, "hideFrom": 14 } }, "view": { "w": 960, "h": 540, "groundLine": 0.895, "near": 1.5, "far": 1, "nearGap": 460, "farGap": 820, "sideMargin": 70, "headroom": 170, "topMargin": 40, "wallMargin": 20, "edge": [60, 70, 40] } }
+   "sprite": { "image": "sheets/n7-block-stand.png", "columns": 3, "rows": 1, "count": 3, "frameW": 384, "frameH": 367, "originX": 215, "originY": 358, "scale": 0.5375, "holds": [8] }
+  }, { "id": "bullRushFireL", "name": "Bull Rush (L, fire)", "kind": "special", "startup": 12, "active": 4, "recovery": 18, "damage": 1200, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 97, "hitboxes": [[27, 65, 70, 108]], "timeline": [{ "at": 3, "vel": { "x": 11 } }, { "at": 13, "vel": { "x": 0 } }], "sprite": { "image": "sheets/n8-bull-fire.png", "columns": 6, "rows": 1, "count": 6, "frameW": 431, "frameH": 412, "originX": 199, "originY": 404, "scale": 0.5375, "holds": [3, 4, 4, 4, 8, 11] }, "launch": { "type": "soft", "x": 3, "y": 16 }, "untech": 40 }, { "id": "bullRushFrostL", "name": "Bull Rush (L, frost)", "kind": "special", "startup": 12, "active": 4, "recovery": 18, "damage": 1050, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 97, "hitReaction": "slide", "hitboxes": [[27, 65, 70, 108]], "timeline": [{ "at": 3, "vel": { "x": 11 } }, { "at": 13, "vel": { "x": 0 } }], "sprite": { "image": "sheets/n8-bull-frost.png", "columns": 6, "rows": 1, "count": 6, "frameW": 438, "frameH": 360, "originX": 201, "originY": 351, "scale": 0.5375, "holds": [3, 4, 4, 4, 8, 11] } }, { "id": "bullRushHexL", "name": "Bull Rush (L, hex)", "kind": "special", "startup": 12, "active": 4, "recovery": 18, "damage": 1050, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 97, "hitReaction": "crumple", "hitboxes": [[27, 65, 70, 108]], "timeline": [{ "at": 3, "vel": { "x": 11 } }, { "at": 13, "vel": { "x": 0 } }], "sprite": { "image": "sheets/n8-bull-hex.png", "columns": 6, "rows": 1, "count": 6, "frameW": 449, "frameH": 376, "originX": 183, "originY": 367, "scale": 0.5375, "holds": [3, 4, 4, 4, 8, 11] } }, { "id": "bullRushFireM", "name": "Bull Rush (M, fire)", "kind": "special", "startup": 14, "active": 4, "recovery": 18, "damage": 1300, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 97, "hitboxes": [[27, 65, 70, 108]], "timeline": [{ "at": 3, "vel": { "x": 15 } }, { "at": 15, "vel": { "x": 0 } }], "sprite": { "image": "sheets/n8-bull-fire.png", "columns": 6, "rows": 1, "count": 6, "frameW": 431, "frameH": 412, "originX": 199, "originY": 404, "scale": 0.5375, "holds": [4, 5, 4, 4, 8, 11] }, "launch": { "type": "soft", "x": 3, "y": 16 }, "untech": 40 }, { "id": "bullRushFrostM", "name": "Bull Rush (M, frost)", "kind": "special", "startup": 14, "active": 4, "recovery": 18, "damage": 1150, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 97, "hitReaction": "slide", "hitboxes": [[27, 65, 70, 108]], "timeline": [{ "at": 3, "vel": { "x": 15 } }, { "at": 15, "vel": { "x": 0 } }], "sprite": { "image": "sheets/n8-bull-frost.png", "columns": 6, "rows": 1, "count": 6, "frameW": 438, "frameH": 360, "originX": 201, "originY": 351, "scale": 0.5375, "holds": [4, 5, 4, 4, 8, 11] } }, { "id": "bullRushHexM", "name": "Bull Rush (M, hex)", "kind": "special", "startup": 14, "active": 4, "recovery": 18, "damage": 1150, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 97, "hitReaction": "crumple", "hitboxes": [[27, 65, 70, 108]], "timeline": [{ "at": 3, "vel": { "x": 15 } }, { "at": 15, "vel": { "x": 0 } }], "sprite": { "image": "sheets/n8-bull-hex.png", "columns": 6, "rows": 1, "count": 6, "frameW": 449, "frameH": 376, "originX": 183, "originY": 367, "scale": 0.5375, "holds": [4, 5, 4, 4, 8, 11] } }, { "id": "bullRushFireH", "name": "Bull Rush (H, fire)", "kind": "special", "startup": 16, "active": 4, "recovery": 18, "damage": 1400, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 97, "hitboxes": [[27, 65, 70, 108]], "timeline": [{ "at": 3, "vel": { "x": 19 } }, { "at": 17, "vel": { "x": 0 } }, { "from": 3, "to": 15, "armor": 1 }], "sprite": { "image": "sheets/n8-bull-fire.png", "columns": 6, "rows": 1, "count": 6, "frameW": 431, "frameH": 412, "originX": 199, "originY": 404, "scale": 0.5375, "holds": [5, 5, 5, 4, 8, 11] }, "wallBounce": { "x": 10, "y": 8 }, "launch": { "type": "soft", "x": 3, "y": 16 }, "untech": 40 }, { "id": "bullRushFrostH", "name": "Bull Rush (H, frost)", "kind": "special", "startup": 16, "active": 4, "recovery": 18, "damage": 1250, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 97, "hitReaction": "slide", "hitboxes": [[27, 65, 70, 108]], "timeline": [{ "at": 3, "vel": { "x": 19 } }, { "at": 17, "vel": { "x": 0 } }, { "from": 3, "to": 15, "armor": 1 }], "sprite": { "image": "sheets/n8-bull-frost.png", "columns": 6, "rows": 1, "count": 6, "frameW": 438, "frameH": 360, "originX": 201, "originY": 351, "scale": 0.5375, "holds": [5, 5, 5, 4, 8, 11] }, "wallBounce": { "x": 10, "y": 8 } }, { "id": "bullRushHexH", "name": "Bull Rush (H, hex)", "kind": "special", "startup": 16, "active": 4, "recovery": 18, "damage": 1250, "hitstun": 24, "blockstun": 16, "hitstop": 12, "pushbackHit": 34, "pushbackBlock": 30, "selfPushback": 12, "guard": "mid", "reach": 97, "hitReaction": "crumple", "hitboxes": [[27, 65, 70, 108]], "timeline": [{ "at": 3, "vel": { "x": 19 } }, { "at": 17, "vel": { "x": 0 } }, { "from": 3, "to": 15, "armor": 1 }], "sprite": { "image": "sheets/n8-bull-hex.png", "columns": 6, "rows": 1, "count": 6, "frameW": 449, "frameH": 376, "originX": 183, "originY": 367, "scale": 0.5375, "holds": [5, 5, 5, 4, 8, 11] }, "wallBounce": { "x": 10, "y": 8 } }, { "id": "feralHowl", "name": "Black Howl (Feral Rite: a roar that blasts them away)", "input": "5R", "requires": { "vars": { "feral": [1, 1020], "cdHowl": [0, 0], "riteLock": [0, 0] } }, "startup": 14, "active": 4, "recovery": 18, "damage": 700, "hitstun": 20, "blockstun": 16, "hitstop": 10, "pushbackHit": 46, "pushbackBlock": 40, "selfPushback": 0, "guard": "mid", "reach": 194, "hitboxes": [[43, 118, 151, 97]], "timeline": [{ "at": 0, "setVar": { "cdHowl": 180, "riteLock": 90 } }, { "at": 13, "fx": "howlBlast" }], "sprite": { "image": "sheets/f-howl.png", "columns": 6, "rows": 1, "count": 6, "frameW": 353, "frameH": 421, "originX": 178, "originY": 412, "scale": 0.5375, "holds": [4, 5, 4, 4, 8, 11] }, "hitFx": { "sprite": { "image": "sheets/fx-howl-impact.png", "columns": 8, "rows": 1, "count": 8, "frameW": 468, "frameH": 456, "originX": 233, "originY": 228, "scale": 0.5, "holds": [2, 2, 2, 2, 3, 3, 3, 4] }, "holds": [2, 2, 2, 2, 3, 3, 3, 4] } }, { "id": "feralRend", "name": "Ground Rend (Feral Rite: a claw wave along the floor)", "input": "2R", "requires": { "vars": { "feral": [1, 1020], "cdRend": [0, 0], "riteLock": [0, 0] } }, "startup": 16, "active": 0, "recovery": 20, "timeline": [{ "at": 0, "setVar": { "cdRend": 180, "riteLock": 90 } }, { "at": 15, "spawn": "rendWave" }], "sprite": { "image": "sheets/f-rend.png", "columns": 6, "rows": 1, "count": 6, "frameW": 338, "frameH": 512, "originX": 170, "originY": 502, "scale": 0.5375, "holds": [5, 5, 5, 4, 8, 9] } }, { "id": "feralDive", "name": "Plummet Claw (Feral Rite: a diving claw)", "input": "j.R", "perJump": "rite", "requires": { "vars": { "feral": [1, 1020], "cdDive": [0, 0], "riteLock": [0, 0] } }, "landTo": "feralDiveLand", "startup": 10, "active": 40, "recovery": 1, "damage": 900, "hitstun": 22, "untech": 30, "blockstun": 16, "hitstop": 11, "pushbackHit": 10, "pushbackBlock": 18, "selfPushback": 0, "guard": "high", "reach": 118, "hitboxes": [[0, -43, 118, 118]], "jumpCancel": false, "timeline": [{ "at": 0, "setVar": { "cdDive": 180, "riteLock": 90 } }, { "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 9, "vel": { "x": 9, "y": -15 } }], "sprite": { "image": "sheets/f-plummet.png", "columns": 3, "rows": 1, "count": 3, "frameW": 301, "frameH": 693, "originX": 150, "originY": 598, "scale": 0.5375, "holds": [4, 5, -1] } }, { "id": "feral4H", "name": "Skyward Rend (Feral anti-air)", "input": "4H", "requires": { "vars": { "feral": [1, 1020] } }, "startup": 10, "active": 4, "recovery": 20, "damage": 900, "hitstun": 24, "untech": 32, "blockstun": 14, "hitstop": 12, "pushbackHit": 14, "pushbackBlock": 22, "selfPushback": 14, "guard": "mid", "reach": 124, "airHit": { "x": 2, "y": 9 }, "hitboxes": [[-11, 151, 134, 140]], "timeline": [{ "from": 3, "to": 14, "hurt": [[-43, 0, 86, 129]] }], "sprite": { "image": "sheets/f-4H.png", "columns": 6, "rows": 1, "count": 6, "frameW": 277, "frameH": 529, "originX": 144, "originY": 519, "scale": 0.5375, "holds": [4, 5, 4, 5, 8, 8] } }, { "id": "feralJS", "name": "Whirling Rake (Feral air S: hits all round him)", "input": "j.S", "perJump": "flop", "requires": { "vars": { "feral": [1, 1020] } }, "startup": 9, "active": 12, "recovery": 10, "damage": 800, "hitstun": 20, "untech": 28, "blockstun": 14, "hitstop": 10, "pushbackHit": 14, "pushbackBlock": 20, "selfPushback": 0, "guard": "mid", "reach": 118, "hitboxes": [[-118, -11, 237, 172]], "sprite": { "image": "sheets/f-jS.png", "columns": 6, "rows": 1, "count": 6, "frameW": 383, "frameH": 401, "originX": 192, "originY": 452, "scale": 0.5375, "holds": [4, 4, 4, 4, 4, 11] } }, { "id": "vialBarrage", "name": "Vial Barrage (level 3: every vial, then the giant flask; then he turns Feral, no Comedown)", "input": "214214S", "kind": "super", "level": 3, "requires": { "vars": { "feral": [0, 0] } }, "startup": 24, "active": 0, "recovery": 121, "timeline": [{ "at": 2, "superFlash": 40 }, { "from": 0, "to": 93, "invuln": { "strike": true, "throw": true } }, { "at": 24, "spawn": "barrageRed" }, { "at": 36, "spawn": "barrageBlue" }, { "at": 48, "spawn": "barragePurple" }, { "at": 60, "spawn": "barrageOrange" }, { "at": 90, "spawn": "grandFlask" }], "sprite": { "image": "sheets/barrage.png", "columns": 16, "rows": 1, "count": 16, "frameW": 513, "frameH": 365, "originX": 253, "originY": 361, "scale": 0.5375, "holds": [9, 9, 6, 6, 6, 6, 6, 6, 6, 6, 12, 12, 6, 15, 15, 18] }, "parkedNext": "barrageTurn" }, { "id": "cannonImpact", "name": "Cannonball Drop: the landing shockwave", "neutral": false, "startup": 2, "active": 3, "recovery": 16, "damage": 500, "hitstun": 18, "blockstun": 12, "hitstop": 8, "pushbackHit": 22, "pushbackBlock": 20, "selfPushback": 0, "guard": "low", "reach": 129, "specialCancel": false, "hitboxes": [[-129, 0, 258, 48]], "sprite": { "image": "sheets/n7-jS-land.png", "columns": 3, "rows": 1, "count": 3, "frameW": 325, "frameH": 359, "originX": 171, "originY": 350, "scale": 0.5375, "holds": [6, 7, 8] }, "timeline": [{ "at": 0, "fx": "cannonShock" }, { "at": 0, "spawn": "igniteCannon" }] }, { "id": "airTossL", "name": "Air Toss (L: a bottle thrown down at the floor)", "input": "j.236L", "kind": "special", "perJump": "airSpecial", "requires": { "vars": { "feral": [0, 0] } }, "startup": 14, "active": 0, "recovery": 17, "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 13, "spawn": "airBottleL" }, { "at": 22, "gravity": true }], "sprite": { "image": "sheets/n8-air-toss.png", "columns": 6, "rows": 1, "count": 6, "frameW": 257, "frameH": 388, "originX": 128, "originY": 431, "scale": 0.5375, "holds": [3, 4, 6, 4, 6, 8] } }, { "id": "airTossM", "name": "Air Toss (M: a bottle thrown down at the floor)", "input": "j.236M", "kind": "special", "perJump": "airSpecial", "requires": { "vars": { "feral": [0, 0] } }, "startup": 14, "active": 0, "recovery": 17, "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 13, "spawn": "airBottleM" }, { "at": 22, "gravity": true }], "sprite": { "image": "sheets/n8-air-toss.png", "columns": 6, "rows": 1, "count": 6, "frameW": 257, "frameH": 388, "originX": 128, "originY": 431, "scale": 0.5375, "holds": [3, 4, 6, 4, 6, 8] } }, { "id": "airTossH", "name": "Air Toss (H: a bottle thrown down at the floor)", "input": "j.236H", "kind": "special", "perJump": "airSpecial", "requires": { "vars": { "feral": [0, 0] } }, "startup": 14, "active": 0, "recovery": 17, "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 13, "spawn": "airBottleH" }, { "at": 22, "gravity": true }], "sprite": { "image": "sheets/n8-air-toss.png", "columns": 6, "rows": 1, "count": 6, "frameW": 257, "frameH": 388, "originX": 128, "originY": 431, "scale": 0.5375, "holds": [3, 4, 6, 4, 6, 8] } }, { "id": "airLariatL", "name": "Flying Lariat (L)", "input": "j.214L", "kind": "special", "perJump": "airSpecial", "requires": { "vars": { "feral": [0, 0] } }, "startup": 10, "active": 8, "recovery": 16, "damage": 800, "hitstun": 22, "untech": 32, "blockstun": 16, "hitstop": 12, "pushbackHit": 24, "pushbackBlock": 26, "selfPushback": 0, "guard": "mid", "reach": 97, "airHit": { "x": 6, "y": 6 }, "hitboxes": [[22, 65, 75, 97]], "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 4, "vel": { "x": 9, "y": 0 } }, { "at": 18, "vel": { "x": 2, "y": 0 } }, { "at": 22, "gravity": true }, { "at": 4, "fx": "lariatTrail" }], "sprite": { "image": "sheets/n8-air-lariat.png", "columns": 6, "rows": 1, "count": 6, "frameW": 497, "frameH": 360, "originX": 248, "originY": 414, "scale": 0.5375, "holds": [3, 3, 3, 8, 8, 9] } }, { "id": "airLariatM", "name": "Flying Lariat (M)", "input": "j.214M", "kind": "special", "perJump": "airSpecial", "requires": { "vars": { "feral": [0, 0] } }, "startup": 10, "active": 10, "recovery": 16, "damage": 900, "hitstun": 22, "untech": 32, "blockstun": 16, "hitstop": 12, "pushbackHit": 24, "pushbackBlock": 26, "selfPushback": 0, "guard": "mid", "reach": 97, "airHit": { "x": 6, "y": 6 }, "hitboxes": [[22, 65, 75, 97]], "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 4, "vel": { "x": 11, "y": 0 } }, { "at": 20, "vel": { "x": 2, "y": 0 } }, { "at": 24, "gravity": true }, { "at": 4, "fx": "lariatTrail" }], "sprite": { "image": "sheets/n8-air-lariat.png", "columns": 6, "rows": 1, "count": 6, "frameW": 497, "frameH": 360, "originX": 248, "originY": 414, "scale": 0.5375, "holds": [3, 3, 3, 10, 8, 9] } }, { "id": "airLariatH", "name": "Flying Lariat (H)", "input": "j.214H", "kind": "special", "perJump": "airSpecial", "requires": { "vars": { "feral": [0, 0] } }, "startup": 10, "active": 12, "recovery": 16, "damage": 1000, "hitstun": 22, "untech": 32, "blockstun": 16, "hitstop": 12, "pushbackHit": 24, "pushbackBlock": 26, "selfPushback": 0, "guard": "mid", "reach": 97, "airHit": { "x": 6, "y": 6 }, "hitboxes": [[22, 65, 75, 97]], "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 4, "vel": { "x": 13, "y": 0 } }, { "at": 22, "vel": { "x": 2, "y": 0 } }, { "at": 26, "gravity": true }, { "at": 4, "fx": "lariatTrail" }], "sprite": { "image": "sheets/n8-air-lariat.png", "columns": 6, "rows": 1, "count": 6, "frameW": 497, "frameH": 360, "originX": 248, "originY": 414, "scale": 0.5375, "holds": [3, 3, 3, 12, 8, 9] } }, { "id": "skyPounceL", "name": "Sky Pounce (L: a diving pounce; it slams them into the floor)", "input": "j.214L", "kind": "special", "perJump": "airSpecial", "requires": { "vars": { "feral": [1, 1020] } }, "landTo": "feralDiveLand", "startup": 9, "active": 40, "recovery": 1, "damage": 950, "hitstun": 24, "untech": 34, "blockstun": 16, "hitstop": 12, "pushbackHit": 10, "pushbackBlock": 18, "selfPushback": 0, "guard": "high", "reach": 129, "groundBounce": { "y": 10 }, "hitboxes": [[11, -21, 118, 129]], "jumpCancel": false, "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 8, "vel": { "x": 7, "y": -12 } }], "sprite": { "image": "sheets/f-sky-pounce.png", "columns": 6, "rows": 1, "count": 6, "frameW": 448, "frameH": 527, "originX": 224, "originY": 497, "scale": 0.5375, "holds": [3, 3, 2, 4, 4, -1] } }, { "id": "skyPounceM", "name": "Sky Pounce (M: a diving pounce; it slams them into the floor)", "input": "j.214M", "kind": "special", "perJump": "airSpecial", "requires": { "vars": { "feral": [1, 1020] } }, "landTo": "feralDiveLand", "startup": 9, "active": 40, "recovery": 1, "damage": 950, "hitstun": 24, "untech": 34, "blockstun": 16, "hitstop": 12, "pushbackHit": 10, "pushbackBlock": 18, "selfPushback": 0, "guard": "high", "reach": 129, "groundBounce": { "y": 10 }, "hitboxes": [[11, -21, 118, 129]], "jumpCancel": false, "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 8, "vel": { "x": 9, "y": -12 } }], "sprite": { "image": "sheets/f-sky-pounce.png", "columns": 6, "rows": 1, "count": 6, "frameW": 448, "frameH": 527, "originX": 224, "originY": 497, "scale": 0.5375, "holds": [3, 3, 2, 4, 4, -1] } }, { "id": "skyPounceH", "name": "Sky Pounce (H: a diving pounce; it slams them into the floor)", "input": "j.214H", "kind": "special", "perJump": "airSpecial", "requires": { "vars": { "feral": [1, 1020] } }, "landTo": "feralDiveLand", "startup": 9, "active": 40, "recovery": 1, "damage": 950, "hitstun": 24, "untech": 34, "blockstun": 16, "hitstop": 12, "pushbackHit": 10, "pushbackBlock": 18, "selfPushback": 0, "guard": "high", "reach": 129, "groundBounce": { "y": 10 }, "hitboxes": [[11, -21, 118, 129]], "jumpCancel": false, "timeline": [{ "at": 0, "gravity": false, "vel": { "x": 0, "y": 0 } }, { "at": 8, "vel": { "x": 11, "y": -12 } }], "sprite": { "image": "sheets/f-sky-pounce.png", "columns": 6, "rows": 1, "count": 6, "frameW": 448, "frameH": 527, "originX": 224, "originY": 497, "scale": 0.5375, "holds": [3, 3, 2, 4, 4, -1] } }, { "id": "flaskSwat", "name": "Flask Snatch (6S: snatches his tossed bottle out of the air and crushes it into the last vial's power)", "input": "6S", "requires": { "vars": { "feral": [0, 0] } }, "startup": 8, "active": 6, "recovery": 16, "damage": 800, "hitstun": 20, "blockstun": 16, "hitstop": 11, "pushbackHit": 22, "pushbackBlock": 26, "selfPushback": 14, "guard": "mid", "reach": 117, "hitboxes": [[11, 86, 106, 215]], "swat": { "kinds": ["tossBottleL", "tossBottleM", "tossBottleH"], "by": "lastVial", "into": { "1": { "spawn": [{ "name": "lavaOrb" }] }, "2": { "spawn": [{ "name": "icePillar", "under": "opponent" }] }, "3": { "setVar": { "hexArms": 360 }, "fx": "hexArmsBurst" }, "4": { "spawn": [{ "name": "swatBlast", "ground": true }, { "name": "swatBlast2", "x": 190, "wait": 12, "ground": true }] } }, "else": { "spawn": [{ "name": "swatBlast", "ground": true }] } }, "sprite": { "image": "sheets/n7-6S.png", "columns": 6, "rows": 1, "count": 6, "frameW": 421, "frameH": 560, "originX": 194, "originY": 552, "scale": 0.5375, "holds": [3, 4, 6, 5, 5, 7] }, "timeline": [{ "at": 7, "spawn": "igniteSwat" }] }, { "id": "4S", "name": "Gatekeeper's Guard (4S: wraps the cape round him, soaking one hit, then lashes out)", "input": "4S", "requires": { "vars": { "feral": [0, 0] } }, "startup": 18, "active": 4, "recovery": 18, "damage": 900, "hitstun": 22, "blockstun": 16, "hitstop": 12, "pushbackHit": 30, "pushbackBlock": 30, "selfPushback": 14, "guard": "mid", "reach": 103, "hitboxes": [[22, 65, 82, 97]], "timeline": [{ "from": 3, "to": 15, "armor": 1 }, { "at": 17, "fx": "heavySlash" }], "sprite": { "image": "sheets/n7-4S.png", "columns": 8, "rows": 1, "count": 8, "frameW": 397, "frameH": 377, "originX": 197, "originY": 367, "scale": 0.5375, "holds": [3, 3, 4, 4, 3, 6, 8, 9] } }, { "id": "holdTheLine", "name": "Hold the Line (214R: sends the imp to hold a spot ahead; again, calls it back)", "input": "214R", "requires": { "vars": { "feral": [0, 0], "impOut": [1, 1] } }, "startup": 6, "active": 0, "recovery": 10, "timeline": [{ "at": 3, "puppet": "post" }], "sprite": { "image": "sheets/n7-command.png", "columns": 3, "rows": 1, "count": 3, "frameW": 393, "frameH": 367, "originX": 211, "originY": 358, "scale": 0.5375, "holds": [3, 9, 4] } }
+ ], "editsReset": 18, "editsSuperseded": ["5L", "5M", "5H", "5S", "6M", "4H", "flaskSwat", "idle", "2L", "2M", "2H", "tossL", "tossM", "tossH", "6H", "bottleRed", "bottleBlue", "bottlePurple", "bottleOrange", "bottleSmashRed", "bottleSmashBlue", "bottleSmashPurple", "bottleSmashOrange", "bullRushL", "bullRushM", "bullRushH", "corkL", "corkM", "corkH", "rite5", "rite2", "rite4", "rite6", "riteJ", "airTossL", "airTossM", "airTossH", "airLariatL", "airLariatM", "airLariatH", "drink", "dashF", "dashStop", "walkF", "walkB", "crouch", "jumpSquat", "jump", "superJump", "airJump", "fall", "land", "backHeavy", "j.L", "j.M", "j.2H", "j.H", "j.S", "cannonImpact", "backdash", "backdashStop", "airdashF", "airdashB", "airdashEnd", "blockStand", "blockCrouch", "blockAir", "repel", "draw", "parry_start", "parry_success", "absolve_air", "4S", "holdTheLine", "feral2M", "feral2H", "feral5L", "feral5M", "feral5H", "feral2L", "feral5S", "feral4H", "feralJL", "feralJM", "feralJH", "feralJS", "pounceL", "pounceM", "pounceH", "upperL", "upperM", "upperH", "skyPounceL", "skyPounceM", "skyPounceH", "feralDive", "feralHowl", "feralRend", "bullRushFireL", "bullRushFireM", "bullRushFireH", "bullRushFrostL", "bullRushFrostM", "bullRushFrostH", "bullRushHexL", "bullRushHexM", "bullRushHexH", "throwHold", "throwFinish", "knockdown", "knockdownSoft", "slide", "koDown", "hitAir", "hitSpin", "wakeup"], "puppet": { "vars": { "out": "impOut", "posted": "impPosted", "down": "impDown" }, "hp": 3, "downFrames": 300, "strikeLock": 20, "struckShow": 8, "follow": [120, 185], "speed": 14, "dashSpeed": 40, "margin": 40, "hurtbox": [-35, -50, 70, 100], "fx": { "down": "hexArmsBurst", "back": "hexArmsBurst" }, "actions": { "fireLob": { "frames": 24, "at": 8, "spawn": "fireSpill", "x": 290, "y": 0, "postX": 60 }, "frostPour": { "frames": 24, "at": 8, "spawn": "frostSlick", "x": 0, "y": 0, "postX": 0, "goto": { "x": 130, "y": 150, "frames": 8 } }, "blastThrow": { "frames": 24, "at": 12, "spawn": "blastVial", "x": 40, "y": -15 }, "airDrop": { "frames": 24, "at": 8, "spawn": "blastVialJ", "x": 0, "y": -20, "goto": { "x": 70, "y": 40, "frames": 7 } }, "post": { "type": "post", "dist": 260, "height": 150, "frames": 12 }, "hexSpiral": { "frames": 40, "at": 18, "spawn": "hexSpiral", "x": 30, "y": 0, "goto": { "x": 70, "y": 90, "frames": 10 }, "hideFrom": 18 }, "fireWisp": { "frames": 48, "at": 20, "spawns": [{ "at": 20, "name": "wispOrb", "x": 30, "y": 0, "aim": true, "aimY": 100 }, { "at": 34, "name": "wispOrb", "x": 30, "y": 0, "aim": true, "aimY": 100 }] }, "iceZone": { "frames": 44, "at": 18, "spawns": [{ "at": 18, "name": "iceLance", "x": 40, "y": -95, "dir": [1, 0] }, { "at": 18, "name": "iceLance", "x": 40, "y": -40, "dir": [2, 1] }, { "at": 18, "name": "iceCreep", "x": 60, "y": 0, "postX": 0 }] }, "blastBurst": { "frames": 30, "at": 14, "spawns": [{ "at": 14, "name": "impBlast", "x": 0, "y": 0 }], "goto": { "x": 110, "y": 70, "frames": 8 }, "hideFrom": 14 } }, "view": { "w": 960, "h": 540, "groundLine": 0.895, "near": 1.5, "far": 1, "nearGap": 460, "farGap": 820, "sideMargin": 70, "headroom": 170, "topMargin": 40, "wallMargin": 20, "edge": [60, 70, 40] } }
 }

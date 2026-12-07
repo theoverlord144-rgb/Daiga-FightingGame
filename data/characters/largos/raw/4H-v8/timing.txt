@@ -1,4 +1,4 @@
 Thunder Clap (4H), owner Dec 7, pictures 643 640 641 642.
 Drawings used: 643 L M R, 640 M R, 641 M R, 642 M R (9).
 Holds: 3 4 4 4 | clap 4 (frame 15, first hit frame) | hit pose 12 | 4 3 4 = 42 (16 startup + 4 active + 22 recovery).
-Dec 7 (owner: "make the clap in 4h point forward"): 640-forward.png and 641-forward.png are 640 and 641 with the clapped hands turned at the wrist so the fingertips point at the opponent (640 widened 160 px for them; its smear fades out just before the hands). The strip uses these two.
+Dec 7, later (owner): the hand-turned versions were dropped; the strip is the original four pictures again, and a redraw prompt for a forward-pointing clap was written instead.
