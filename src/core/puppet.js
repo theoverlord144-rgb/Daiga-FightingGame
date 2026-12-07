@@ -120,6 +120,9 @@ function keepInView(game, world, P, q) {
   q.y += pull(y - q.y);
 }
 
+/** Not there (not drawn, not hittable) from hideFrom until hideTo, if given. */
+const hidden = (A, t) => A.hideFrom !== null && t >= A.hideFrom && (A.hideTo === null || t < A.hideTo);
+
 const facingOf = (game, p, q) => { const o = game.players[1 - p.id]; return o.x > q.x ? 1 : o.x < q.x ? -1 : q.facing; };
 
 /** Every puppet's frame: back from the belt, its order's frame (a throw, a lunge), and its drift toward home. */
@@ -144,8 +147,8 @@ export function movePuppets(game, world) {
     const A = q.act ? P.actions[q.act] : null;
     if (A) {
       // goto: fly to its spot by the owner over the first frames (it arrives exactly on the last one).
-      if (A.goto && !q.posted && q.t < A.goto.frames) {
-        const gx = p.x + p.facing * A.goto.x, gy = p.y + A.goto.y, left = A.goto.frames - q.t;
+      if (A.goto && !q.posted && q.t >= A.goto.from && q.t < A.goto.from + A.goto.frames) {
+        const gx = p.x + p.facing * A.goto.x, gy = p.y + A.goto.y, left = A.goto.from + A.goto.frames - q.t;
         q.x += Math.trunc((gx - q.x) / left);
         q.y += Math.trunc((gy - q.y) / left);
         if (left === 1) { q.x = gx; q.y = gy; }
@@ -205,7 +208,7 @@ export function resolvePuppets(game, world) {
     }
     if (q.lock > 0) continue;
     const cur = q.act ? P.actions[q.act] : null;
-    if (cur && cur.hideFrom !== null && q.t >= cur.hideFrom) continue; // not there to be hit while it is the spiral
+    if (cur && hidden(cur, q.t)) continue; // not there to be hit while it is the spiral
     const odef = world.chars[o.id];
     const fo = frameOf(odef, o.state, o.frame);
     let touched = false;
@@ -247,7 +250,7 @@ export function puppetPose(p, def) {
   const P = def.puppet, q = p.puppet, A = def.art?.puppet;
   if (!P || !q || !A || q.down > 0) return null;
   const act = q.act ? P.actions[q.act] : null;
-  if (act && act.hideFrom !== null && q.t >= act.hideFrom) return null; // it has become what it threw
+  if (act && hidden(act, q.t)) return null; // it has become what it threw
   const pick = (sheet, t, loop) => {
     const holds = sheet.holds ?? [6];
     const total = holds.reduce((a, b) => a + b, 0);

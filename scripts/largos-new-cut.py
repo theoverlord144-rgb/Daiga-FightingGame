@@ -209,7 +209,14 @@ TABLE = {
     'n9-idle':       ('Largos_V8_Idle.png', 'p5', ('px', 0, 186), 'ground', [0, 1, 2, 3, 4, 3, 2, 1]),  # owner's idle video: 5 drawings played there and back
     'n9-jH':         ('Largos_V8_jH_AxeHandle.png', 'p12', ('px', 0, 190), 'air', [0, 1, 2, 4, 5, 7, 8, 10, 11]),  # j.H batches 619/620/621/618, repeats dropped; smash on 5
     'n9-2L':         ('Largos_V8_2L.png', 'p8', ('px', 5, 186), 'ground', [0, 1, 2, 3, 4, 6]),  # 622-628: low guard, slide kick out, skid (hit), skid held, back, guard (627 = claw stance, sizes it)
-    'n9-4H-clap':    ('Largos_V8_4H_ThunderClap.png', 'p12', ('px', 0, 186), 'ground', [0, 1, 2, 4, 5, 7, 8, 10, 11]),  # Thunder Clap 643/640/641/642 (Dec 7): stance, arms out, rear-back, lunge, clap with smear (hit), arms out held, back to guard
+    'n9-4H-clap':    ('Largos_V8_4H_ThunderClap.png', 'p12', ('px', 0, 186), 'ground', [0, 1, 2, 4, 5, 7, 8, 10, 11]),  # Thunder Clap, forward clap 645/647/644/646 (Dec 7, later): stance, rise, rear back, lunge, clap pointing forward with smear (hit), hit pose, hands parting, back to guard
+    'n9-5M-chop':    ('Largos_V8_5M_CrossChop.png', 'p9', ('px', 0, 186), 'ground', [0, 1, 2, 4, 5, 7, 8]),  # Cross Chop 666/660/661: stance, hands rising, arms up in a V, first chop (smear), X cross (smear), recovery, stance
+    'n9-jL':         ('Largos_V8_jL_Knee.png', 'p6', ('px', 0, 190), 'air', [0, 1, 2, 4, 5]),  # Flying Knee 662/663: tuck, chamber, knee with smear (hit), knee out held, tuck
+    'n9-2M':         ('Largos_V8_2M_LowClaw.png', 'p6', ('px', 5, 159.6), 'ground', [5, 4, 0, 1, 2, 4, 5]),  # lunging low claw 664/665: crouch guard, dip (the rising drawing), lunge with blur (hit), full reach, fist on floor, rising, crouch guard
+    'imp-fire-form': ('Largos_Imp_FireForm.png', 'p15', ('px', 14, IMP_H), 'centre', [0, 1, 2, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14]),  # 652-656: catch, drink, burst into fire, two throws, burn out
+    'imp-ice-form':  ('Largos_Imp_IceForm.png', 'p12', ('px', 11, IMP_H), 'centre', [0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11]),  # 648-651: catch, drink, freeze over, wind up, fling, thaw
+    'imp-blast-form': ('Largos_Imp_BlastForm.png', 'p9', ('px', 8, IMP_H), 'centre', R(0, 9)),  # 657-659: catch, chug, swell, dive, smoke cloud, sooty, back
+    'imp-idle-v2':   ('Largos_Imp_Idle_v2.png', 'p8', ('px', 0, IMP_H), 'centre', R(0, 8)),  # the owner's idle video: 8 drawings
     'n9-2H':         ('Largos_V8_2H_SpinSweep.png', 'p9', ('px', 2, 159.6), 'ground', [2, 5, 6, 7, 8, 0, 1, 3]),  # 630-638: guard, rise, spin (hands down), leg round, sweep (630, hit), held, guard
 }
 # the flying bottle drawn in the toss's release drawing: the game draws its own, so it is left out

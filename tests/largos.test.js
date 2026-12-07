@@ -9,6 +9,7 @@ import { createGame, step } from '../src/core/game.js';
 import { px } from '../src/core/fixed.js';
 import { loadWorld, loadChar, loadJSON, script } from './helpers.js';
 import { spawnProjectile } from '../src/core/fighter.js';
+import { puppetPose } from '../src/core/puppet.js';
 
 const FILE = 'data/characters/largos/largos.toska.json';
 const L = loadChar(FILE);
@@ -270,13 +271,18 @@ test('throws: the forward throw hits twice (owner, Dec 1: the bottle smash, then
   assert.ok(g.players[0].x > g.players[1].x, 'sides swapped');
 });
 
-test('5M is the Thrust Kick (owner, Dec 5): one hit, the kick drawing (7th of 10) on its first active frame, lands from 80 to 140 px', () => {
-  const def = W.chars[0], m = def.states['5M'];
-  const holds = [5, 4, 3, 3, 3, 3, 10, 4, 5, 8];
-  assert.equal(holds.slice(0, 5).reduce((a, b) => a + b, 0), m.move.startup - 1, 'the kick drawing starts on the first hit frame');
-  for (const gap of [80, 110, 140]) {
+test('5M is the Cross Chop (owner, Dec 7): two chops, the first chop drawing (4th of 7) on its first active frame, the X (5th) on the second hit and held longest; both land from 60 to 110 px', () => {
+  const m = W.chars[0].states['5M'].move;
+  const sp = loadJSON(FILE).moves.find((x) => x.id === '5M').sprite;
+  assert.equal(sp.image, 'sheets/n9-5M-chop.png');
+  assert.equal(sp.count, 7);
+  assert.equal(sp.holds.slice(0, 3).reduce((a, b) => a + b, 0), m.startup - 1, 'the first chop starts on the first hit frame');
+  const x = loadJSON(FILE).moves.find((y) => y.id === '5M').timeline.find((e) => e.hit);
+  assert.equal(sp.holds.slice(0, 4).reduce((a, b) => a + b, 0), x.from, 'the X drawing starts on the second hit');
+  assert.equal(sp.holds[4], Math.max(...sp.holds), 'the X is the longest hold');
+  for (const gap of [60, 90, 110]) {
     const g = setup(gap);
-    assert.deepEqual(run(g, '5+M', 40), ['5M'], `one hit from ${gap} px`);
+    assert.deepEqual(run(g, '5+M', 45), ['5M', '5M'], `both chops from ${gap} px`);
   }
 });
 
@@ -294,7 +300,7 @@ test('5H is the Hammer Blow (owner, Dec 5): one hit, the smash drawing (9th of 1
 test('4H is the Thunder Clap (owner, Dec 7): a big rear-back, then a forward clap with a shockwave; the clap drawing on the first hit frame, and a hit crumples them', () => {
   const st = L.states.backHeavy, m = st.move;
   const sp = loadJSON(FILE).moves.find((x) => x.id === 'backHeavy').sprite;
-  assert.equal(sp.image, 'sheets/n9-4H-clap.png', 'the owner\'s Thunder Clap drawings (643, 640, 641, 642), 9 of them');
+  assert.equal(sp.image, 'sheets/n9-4H-clap.png', 'the owner\'s forward Thunder Clap drawings (645, 647, 644, 646), 9 of them');
   assert.equal(sp.count, 9);
   assert.equal(sp.holds.slice(0, 4).reduce((a, b) => a + b, 0), m.startup - 1, 'the clap drawing (5th) starts on the first hit frame');
   assert.ok(sp.holds[5] === Math.max(...sp.holds), 'the pose right after the clap is the longest hold');
@@ -491,4 +497,40 @@ test('others can still jump over Largos', () => {
   const a = script('2 8 9*60'); let crossed = false;
   for (let i = 0; i < a.length; i++) { step(g, [a[i], 0], W); if (g.players[0].x > g.players[1].x) crossed = true; }
   assert.ok(crossed);
+});
+
+test('5L > 5M > 5H > 4H > 5S is one combo (owner, Dec 7: "the frame data is off"): both Cross Chops, from point blank to 5L\'s far range, and cancelling after the first chop', () => {
+  for (const [gap, both] of [[70, true], [120, true], [120, false]]) {
+    const g = createGame(W); g.players[0].x = -px(gap / 2); g.players[1].x = px(gap / 2);
+    const chain = ['5+L', '5+M', '5+H', '4+H 4*12', '5+S'], hits = [];
+    let k = 0, press = script(chain[0]), chops = 0;
+    for (let i = 0; i < 260; i++) {
+      step(g, [press.length ? press.shift() : 0, 0], W);
+      for (const c of g.cues) if (HIT.includes(c.type) && c.p === 0) {
+        hits.push(`${c.move}#${g.players[1].combo?.hits}`);
+        if (c.move === '5M') chops++;
+        const ready = c.move !== '5M' || !both || chops === 2;
+        if (ready && k + 1 < chain.length && !press.length) press = script(`5*4 ${chain[++k]}`);
+      }
+    }
+    const want = both ? ['5L', '5M', '5M', '5H', 'backHeavy', '5S'] : ['5L', '5M', '5H', 'backHeavy', '5S'];
+    assert.deepEqual(hits, want.map((m, i) => `${m}#${i + 1}`), `from ${gap} px (${both ? 'both chops' : 'one chop'})`);
+  }
+});
+
+test('the blast imp (owner\'s drawings, Dec 7): drinks where it floats, dives, is gone inside its explosion, then pops back out of the smoke', () => {
+  const g = setup(160), p = g.players[0], q = p.puppet, seen = [];
+  const a = script('6+R');
+  let x0 = null;
+  for (let i = 0; i < 70; i++) {
+    step(g, [a[i] ?? 0, 0], W);
+    if (q.act === 'blastBurst') {
+      if (q.t === 1) x0 = q.x;
+      if (q.t === 6) assert.equal(q.x, x0, 'it drinks in place before the dive');
+      seen.push(puppetPose(p, W.chars[0]) ? 1 : 0);
+    }
+  }
+  const gone = seen.indexOf(0), back = seen.indexOf(1, gone);
+  assert.ok(gone > 0 && back > gone, `hidden from the burst, then back (${seen.join('')})`);
+  assert.equal(back - gone, 14, 'inside the explosion for 14 frames');
 });

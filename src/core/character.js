@@ -473,12 +473,13 @@ function compileMoon(src) {
  *             margin, hurtbox, actions: { name: { type: 'post', dist, height, frames } |
  *                                               { frames, at, spawn, x, y, postX, spawns: [{ at, name, x, y, postX, aim, aimY, dir }],
  *                                                 lunge: { from, frames, dist },
- *                                                 goto: { x, y, frames }, hideFrom } } ,
+ *                                                 goto: { x, y, frames, from }, hideFrom, hideTo } } ,
  *             view: { w, h, groundLine, near, far, nearGap, farGap, sideMargin, headroom, topMargin, wallMargin,
  *                     edge: [x, top, bottom] } }
  *   goto: it flies to a spot relative to its owner (x forward of him, y up from the floor) over its first `frames`
- *   frames, then acts there (a pour lands exactly under it). hideFrom: from that frame of the order it is not drawn
- *   (it has become what it threw). view: the fight camera's numbers (data/system/camera.json, mirrored here because
+ *   frames (from frame `from`, default 0), then acts there (a pour lands exactly under it). hideFrom: from that frame of
+ *   the order it is not drawn (it has become what it threw); hideTo: until that frame (then it is back, e.g. popping out
+ *   of its own explosion). view: the fight camera's numbers (data/system/camera.json, mirrored here because
  *   the rules can't read drawing settings): the imp is kept inside what the camera aims to show, edge px in from it.
  */
 function compilePuppet(src) {
@@ -499,8 +500,8 @@ function compilePuppet(src) {
       x: a.x === undefined ? undefined : px(a.x), y: a.y === undefined ? undefined : px(a.y), // where it throws from: [forward, up] px from its body centre (none: the projectile's own spawn)
       postX: a.postX === undefined ? null : px(a.postX), // forward px from it while it holds a post (it throws from where it stands)
       lunge: a.lunge ? { from: a.lunge.from ?? 0, frames: Math.max(1, a.lunge.frames ?? 1), step: Math.trunc(px(a.lunge.dist ?? 0) / Math.max(1, a.lunge.frames ?? 1)) } : null,
-      goto: a.goto ? { x: px(a.goto.x ?? 0), y: px(a.goto.y ?? 0), frames: Math.max(1, a.goto.frames ?? 8) } : null,
-      hideFrom: a.hideFrom ?? null,
+      goto: a.goto ? { x: px(a.goto.x ?? 0), y: px(a.goto.y ?? 0), frames: Math.max(1, a.goto.frames ?? 8), from: a.goto.from ?? 0 } : null,
+      hideFrom: a.hideFrom ?? null, hideTo: a.hideTo ?? null,
     };
   }
   return {
