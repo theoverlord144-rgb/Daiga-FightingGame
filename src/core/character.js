@@ -471,7 +471,8 @@ function compileMoon(src) {
  * The puppet (puppet.js): a helper that floats beside its owner and acts on orders. Distances in px, times in frames.
  *   puppet: { vars: { out, posted }, hp, downFrames, strikeLock, struckShow, follow: [behind, up], speed, dashSpeed,
  *             margin, hurtbox, actions: { name: { type: 'post', dist, height, frames } |
- *                                               { frames, at, spawn, x, y, postX, lunge: { from, frames, dist },
+ *                                               { frames, at, spawn, x, y, postX, spawns: [{ at, name, x, y, postX, aim, aimY, dir }],
+ *                                                 lunge: { from, frames, dist },
  *                                                 goto: { x, y, frames }, hideFrom } } ,
  *             view: { w, h, groundLine, near, far, nearGap, farGap, sideMargin, headroom, topMargin, wallMargin,
  *                     edge: [x, top, bottom] } }
@@ -487,7 +488,14 @@ function compilePuppet(src) {
     if (a.type === 'post') { actions[name] = { name, type: 'post', dist: px(a.dist ?? 300), height: px(a.height ?? 150), frames: Math.max(1, a.frames ?? 12) }; continue; }
     const frames = Math.max(1, a.frames ?? 24);
     actions[name] = {
-      name, type: 'order', frames, at: a.at ?? 0, spawn: a.spawn ?? null,
+      name, type: 'order', frames, at: a.at ?? 0, spawn: a.spawn ?? a.spawns?.[0]?.name ?? null,
+      // spawns: several throws in one order, each { at, name, x, y, postX, aim, dir } (aim: true = flies straight at the
+      // opponent's body, aimY px above their feet; dir: [forward, up] = flies that way). A plain `spawn` is one of them.
+      spawns: (a.spawns ?? (a.spawn ? [{ at: a.at ?? 0, name: a.spawn, x: a.x, y: a.y, postX: a.postX }] : [])).map((s) => ({
+        at: s.at ?? 0, name: s.name, x: s.x === undefined ? undefined : px(s.x), y: s.y === undefined ? undefined : px(s.y),
+        postX: s.postX === undefined ? null : px(s.postX), aim: s.aim ? px(s.aimY ?? 90) : null, dir: s.dir ?? null,
+      })),
+      lastAt: Math.max(a.at ?? 0, ...(a.spawns ?? []).map((s) => s.at ?? 0)),
       x: a.x === undefined ? undefined : px(a.x), y: a.y === undefined ? undefined : px(a.y), // where it throws from: [forward, up] px from its body centre (none: the projectile's own spawn)
       postX: a.postX === undefined ? null : px(a.postX), // forward px from it while it holds a post (it throws from where it stands)
       lunge: a.lunge ? { from: a.lunge.from ?? 0, frames: Math.max(1, a.lunge.frames ?? 1), step: Math.trunc(px(a.lunge.dist ?? 0) / Math.max(1, a.lunge.frames ?? 1)) } : null,
@@ -834,7 +842,7 @@ export function compileCharacter(file, system) {
   const puppet = compilePuppet(t.puppet ?? file.puppet);
   if (puppet) {
     for (const v of Object.values(puppet.vars)) if (v && !mechanic.vars[v]) throw new Error(`${ch.id}: puppet names var ${v}, which the mechanic doesn't declare`);
-    for (const a of Object.values(puppet.actions)) if (a.spawn && !projectiles[a.spawn]) throw new Error(`${ch.id}: puppet action ${a.name} throws unknown projectile ${a.spawn}`);
+    for (const a of Object.values(puppet.actions)) for (const sp of a.spawns ?? []) if (!projectiles[sp.name]) throw new Error(`${ch.id}: puppet action ${a.name} throws unknown projectile ${sp.name}`);
   }
   if (relic) {
     for (const v of Object.values(relic.vars)) if (!mechanic.vars[v]) throw new Error(`${ch.id}: relic names var ${v}, which the mechanic doesn't declare`);

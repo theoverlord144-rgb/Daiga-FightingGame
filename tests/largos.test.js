@@ -1,13 +1,14 @@
 // Largos, the Vial Brawler (owner, Nov 29; he takes Malik's place in the cast). The vials are his Rite moves, each
-// on its own cooldown; spills stay on the floor and the blast flask sets them off; five vials fill the Fume and 22R
-// drinks the black vial (Feral for 13 seconds, then the Comedown); Feeding Frenzy loops twice; Bottle Service smashes
-// the last vial he used; Last Call and Primal Overdose are his supers.
+// on its own cooldown: since Dec 7 (owner) each makes the imp drink that vial and change form (fire wisp, ice fan, hex
+// spiral, blast burst). Feral is put away for later (its moves stay in the file and are tested by setting the var);
+// Bottle Service smashes the last vial he used; Last Call and Vial Barrage are his supers.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { createGame, step } from '../src/core/game.js';
 import { px } from '../src/core/fixed.js';
 import { loadWorld, loadChar, loadJSON, script } from './helpers.js';
+import { spawnProjectile } from '../src/core/fighter.js';
 
 const FILE = 'data/characters/largos/largos.toska.json';
 const L = loadChar(FILE);
@@ -19,6 +20,10 @@ function setup(gap) {
   const q = g.players[0].puppet; if (q) q.x = g.players[0].x - px(120); // the imp beside him where he now stands
   return g;
 }
+// One of his spills put straight on the floor at x (game units): since the imp rework (owner, Dec 7) no Rite lays one,
+// but the rules that set them off (the flask, the toss, Bull Rush, the S moves) are still his.
+function lay(g, kind, x) { spawnProjectile(g, W, g.players[0], W.chars[0], { name: kind, x: 0, y: 0 }, { x, y: 0, facing: 1 }); return g.projectiles.at(-1); }
+const hold = (k) => () => script(k)[0];
 function run(g, s, more = 0, p2 = () => 0) {
   const a = script(s), log = [];
   for (let i = 0; i < a.length + more; i++) {
@@ -41,55 +46,78 @@ test('Largos: in the cast in Malik\'s place, his art on every state, and every s
   }
 });
 
-test('the vials: each Rite leaves its own thing on the floor, fills the Fume by one, and waits its own cooldown', () => {
-  for (const [input, kind, cd, vial] of [['5+R', 'fireSpill', 'cdFire', 1], ['2+R', 'frostSlick', 'cdFrost', 2]]) {
-    const g = setup(700), p = g.players[0];
-    run(g, input, 34);
-    assert.deepEqual(g.projectiles.map((q) => q.kind), [kind], kind);
-    assert.equal(p.vars.fume, 1);
-    assert.equal(p.vars.lastVial, vial);
-    assert.ok(p.vars[cd] > 150, 'on cooldown');
-    run(g, input, 6);
-    assert.notEqual(p.state, { fireSpill: 'rite5', frostSlick: 'rite2', hexImp: 'rite4' }[kind], 'the same vial cannot be thrown again until it is back');
-    assert.equal(g.projectiles.filter((q) => q.kind === kind).length, 1);
+test('the Rites (owner, Dec 7): the imp drinks the vial Largos names and changes: fire becomes a wisp that fires two orbs at the opponent, frost a fan of ice, blast a burst; each still sets the last vial and its own cooldown', () => {
+  const g = setup(300), p = g.players[0], at = [];
+  const log = run(g, '5+R', 90);
+  assert.deepEqual(log.filter((m) => m === 'wispOrb').length, 2, `both orbs hit (${log.join(' ')})`);
+  assert.equal(p.vars.lastVial, 1);
+  assert.ok(p.vars.cdFire > 100, 'on cooldown');
+  run(g, '5*40 5+R', 6);
+  assert.notEqual(p.state, 'rite5', 'the same vial cannot be used again until it is back');
+  const h = setup(500);
+  const a = script('5+R');
+  for (let i = 0; i < 50; i++) { step(h, [a[i] ?? 0, 0], W); for (const c of h.cues) if (c.type === 'spawn' && c.name === 'wispOrb') at.push(i); }
+  assert.equal(at.length, 2);
+  assert.equal(at[1] - at[0], 14, 'the second orb 14 frames after the first');
+  const k = setup(500);
+  run(k, '2+R', 24);
+  assert.deepEqual(k.projectiles.map((q) => q.kind).sort(), ['iceCreep', 'iceLance', 'iceLance']);
+  assert.equal(k.players[0].vars.lastVial, 2);
+  assert.ok(k.players[0].vars.cdFrost > 150);
+  const m = setup(160);
+  assert.ok(run(m, '6+R', 30).includes('impBlast'));
+  assert.equal(m.players[0].vars.lastVial, 4);
+  assert.ok(m.players[0].vars.cdBlast > 150);
+});
+
+test('the fire wisp (owner, Dec 7): its orbs fly straight at the opponent, down at one standing, up at one in the air', () => {
+  const g = setup(500), o = g.players[1];
+  run(g, '5+R', 24);
+  const orb = g.projectiles.find((q) => q.kind === 'wispOrb');
+  assert.ok(orb.vx > 0 && orb.vy < 0, 'down and forward at a standing opponent');
+  const h = setup(500);
+  run(h, '5+R', 24, hold('8'));
+  const up = h.projectiles.find((q) => q.kind === 'wispOrb');
+  assert.ok(h.players[1].y > px(100) && up.vy > 0, 'up at one jumping');
+});
+
+test('the ice fan zones (owner, Dec 7): the straight lance hits a standing opponent 600 px away, the rising one a jumping opponent, the low crawl must be blocked low and makes them slip', () => {
+  assert.ok(run(setup(600), '2+R', 110).includes('iceLance'), 'the straight lance crosses the screen');
+  assert.ok(run(setup(350), '2+R', 100, hold('8')).includes('iceLance'), 'the rising lance catches a jump');
+  const g = setup(300), o = g.players[1], s2 = script('2+R'), seen = [];
+  for (let i = 0; i < s2.length + 130; i++) { step(g, [s2[i] ?? 0, script('6')[0]], W); for (const c of g.cues) if ((HIT.includes(c.type) && c.p === 0) || c.type === 'block') seen.push(`${c.type}:${c.move}:${o.state}`); }
+  assert.ok(seen.includes('block:iceLance:blockStand'), `the lance is blocked standing (${seen.join(' ')})`);
+  assert.ok(seen.includes('hit:iceCreep:slide'), 'the crawl hits under a standing guard and they slip');
+  assert.equal(loadJSON(FILE).projectiles.iceCreep.guard, 'low');
+});
+
+test('the blast imp (owner, Dec 7): it flies to just in front of Largos and bursts; blocked, Largos is 12 frames ahead', () => {
+  const g = setup(200), p = g.players[0], o = g.players[1], s = script('6+R');
+  let blastX = null, free = -1, out = -1, blocked = false;
+  for (let i = 0; i < 80; i++) {
+    step(g, [s[i] ?? 0, script('3')[0]], W);
+    for (const c of g.cues) { if (c.type === 'spawn' && c.name === 'impBlast') blastX = g.projectiles.find((q) => q.kind === 'impBlast').x; if (c.type === 'block') blocked = true; }
+    if (free < 0 && i > 2 && p.state === 'idle') free = i;
+    if (blocked && out < 0 && !o.state.startsWith('block')) out = i;
   }
+  assert.ok(blocked, 'blocked');
+  assert.ok(Math.abs(blastX - (p.x + px(110))) <= px(2), `110 px in front of him (${(blastX - p.x) / px(1)})`);
+  assert.equal(out - free, 12, `plus 12 on block (Largos free on ${free}, they on ${out})`);
 });
 
 test('a trap does not go off under an opponent who is lying down or getting up (owner, Nov 30)', () => {
   const g = setup(700), o = g.players[1];
-  run(g, '2+R', 30);
-  const trap = g.projectiles.find((q) => q.kind === 'frostSlick');
-  o.x = trap.x; o.state = 'wakeup'; o.frame = 0;
+  const trap = lay(g, 'frostSlick', o.x);
+  o.state = 'wakeup'; o.frame = 0;
   for (let i = 0; i < 6; i++) step(g, [0, 0], W);
   assert.ok(trap.woke < 0, 'still waiting');
 });
 
 test('the fire spill burns whoever stands in it, again and again', () => {
   const g = setup(170);
-  const hits = run(g, '5+R', 110).filter((m) => m === 'fireSpill');
+  lay(g, 'fireSpill', g.players[1].x);
+  const hits = run(g, '', 110).filter((m) => m === 'fireSpill');
   assert.ok(hits.length >= 3, hits.join(' '));
-});
-
-test('the blast flask bursts where it lands; on a spill it sets the spill off: Flame Geyser, Ice Spikes, Imp Bomb', () => {
-  const g = setup(800);
-  run(g, '6+R', 70);
-  assert.ok(!g.projectiles.some((q) => q.kind === 'blastVial'));
-  for (const [rite, reaction] of [['5+R', 'flameGeyser'], ['2+R', 'iceSpikes']]) {
-    const h = setup(800);
-    const log = run(h, `${rite} 5*95 6+R`, 70);
-    assert.ok(log.includes(`react:${reaction}`), `${rite}: ${log.join(' ')}`);
-  }
-  // on the opponent: the geyser launches them
-  const k = setup(170);
-  const log = run(k, '5+R 5*95 6+R', 70);
-  assert.ok(log.includes('flameGeyser'), log.join(' '));
-});
-
-test('the blast flask is a long toss: it crosses the screen to an opponent 700 px away; with a spill out it lands on the spill', () => {
-  const g = setup(700);
-  assert.ok(run(g, '6+R', 70).includes('blastVial'), 'reaches across the screen');
-  const h = setup(700);
-  assert.ok(run(h, '5+R 5*95 6+R', 70).includes('react:flameGeyser'), 'aims at the spill');
 });
 
 test('Juggler\'s Toss (236): a high lob, 90 / 200 / 320 px by button, that hits and sets off a spill it lands on', () => {
@@ -98,7 +126,8 @@ test('Juggler\'s Toss (236): a high lob, 90 / 200 / 320 px by button, that hits 
     assert.ok(run(g, `2 3 6+${b}`, 90).includes(`tossBottle${b}`), b);
   }
   const g = setup(900);
-  assert.ok(run(g, '5+R 5*95 2 3 6+M', 90).includes('react:flameGeyser'), 'on the fire spill');
+  lay(g, 'fireSpill', g.players[0].x + px(200));
+  assert.ok(run(g, '2 3 6+M', 90).includes('react:flameGeyser'), 'on the fire spill');
 });
 
 test('Flask Swat (6S, owner Nov 30): knocks the tossed bottle out of the air into the last vial\'s power', () => {
@@ -121,10 +150,11 @@ test('Flask Swat (6S, owner Nov 30): knocks the tossed bottle out of the air int
   assert.equal(h.players[0].state, '5S', '5S is still the launcher');
 });
 
-test('Bull Rush (214) takes up a spill it runs through: fire launches, frost slides, hex crumples', () => {
-  for (const [rite, el, reaction] of [['5+R', 'Fire', 'hitAir'], ['2+R', 'Frost', 'slide']]) {
+test('Bull Rush (214) takes up a spill it runs through: fire launches, frost slides', () => {
+  for (const [kind, el, reaction] of [['fireSpill', 'Fire', 'hitAir'], ['frostSlick', 'Frost', 'slide']]) {
     const g = setup(330);
-    const log = run(g, `${rite} 5*34 2 1 4+H`, 60);
+    lay(g, kind, g.players[0].x + px(120));
+    const log = run(g, '2 1 4+H', 60);
     assert.ok(log.includes(`bullRush${el}H`), `${el}: ${log.join(' ')}`);
     assert.equal(g.players[1].state, reaction, el);
     assert.equal(g.projectiles.length, 0, 'the spill is used up');
@@ -133,22 +163,18 @@ test('Bull Rush (214) takes up a spill it runs through: fire launches, frost sli
   assert.deepEqual(run(g, '2 1 4+L', 50), ['bullRushL'], 'no spill: the plain charge');
 });
 
-test('Drink the Black: five vials fill the Fume; 22R makes him Feral for 13 seconds (owner, Nov 30: 5 more), then the Comedown, then himself again', () => {
+test('Feral is put away for later (owner, Dec 7): 22R with a full Fume does nothing, the Feral and Fume counters are hidden, and the drink and Feral moves are kept in the file', () => {
   const g = setup(900), p = g.players[0];
-  p.vars.fume = 4;
-  run(g, '2 5 2+R', 6);
-  assert.notEqual(p.state, 'drink', 'not before the Fume is full');
-  run(g, '', 40);
   p.vars.fume = 5;
-  run(g, '2 5 2+R', 175); // the transformation plays 166 frames (owner, Dec 2: the imp swallows him, he bursts out howling)
-  assert.equal(p.vars.fume, 0);
-  assert.ok(p.vars.feral > 700);
-  assert.equal(p.state, 'feralIdle');
-  run(g, '5+R', 10);
-  assert.ok(!g.projectiles.some((q) => q.kind === 'fireSpill'), 'the belt is sealed while Feral');
-  const seen = [];
-  for (let i = 0; i < 860; i++) { step(g, [0, 0], W); if (seen.at(-1) !== p.state) seen.push(p.state); }
-  assert.deepEqual(seen.slice(-3), ['feralIdle', 'comedown', 'idle']);
+  run(g, '2 5 2+R', 20);
+  assert.notEqual(p.state, 'drink');
+  assert.equal(p.vars.feral, 0);
+  const raw = loadJSON(FILE);
+  const drink = raw.moves.find((m) => m.id === 'drink');
+  assert.ok(drink && !drink.input && drink.parkedInput === '22R', 'kept, with its input parked');
+  assert.ok(L.states.feralIdle && L.states.feral5L, 'the Feral moves are still there');
+  assert.equal(raw.mechanic.vars.feral.show, false);
+  assert.equal(raw.mechanic.vars.fume.show, false);
 });
 
 test('Feeding Frenzy: 5M, then Frenzy twice in one combo (two ground bounces); a third spikes them down with no bounce', () => {
@@ -178,18 +204,15 @@ test('Bottle Service: the command grab smashes the last vial he broke; Feral has
   assert.ok(!/^(maul|bottle)/.test(g.players[0].state) && !L.states.maul && !L.states.maulSavage, 'no Maul');
 });
 
-test('supers: Last Call hits five times; Vial Barrage throws four vials then the giant flask, and leaves him Feral with no Comedown', () => {
+test('supers: Last Call hits five times; Vial Barrage throws four vials then the giant flask, and (Feral put away, owner Dec 7) he is himself at the end', () => {
   let g = setup(80); g.players[0].meter = 40000;
   assert.equal(run(g, '2 3 6 2 3 6+S', 120).filter((x) => x === 'cocktail').length, 5);
   g = setup(250); const p = g.players[0]; p.meter = 40000;
   const log = run(g, '2 1 4 2 1 4+S', 280);
-  assert.equal(p.state, 'feralIdle', 'he turns Feral at the end (barrageTurn), then stands in his Feral stance');
   for (const v of ['barrageRed', 'barrageBlue', 'barragePurple', 'barrageOrange', 'grandFlask']) assert.ok(log.includes(v), `${v}: ${log.join(' ')}`);
   assert.ok(log.filter((x) => x === 'grandBlast').length >= 3, 'the explosion hits several times');
-  assert.ok(p.vars.feral > 600 && p.vars.primal === 1, 'Feral at the end (owner, Nov 30)');
-  for (let i = 0; i < 720; i++) step(g, [0, 0], W);
-  assert.equal(p.vars.feral, 0);
-  assert.equal(p.vars.comedownDue, 0, 'no Comedown after the barrage');
+  assert.equal(p.state, 'idle');
+  assert.equal(p.vars.feral, 0, 'not Feral');
 });
 
 test('j.S Cannonball Drop (owner, Nov 30): falls straight down, hits on the way, then a low shockwave on landing', () => {
@@ -203,15 +226,15 @@ test('j.S Cannonball Drop (owner, Nov 30): falls straight down, hits on the way,
 test('Rite lockout (owner, Nov 30): after any Rite move, no other Rite for 1.5 seconds', () => {
   const g = setup(800);
   run(g, '5+R 5*30 2+R 5*30 4+R', 10);
-  assert.deepEqual(g.projectiles.map((q) => q.kind), ['fireSpill'], 'only the first vial came out');
-  run(g, '5*40 2+R', 40);
-  assert.ok(g.projectiles.some((q) => q.kind === 'frostSlick'), 'and the next one once the lockout is over');
+  assert.ok(g.projectiles.length && g.projectiles.every((q) => q.kind === 'wispOrb'), 'only the first Rite came out');
+  run(g, '5*40 2+R', 30);
+  assert.ok(g.projectiles.some((q) => q.kind === 'iceLance'), 'and the next one once the lockout is over');
   const h = setup(800);
   run(h, '5+R 5*30 2 3 6+L', 10);
   assert.ok(!h.projectiles.some((q) => q.kind.startsWith('tossBottle')), 'no toss right after a vial (owner, Nov 30)');
   const k = setup(800);
-  run(k, '2 3 6+L 5*40 5+R', 10);
-  assert.ok(!k.projectiles.some((q) => q.kind === 'fireSpill'), 'and no vial right after a toss');
+  run(k, '2 3 6+L 5*40 5+R', 30);
+  assert.ok(!k.projectiles.some((q) => q.kind === 'wispOrb'), 'and no vial right after a toss');
 });
 
 test('air specials (owner, Nov 30): j.236 Air Toss lands 150 / 250 / 350 px ahead and sets off a spill; j.214 Flying Lariat; Feral j.214 Sky Pounce', () => {
@@ -348,21 +371,6 @@ test('236H cancels into 6S (owner, Dec 1): the snatch catches his own tossed bot
   assert.ok(log.includes('lava'), 'the snatched bottle became the fire vial\'s Lava Orb');
 });
 
-test('Drink the Black (new design, Dec 2): Feral turns on at the howl, and he cannot be hit from when the pool spreads to the end', () => {
-  const g = setup(900), p = g.players[0];
-  const def = W.chars[0], m = def.states.drink.move;
-  p.vars.fume = 5;
-  run(g, '2 5 2+R', 1);
-  let feralAt = -1;
-  for (let i = 0; i < 200 && p.state === 'drink'; i++) {
-    if (feralAt < 0 && p.vars.feral > 0) feralAt = p.frame;
-    const f = def.states.drink.frames[p.frame];
-    if (p.frame >= 28) assert.ok(f.invStrike && f.invThrow, `invulnerable on frame ${p.frame}`);
-    step(g, [0, 0], W);
-  }
-  assert.ok(feralAt >= m.startup && feralAt <= m.startup + 1, `Feral on the howl (frame ${feralAt}, howl ${m.startup})`);
-});
-
 // The imp corner man (owner, Dec 3): R orders it; it floats behind him and does the throwing.
 test('the imp: 4R Hex Spiral hits from across the screen; 214R posts it ahead and the next order comes from there; 214R again calls it back', () => {
   const g = setup(400);
@@ -371,9 +379,10 @@ test('the imp: 4R Hex Spiral hits from across the screen; 214R posts it ahead an
   run(h, '2 1 4+R', 30);
   assert.equal(p.vars.impPosted, 1);
   assert.ok(Math.abs(p.puppet.x - (p.x + px(260))) < px(4), 'it holds a spot 260 px ahead');
-  run(h, '5+R', 20);
-  const spill = h.projectiles.find((q) => q.kind === 'fireSpill');
-  assert.ok(spill && Math.abs(spill.x - (p.puppet.x + px(60))) < px(2), 'the spill drops under the post');
+  const r5 = script('5+R'), from = [];
+  for (let i = 0; i < 40; i++) { step(h, [r5[i] ?? 0, 0], W); for (const c of h.cues) if (c.type === 'spawn' && c.name === 'wispOrb') from.push(c.x); }
+  assert.equal(from.length, 2);
+  assert.ok(from.every((x) => Math.abs(x - (p.x + px(260))) < px(4)), 'the wisp fires from the post');
   run(h, '5*95 2 1 4+R', 30);
   assert.equal(p.vars.impPosted, 0);
   assert.ok(Math.abs(p.puppet.x - p.x) < px(130), 'back beside him (as far behind as the screen allows)');
@@ -385,7 +394,7 @@ test('the imp: an order still in hand is dropped when Largos is hit', () => {
   const log = [];
   for (let i = 0; i < 40; i++) { step(g, [i < r.length ? r[i] : 0, i < a.length ? a[i] : 0], W); for (const c of g.cues) log.push(c.type); }
   assert.ok(log.includes('puppetCancel'), log.join(' '));
-  assert.ok(!g.projectiles.some((q) => q.kind === 'fireSpill'), 'no spill');
+  assert.ok(!g.projectiles.some((q) => q.kind === 'wispOrb'), 'no orb');
 });
 
 test('the imp: three hits put it back in the belt for 5 seconds (no orders meanwhile), then it comes back', () => {
@@ -395,7 +404,7 @@ test('the imp: three hits put it back in the belt for 5 seconds (no orders meanw
   assert.ok(q.down > 250, 'knocked out');
   assert.equal(p.vars.impOut, 0);
   run(g, '5+R', 20);
-  assert.ok(!g.projectiles.some((r) => r.kind === 'fireSpill'), 'no orders while it is out');
+  assert.ok(!g.projectiles.some((r) => r.kind === 'wispOrb'), 'no orders while it is out');
   run(g, '', 300);
   assert.equal(p.vars.impOut, 1);
   assert.equal(q.hp, 3);
@@ -441,14 +450,8 @@ test('the imp stays on screen (owner, Dec 3): behind Largos at the edge of the v
   assert.ok(q.y <= top - px(V.edge[1]), 'below the health bars');
 });
 
-test('the imp (owner, Dec 3): Frost Rite pours from right over the slick; j.R lets the vial go from his hand; Hex Spiral lowers it to his stomach first', () => {
-  let g = setup(800), p = g.players[0];
-  const log = [];
-  for (const r of script('2+R')) step(g, [r, 0], W);
-  for (let i = 0; i < 20; i++) { step(g, [0, 0], W); const s = g.cues.find((c) => c.type === 'spawn' && c.name === 'frostSlick'); if (s) log.push([p.puppet.x, s.x]); }
-  assert.equal(log.length, 1);
-  assert.ok(Math.abs(log[0][0] - log[0][1]) <= px(1), 'the slick lands right under the imp');
-  g = setup(800); p = g.players[0];
+test('the imp (owner, Dec 3): Hex Spiral lowers it to his stomach first', () => {
+  const g = setup(800), p = g.players[0];
   let lowest = 1e9;
   for (const r of script('4+R')) step(g, [r, 0], W);
   for (let i = 0; i < 20; i++) { step(g, [0, 0], W); if (p.puppet.act === 'hexSpiral' && p.puppet.t <= 18) lowest = Math.min(lowest, p.puppet.y); }

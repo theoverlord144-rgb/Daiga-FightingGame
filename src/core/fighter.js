@@ -1012,6 +1012,14 @@ export function startSlide(p, dist, frames) {
  * to place this one elsewhere (under the opponent; another distance). at: where it comes from ({ x, y, facing }: the
  * fighter, or something of theirs, like the imp in puppet.js).
  */
+/** Whole-number square root (rounded down), integers only. */
+function isqrt(n) {
+  if (n < 2) return n;
+  let x = n, y = Math.trunc((x + 1) / 2);
+  while (y < x) { x = y; y = Math.trunc((x + Math.trunc(n / x)) / 2); }
+  return x;
+}
+
 export function spawnProjectile(game, world, p, def, v, at = p) {
   // wait: it is made now (and placed now) but its age starts at -wait, so its phases, drawing and life all come that
   // much later (Jay's Dec 1 Moonrise: the spot is locked on the plant, the moon rises after the warning).
@@ -1053,6 +1061,18 @@ export function spawnProjectile(game, world, p, def, v, at = p) {
     const edge = world.battle.halfWidthUnits - d.lob.margin;
     pr.x0 = pr.x; pr.y0 = pr.y;
     pr.tx = Math.max(-edge, Math.min(edge, at.x + at.facing * d.lob.land));
+  }
+  if ((v.aim !== undefined && v.aim !== null) || v.dir) {
+    // Aimed (a helper's shot): straight at the opponent's body (v.aim = units above their feet) or along v.dir
+    // ([forward, up]), at the projectile's own speed.
+    const o = game.players[1 - p.id];
+    const dx = v.dir ? v.dir[0] * at.facing : o.x - pr.x, dy = v.dir ? v.dir[1] : o.y + v.aim - pr.y;
+    const len = isqrt(dx * dx + dy * dy);
+    if (len > 0) {
+      pr.vx = Math.trunc((d.speed * dx) / len);
+      pr.vy = Math.trunc((d.speed * dy) / len);
+      if (pr.vx !== 0) pr.facing = pr.vx > 0 ? 1 : -1;
+    }
   }
   if (d.ownerOnHit) pr.from = p.state; // the move that made it
   if (d.path) { pr.x0 = pr.x; pr.y0 = pr.y; } // a curling projectile: its path is measured from here

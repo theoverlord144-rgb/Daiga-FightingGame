@@ -14,7 +14,8 @@
 //   }
 //
 // Orders come from the owner's moves (timeline `puppet: "<action>"`). An action with `spawn` throws one of the
-// owner's projectiles from the puppet on its frame `at`; `lunge` sends the puppet itself forward (its bite is a
+// owner's projectiles from the puppet on its frame `at` (`spawns`: several, each on its own frame, aimed at the
+// opponent or sent a set way); `lunge` sends the puppet itself forward (its bite is a
 // projectile that travels with it). `post` sends it to hold a spot ahead, or calls it back when it holds one.
 // An action with `goto` first flies to a spot by its owner (a pour lands right under it, a drop leaves from his hand);
 // `hideFrom` stops drawing it once it has become what it threw (the hex spiral). With `view` data the puppet is kept
@@ -150,9 +151,10 @@ export function movePuppets(game, world) {
         if (left === 1) { q.x = gx; q.y = gy; }
       }
       if (A.lunge && q.t >= A.lunge.from && q.t < A.lunge.from + A.lunge.frames) q.x += q.facing * A.lunge.step;
-      if (q.t === A.at && A.spawn) {
+      for (const S of A.spawns) {
+        if (q.t !== S.at) continue;
         const at = { x: q.x, y: q.y, facing: q.facing };
-        const v = { name: A.spawn, x: q.posted && A.postX !== null ? A.postX : A.x, y: A.y };
+        const v = { name: S.name, x: q.posted && S.postX !== null ? S.postX : S.x, y: S.y, aim: S.aim, dir: S.dir };
         spawnProjectile(game, world, p, def, v, at);
       }
       if (++q.t >= A.frames) { q.act = ''; q.t = 0; }
@@ -197,8 +199,8 @@ export function resolvePuppets(game, world) {
     const hurt = game.cues.some((c) => c.p === o.id && (c.type === 'hit' || c.type === 'counter' || c.type === 'throw'));
     if (hurt && q.act) {
       const A = P.actions[q.act];
-      // An order is cancelled only before it has let go of what it throws (a thrown flask flies on).
-      if (!A.spawn || q.t <= A.at || A.lunge) { game.cues.push({ type: 'puppetCancel', p: p.id, act: q.act, x: q.x, y: q.y }); q.act = ''; q.t = 0; }
+      // An order is cancelled until it has let go of the last thing it throws (what already left flies on).
+      if (!A.spawns.length || q.t <= A.lastAt || A.lunge) { game.cues.push({ type: 'puppetCancel', p: p.id, act: q.act, x: q.x, y: q.y }); q.act = ''; q.t = 0; }
       if (A.lunge) for (const pr of game.projectiles) if (pr.owner === p.id && pr.kind === A.spawn) pr.end = 1;
     }
     if (q.lock > 0) continue;
