@@ -4,28 +4,28 @@ Three drawings per prompt; from the second batch on, attach the previous batch a
 
 ## Bull Rush (214 + L / M / H): 7 drawings
 
-Drawings 3-4 loop while he runs (the button decides how far); the lariat (drawing 5) is the hit, held longest. The fire, ice and hex versions reuse these drawings.
+A blitz dash, not a run: he explodes off the floor (the game adds the blast and a screen shake), shoots forward low in three drawings (2-4), then plants into the lariat (drawing 5, the hit, held longest, the game adds the lariat trail). The fire, ice and hex versions reuse these drawings.
 
-### Batch 1 (drawings 1, 2, 3: stance, push off, run)
+### Batch 1 (drawings 1, 2, 3: coil, explode off, blitz)
 
 ```
 IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
 
 CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right in all three figures.
 
-POSE: Three frames of Bull Rush, a charging run that ends in a huge clothesline lariat, left to right. Each figure faces right.
-LEFT (drawing 1): His idle battle stance, exactly as IMAGE 1.
-MIDDLE (drawing 2): Push off: dropping low, head down like a charging bull, back leg driving straight, front knee bent.
-RIGHT (drawing 3): Running: a heavy charging stride, body leaning far forward, front foot reaching out, back foot kicking up behind.
+POSE: Three frames of Bull Rush, a blitz dash that explodes off the floor and ends in a huge clothesline lariat, left to right. Each figure faces right.
+LEFT (drawing 1): Coiled to explode: dropped very low into a deep crouch, weight loaded on the balls of his feet, head down, eyes locked forward, teeth gritted.
+MIDDLE (drawing 2): Exploding off the floor: the back leg firing straight like a piston, body launched forward almost flat, head and shoulders leading, the front foot only just leaving the ground.
+RIGHT (drawing 3): Blitzing forward: body stretched long and low, nearly parallel to the floor, front leg reaching far ahead, back leg trailing straight out behind, only the tip of the front shoe near the floor.
 
 ARMS:
-LEFT: Exactly as IMAGE 1.
-MIDDLE: Both arms pulled back, fists clenched.
-RIGHT: Front fist pumping forward bent at the elbow, back arm swung back.
+LEFT: Both fists pulled in tight by his chest, elbows in.
+MIDDLE: Both arms swept back behind him like wings, fists clenched.
+RIGHT: Both arms swept back low behind him, the front fist starting to lift.
 
-COAT AND HAIR: Left: hanging. Middle: coat snapping back, hair blown back. Right: coat streaming out behind him, hair streaming back.
+COAT AND HAIR: Left: coat bunched up on his shoulders, hair falling forward. Middle: coat snapping straight back, hair whipped back. Right: coat streaming flat out behind him past his feet, hair streaming straight back.
 
-VIALS: All five on his belt, swung back behind his hip as he runs.
+VIALS: All five on his belt; snapped back on their straps from the middle figure on.
 
 STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines.
 
@@ -36,29 +36,29 @@ LAYOUT: Three full-body figures in one row, left to right in play order, evenly 
 BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
 ```
 
-### Batch 2 (drawings 3, 4, 5: run, run, the lariat)
+### Batch 2 (drawings 3, 4, 5: blitz, blitz, the lariat)
 
 ```
 IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
-IMAGE 2: The previous batch. Its right figure (drawing 3: running) is the drawing this batch starts from: draw it again as this batch's left figure. Match its scale, line weight and colours exactly.
+IMAGE 2: The previous batch. Its right figure (drawing 3: blitzing forward) is the drawing this batch starts from: draw it again as this batch's left figure. Match its scale, line weight and colours exactly.
 
 CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right in all three figures.
 
-POSE: Three frames of Bull Rush, a charging run that ends in a huge clothesline lariat, left to right. Each figure faces right.
+POSE: Three frames of Bull Rush, a blitz dash that explodes off the floor and ends in a huge clothesline lariat, left to right. Each figure faces right.
 LEFT (drawing 3): Exactly the right figure of IMAGE 2.
-MIDDLE (drawing 4): Running, the other stride: legs swapped, the same lean. Drawings 3 and 4 loop, so keep his body and head in the same place in both.
-RIGHT (drawing 5): The lariat: planting the front foot hard, his whole body twisting into the swing, chest open, roaring. This is the hit drawing.
+MIDDLE (drawing 4): Still blitzing, the other stride: legs swapped, the same long low flat body, a little closer to the floor. Keep his body and head on the same line as drawing 3.
+RIGHT (drawing 5): The lariat: the front foot slammed down to brake, knees deep, his whole body twisting up and into the swing, chest open, roaring. This is the hit drawing.
 
 ARMS:
 LEFT: As IMAGE 2's right figure.
-MIDDLE: Arms swapped: the other fist pumping forward.
+MIDDLE: The front arm swinging out to the side, bent at the elbow; the back arm swept back.
 RIGHT: The front arm swung straight out to the side at neck height, rigid as a beam, fist clenched; the back arm thrown back for balance.
 
 SMEAR: Right only: one wide curved smear following the lariat arm's path, same colour as his sleeve.
 
-COAT AND HAIR: Left and middle: streaming out behind. Right: coat flaring out wide with the twist, hair whipping round with the swing.
+COAT AND HAIR: Left and middle: streaming flat out behind. Right: coat flaring out wide with the twist, hair whipping round with the swing.
 
-VIALS: Swung back as he runs; flung outward on their straps with the twist in the right figure.
+VIALS: Snapped back on their straps; flung outward with the twist in the right figure.
 
 STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines.
 
@@ -77,7 +77,7 @@ IMAGE 2: The previous batch. Its right figure (drawing 5: the lariat) is the dra
 
 CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right in all three figures.
 
-POSE: Three frames of Bull Rush, a charging run that ends in a huge clothesline lariat, left to right. Each figure faces right.
+POSE: Three frames of Bull Rush, a blitz dash that explodes off the floor and ends in a huge clothesline lariat, left to right. Each figure faces right.
 LEFT (drawing 5): Exactly the right figure of IMAGE 2.
 MIDDLE (drawing 6): Follow-through: the swing carried round, body turned three-quarters toward the viewer, weight on the front foot, grinning.
 RIGHT (drawing 7): His idle battle stance, exactly as IMAGE 1.
