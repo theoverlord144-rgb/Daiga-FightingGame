@@ -282,18 +282,19 @@ test('5M is the Thrust Kick again (owner, later Dec 7: "i dont like the chop"), 
   }
 });
 
-test('2M is the Cross Chop (owner, later Dec 7: "make his 2M the 2 hitting move"): two chops, the first chop drawing (4th of 7) on its first active frame, the X (5th) on the second hit and held longest; both land from 60 to 110 px', () => {
+test('2M is the Lunging Low Claw again, as two hits (owner, Dec 7: "make his 2M the previous one ... a 2 hitting move"): the lunge (3rd of 7) on the first active frame, the floor rake (4th) on the second hit and held longest; both land low from 60 to 150 px', () => {
   const m = W.chars[0].states['2M'].move;
-  const sp = loadJSON(FILE).moves.find((x) => x.id === '2M').sprite;
-  assert.equal(sp.image, 'sheets/n9-5M-chop.png');
+  const mv = loadJSON(FILE).moves.find((x) => x.id === '2M'), sp = mv.sprite;
+  assert.equal(sp.image, 'sheets/n9-2M.png');
   assert.equal(sp.count, 7);
-  assert.equal(sp.holds.slice(0, 3).reduce((a, b) => a + b, 0), m.startup - 1, 'the first chop starts on the first hit frame');
-  const x = loadJSON(FILE).moves.find((y) => y.id === '2M').timeline.find((e) => e.hit);
-  assert.equal(sp.holds.slice(0, 4).reduce((a, b) => a + b, 0), x.from, 'the X drawing starts on the second hit');
-  assert.equal(sp.holds[4], Math.max(...sp.holds), 'the X is the longest hold');
-  for (const gap of [60, 90, 110]) {
+  assert.equal(m.guard, 'low');
+  assert.equal(sp.holds.slice(0, 2).reduce((a, b) => a + b, 0), m.startup - 1, 'the lunge starts on the first hit frame');
+  const x = mv.timeline.find((e) => e.hit);
+  assert.equal(sp.holds.slice(0, 3).reduce((a, b) => a + b, 0), x.from, 'the rake drawing starts on the second hit');
+  assert.equal(sp.holds[3], Math.max(...sp.holds), 'the rake is the longest hold');
+  for (const gap of [60, 100, 150]) {
     const g = setup(gap);
-    assert.deepEqual(run(g, '2+M', 45), ['2M', '2M'], `both chops from ${gap} px`);
+    assert.deepEqual(run(g, '2+M', 45), ['2M', '2M'], `both hits from ${gap} px`);
   }
 });
 
@@ -516,7 +517,8 @@ test('others can still jump over Largos', () => {
 });
 
 test('5L > 5M > 5H > 4H > 5S is one combo (owner, Dec 7: "the frame data is off"), with the faster Thrust Kick as 5M, from point blank to 5L\'s far range', () => {
-  for (const gap of [70, 120, 150]) {
+  // the new Backhand (owner, Dec 7) reaches 135 px, so its far range is 135 (was 150 with the old jab)
+  for (const gap of [70, 120, 135]) {
     const g = createGame(W); g.players[0].x = -px(gap / 2); g.players[1].x = px(gap / 2);
     const chain = ['5+L', '5+M', '5+H', '4+H 4*12', '5+S'], hits = [];
     let k = 0, press = script(chain[0]);

@@ -1,0 +1,5 @@
+5L Backhand (owner's drawings 673, 674, 672; Dec 7). Sheet n10-5L, 6 drawings:
+stance, wind-up (hand to shoulder), backhand with smear, claw out, claw back, stance.
+Holds 2 / 2 / 2 / 5 / 3 / 2. Startup 5, active 2, recovery 9 (unchanged).
+The backhand drawing (3rd) starts on frame 4 = startup - 1. Box [30, 115, 72, 50], reach 102 (was 117).
+5L now lands from up to 135 px; 5L > 5M > 5H > 4H > 5S tested from 70, 120 and 135 px.

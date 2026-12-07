@@ -1219,13 +1219,13 @@ export function createFightRenderer(ctx, W, H) {
         const q = d.path[Math.min(a, d.path.length - 1)], [ex, ey] = toScreen(pr.x0 + pr.facing * q[0], pr.y0 + q[1]);
         ctx.save();
         ctx.globalAlpha *= o.alpha ?? 0.3;
-        drawSheetFrame(def, { ...d.sprite, tint: o.tint }, rel.length + heldFrame(loop, Math.max(0, a - relLen), true)[0], ex, ey, pr.facing, tiltOf(d, pr.facing));
+        drawSheetFrame(def, { ...d.sprite, tint: o.tint }, rel.length + heldFrame(loop, Math.max(0, a - relLen), true)[0], ex, ey, pr.facing, tiltOf(d, pr.facing, pr));
         ctx.restore();
       }
       ctx.save();
       if (d.sprite.additive) ctx.globalCompositeOperation = 'lighter';
       fxOp = opOf(d, def, pr.kind, d.zone ? 'zone' : 'projectile'); // FXOPACITY
-      drawSheetFrame(def, d.sprite, index, x, y, pr.facing, tiltOf(d, pr.facing));
+      drawSheetFrame(def, d.sprite, index, x, y, pr.facing, tiltOf(d, pr.facing, pr));
       ctx.restore();
     }
   }
@@ -1802,7 +1802,14 @@ export function createFightRenderer(ctx, W, H) {
   /** Where a projectile's sheet is drawn: on the floor ('ground'), where its path began ('rooted': the hand it grows from), or on it. */
   const rootOf = (pr, d) => d.sprite.ground ? [groundX(pr, d), 0] : d.sprite.rooted ? [pr.x - pr.facing * d.speed * pr.age, pr.y - d.speedY * pr.age] : [pr.x, pr.y];
   /** A sheet drawn upright can be tilted forward by 'angle' degrees. */
-  const tiltOf = (d, facing) => (facing * (d.sprite.angle ?? 0) * Math.PI) / 180;
+  // sprite `alongPath: true` (drawing only): a sheet drawn pointing forward turns to the projectile's flight (the rising ice lance)
+  const tiltOf = (d, facing, pr) => {
+    if (d.sprite.alongPath && pr) {
+      const vx = Math.abs(pr.vx ?? d.speed ?? 0), vy = pr.vy ?? d.speedY ?? 0;
+      if (vx || vy) return -facing * Math.atan2(vy, vx);
+    }
+    return (facing * (d.sprite.angle ?? 0) * Math.PI) / 180;
+  };
   const groundSeen = {}; // drawing only: where each ground-drawn or rooted projectile last stood, for its ending frames
   const lastVars = [{}, {}]; // drawing only: last seen mechanic vars, to notice a mark running out
   // Movement effects (dash dust, air dash burst and trail, landing dust): data/system/effects.json "motion".

@@ -218,6 +218,12 @@ TABLE = {
     'imp-blast-form': ('Largos_Imp_BlastForm.png', 'p9', ('px', 8, IMP_H), 'centre', R(0, 9)),  # 657-659: catch, chug, swell, dive, smoke cloud, sooty, back
     'imp-idle-v2':   ('Largos_Imp_Idle_v2.png', 'p8', ('px', 0, IMP_H), 'centre', R(0, 8)),  # the owner's idle video: 8 drawings
     'n9-2H':         ('Largos_V8_2H_SpinSweep.png', 'p9', ('px', 2, 159.6), 'ground', [2, 5, 6, 7, 8, 0, 1, 3]),  # 630-638: guard, rise, spin (hands down), leg round, sweep (630, hit), held, guard
+    # ---- Dec 7, latest (owner's drawings 667-674) ----
+    'n10-5L':        ('Largos_V9_5L_Backhand.png', 'p9', ('px', 0, 186), 'ground', [0, 1, 2, 4, 5, 7]),  # Backhand 673/674/672 (in that order, each batch opens on the last drawing of the one before): stance, wind-up (hand to shoulder), backhand with smear (hit), claw out, claw back, stance
+    'n10-jM':        ('Largos_V9_jM_PalmShove.png', 'p6', 'n10-5L', 'air', [0, 1, 2, 4]),  # Palm Shove 667/671: air guard, claw wound back, palm out with smear (hit), air guard; same scale as the 5L sheet (drawn at the same size)
+    'fx-wisp-orb':   ('Largos_Rite_FireOrb.png', 'g6', ('pxmax', 62), 'core', R(0, 6)),     # 668: ember, swelling, full ball, ball turned, flying, flying (loop)
+    'fx-ice-lance':  ('Largos_Rite_IceLance.png', 'g6', ('wmax', 96), 'tip', R(0, 6)),     # 669: shard forms, grows, full lance + glint, glint further, flying with frost trail x2 (loop)
+    'fx-imp-blast':  ('Largos_Rite_ImpBlast.png', 'g8', ('pxmax', 180), 'floorc', R(0, 8)), # 670: flash, ring of fire, burst, biggest, smoke takes over, smoke, puffs, last puffs
 }
 # the flying bottle drawn in the toss's release drawing: the game draws its own, so it is left out
 DROP_TOP = {('n-toss', 4): 0.2}
@@ -232,6 +238,16 @@ FIXES = {
 }
 
 def split(src, grid):
+    if grid.startswith('g'):    # 'gN': N drawings in one row, cut at the N-1 widest empty column gaps (effects: sparks stay with their drawing)
+        n = int(grid[1:]); a = np.array(Image.open(RAW + src).convert('RGBA')).astype(np.float32)
+        cols = (a[..., 3] > 20).any(0); runs = []; st = None
+        for x, v in enumerate(cols):
+            if v and st is None: st = x
+            if not v and st is not None: runs.append((st, x)); st = None
+        if st is not None: runs.append((st, len(cols)))
+        gaps = sorted(range(len(runs) - 1), key=lambda k: runs[k + 1][0] - runs[k][1], reverse=True)[:n - 1]
+        cuts = [0] + sorted((runs[k][1] + runs[k + 1][0]) // 2 for k in gaps) + [a.shape[1]]
+        return [a[:, cuts[i]:cuts[i + 1]].copy() for i in range(n)], [0] * n
     if grid.startswith('p'):    # by cut lines and ink pieces (split-cuts.py): 'pN' one row, 'pNxR' N drawings in R rows
         import importlib.util
         spec = importlib.util.spec_from_file_location('sc', os.path.join(os.path.dirname(__file__), 'split-cuts.py'))
@@ -292,6 +308,25 @@ def anchors(cells, rowof, idx, mode):
         ys = np.concatenate([b[0] for b in boxes]); xs = np.concatenate([b[1] for b in boxes])
         for i in idx: out[i] = ((xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2)
         return out
+    if mode == 'core':          # an effect: the middle of its brightest part (a fireball's white-hot core) on the origin
+        for i in idx:
+            c = cells[i]; lum = c[..., :3].mean(2) * (c[..., 3] > 200)
+            ys, xs = np.where(lum >= np.percentile(lum[lum > 0], 97)); out[i] = (xs.mean(), ys.mean())
+        return out
+    if mode == 'tip':           # an effect pointing right: its tip at the same place, the longest drawing centred on the origin
+        ext = {}
+        for i in idx:
+            m = cells[i][..., 3] > 120; ys, xs = np.where(m); tip = xs.max()
+            near = m[:, max(0, tip - 40):tip + 1]; ty = np.where(near.any(1))[0]
+            ext[i] = (tip, (ty.min() + ty.max()) / 2, tip - xs.min())
+        half = sorted(e[2] for e in ext.values())[len(ext) // 2] / 2   # the middle length: the whole lance, without the longest trail
+        for i in idx: out[i] = (ext[i][0] - half, ext[i][1])
+        return out
+    if mode == 'floorc':        # an effect standing on the floor: centred side to side, all on one floor line
+        fl = max(np.where((cells[i][..., 3] > 60).any(1))[0].max() for i in idx)
+        for i in idx:
+            xs = np.where((cells[i][..., 3] > 60).any(0))[0]; out[i] = ((xs.min() + xs.max()) / 2, fl)
+        return out
     if mode == 'fx':            # an effect: every drawing keeps its place in its cell (cell centre on the origin)
         for i in idx: out[i] = (cells[i].shape[1] / 2, cells[i].shape[0] / 2)
         return out
@@ -317,11 +352,22 @@ def anchors(cells, rowof, idx, mode):
             out[i] = ((bx.min() + bx.max()) / 2, fl)
     return out
 
+def factor(name):
+    src, grid, F, mode, idx = TABLE[name]
+    cells, _ = split(src, grid)
+    if isinstance(F, tuple) and F[0] == 'px':
+        m = body(cells[F[1]]); ys = np.where(m.any(1))[0]; return (ys.max() - ys.min()) * IDLE_H / IDLE_SRC_H / F[2]
+    return F
+
 def build(name):
     src, grid, F, mode, idx = TABLE[name]
     cells, rowof = split(src, grid)
     for (nm, i), share in DROP_TOP.items():
         if nm == name: cells[idx[i]] = drop_top(cells[idx[i]], share)
+    if isinstance(F, str):      # another table entry's name: the same factor (drawn at the same size)
+        F = factor(F)
+    if isinstance(F, tuple) and F[0] == 'wmax':    # ('wmax', game px): the widest drawing's ink that wide (effects)
+        F = max(np.ptp(np.where((c[..., 3] > 60).any(0))[0]) for c in cells if (c[..., 3] > 60).any()) * IDLE_H / IDLE_SRC_H / F[1]
     if isinstance(F, tuple) and F[0] == 'w':    # ('w', drawing, game px): that drawing's body that many game px wide
         m = body(cells[F[1]]); xs = np.where(m.any(0))[0]; F = (xs.max() - xs.min()) * IDLE_H / IDLE_SRC_H / F[2]
     if isinstance(F, tuple) and F[0] == 'pxmax':   # ('pxmax', game px): the tallest drawing's ink that tall (effects)
@@ -338,7 +384,7 @@ def build(name):
         x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
         ax, ay = anc[i]
         img = scaled(c[y0:y1, x0:x1], s)
-        oy = (ay - y0) * s - (0 if mode in ('ground', 'fx', 'fxu', 'centre', 'feet') else -AIR_Y * RES)
+        oy = (ay - y0) * s - (0 if mode in ('ground', 'fx', 'fxu', 'centre', 'feet', 'core', 'tip', 'floorc') else -AIR_Y * RES)
         placed.append((img, (ax - x0) * s, oy))
     L = max(p[1] for p in placed); Rr = max(p[0].shape[1] - p[1] for p in placed)
     T = max(p[2] for p in placed); B = max(p[0].shape[0] - p[2] for p in placed)

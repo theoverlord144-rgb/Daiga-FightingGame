@@ -1,0 +1,4 @@
+Rite effects (owner's one-sheet drawings, Dec 7):
+Fire wisp orb (5R): fx-wisp-orb, 6 drawings; release 3 / 3 / 3 / 3, then 4 / 4 looped while it flies.
+Ice lance (2R): fx-ice-lance, 6 drawings; release 3 / 3 / 3 / 3, loop 4 / 4. Drawn level and turned along its flight (the rising lance tilts up).
+Imp blast (6R): fx-imp-blast, 8 drawings on the floor; 2 / 2 / 3 / 4 / 4 / 4 / 4, last drawing held.

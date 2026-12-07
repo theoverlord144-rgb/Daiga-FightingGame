@@ -1,0 +1,4 @@
+2M Lunging Low Claw, two hits (owner, Dec 7). Sheet n9-2M, 7 drawings. Holds 3 / 4 / 3 / 9 / 3 / 3 / 5.
+Hit 1, the lunge (drawing 3): frame 7, 250 damage, box [40, 20, 105, 60].
+Hit 2, the floor rake (drawing 4, held longest): frames 10-12, 350 damage, box [40, 0, 115, 40].
+Both low. Startup 8, active 3 (first hit), recovery 19. Both hits land from 60 to 150 px.
