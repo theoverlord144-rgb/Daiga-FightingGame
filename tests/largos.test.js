@@ -294,7 +294,10 @@ test('5H is the Hammer Blow (owner, Dec 5): one hit, the smash drawing (9th of 1
 test('4H is the Thunder Clap (owner, Dec 7): a big rear-back, then a forward clap with a shockwave; the clap drawing on the first hit frame, and a hit crumples them', () => {
   const st = L.states.backHeavy, m = st.move;
   const sp = loadJSON(FILE).moves.find((x) => x.id === 'backHeavy').sprite;
-  assert.equal(sp.holds.slice(0, 2).reduce((a, b) => a + b, 0), m.startup - 1, 'the clap drawing starts on the first hit frame');
+  assert.equal(sp.image, 'sheets/n9-4H-clap.png', 'the owner\'s Thunder Clap drawings (643, 640, 641, 642), 9 of them');
+  assert.equal(sp.count, 9);
+  assert.equal(sp.holds.slice(0, 4).reduce((a, b) => a + b, 0), m.startup - 1, 'the clap drawing (5th) starts on the first hit frame');
+  assert.ok(sp.holds[5] === Math.max(...sp.holds), 'the pose right after the clap is the longest hold');
   assert.equal(sp.holds.reduce((a, b) => a + b, 0), m.startup + m.active + m.recovery, 'the drawings last exactly as long as the move');
   assert.ok(st.frames[m.startup - 1].hit.length > 0, 'it hits on the clap');
   for (const gap of [140, 170]) { // closer than that, 4H is his back throw

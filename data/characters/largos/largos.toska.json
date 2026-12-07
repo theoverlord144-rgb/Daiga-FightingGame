@@ -2196,7 +2196,7 @@
    },
    "hitboxes": [[20, 40, 130, 120]], "hitReaction": "crumple",
    "timeline": [{ "at": 15, "fx": "cannonShock" }],
-   "sprite": { "image": "sheets/n9-4H.png", "columns": 5, "rows": 1, "count": 5, "frameW": 447, "frameH": 398, "originX": 220, "originY": 389, "scale": 0.5, "holds": [6, 9, 4, 14, 9] }, "requires": { "vars": { "feral": [0, 0] } }
+   "sprite": { "image": "sheets/n9-4H-clap.png", "columns": 9, "rows": 1, "count": 9, "frameW": 384, "frameH": 404, "originX": 187, "originY": 397, "scale": 0.5, "holds": [3, 4, 4, 4, 4, 12, 4, 3, 4] }, "requires": { "vars": { "feral": [0, 0] } }
   },
   {
    "id": "j.L",

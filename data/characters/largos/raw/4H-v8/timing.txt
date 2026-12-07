@@ -1,0 +1,3 @@
+Thunder Clap (4H), owner Dec 7, pictures 643 640 641 642.
+Drawings used: 643 L M R, 640 M R, 641 M R, 642 M R (9).
+Holds: 3 4 4 4 | clap 4 (frame 15, first hit frame) | hit pose 12 | 4 3 4 = 42 (16 startup + 4 active + 22 recovery).
