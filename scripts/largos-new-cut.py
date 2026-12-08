@@ -425,11 +425,15 @@ JOIN = {
     'n12-bull-all': ['n12-bull', ('n12-dash-stop', [0]), ('n12-bull', [0])],   # lariat, skid, stance
 }
 
+# Dec 8 (owner: "its okay if he leave the ground a little during corkpopper"): drawings of a joined sheet raised off the floor, {sheet: {drawing: sheet px up}}
+LIFT = {'n12-cork-all': {3: 40, 4: 24}}
+
 def join(name, parts, res):
     parts = [p if isinstance(p, tuple) else (p, None) for p in parts]
+    lift = LIFT.get(name, {}); up = max(lift.values(), default=0)
     bl = [res[p] for p, _ in parts]
     L = max(b['originX'] for b in bl); Rr = max(b['frameW'] - b['originX'] for b in bl)
-    T = max(b['originY'] for b in bl); B = max(b['frameH'] - b['originY'] for b in bl)
+    T = max(b['originY'] for b in bl) + up; B = max(b['frameH'] - b['originY'] for b in bl)
     picks = [list(range(b['count'])) if ii is None else ii for b, (_, ii) in zip(bl, parts)]
     fw, fh, n = L + Rr, T + B, sum(len(ii) for ii in picks)
     out = Image.new('RGBA', (fw * n, fh)); k = 0
@@ -437,7 +441,7 @@ def join(name, parts, res):
         im = Image.open(OUT + b['image'][len('sheets/'):])
         for i in ii:
             fr = im.crop((i * b['frameW'], 0, (i + 1) * b['frameW'], b['frameH']))
-            out.paste(fr, (k * fw + L - b['originX'], T - b['originY'])); k += 1
+            out.paste(fr, (k * fw + L - b['originX'], T - b['originY'] - lift.get(k, 0))); k += 1
     out.save(OUT + name + '.png')
     return {'image': f'sheets/{name}.png', 'columns': n, 'rows': 1, 'count': n, 'frameW': fw, 'frameH': fh,
             'originX': L, 'originY': T, 'scale': round(1 / RES, 5)}
