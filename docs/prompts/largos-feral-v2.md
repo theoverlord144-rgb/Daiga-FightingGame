@@ -1,6 +1,6 @@
 # Largos prompts: Feral, new look (Dec 8)
 
-Owner, Dec 8: Feral comes back as the black vial, with a new look. He drinks the black vial and turns **lean and wiry, but still with sharp muscle definition**. **No cape.** His hair becomes a **lion's mane**. **Red eyes.** A **fume** rises off him.
+Owner, Dec 8: Feral comes back as the black vial, with a new look. He drinks the black vial and turns **lean and wiry, but still with sharp muscle definition**. **No cape.** His hair turns **ash grey** and becomes a **lion's mane**. **Red eyes.** A **fume** rises off him.
 
 Written like the normals: three drawings per prompt, and from the second batch on, the previous batch goes in as an extra image (its right figure is that batch's left figure). Sections: CHARACTER, POSE, ARMS, MANE AND SASH (for Feral, in place of COAT AND HAIR), VIALS, STYLE, KEEP, LAYOUT, BACKGROUND.
 
@@ -23,7 +23,7 @@ Drawing 1 is his Feral stance; the loop plays 1, 2, 3, 2.
 ```
 IMAGE 1: Largos's clean idle. Copy his face, height, art style, line weight and colours exactly.
 
-CHARACTER: Feral Largos, the same man as IMAGE 1 after drinking the black vial (a new form of him). Same face, same short beard and the same height as IMAGE 1, but his body has gone lean and wiry: narrower shoulders, a narrow waist, long ropy arms, every muscle sharply cut and defined (abs, obliques, chest, deltoids, veins on the forearms), like a lean middleweight fighter, not thin and weak. Bare chested: no coat, no cape, no shirt. His long brown hair has swelled into a huge wild lion's mane, thick and spiky, framing his whole head and running down his neck and shoulders. Eyes glowing solid red. Teeth bared, canines a little sharper. Faint dark grey veins creeping up from his stomach across his chest and arms. Fingers curled like claws, black fingerless gloves torn open at the knuckles, gold bracelets. Orange sash tied at the hip, brown belt with the round gold buckle, four small corked vials on the belt (blue, red, orange, purple), the black vial's loop empty. Cream cloth panel hanging at the front, baggy black pants, white leg wraps, bare feet. Faces right in all three figures.
+CHARACTER: Feral Largos, the same man as IMAGE 1 after drinking the black vial (a new form of him). Same face and the same height as IMAGE 1, his short beard now ash grey, but his body has gone lean and wiry: narrower shoulders, a narrow waist, long ropy arms, every muscle sharply cut and defined (abs, obliques, chest, deltoids, veins on the forearms), like a lean middleweight fighter, not thin and weak. Bare chested: no coat, no cape, no shirt. His hair has turned ash grey (a cool silver-grey, darker grey in the shadows, no brown left) and swelled into a huge wild lion's mane, thick and spiky, framing his whole head and running down his neck and shoulders. Eyes glowing solid red. Teeth bared, canines a little sharper. Faint dark grey veins creeping up from his stomach across his chest and arms. Fingers curled like claws, black fingerless gloves torn open at the knuckles, gold bracelets. Orange sash tied at the hip, brown belt with the round gold buckle, four small corked vials on the belt (blue, red, orange, purple), the black vial's loop empty. Cream cloth panel hanging at the front, baggy black pants, white leg wraps, bare feet. Faces right in all three figures.
 
 POSE: Three frames of one move, left to right. Each figure faces right.
 LEFT (drawing 1): His Feral stance: a low, wide predator stance, knees bent deep, weight forward on the balls of his feet, spine curved forward, head low and pushed forward, red eyes up on the opponent, a feral grin.
@@ -41,7 +41,7 @@ VIALS: Four vials (blue, red, orange, purple) stay on his belt in all three figu
 
 STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. The red eyes are the only glow. No smoke, no aura, no effects, no motion lines (the game adds the fume).
 
-KEEP: Same face and height as IMAGE 1. Only the body, hair, eyes and outfit change, as described. His head is at the same height as in IMAGE 1 even though he crouches lower (his legs are longer and leaner). His body is the same size in all three figures and in every other frame. Never draw him smaller to fit. Full body visible in every figure. No imp.
+KEEP: Same face and height as IMAGE 1. Only the body, hair (now ash grey), beard colour, eyes and outfit change, as described. His head is at the same height as in IMAGE 1 even though he crouches lower (his legs are longer and leaner). His body is the same size in all three figures and in every other frame. Never draw him smaller to fit. Full body visible in every figure. No imp.
 
 LAYOUT: Three full-body figures in one row, left to right in play order, evenly spaced, all the same size, all standing on the same invisible floor line, feet at the same height in all three. Plenty of empty space between the figures so nothing touches or overlaps. Nothing cropped. No numbers, labels or text.
 
@@ -126,7 +126,7 @@ LEFT: As in IMAGE 3.
 MIDDLE: Both hands clawing at his chest, fingers curling into claws, the gloves tearing at the knuckles.
 RIGHT: Arms dropping down and out to his sides, claws open, shaking.
 
-COAT AND HAIR: Left: as in IMAGE 3. Middle: coat slipping off both shoulders, hair swelling and spiking up. Right: coat falling to the floor behind him, hair now a big wild mane as in IMAGE 2.
+COAT AND HAIR: Left: as in IMAGE 3. Middle: coat slipping off both shoulders, hair swelling and spiking up, fading from brown to grey from the roots out. Right: coat falling to the floor behind him, hair now a big wild ash-grey mane as in IMAGE 2.
 
 VIALS: Four vials (blue, red, orange, purple) on his belt in all three figures, swinging a beat behind his body. The black vial's loop is empty.
 
@@ -143,10 +143,10 @@ BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
 
 ```
 IMAGE 1: Largos's clean idle. Copy his face, height, art style and line weight exactly. For his face only.
-IMAGE 2: Feral Largos's idle (the chosen Feral idle). Copy his Feral body, mane, eyes, colours and size exactly.
+IMAGE 2: Feral Largos's idle (the chosen Feral idle). Copy his Feral body, ash-grey mane, eyes, colours and size exactly.
 IMAGE 3: The previous batch. Its right figure is the drawing this batch starts from, the right figure of Batch 2 (drawing 5: rising). Match its scale, line weight and colours exactly.
 
-CHARACTER: Feral Largos, the same man as IMAGE 1 after drinking the black vial. Same face, same short beard and the same height as IMAGE 1, but his body has gone lean and wiry: narrower shoulders, a narrow waist, long ropy arms, every muscle sharply cut and defined (abs, obliques, chest, deltoids, veins on the forearms), like a lean middleweight fighter, not thin and weak. Bare chested: no coat, no cape, no shirt. His long brown hair has swelled into a huge wild lion's mane, thick and spiky, framing his whole head and running down his neck and shoulders. Eyes glowing solid red. Teeth bared, canines a little sharper. Faint dark grey veins creeping up from his stomach across his chest and arms. Fingers curled like claws, black fingerless gloves torn open at the knuckles, gold bracelets. Orange sash tied at the hip, brown belt with the round gold buckle, four small corked vials on the belt (blue, red, orange, purple), the black vial's loop empty. Cream cloth panel hanging at the front, baggy black pants, white leg wraps, bare feet. Faces right in all three figures.
+CHARACTER: Feral Largos, the same man as IMAGE 1 after drinking the black vial. Same face and the same height as IMAGE 1, his short beard now ash grey, but his body has gone lean and wiry: narrower shoulders, a narrow waist, long ropy arms, every muscle sharply cut and defined (abs, obliques, chest, deltoids, veins on the forearms), like a lean middleweight fighter, not thin and weak. Bare chested: no coat, no cape, no shirt. His hair has turned ash grey (a cool silver-grey, darker grey in the shadows, no brown left) and swelled into a huge wild lion's mane, thick and spiky, framing his whole head and running down his neck and shoulders. Eyes glowing solid red. Teeth bared, canines a little sharper. Faint dark grey veins creeping up from his stomach across his chest and arms. Fingers curled like claws, black fingerless gloves torn open at the knuckles, gold bracelets. Orange sash tied at the hip, brown belt with the round gold buckle, four small corked vials on the belt (blue, red, orange, purple), the black vial's loop empty. Cream cloth panel hanging at the front, baggy black pants, white leg wraps, bare feet. Faces right in all three figures.
 
 POSE: Three frames of one move, left to right. Each figure faces right.
 LEFT (drawing 5): Exactly the right figure of IMAGE 3, copied unchanged.
@@ -164,7 +164,7 @@ VIALS: Four vials (blue, red, orange, purple) stay on his belt in all three figu
 
 STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. The red eyes are the only glow. No smoke, no aura, no effects, no motion lines (the game adds the fume).
 
-KEEP: Same face as IMAGE 1. Same Feral body, mane, colours and proportions as IMAGE 2. His head is at the same height as IMAGE 1's in his standing poses. His body is the same size in all three figures and in every other frame. Never draw him smaller to fit. Full body visible in every figure. No imp.
+KEEP: Same face as IMAGE 1. Same Feral body, ash-grey mane, colours and proportions as IMAGE 2. His head is at the same height as IMAGE 1's in his standing poses. His body is the same size in all three figures and in every other frame. Never draw him smaller to fit. Full body visible in every figure. No imp.
 
 LAYOUT: Three full-body figures in one row, left to right in play order, evenly spaced, all the same size, all standing on the same invisible floor line, feet at the same height in all three. The left figure is an exact copy of the right figure of IMAGE 3: same pose, same size, same height. Plenty of empty space between the figures so nothing touches or overlaps. Nothing cropped. No numbers, labels or text.
 
