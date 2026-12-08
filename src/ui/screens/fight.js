@@ -3,9 +3,10 @@ import { createGame, step } from '../../core/game.js';
 import { createCpu } from '../cpu.js';
 import { createReplayRecorder } from '../../net/replay.js';
 import { downloadReplay } from '../replay-file.js';
+import { createCommandPage } from './command-page.js';
 import { drawMenu, drawPortrait, shade, title, hint, FONT, INK, DIM, GOLD } from './common.js';
 
-const PAUSE = ['RESUME', 'CHARACTER SELECT', 'MAIN MENU'];
+const PAUSE = ['RESUME', 'COMMAND LIST', 'CHARACTER SELECT', 'MAIN MENU'];
 const RESULTS = ['REMATCH', 'CHARACTER SELECT', 'MAIN MENU'];
 
 export function createFightScreen(app, { mode = 'versus', picks, stage = app.stage }) {
@@ -21,6 +22,8 @@ export function createFightScreen(app, { mode = 'versus', picks, stage = app.sta
   let splash = 110; // the versus screen before the fight
   let paused = false;
   let sel = 0;
+  let cmd = null; // the command list page, while it is open over the pause menu
+  let pausedBy = 0; // who paused: their command list opens first
   let endWait = 0;
 
   function start() {
@@ -28,6 +31,7 @@ export function createFightScreen(app, { mode = 'versus', picks, stage = app.sta
     cpu = mode === 'cpu' ? createCpu(world, 1, { level: app.settings.cpuLevel, seed: (Date.now() & 0xffff) + 1 }) : null;
     rec = createReplayRecorder({ chars: picks.map((p) => p.id), match: rules, palettes });
     paused = false;
+    cmd = null;
     endWait = 0;
     sel = 0;
   }
@@ -35,6 +39,7 @@ export function createFightScreen(app, { mode = 'versus', picks, stage = app.sta
 
   const choose = (item) => {
     if (item === 'RESUME') paused = false;
+    else if (item === 'COMMAND LIST') cmd = createCommandPage(app, picks, pausedBy);
     else if (item === 'REMATCH') { start(); splash = 0; }
     else if (item === 'CHARACTER SELECT') app.go('select', { mode, last: picks, stageId: stage.id });
     else if (item === 'MAIN MENU') app.go('title', { index: mode === 'cpu' ? 1 : 0 });
@@ -52,6 +57,7 @@ export function createFightScreen(app, { mode = 'versus', picks, stage = app.sta
       }
       const over = game.match.phase === 'end';
       if (over && ++endWait < 90) { advance(); return; }
+      if (paused && cmd) { if (cmd.step(menu)) cmd = null; return; }
       if (paused || (over && endWait >= 90)) {
         const items = over ? RESULTS : PAUSE;
         for (const m of menu) {
@@ -63,7 +69,7 @@ export function createFightScreen(app, { mode = 'versus', picks, stage = app.sta
         if (over) advance(); // the winner keeps breathing behind the results
         return;
       }
-      if (menu.some((m) => m.start)) { paused = true; sel = 0; return; }
+      if (menu.some((m) => m.start)) { paused = true; sel = 0; pausedBy = !cpu && menu.findIndex((m) => m.start) === 1 ? 1 : 0; return; }
       advance();
     },
     draw() {
@@ -77,7 +83,8 @@ export function createFightScreen(app, { mode = 'versus', picks, stage = app.sta
         ctx.fillText(`CPU: ${app.settings.cpuLevel}`, W - 16, 96);
       }
       const over = game.match.phase === 'end' && endWait >= 90;
-      if (paused || over) {
+      if (paused && cmd) cmd.draw();
+      else if (paused || over) {
         shade(ctx, W, H, over ? 0.35 : 0.6);
         if (paused) title(ctx, 'PAUSED', W / 2, 200, 44);
         drawMenu(ctx, over ? RESULTS : PAUSE, sel, W / 2, over ? 330 : 270);

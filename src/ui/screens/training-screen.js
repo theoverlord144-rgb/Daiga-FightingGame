@@ -6,9 +6,10 @@ import { drawTrainingOverlay } from '../training/overlay.js';
 import { createSystemsReadout } from '../training/systems-readout.js';
 import { openTrainingPanel, loadTrainingSettings } from '../training/training-panel.js';
 import { openPolishPanel } from '../training/polish-panel.js';
+import { createCommandPage } from './command-page.js';
 import { drawMenu, shade, title, hint } from './common.js';
 
-const PAUSE = ['RESUME', 'CHARACTER SELECT', 'MAIN MENU'];
+const PAUSE = ['RESUME', 'COMMAND LIST', 'CHARACTER SELECT', 'MAIN MENU'];
 
 export function createTrainingScreen(app, { picks, stage = app.stage }) {
   const { ctx, W, H } = app;
@@ -20,13 +21,16 @@ export function createTrainingScreen(app, { picks, stage = app.stage }) {
   let game = training.newGame();
   let paused = false;
   let sel = 0;
+  let cmd = null; // the command list page, while it is open over the pause menu
   let polish = null; // the polish panel (P): look-only switches, never blocks the game
 
   return {
     pausable: true,
     get game() { return game; }, // for the debugging hook (window.toska)
-    help: 'F1 controls · F2 training menu · F3 boxes · F4 labels · F5 inputs · F6 record · F7 playback · F8 meter · P polish · F9 pause · F10 frame · ` slow · R reset · Enter menu',
+    get help() { return cmd ? '' : this.helpText; }, // the command list has its own bottom bar
+    helpText: 'F1 controls · F2 training menu · F3 boxes · F4 labels · F5 inputs · F6 record · F7 playback · F8 meter · P polish · F9 pause · F10 frame · ` slow · R reset · Enter menu',
     step(menu) {
+      if (paused && cmd) { if (cmd.step(menu)) cmd = null; return; }
       if (paused) {
         for (const m of menu) {
           if (m.up) sel = (sel + PAUSE.length - 1) % PAUSE.length;
@@ -34,6 +38,7 @@ export function createTrainingScreen(app, { picks, stage = app.stage }) {
           if (m.confirm) {
             const item = PAUSE[sel];
             if (item === 'RESUME') paused = false;
+            else if (item === 'COMMAND LIST') cmd = createCommandPage(app, picks, 0);
             else if (item === 'CHARACTER SELECT') app.go('select', { mode: 'training', last: picks, stageId: stage.id });
             else app.go('title', { index: 2 });
             return;
@@ -56,7 +61,8 @@ export function createTrainingScreen(app, { picks, stage = app.stage }) {
       app.renderer.draw(game, world, { ...app.opts, stage, palettes, marks: true });
       if (app.opts.meter) drawTrainingOverlay(ctx, W, H, meter, training, readout, game);
       app.drawHistories(game);
-      if (paused) {
+      if (paused && cmd) cmd.draw();
+      else if (paused) {
         shade(ctx, W, H);
         title(ctx, 'TRAINING', W / 2, 200, 44);
         drawMenu(ctx, PAUSE, sel, W / 2, 270);
