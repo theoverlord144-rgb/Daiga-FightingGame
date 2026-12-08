@@ -7,8 +7,9 @@
 import { createInputState, pushInput, BTN } from './input.js';
 import { compileMatch, createMatch, matchBefore, matchAfter, controlsLive } from './match.js';
 import { createFighter, advanceAndDecide, move, land, tickRite, tickDrains } from './fighter.js';
-import { separate, holdTogether, holdVictims, resolveHits, checkThrowBreaks, throwLands, throwTurns, moveProjectiles, resolveProjectiles } from './combat.js';
+import { separate, holdTogether, holdVictims, resolveHits, checkThrowBreaks, throwLands, throwTurns, throwStrikes, moveProjectiles, resolveProjectiles, pickUps, swats } from './combat.js';
 import { moveRelics, resolveRelics } from './relic.js';
+import { movePuppets, resolvePuppets } from './puppet.js';
 import { moveMoons, moonMoves, moonProjectiles, resolveMoons } from './moon.js';
 import { px } from './fixed.js';
 import { compileSystems, compileHitStates } from './systems.js';
@@ -95,7 +96,14 @@ export function step(state, rawInputs, world) {
     const mech = def.mechanic;
     if (mech.gauge && mech.gauge.perFrame) p.gauge = Math.max(0, Math.min(mech.gauge.max, p.gauge + mech.gauge.perFrame));
     for (const [k, v] of Object.entries(mech.vars)) {
-      if (v.perFrame) p.vars[k] = Math.max(v.min, Math.min(v.max, p.vars[k] + v.perFrame));
+      if (!v.perFrame) continue;
+      const before = p.vars[k];
+      p.vars[k] = Math.max(v.min, Math.min(v.max, p.vars[k] + v.perFrame));
+      if (v.onZero && before > 0 && p.vars[k] === 0) {
+        const un = v.onZero.unlessVar;
+        if (un && (p.vars[un] | 0) > 0) p.vars[un] = 0;
+        else for (const [n, x] of Object.entries(v.onZero.setVar)) { const w = mech.vars[n]; if (w) p.vars[n] = Math.max(w.min, Math.min(w.max, x)); }
+      }
     }
     const B = world.burst;
     if (B && B.enabled && B.perFrame) p.burst = Math.min(B.gaugeMax, p.burst + B.perFrame);
@@ -122,7 +130,7 @@ export function step(state, rawInputs, world) {
 
   checkThrowBreaks(state, world, frozen);
 
-  const hooks = { throwLands: (p) => throwLands(state, world, p), throwTurns: (p) => throwTurns(state, world, p) };
+  const hooks = { throwLands: (p) => throwLands(state, world, p), throwTurns: (p) => throwTurns(state, world, p), throwStrikes: (p) => throwStrikes(state, world, p) };
   for (const p of ps) if (!frozen[p.id]) advanceAndDecide(state, p, ps[1 - p.id], world.chars[p.id], world, hooks);
   // Remember when each fighter was last in an attack's active or recovery frames ("mid-string", for Vow's strike).
   for (const p of ps) {
@@ -133,12 +141,15 @@ export function step(state, rawInputs, world) {
   const before = [ps[0].x, ps[1].x]; // where each fighter stood before this frame's movement (for the distance limit)
   for (const p of ps) if (!frozen[p.id]) move(state, p, world.chars[p.id], world);
   moveRelics(state, world); // a set lantern's travel and timers, after its owner's frame (which may have just set it)
+  movePuppets(state, world); // a puppet's order and its drift beside its owner (or to its post)
   moveMoons(state, world); // a Moon's age, turning Full, its life and the cooldown
   moonMoves(state, world); // specials through the Moon (the 214s) use it up and make its version of their effect
   separate(state, world);
   holdTogether(state, world, before);
   for (const p of ps) if (!frozen[p.id]) land(state, p, world.chars[p.id], world);
   holdVictims(state, world);
+  swats(state, world); // a swing that knocks his own projectile out of the air turns it into something else
+  pickUps(state, world); // a charge that runs through its owner's spill takes it up (before the hits)
   // A combo ends the moment its victim gets free, before this frame's hits: a hit on a fighter who has just
   // recovered starts a new combo (and they could have blocked it).
   for (const p of ps) {
@@ -153,6 +164,7 @@ export function step(state, rawInputs, world) {
   moonProjectiles(state, world); // the opponent's projectiles that reach a Moon are blocked or absorbed before they hit
   resolveProjectiles(state, world);
   resolveRelics(state, world); // a set lantern: struck, its owner hit, its own hits
+  resolvePuppets(state, world); // a puppet: its owner hit (its order cancelled), struck, knocked back into the belt
   resolveMoons(state, world); // a Moon: a Crescent struck breaks; the opponent touching it takes its hit
   if (state.match) matchAfter(state, world);
   return state;

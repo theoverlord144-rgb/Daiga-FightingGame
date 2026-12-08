@@ -109,7 +109,7 @@ function ref(v, stats, kind) {
 }
 
 const LASTING = ['sprite', 'hit', 'hitProps', 'hurt', 'push', 'throw', 'throwHurt', 'invuln', 'armor', 'counter', 'gravity', 'catch', 'hold'];
-const ONE_SHOT = ['vel', 'addVel', 'velScale', 'sound', 'fx', 'jump', 'superFlash', 'meter', 'gauge', 'addVar', 'setVar', 'toOpponent', 'spawn', 'endProjectile', 'warp', 'detonate', 'relic', 'moon', 'wakeTraps'];
+const ONE_SHOT = ['vel', 'addVel', 'velScale', 'sound', 'fx', 'jump', 'superFlash', 'meter', 'gauge', 'addVar', 'setVar', 'toOpponent', 'spawn', 'endProjectile', 'warp', 'detonate', 'relic', 'moon', 'wakeTraps', 'puppet'];
 
 const STANCE_BOX = { stand: ['standHurt', 'standPush'], crouch: ['crouchHurt', 'crouchPush'], air: ['airHurt', 'airPush'] };
 
@@ -201,6 +201,9 @@ function compileMoveData(m, ctx = {}) {
     throwDistance: px(m.throwDistance ?? 70),
     throwHit: m.throwHit ?? 0, // frames after the hold ends before the throw's damage and knockdown (the hit drawing)
     throwFx: m.throwFx ? [px(m.throwFx[0]), px(m.throwFx[1])] : null, // where its hit spark shows: [forward, up] from the thrower
+    // extra damage-only hits while the thrown fighter is still held, before the throw lands: [{ at, damage, fx }] (at = frames
+    // after the hold ends, like throwHit; the throw's own hit at throwHit carries the knockdown)
+    throwHits: (m.throwHits || []).map((h) => ({ at: h.at, damage: h.damage ?? 0, fx: h.fx ? [px(h.fx[0]), px(h.fx[1])] : null })),
     // Combo (Phase 5). null = use the default in data/system/combo.json.
     starterProration: m.starterProration ?? null,
     comboProration: m.comboProration ?? null,
@@ -209,6 +212,10 @@ function compileMoveData(m, ctx = {}) {
     wallBounce: m.wallBounce ? { x: px(m.wallBounce.x ?? 0), y: px(m.wallBounce.y ?? 0) } : null,
     groundBounce: m.groundBounce ? { y: px(m.groundBounce.y ?? 0) } : null,
     bounceLimit: m.bounceLimit ?? null,
+    // swat: { kinds, by, into: { value: { spawn, setVar, fx } }, else }: see swats in combat.js
+    swat: m.swat ? { kinds: m.swat.kinds ?? [], by: m.swat.by ?? null, into: m.swat.into ?? {}, else: m.swat.else ?? null } : null,
+    // pickUp: { range px, into: { projectile kind: { state, fx } } }: see pickUps in combat.js
+    pickUp: m.pickUp ? { range: px(m.pickUp.range ?? 90), into: m.pickUp.into } : null,
     // Pull-in: on hit the defender slides toward the attacker, ending `to` px in front of them, over `frames`.
     pull: m.pull ? { to: px(m.pull.to ?? 70), frames: Math.max(1, m.pull.frames ?? 8) } : null,
     perCombo: m.perCombo ?? 0, // > 0: the move can hit at most this many times in one combo (no loops)
@@ -356,6 +363,17 @@ function compileProjectiles(src, meter) {
       wake: p.wake ? { range: px(p.wake.range ?? 0), reachY: px(p.wake.reachY ?? 9999), pull: px(p.wake.pull ?? 0), delay: Math.max(0, p.wake.delay | 0),
         active: Math.max(1, p.wake.active ?? 1), limit: p.wake.limit | 0, endVar: p.wake.endVar ?? null } : null,
       lobArt: p.lobArt ?? null, // drawing only: a lobbed projectile's layers
+      // fall: px per frame per frame taken off its upward speed each frame (a thrown flask's arc; starts at speedY).
+      fall: px(p.fall ?? 0),
+      // aimAt: [projectile kinds]: with one of the owner's lying ahead, an arcing throw lands on it (speed set at spawn).
+      aimAt: p.aimAt ?? null,
+      // limit: at most this many of this kind out at once (a new one ends the oldest). Traps keep wake.limit.
+      limit: p.limit | 0,
+      // burstInto: { name, ground, react: { range, with: { kind: name } } } (ground: the burst sits on the floor under where it ended): when it ends on the ground, on a hit or on a block
+      // it becomes the projectile `name` where it ended; but if one of its owner's projectiles of a kind listed in
+      // react.with lies within react.range px (along x), that one is used up and becomes the listed projectile in its
+      // place (a flask thrown onto a spill sets it off).
+      burstInto: p.burstInto ? { name: p.burstInto.name, air: p.burstInto.air ?? null, ground: !!p.burstInto.ground, react: p.burstInto.react ? { range: px(p.burstInto.react.range ?? 60), with: p.burstInto.react.with ?? {} } : null } : null,
       endFx: p.endFx ?? null, // drawing only: { why: effect name } played where it ended (why = hit, block, ground, edge...)
       lifetime: p.lifetime ?? (p.lob ? Math.max(1, p.lob.rise | 0) + Math.max(0, p.lob.hang | 0) + Math.max(1, p.lob.drop | 0) + Math.max(0, p.lob.impact | 0) + Math.max(0, p.lob.back | 0) : 600),
       move: compileMoveData(p, { kind: 'special', meter }),
@@ -396,7 +414,10 @@ function compileMechanic(src) {
       // = that state is replaced by the other wherever it would start (a slow walk, a glide for a dash); noJump; pushbackPct
       // = the share of pushback he takes; keepFooting = hits on him on the ground never launch or knock down (supers and
       // throws still do).
-      mode: v.mode ? { states: v.mode.states ?? {}, noJump: !!v.mode.noJump, pushbackPct: Math.round((v.mode.pushbackPct ?? 100) * 100), keepFooting: !!v.mode.keepFooting } : null };
+      mode: v.mode ? { states: v.mode.states ?? {}, noJump: !!v.mode.noJump, pushbackPct: Math.round((v.mode.pushbackPct ?? 100) * 100), keepFooting: !!v.mode.keepFooting } : null,
+      // onZero: { setVar: { var: n }, unlessVar }: when the var runs down to 0 by itself (its perFrame), set those vars,
+      // unless the var unlessVar is above 0 (then that one is set back to 0 instead): a form that wears off into a crash.
+      onZero: v.onZero ? { setVar: v.onZero.setVar ?? {}, unlessVar: v.onZero.unlessVar ?? null } : null };
   }
   const modifiers = (src.modifiers || []).map((x) => ({ when: x.when || {}, damagePct: x.damagePct ?? 10000 }));
   return { name: src.name ?? null, gauge, vars, modifiers };
@@ -456,6 +477,55 @@ function compileMoon(src) {
  *            returnSpeed, margin, body, aim, markFrames, heights: { low, high }, hurtbox, catch: { state, at },
  *            toss: { reach, reachY, bounce: [x, y], untech, markFloat, markUntech }, actions: { name: {...} } }
  */
+/**
+ * The puppet (puppet.js): a helper that floats beside its owner and acts on orders. Distances in px, times in frames.
+ *   puppet: { vars: { out, posted }, hp, downFrames, strikeLock, struckShow, follow: [behind, up], speed, dashSpeed,
+ *             margin, hurtbox, actions: { name: { type: 'post', dist, height, frames } |
+ *                                               { frames, at, spawn, x, y, postX, spawns: [{ at, name, x, y, postX, aim, aimY, dir }],
+ *                                                 lunge: { from, frames, dist },
+ *                                                 goto: { x, y, frames, from }, hideFrom, hideTo } } ,
+ *             view: { w, h, groundLine, near, far, nearGap, farGap, sideMargin, headroom, topMargin, wallMargin,
+ *                     edge: [x, top, bottom] } }
+ *   goto: it flies to a spot relative to its owner (x forward of him, y up from the floor) over its first `frames`
+ *   frames (from frame `from`, default 0), then acts there (a pour lands exactly under it). hideFrom: from that frame of
+ *   the order it is not drawn (it has become what it threw); hideTo: until that frame (then it is back, e.g. popping out
+ *   of its own explosion). view: the fight camera's numbers (data/system/camera.json, mirrored here because
+ *   the rules can't read drawing settings): the imp is kept inside what the camera aims to show, edge px in from it.
+ */
+function compilePuppet(src) {
+  if (!src) return null;
+  const actions = {};
+  for (const [name, a] of Object.entries(src.actions || {})) {
+    if (a.type === 'post') { actions[name] = { name, type: 'post', dist: px(a.dist ?? 300), height: px(a.height ?? 150), frames: Math.max(1, a.frames ?? 12) }; continue; }
+    const frames = Math.max(1, a.frames ?? 24);
+    actions[name] = {
+      name, type: 'order', frames, at: a.at ?? 0, spawn: a.spawn ?? a.spawns?.[0]?.name ?? null,
+      // spawns: several throws in one order, each { at, name, x, y, postX, aim, dir } (aim: true = flies straight at the
+      // opponent's body, aimY px above their feet; dir: [forward, up] = flies that way). A plain `spawn` is one of them.
+      spawns: (a.spawns ?? (a.spawn ? [{ at: a.at ?? 0, name: a.spawn, x: a.x, y: a.y, postX: a.postX }] : [])).map((s) => ({
+        at: s.at ?? 0, name: s.name, x: s.x === undefined ? undefined : px(s.x), y: s.y === undefined ? undefined : px(s.y),
+        postX: s.postX === undefined ? null : px(s.postX), aim: s.aim ? px(s.aimY ?? 90) : null, dir: s.dir ?? null,
+      })),
+      lastAt: Math.max(a.at ?? 0, ...(a.spawns ?? []).map((s) => s.at ?? 0)),
+      x: a.x === undefined ? undefined : px(a.x), y: a.y === undefined ? undefined : px(a.y), // where it throws from: [forward, up] px from its body centre (none: the projectile's own spawn)
+      postX: a.postX === undefined ? null : px(a.postX), // forward px from it while it holds a post (it throws from where it stands)
+      lunge: a.lunge ? { from: a.lunge.from ?? 0, frames: Math.max(1, a.lunge.frames ?? 1), step: Math.trunc(px(a.lunge.dist ?? 0) / Math.max(1, a.lunge.frames ?? 1)) } : null,
+      goto: a.goto ? { x: px(a.goto.x ?? 0), y: px(a.goto.y ?? 0), frames: Math.max(1, a.goto.frames ?? 8), from: a.goto.from ?? 0 } : null,
+      hideFrom: a.hideFrom ?? null, hideTo: a.hideTo ?? null,
+    };
+  }
+  return {
+    vars: { out: src.vars?.out ?? null, posted: src.vars?.posted ?? null, down: src.vars?.down ?? null },
+    fx: { down: src.fx?.down ?? null, back: src.fx?.back ?? null, struck: src.fx?.struck ?? null }, // drawing only: named effects at it
+    hp: src.hp ?? 3, downFrames: src.downFrames ?? 300, strikeLock: src.strikeLock ?? 20, struckShow: src.struckShow ?? 8,
+    follow: [px(src.follow?.[0] ?? 70), px(src.follow?.[1] ?? 150)], speed: px(src.speed ?? 12), dashSpeed: px(src.dashSpeed ?? 40),
+    margin: px(src.margin ?? 30), hurt: boxes([src.hurtbox ?? [-35, -50, 70, 100]]),
+    lungeKinds: Object.values(src.actions || {}).filter((a) => a.lunge && a.spawn).map((a) => a.spawn),
+    actions,
+    view: src.view ? { ...src.view, edge: src.view.edge ?? [60, 70, 40] } : null,
+  };
+}
+
 function compileRelic(src, meter) {
   if (!src) return null;
   const P = (a) => (a ? [px(a[0]), px(a[1])] : null);
@@ -790,6 +860,11 @@ export function compileCharacter(file, system) {
   }
   const projectiles = compileProjectiles(t.projectiles ?? file.projectiles, system.meter);
   const relic = compileRelic(t.relic ?? file.relic, system.meter);
+  const puppet = compilePuppet(t.puppet ?? file.puppet);
+  if (puppet) {
+    for (const v of Object.values(puppet.vars)) if (v && !mechanic.vars[v]) throw new Error(`${ch.id}: puppet names var ${v}, which the mechanic doesn't declare`);
+    for (const a of Object.values(puppet.actions)) for (const sp of a.spawns ?? []) if (!projectiles[sp.name]) throw new Error(`${ch.id}: puppet action ${a.name} throws unknown projectile ${sp.name}`);
+  }
   if (relic) {
     for (const v of Object.values(relic.vars)) if (!mechanic.vars[v]) throw new Error(`${ch.id}: relic names var ${v}, which the mechanic doesn't declare`);
     for (const p of Object.values(projectiles)) if (p.bend && !projectiles[p.bend.into]) throw new Error(`${ch.id}: projectile ${p.name} bends into unknown projectile ${p.bend.into}`);
@@ -801,7 +876,9 @@ export function compileCharacter(file, system) {
 
   // Universal moves (burst, Vow). A character's own move with the same id is laid over the universal one, so it
   // can give just the art, or its own boxes and frame data.
-  const universal = Object.entries(content.moves).filter(([id]) => !moveIds.has(id)).map(([id, m]) => {
+  // noUniversal: [ids] = universal moves this character does without (owner, Nov 29).
+  const noUniversal = new Set(t.noUniversal ?? file.noUniversal ?? []);
+  const universal = Object.entries(content.moves).filter(([id]) => !moveIds.has(id) && !noUniversal.has(id)).map(([id, m]) => {
     const art = m.sprite ? null : borrowArt(t, m.artFrom); // drawn as another move until it has its own
     return { ...m, id, ...(art ? { sprite: art.sprite } : {}) };
   });
@@ -875,6 +952,7 @@ export function compileCharacter(file, system) {
         if (s.type === 'meter') s.value = Math.round(s.value * (system.meter?.unit ?? 1)); // written in Devotion points
         if (s.type === 'gauge' && !mechanic.gauge) throw new Error(`${ch.id}: ${st.name} changes the gauge, but the mechanic has none`);
         if (s.type === 'spawn') for (const n of s.value?.byVar ? s.value.byVar.names.filter(Boolean) : [s.value?.name ?? s.value]) if (!projectiles[n]) throw new Error(`${ch.id}: ${st.name} spawns unknown projectile ${n}`);
+        if (s.type === 'puppet' && !puppet?.actions[s.value]) throw new Error(`${ch.id}: ${st.name} names puppet action ${s.value}, which the puppet doesn't have`);
         if (s.type === 'relic' && !relic?.actions[s.value]) throw new Error(`${ch.id}: ${st.name} names relic action ${s.value}, which the relic doesn't have`);
         if (s.type === 'moon' && !moon?.offsets[s.value]) throw new Error(`${ch.id}: ${st.name} draws a moon at ${s.value}, which the moon has no offset for (moonOffset${s.value})`);
         if (s.type === 'endProjectile' && !projectiles[s.value]) throw new Error(`${ch.id}: ${st.name} ends unknown projectile ${s.value}`);
@@ -936,7 +1014,7 @@ export function compileCharacter(file, system) {
   const meterMax = stats.units.meterBars * (system.meter?.barSize ?? 10000);
   const meterStart = stats.units.meterStart * (system.meter?.unit ?? 1);
   return { id: ch.id, name: ch.name ?? ch.id, version: t.version, upgradedFrom: t.upgradedFrom ?? null, stats: stats.units, states, commands,
-    sheets, mechanic, meterMax, meterStart, rite, upgrades, sOnly, attackOnly, projectiles, relic, moon, airMomentum, palettes: compilePalettes(ch.id, t.palettes),
+    sheets, mechanic, meterMax, meterStart, rite, upgrades, sOnly, attackOnly, projectiles, relic, puppet, moon, airMomentum, palettes: compilePalettes(ch.id, t.palettes),
     effects: t.effects ?? file.effects ?? {},
     art: t.art ?? file.art ?? {} }; // drawing only: carried-over drawings, the guard pose, the lantern's moon phase // drawing only: named sheet effects for `fx` cues
 }

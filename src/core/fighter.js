@@ -7,6 +7,7 @@
 import { BTN, readMotion, pressedWithin, relDirAt, dirMotionNow, chordWithin, motionAt, held as isHeld } from './input.js';
 import { pct, px } from './fixed.js';
 import { createRelic, relicAction } from './relic.js';
+import { createPuppet, puppetAction } from './puppet.js';
 import { createMoon, moonSpawn, useMoon } from './moon.js';
 
 export const CONTACT = { NONE: 0, HIT: 1, BLOCK: 2, CLASH: 3 };
@@ -121,6 +122,7 @@ export function createFighter(def, side, x) {
     vars: Object.fromEntries(Object.entries(def.mechanic?.vars || {}).map(([k, v]) => [k, v.start])), // its counters
     varIdle: {}, // for vars that drain: frames since each last went up
     ...(def.relic ? { relic: createRelic() } : {}), // a character with a relic (Avner's lantern): its state (relic.js)
+    ...(def.puppet ? { puppet: createPuppet(def, { x, y: 0, facing: side === 0 ? 1 : -1 }) } : {}), // a character with a puppet (Largos's imp): its state (puppet.js)
     ...(def.moon ? { moon: createMoon() } : {}), // a character who draws a Moon (Avner's Moon kit): its state (moon.js)
   };
 }
@@ -321,58 +323,11 @@ export function fireOnEnter(game, p, def, world) {
         startSlide(p, dist > 0 ? dir * dist : 0, v.frames);
         break;
       }
-      case 'spawn': {
-        // A projectile: its own object in the game state from here on (see combat.js).
-        // v: its name, or { name, x, y, under, wait, byVar } to place this one elsewhere (under the opponent; another
-        // distance). wait: it is made now (and placed now) but its age starts at -wait, so its phases, drawing and life
-        // all come that much later (Jay's Dec 1 Moonrise: the spot is locked on the plant, the moon rises after the
-        // warning). byVar: { var, names }: the projectile is names[the owner's var now] (none for a missing entry).
-        const name = typeof v === 'string' ? v : v.byVar ? v.byVar.names[p.vars[v.byVar.var] | 0] : v.name;
-        const d = name ? def.projectiles[name] : null;
-        if (!d) break;
-        const x = v.under === 'opponent' ? game.players[1 - p.id].x : p.x + p.facing * (v.x ?? d.spawn[0]);
-        const pr = { owner: p.id, kind: name, x, y: (d.fromGround ? 0 : p.y) + (v.y ?? d.spawn[1]), facing: p.facing, age: v.wait ? -v.wait : 0 };
-        if (v.wait) pr.wait = v.wait; // drawing only reads it (how long the warning has been up)
-        if (d.persist) pr.hit = 0; // 1 once it has hit: it stays, and hits no more
-        if (d.wake) {
-          pr.woke = -1; // the age it woke at
-          if (d.wake.limit > 0) {
-            const out = game.projectiles.filter((q) => q.owner === p.id && q.kind === name && !q.end);
-            if (out.length >= d.wake.limit) out[0].end = 1; // the oldest goes
-          }
-        }
-        if (d.lob) {
-          // A lobbed projectile: where it left the hand, and the spot it will come down on (inside the stage).
-          const edge = world.battle.halfWidthUnits - d.lob.margin;
-          pr.x0 = pr.x; pr.y0 = pr.y;
-          pr.tx = Math.max(-edge, Math.min(edge, p.x + p.facing * d.lob.land));
-        }
-        if (d.ownerOnHit) pr.from = p.state; // the move that made it
-        if (d.path) { pr.x0 = pr.x; pr.y0 = pr.y; } // a curling projectile: its path is measured from here
-        if (d.carry) pr.carrying = 0; // set once it hits: the opponent rides along with it (combat.js moveProjectiles)
-        if (d.burst) {
-          // A burst projectile (a vacuum): fuse = the age its collapse starts, boom = the age it bursts.
-          // lv / size / dmg are set when it bursts (from the owner's var then), or by a detonation.
-          const B = d.burst;
-          if (B.limit > 0) {
-            // One more than the limit: the oldest one still waiting collapses now.
-            const waiting = game.projectiles.filter((q) => q.owner === p.id && q.kind === name && !q.end && q.age < q.boom);
-            if (waiting.length >= B.limit) {
-              const old = waiting.find((q) => q.age < q.fuse) || waiting[0];
-              if (old.age < old.fuse) { old.boom = old.age + (old.boom - old.fuse); old.fuse = old.age; }
-            }
-          }
-          pr.fuse = v.fuse ?? B.fuse;
-          pr.boom = pr.fuse + (v.collapse ?? B.collapse);
-          pr.lv = -1;
-          pr.size = 10000;
-          pr.dmg = 10000;
-          pr.hit = 0;
-        }
-        game.projectiles.push(pr);
-        game.cues.push({ p: p.id, type: 'spawn', name, x: p.x, y: p.y, facing: p.facing });
+      case 'spawn':
+        // A projectile: its own object in the game state from here on (see combat.js). v: its name, or
+        // { name, x, y, under, wait, byVar } (spawnProjectile).
+        spawnProjectile(game, world, p, def, v);
         break;
-      }
       case 'warp': {
         // An instant move: a step, to the far side of the opponent, or trading places with them.
         const o = game.players[1 - p.id];
@@ -458,6 +413,10 @@ export function fireOnEnter(game, p, def, world) {
       case 'endProjectile':
         // The fighter's own projectiles of this kind end this frame (resolveProjectiles removes them).
         for (const pr of game.projectiles) if (pr.owner === p.id && pr.kind === v) pr.end = 1;
+        break;
+      case 'puppet':
+        // The character's puppet carries out one of its named orders (puppet.js): a throw, a lunge, holding a post.
+        puppetAction(game, p, def, world, v);
         break;
       case 'relic':
         // The character's relic does one of its named actions (relic.js): set it down, recall it, swing it, pulse it.
@@ -911,6 +870,7 @@ export function advanceAndDecide(game, p, opp, def, world, hooks) {
       p.stun--; p.frame++;
       // The hold has just ended and the throw's hit is still to come: a back throw turns the fighters round now.
       if (st.throwVictim && p.throwWait > 0 && p.stun === p.throwWait - 1) hooks.throwTurns(p);
+      if (st.throwVictim && p.throwWait > 0 && hooks.throwStrikes) hooks.throwStrikes(p); // the throw's extra hits (throwHits)
     } else {
       if (st.throwVictim) hooks.throwLands(p);
       enterState(p, def, st.next === 'knockdown' ? fallState(p, world) : st.next);
@@ -1073,4 +1033,97 @@ export function land(game, p, def, world) {
 export function startSlide(p, dist, frames) {
   p.slide = dist;
   p.slideLeft = dist === 0 ? 0 : Math.max(1, frames);
+}
+
+/**
+ * A projectile: its own object in the game state from here on (see combat.js). v: its name, or { name, x, y, under }
+ * to place this one elsewhere (under the opponent; another distance). at: where it comes from ({ x, y, facing }: the
+ * fighter, or something of theirs, like the imp in puppet.js).
+ */
+/** Whole-number square root (rounded down), integers only. */
+function isqrt(n) {
+  if (n < 2) return n;
+  let x = n, y = Math.trunc((x + 1) / 2);
+  while (y < x) { x = y; y = Math.trunc((x + Math.trunc(n / x)) / 2); }
+  return x;
+}
+
+export function spawnProjectile(game, world, p, def, v, at = p) {
+  // wait: it is made now (and placed now) but its age starts at -wait, so its phases, drawing and life all come that
+  // much later (Jay's Dec 1 Moonrise: the spot is locked on the plant, the moon rises after the warning).
+  // byVar: { var, names }: the projectile is names[the owner's var now] (none for a missing entry).
+  const name = typeof v === 'string' ? v : v.byVar ? v.byVar.names[p.vars[v.byVar.var] | 0] : v.name;
+  const d = name ? def.projectiles[name] : null;
+  if (!d) return;
+  const lim = world.battle.halfWidthUnits - px(30); // nothing is placed past the wall (owner, Nov 30)
+  const x0 = v.under === 'opponent' ? game.players[1 - p.id].x : at.x + at.facing * (v.x ?? d.spawn[0]);
+  const x = Math.max(-lim, Math.min(lim, x0));
+  const pr = { owner: p.id, kind: name, x, y: (d.fromGround ? 0 : at.y) + (v.y ?? d.spawn[1]), facing: at.facing, age: v.wait ? -v.wait : 0 };
+  if (v.wait) pr.wait = v.wait; // drawing only reads it (how long the warning has been up)
+  if (d.persist) pr.hit = 0; // 1 once it has hit: it stays, and hits no more
+  if (d.wake) {
+    pr.woke = -1; // the age it woke at
+    if (d.wake.limit > 0) {
+      const out = game.projectiles.filter((q) => q.owner === p.id && q.kind === name && !q.end);
+      if (out.length >= d.wake.limit) out[0].end = 1; // the oldest goes
+    }
+  }
+  if (d.limit > 0) {
+    const out = game.projectiles.filter((q) => q.owner === p.id && q.kind === name && !q.end);
+    if (out.length >= d.limit) out[0].end = 1; // the oldest goes
+  }
+  if (d.fall) pr.vy = d.speedY; // an arc: its upward speed falls off each frame
+  if (d.fall && d.aimAt) {
+    // An aimed arc: with one of the owner's listed projectiles lying ahead, it comes down on that one instead.
+    // (ahead of the owner, not of the throw: a helper throwing it may already stand past the spill)
+    const ahead = game.projectiles.filter((q) => q.owner === p.id && !q.end && d.aimAt.includes(q.kind) && (q.x - p.x) * at.facing > 0);
+    if (ahead.length) {
+      const t = ahead.reduce((m, q) => (Math.abs(q.x - pr.x) < Math.abs(m.x - pr.x) ? q : m));
+      let y = pr.y, vy = d.speedY, n = 0;
+      while (y > 0 && n < d.lifetime) { y += vy; vy -= d.fall; n++; }
+      if (n > 0) pr.vx = Math.trunc((t.x - pr.x) / n);
+    }
+  }
+  if (d.lob) {
+    // A lobbed projectile: where it left the hand, and the spot it will come down on (inside the stage).
+    const edge = world.battle.halfWidthUnits - d.lob.margin;
+    pr.x0 = pr.x; pr.y0 = pr.y;
+    pr.tx = Math.max(-edge, Math.min(edge, at.x + at.facing * d.lob.land));
+  }
+  if ((v.aim !== undefined && v.aim !== null) || v.dir) {
+    // Aimed (a helper's shot): straight at the opponent's body (v.aim = units above their feet) or along v.dir
+    // ([forward, up]), at the projectile's own speed.
+    const o = game.players[1 - p.id];
+    const dx = v.dir ? v.dir[0] * at.facing : o.x - pr.x, dy = v.dir ? v.dir[1] : o.y + v.aim - pr.y;
+    const len = isqrt(dx * dx + dy * dy);
+    if (len > 0) {
+      pr.vx = Math.trunc((d.speed * dx) / len);
+      pr.vy = Math.trunc((d.speed * dy) / len);
+      if (pr.vx !== 0) pr.facing = pr.vx > 0 ? 1 : -1;
+    }
+  }
+  if (d.ownerOnHit) pr.from = p.state; // the move that made it
+  if (d.path) { pr.x0 = pr.x; pr.y0 = pr.y; } // a curling projectile: its path is measured from here
+  if (d.carry) pr.carrying = 0; // set once it hits: the opponent rides along with it (combat.js moveProjectiles)
+  if (d.burst) {
+    // A burst projectile (a vacuum): fuse = the age its collapse starts, boom = the age it bursts.
+    // lv / size / dmg are set when it bursts (from the owner's var then), or by a detonation.
+    const B = d.burst;
+    if (B.limit > 0) {
+      // One more than the limit: the oldest one still waiting collapses now.
+      const waiting = game.projectiles.filter((q) => q.owner === p.id && q.kind === name && !q.end && q.age < q.boom);
+      if (waiting.length >= B.limit) {
+        const old = waiting.find((q) => q.age < q.fuse) || waiting[0];
+        if (old.age < old.fuse) { old.boom = old.age + (old.boom - old.fuse); old.fuse = old.age; }
+      }
+    }
+    pr.fuse = v.fuse ?? B.fuse;
+    pr.boom = pr.fuse + (v.collapse ?? B.collapse);
+    pr.lv = -1;
+    pr.size = 10000;
+    pr.dmg = 10000;
+    pr.hit = 0;
+  }
+  game.projectiles.push(pr);
+  game.cues.push({ p: p.id, type: 'spawn', name, x: at.x, y: at.y, facing: at.facing });
 }

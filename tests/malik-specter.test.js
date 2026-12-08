@@ -10,7 +10,7 @@ import { RAW } from '../src/core/input.js';
 import { px } from '../src/core/fixed.js';
 import { loadWorld, loadChar, script } from './helpers.js';
 
-const MALIK = loadChar('data/characters/malik/malik.toska.json');
+const MALIK = loadChar('data/characters/_archive/malik/malik.toska.json');
 const W = loadWorld(MALIK, MALIK);
 const HIT = ['hit', 'counter', 'witness'];
 function setup(gap = 300) {
@@ -30,8 +30,8 @@ test('Specter: 236236S costs three bars, is invincible through the transformatio
   assert.equal(a.state, 'specter');
   assert.equal(a.meter, 0, 'three bars');
   const st = MALIK.states.specter;
-  assert.equal(st.frames.length, 58);
-  assert.ok(st.frames.slice(0, 57).every((f) => f.invStrike && f.invThrow), 'invincible through the transformation');
+  assert.equal(st.frames.length, 96); // (Nov 29 evening: the longer transformation, the owner's GIF and stills)
+  assert.ok(st.frames.slice(0, 95).every((f) => f.invStrike && f.invThrow), 'invincible through the transformation');
   for (let i = 0; i < 140 && a.vars.specter === 0; i++) step(g, [0, 0], W); // (the super flash freezes the game 40 frames)
   assert.ok(a.vars.specter > 590, 'the mode starts as he plants');
   for (let i = 0; i < 70; i++) step(g, [0, 0], W);
@@ -313,13 +313,17 @@ test('Air Spirit Lance (j.S, Nov 28): the spirit arm shoots out flat, about 300 
   for (let i = 0; i < 15; i++) { step(g, [0, 0], W); assert.equal(a.y, y0, 'he hangs'); }
 });
 
-test('Spirit Stomp (j.2H, Nov 28): an overhead straight down that ground-bounces; j.H stays j.H', () => {
+test('Spirit Stone (j.2H, owner Nov 29): he claps, a portal drops a stone onto the floor in front of him: an overhead that ground-bounces; j.H stays j.H', () => {
   const st = MALIK.states['j.2H'];
-  assert.equal(st.move.guard, 'high');
-  assert.ok(st.move.groundBounce || st.move.gbY, 'a ground bounce');
-  const box = st.frames.find((f) => f.hit.length).hit[0];
-  assert.ok(box[1] < 0, 'it reaches below his feet');
-  assert.equal(MALIK.sheets[st.frames[0].sprite.sheet].image, 'sheets/j2H.png');
+  assert.ok(st.frames.every((f) => !f.hit.length), 'no hit of his own');
+  const at = st.onEnter.findIndex((evs) => evs?.some((e) => e.type === 'spawn' && e.value === 'spiritStone'));
+  assert.equal(at, 10, 'the stone comes on frame 10');
+  assert.equal(st.frames[at].sprite.index + 1, 8, 'as his hands point down (drawing 8)');
+  const stone = MALIK.projectiles.spiritStone;
+  assert.equal(stone.move.guard, 'high');
+  assert.ok(stone.move.groundBounce, 'a ground bounce');
+  assert.ok(stone.fromGround && stone.spawn[1] === 0, 'it lands on the floor');
+  assert.ok(/j2H/.test(MALIK.sheets[st.frames[0].sprite.sheet].image));
   const g = setup(500);
   run(g, '8 5*12 2+H');
   assert.equal(g.players[0].state, 'j.2H');

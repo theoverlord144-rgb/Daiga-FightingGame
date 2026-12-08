@@ -1,0 +1,3 @@
+Lunging Low Claw (owner, Dec 7): 664 / 665 joined into Largos_V8_2M_LowClaw.png, cut as n9-2M. The first batch (guard, wind-up) never came.
+Drawings: crouch guard, dip (the rising drawing reused), lunge with blur (hit), full low reach (held), fist on floor, rising, crouch guard.
+Holds 3 4 | 3 | 9 3 3 5 (lunge on frame 7 = startup 8 - 1).

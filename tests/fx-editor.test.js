@@ -118,11 +118,11 @@ test('Each setting is written where the game reads it, and back-to-default takes
 
 test('An effect that carries its own opacity is edited in place', () => {
   const raw = clone(loadJSON(PATH('malik')));
-  raw.effects.pillar.opacity = 0.9;
-  const e = fxEntry(raw, 'fx:pillar');
+  raw.effects.specterWall.opacity = 0.9;
+  const e = fxEntry(raw, 'fx:specterWall');
   assert.deepEqual(readFx(raw, e, 'opacity', CLASSES), { value: 0.9, own: true });
   writeFx(raw, e, 'opacity', 0.3);
-  assert.equal(raw.effects.pillar.opacity, 0.3);
+  assert.equal(raw.effects.specterWall.opacity, 0.3);
   assert.equal(raw.art.opacity.pillar, loadJSON(PATH('malik')).art.opacity.pillar, 'the name rule is left alone');
 });
 
@@ -160,16 +160,23 @@ test('Move X / Move Y: the drawing moves, written as sprite.offset; the rules do
 
 test('Malik\'s effects (the redesign\'s orbs and spout, Nov 26; the Rite ones from before): every sheet his file names matches the cut, and each animation stays inside its sheet', () => {
   const raw = loadJSON(PATH('malik'));
-  const manifest = loadJSON('data/characters/malik/sheets/manifest.json');
-  for (const [name, key, drawings] of [['spiritOrb', 'orb', 12], ['spiritOrbM', 'orb-M', 8], ['spiritOrbH', 'orb-H', 12], ['palm2', 'palm-2', 11], ['palmJ', 'air-burst', 8]]) {
+  const manifest = loadJSON('data/characters/_archive/malik/sheets/manifest.json');
+  for (const [name, key, drawings] of [['spiritOrb', 'orb', 12], ['spiritOrbM', 'orb-M', 12], ['palm2', 'palm-2', 12], ['palmJ', 'air-burst', 8]]) {
     const p = raw.projectiles[name], m = manifest[key].sprite;
     assert.equal(p.sprite.image, `sheets/${key}.png`, name);
-    assert.ok(fs.existsSync(`data/characters/malik/sheets/${key}.png`), key);
+    assert.ok(fs.existsSync(`data/characters/_archive/malik/sheets/${key}.png`), key);
     for (const f of ['columns', 'count', 'frameW', 'frameH', 'originX']) assert.equal(p.sprite[f], m[f], `${name} ${f}`);
     assert.equal(p.sprite.count, drawings, `${name}: ${drawings} drawings`);
     assert.equal(p.sprite.additive, true, `${name}: drawn as light`);
     assert.equal(p.anim.release.length + p.anim.loop.length + p.anim.impact.length, drawings, `${name}: every drawing is used once`);
   }
+  // The heavy orb (owner, Nov 29 evening) is painted, not light: the dark core with the spirits over it, sixteen drawings, normal blending.
+  const H = raw.projectiles.spiritOrbH, mh = manifest['orb-H'].sprite;
+  assert.equal(H.sprite.image, 'sheets/orb-H.png');
+  for (const f of ['columns', 'count', 'frameW', 'frameH', 'originX', 'originY']) assert.equal(H.sprite[f], mh[f], `spiritOrbH ${f}`);
+  assert.equal(H.sprite.count, 16);
+  assert.ok(!H.sprite.additive, 'spiritOrbH: painted (dark smoke), not drawn as light');
+  assert.equal(H.anim.release.length + H.anim.loop.length + H.anim.impact.length, 16, 'spiritOrbH: every drawing is used once');
   // The air Rite's burst shows on the frames it can hit: its forming drawings last exactly until the hit starts.
   const J = raw.projectiles.palmJ;
   assert.equal(J.anim.release.reduce((a, b) => a + b, 0), J.phases[0][0]);

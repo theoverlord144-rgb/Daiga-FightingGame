@@ -1,0 +1,5 @@
+Imp drink forms (owner, Dec 7). Fire 652-656 (Largos_Imp_FireForm.png, 13 of 15 used), Ice 648-651 (IceForm, 11 of 12), Blast 657-659 (BlastForm, all 9).
+Fire (48 frames, orbs on 20 and 34): holds 3 3 3 3 4 4 | 4 4 3 3 | 6 5 3.
+Ice (44 frames, fling on 18): holds 3 3 3 3 2 2 2 | 4 | 10 4 8.
+Blast (48 frames): drinks in place 0-7, dives 8-13, bursts on 14, hidden inside the explosion 14-27, pops back out of the smoke on 28: holds 2 2 2 2 2 18 8 6 6.
+Idle: imp_idle.mp4 (owner), 8 drawings keyed off its dark ground (Largos_Imp_Idle_v2.png); the video holds 18 7 7 7 18 7 7 7 kept.

@@ -8,8 +8,9 @@ const ITEMS = [
   { label: 'TRAINING', go: ['select', { mode: 'training' }] },
   { label: 'SETTINGS', go: ['settings', {}] },
 ];
-// The box editor writes character files through the dev server, so it is only offered there (npm run dev).
-if (import.meta.env.DEV) ITEMS.push({ label: 'BOX EDITOR', go: ['editor', {}] });
+// The box editor saves into the character files through the dev server (npm run dev); in the web version its
+// SAVE downloads the edited file instead.
+ITEMS.push({ label: 'BOX EDITOR', go: ['editor', {}] });
 
 export function createTitleScreen(app, { index = 0 } = {}) {
   const { ctx, W, H } = app;

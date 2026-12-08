@@ -97,7 +97,12 @@ export function separate(game, world) {
   const [al, ar, ab] = pushExtent(a, da);
   const [bl, br, bb] = pushExtent(b, db);
   if (!ab || !bb) return;
-  if (!(ab[1] < bb[3] && bb[1] < ab[3])) return; // no vertical overlap: one is over the other
+  if (!(ab[1] < bb[3] && bb[1] < ab[3])) {
+    // No vertical overlap: one is over the other, and may pass over, unless the one above can't cross over
+    // anyone (stat noCrossOver: a heavy body that is pushed aside instead).
+    const above = ab[1] >= bb[3] ? da : db;
+    if (!above.stats?.noCrossOver) return;
+  }
   const ov = Math.min(ar, br) - Math.max(al, bl);
   if (ov <= 0) return;
   // Who is on the left? By position; on a tie, by facing (the one facing right is on the left).
@@ -649,6 +654,7 @@ function applyStrike(game, world, r) {
 /** Every projectile flies one frame forward (before this frame's spawns, so a new one starts where it was put). */
 export function moveProjectiles(game, world) {
   for (const pr of game.projectiles) {
+    if (pr.sleep > 0) { pr.sleep--; continue; } // a swatted blast's second burst, waiting its turn (frozen)
     const pd = world.chars[pr.owner].projectiles[pr.kind];
     if (pd.lob) { moveLob(game, world, pr, pd.lob); continue; }
     const wasX = pr.x;
@@ -658,8 +664,16 @@ export function moveProjectiles(game, world) {
       pr.x = pr.x0 + pr.facing * q[0];
       pr.y = pr.y0 + q[1];
     } else {
-      pr.x += pr.vx ?? pd.speed * pr.facing;
+      pr.x += pr.wall ? 0 : pr.vx ?? pd.speed * pr.facing;
       pr.y += pr.vy ?? pd.speedY;
+      if (pd.fall) pr.vy = (pr.vy ?? pd.speedY) - pd.fall;
+      // An arcing or diving projectile (a lob, a flask) stops at the wall and drops there instead of flying off the stage
+      // (owner, Nov 30: in the corner it lands in the corner).
+      if (pd.fall || pd.endsOnGround) {
+        const lim = world.battle.halfWidthUnits - px(30);
+        if (pr.x > lim) { pr.x = lim; if (pr.vx) pr.vx = 0; pr.wall = 1; }
+        else if (pr.x < -lim) { pr.x = -lim; if (pr.vx) pr.vx = 0; pr.wall = 1; }
+      }
     }
     if (pd.minY !== null && pd.minY !== undefined && pr.y < pd.minY) pr.y = pd.minY;
     pr.age++;
@@ -685,7 +699,11 @@ export function moveProjectiles(game, world) {
       if (pr.woke < 0) {
         const dx = d.x - pr.x, dy = d.y + px(90) - pr.y;
         const ended = Wk.endVar && (game.players[pr.owner].vars[Wk.endVar] | 0) <= 0;
-        if (ended || ((dx < 0 ? -dx : dx) <= Wk.range && (dy < 0 ? -dy : dy) <= Wk.reachY)) pr.woke = pr.age;
+        // An opponent lying down or getting up (on the floor, or strike-invincible this frame) does not set it off: it
+        // would go off on a body it cannot touch (owner, Nov 30).
+        const dst = world.chars[d.id].states[d.state];
+        const untouchable = dst.floor || d.state === 'wakeup' || d.state === 'knockdown' || frameOf(world.chars[d.id], d.state, d.frame).invStrike;
+        if (ended || (!untouchable && (dx < 0 ? -dx : dx) <= Wk.range && (dy < 0 ? -dy : dy) <= Wk.reachY)) pr.woke = pr.age;
       } else if (Wk.pull > 0 && pr.age < pr.woke + Wk.delay) {
         const dst = world.chars[d.id].states[d.state];
         if (!dst.throwVictim && d.state !== 'throwHold' && !dst.floor) { const dx = pr.x - d.x; d.x += dx > 0 ? Math.min(Wk.pull, dx) : Math.max(-Wk.pull, dx); }
@@ -755,7 +773,7 @@ export function resolveProjectiles(game, world) {
   }
   // A phase with its own hit (phase.move) is out until that phase has hit once (bit i of pr.done).
   const phaseOf = (pr, def) => { const i = def.phases.findIndex((ph) => pr.age >= ph.from && pr.age <= ph.to); return i < 0 || (def.phases[i].move && ((pr.done | 0) >> i) & 1) ? -1 : i; };
-  const boxOf = (pr, def) => (def.wake ? (pr.woke < 0 || pr.age < pr.woke + def.wake.delay || pr.age >= pr.woke + def.wake.delay + def.wake.active ? null : def.hitbox) : def.burst ? (pr.hit || pr.age < pr.boom + def.burst.delay || pr.age >= pr.boom + def.burst.delay + def.burst.active ? null : scaledBox(def.hitbox, pr.size)) : def.noHit || pr.hit || pr.cool > 0 ? null : def.phases ? def.phases[phaseOf(pr, def)]?.box ?? null : def.hitbox);
+  const boxOf = (pr, def) => pr.sleep > 0 ? null : (def.wake ? (pr.woke < 0 || pr.age < pr.woke + def.wake.delay || pr.age >= pr.woke + def.wake.delay + def.wake.active ? null : def.hitbox) : def.burst ? (pr.hit || pr.age < pr.boom + def.burst.delay || pr.age >= pr.boom + def.burst.delay + def.burst.active ? null : scaledBox(def.hitbox, pr.size)) : def.noHit || pr.hit || pr.cool > 0 ? null : def.phases ? def.phases[phaseOf(pr, def)]?.box ?? null : def.hitbox);
   list.forEach((pr, i) => { if (pr.end) gone[i] = 'recall'; });
   for (let i = 0; i < list.length; i++) {
     for (let j = i + 1; j < list.length; j++) {
@@ -820,7 +838,86 @@ export function resolveProjectiles(game, world) {
     }
     if (gone[i]) game.cues.push({ type: 'projectileEnd', p: pr.owner, name: pr.kind, x: pr.x, y: pr.y, facing: pr.facing, why: gone[i] });
   });
-  game.projectiles = list.filter((_, i) => !gone[i]);
+  // A flask that bursts where it ends, or sets off one of its owner's spills there (burstInto).
+  const born = [];
+  list.forEach((pr, i) => {
+    const B = pdef(pr).burstInto;
+    if (!B || !['ground', 'hit', 'block'].includes(gone[i])) return;
+    let spot = -1;
+    if (B.react) spot = list.findIndex((q, j) => !gone[j] && q.owner === pr.owner && B.react.with[q.kind] && Math.abs(q.x - pr.x) <= B.react.range);
+    const name = spot >= 0 ? B.react.with[list[spot].kind] : B.air && pr.y > px(40) ? B.air : B.name; // air: what it becomes when it ends up in the air (a hit or block)
+    if (!name) return; // a flask with no burst of its own just shatters (nothing is left) unless it found a spill
+    // ground: true puts the burst on the floor under where it ended (a flask that hit someone in the air still blows up on the floor)
+    const x = spot >= 0 ? list[spot].x : pr.x, y = spot >= 0 || (B.ground && name !== B.air) ? 0 : Math.max(0, pr.y);
+    if (spot >= 0) {
+      gone[spot] = 'react';
+      game.cues.push({ type: 'projectileEnd', p: pr.owner, name: list[spot].kind, x: list[spot].x, y: list[spot].y, facing: list[spot].facing, why: 'react' });
+      game.cues.push({ type: 'react', p: pr.owner, name, x, y });
+    }
+    const d = world.chars[pr.owner].projectiles[name];
+    const q = { owner: pr.owner, kind: name, x, y, facing: pr.facing, age: 0 };
+    if (d.persist) q.hit = 0;
+    born.push(q);
+  });
+  game.projectiles = list.filter((_, i) => !gone[i]).concat(born);
+}
+
+/**
+ * A move that swats one of its owner's own projectiles out of the air (move field swat: { kinds, by, into, else }):
+ * while the move's hitbox is out and touches a listed projectile of his, that one is used up and becomes what `into`
+ * names for the current value of the owner's var `by` (else `else`): { spawn: [{ name, x, under, wait }], setVar, fx }.
+ * spawn x is px ahead of where it was hit (under: 'opponent' puts it under them); wait = frames before it starts.
+ */
+export function swats(game, world) {
+  for (const p of game.players) {
+    if (p.hitstop > 0) continue;
+    const def = world.chars[p.id];
+    const S = def.states[p.state]?.move?.swat;
+    if (!S) continue;
+    const fd = frameOf(def, p.state, p.frame);
+    if (!fd.hit || !fd.hit.length) continue;
+    for (const q of game.projectiles) {
+      if (q.owner !== p.id || q.end || !S.kinds.includes(q.kind)) continue;
+      const pd = def.projectiles[q.kind];
+      if (!pd.hitbox || !contact(p, fd.hit, q, pd.hitbox)) continue;
+      q.end = 1;
+      const to = S.into[String(p.vars[S.by] | 0)] ?? S.else ?? {};
+      game.cues.push({ type: 'swat', p: p.id, name: q.kind, x: q.x, y: q.y });
+      if (to.setVar) for (const [k, v] of Object.entries(to.setVar)) p.vars[k] = v;
+      if (to.fx) game.cues.push({ p: p.id, type: 'fx', name: to.fx, x: p.x, y: p.y, facing: p.facing });
+      for (const sp of to.spawn ?? []) {
+        const d = def.projectiles[sp.name];
+        const lim = world.battle.halfWidthUnits - px(30);
+        const x = Math.max(-lim, Math.min(lim, sp.under === 'opponent' ? game.players[1 - p.id].x : q.x + p.facing * px(sp.x ?? 0)));
+        const n = { owner: p.id, kind: sp.name, x, y: d.fromGround || sp.under || sp.ground ? 0 : q.y, facing: p.facing, age: 0 }; // ground: on the floor under it
+        if (d.persist) n.hit = 0;
+        if (sp.wait) n.sleep = sp.wait; // frozen until then (pr.wait is the Moonrise's drawing-only warning age)
+        if (d.fall) n.vy = d.speedY;
+        game.projectiles.push(n);
+      }
+    }
+  }
+}
+
+/**
+ * A move that takes up one of its owner's projectiles it runs over (move field pickUp: { range, into: { kind: { state,
+ * fx } } }): before its hit (frames under startup), an owner projectile of a listed kind within range (px along x) is
+ * used up and the fighter carries on, on the same frame, in that kind's version of the move (state); fx is a named
+ * effect cue for the drawing. Runs after landing, before the hits, so the new version's hit is the one that lands.
+ */
+export function pickUps(game, world) {
+  for (const p of game.players) {
+    const def = world.chars[p.id];
+    const mv = def.states[p.state]?.move, P = mv?.pickUp;
+    if (!P || p.hitstop > 0 || p.frame >= mv.startup) continue;
+    const q = game.projectiles.find((r) => r.owner === p.id && !r.end && P.into[r.kind] && Math.abs(r.x - p.x) <= P.range);
+    if (!q) continue;
+    const to = P.into[q.kind];
+    q.end = 1;
+    game.cues.push({ type: 'pickUp', p: p.id, name: q.kind, x: q.x, y: q.y });
+    if (to.fx) game.cues.push({ p: p.id, type: 'fx', name: to.fx, x: p.x, y: p.y, facing: p.facing });
+    p.state = to.state;
+  }
 }
 
 /**
@@ -927,6 +1024,24 @@ export function throwTurns(game, world, d) {
   const a = game.players[d.throwBy];
   const move = a && world.chars[a.id].states[d.throwMove]?.move;
   if (move?.throwSwap) throwSwaps(a, d, move);
+}
+
+/** A throw's extra hits (move throwHits) while its victim is still held after the hold: damage only, no knockdown. */
+export function throwStrikes(game, world, d) {
+  const a = game.players[d.throwBy];
+  if (!a) return;
+  const adef = world.chars[a.id], ddef = world.chars[d.id];
+  const move = adef.states[d.throwMove]?.move;
+  if (!move?.throwHits?.length) return;
+  const t = d.throwWait - d.stun; // frames since the hold ended
+  for (const h of move.throwHits) {
+    if (h.at !== t || !h.damage) continue;
+    const dmg = gutsDamage(pct(h.damage, damageMod(world, a)), d.health, ddef.stats.health, world.battle);
+    applyDamage(d, ddef, dmg);
+    gains(game, world, a, d, move, 'hit', dmg, { fresh: false });
+    const fx = h.fx && [a.x + a.facing * h.fx[0], a.y + h.fx[1]];
+    cue(game, 'hit', a, fx ? [fx[0], fx[1], fx[0], fx[1]] : null, { move: d.throwMove, damage: dmg, throw: true });
+  }
 }
 
 /** Called when a thrown fighter's hold (and the wait for the hit drawing) ends unbroken: the throw lands. */

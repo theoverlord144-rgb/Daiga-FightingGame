@@ -1,0 +1,147 @@
+LARGOS IDLE (owner's battle stance, the drawing he sent as his idle frame). A 7-drawing breathing loop: 1 (your idle frame) > 2 > 3 > 4 > 5 > 6 > 7 > back to 1.
+IMAGE 1 is always your clean idle frame. IMAGE 2 is the drawing before (send drawing 1 for drawing 2, drawing 2 for drawing 3, and so on).
+His feet never move: every drawing keeps both feet exactly where they are in drawing 1, so the loop doesn't slide. Planned timing: 6 game frames a drawing, 42 frames for the whole breath.
+
+===== Idle Drawing 2 of 7: Breathing out, sinking =====
+
+IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
+IMAGE 2: Drawing 1 of his idle (the wide battle stance: front hand up in an open claw, back hand on his belt). This frame comes right after it. Match its scale, line weight and colours exactly.
+
+CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right.
+
+POSE: Single frame. Facing right. The same wide battle stance as IMAGE 2, starting to breathe out: knees bending a little more, hips dropping slightly, shoulders easing down, chest softening, head dipping a touch, eyes still locked on the opponent, grin relaxing a little. A small change: about a fifth of the way down.
+
+ARMS: Front hand still up in the open claw at chest height, dropping very slightly, fingers starting to curl. Back hand resting on his belt at the hip, elbow out.
+
+CLOAK/COAT AND HAIR: Coat hem still drifting up from the last breath, a beat behind his body. Hair settling down onto his shoulders. Sash tail swinging lightly.
+
+VIALS: All five vials (black, blue, red, orange, purple) stay on his belt, swaying gently, still settling from the drawing before.
+
+STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines.
+
+KEEP: Same face, hair, costume, colours and proportions as IMAGE 1. Same size and line weight as IMAGE 2. His body is the same size as in every other frame. Never draw him smaller to fit. Full body visible. No imp. Both feet exactly where they are in IMAGE 1: same spot, same angle, flat on the ground. Only his body, arms, coat, hair, sash and vials move.
+
+LAYOUT: One full-body figure, both feet on the same ground line as IMAGE 1, at the same spot. Nothing cropped. No numbers, labels or text.
+
+BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
+
+
+===== Idle Drawing 3 of 7: Lowest point =====
+
+IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
+IMAGE 2: Drawing 2 of his idle (breathing out, sinking). This frame is the low point that follows it. Match its scale, line weight and colours exactly.
+
+CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right.
+
+POSE: Single frame. Facing right. The bottom of the breath: knees at their deepest bend, hips at their lowest, shoulders down and forward, chest relaxed, head slightly lowered, eyes up on the opponent from under his brow, a low confident smirk. Still the same wide stance, only a little lower than IMAGE 2.
+
+ARMS: Front claw hand at its lowest, just under chest height, fingers curled more. Back hand pressing on his belt.
+
+CLOAK/COAT AND HAIR: Coat hem catching up and falling against his legs. Hair hanging down past his shoulders, the tips still swaying. Sash tail hanging straight.
+
+VIALS: All five vials (black, blue, red, orange, purple) stay on his belt, hanging down and swinging slightly forward as his hips stop.
+
+STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines.
+
+KEEP: Same face, hair, costume, colours and proportions as IMAGE 1. Same size and line weight as IMAGE 2. His body is the same size as in every other frame. Never draw him smaller to fit. Full body visible. No imp. Both feet exactly where they are in IMAGE 1: same spot, same angle, flat on the ground. Only his body, arms, coat, hair, sash and vials move.
+
+LAYOUT: One full-body figure, both feet on the same ground line as IMAGE 1, at the same spot. Nothing cropped. No numbers, labels or text.
+
+BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
+
+
+===== Idle Drawing 4 of 7: Starting to rise =====
+
+IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
+IMAGE 2: Drawing 3 of his idle (the low point of the breath). This frame is the start of the breath in that follows it. Match its scale, line weight and colours exactly.
+
+CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right.
+
+POSE: Single frame. Facing right. Breathing in: knees starting to straighten, hips lifting, chest starting to swell, shoulders rolling back, head coming up. About a third of the way from IMAGE 2 back up to the height of IMAGE 1. Grin widening.
+
+ARMS: Front claw hand rising back up toward chest height, fingers opening. Back hand still on his belt.
+
+CLOAK/COAT AND HAIR: Coat a beat behind: hem still low, only starting to lift at the shoulders. Hair still hanging down, the tips flicking up.
+
+VIALS: All five vials (black, blue, red, orange, purple) stay on his belt, hanging, a beat behind his rising hips.
+
+STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines.
+
+KEEP: Same face, hair, costume, colours and proportions as IMAGE 1. Same size and line weight as IMAGE 2. His body is the same size as in every other frame. Never draw him smaller to fit. Full body visible. No imp. Both feet exactly where they are in IMAGE 1: same spot, same angle, flat on the ground. Only his body, arms, coat, hair, sash and vials move.
+
+LAYOUT: One full-body figure, both feet on the same ground line as IMAGE 1, at the same spot. Nothing cropped. No numbers, labels or text.
+
+BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
+
+
+===== Idle Drawing 5 of 7: Rising through =====
+
+IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
+IMAGE 2: Drawing 4 of his idle (starting to rise). This frame is the in-between that follows it. Match its scale, line weight and colours exactly.
+
+CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right.
+
+POSE: Single frame. Facing right. Still breathing in: the same height as IMAGE 1, knees bent as in IMAGE 1, chest fuller, shoulders broad and back, chin up, confident grin. Every part moving upward on a smooth arc.
+
+ARMS: Front claw hand back at chest height, fingers spreading open. Back hand on his belt, elbow pushing out wide.
+
+CLOAK/COAT AND HAIR: Coat lifting off his shoulders with the breath, hem swinging out a little. Hair lifting off his shoulders, a beat behind his head. Sash tail swinging back.
+
+VIALS: All five vials (black, blue, red, orange, purple) stay on his belt, swinging back toward his legs as he rises.
+
+STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines.
+
+KEEP: Same face, hair, costume, colours and proportions as IMAGE 1. Same size and line weight as IMAGE 2. His body is the same size as in every other frame. Never draw him smaller to fit. Full body visible. No imp. Both feet exactly where they are in IMAGE 1: same spot, same angle, flat on the ground. Only his body, arms, coat, hair, sash and vials move.
+
+LAYOUT: One full-body figure, both feet on the same ground line as IMAGE 1, at the same spot. Nothing cropped. No numbers, labels or text.
+
+BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
+
+
+===== Idle Drawing 6 of 7: Top of the breath =====
+
+IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
+IMAGE 2: Drawing 5 of his idle (rising through). This frame is the high point that follows it. Match its scale, line weight and colours exactly.
+
+CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right.
+
+POSE: Single frame. Facing right. The top of the breath: knees at their straightest for this stance (still bent, still wide), chest fully swelled, shoulders up and broad, head high, chin up, a big confident grin, looking down his nose at the opponent. Only a little taller than IMAGE 1.
+
+ARMS: Front claw hand at its highest, just above chest height, fingers fully spread like a bear paw. Back hand on his belt, elbow at its widest.
+
+CLOAK/COAT AND HAIR: Coat at its fullest, the hem flared out around his legs. Hair puffed up and out behind his head. Sash tail lifted behind him.
+
+VIALS: All five vials (black, blue, red, orange, purple) stay on his belt, at the top of their swing.
+
+STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines.
+
+KEEP: Same face, hair, costume, colours and proportions as IMAGE 1. Same size and line weight as IMAGE 2. His body is the same size as in every other frame. Never draw him smaller to fit. Full body visible. No imp. Both feet exactly where they are in IMAGE 1: same spot, same angle, flat on the ground. Only his body, arms, coat, hair, sash and vials move.
+
+LAYOUT: One full-body figure, both feet on the same ground line as IMAGE 1, at the same spot. Nothing cropped. No numbers, labels or text.
+
+BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
+
+
+===== Idle Drawing 7 of 7: Coming down =====
+
+IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
+IMAGE 2: Drawing 6 of his idle (top of the breath). This frame comes after it and leads straight back into drawing 1. Match its scale, line weight and colours exactly.
+
+CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right.
+
+POSE: Single frame. Facing right. Breathing out from the top: knees bending back to the height of IMAGE 1, chest easing, shoulders starting to drop, head level, eyes on the opponent. Halfway between IMAGE 2 and drawing 1 of his idle.
+
+ARMS: Front claw hand easing back down to chest height, fingers relaxing a little. Back hand on his belt.
+
+CLOAK/COAT AND HAIR: Coat a beat behind: hem still flared, only starting to fall. Hair still high, starting to drop onto his shoulders. Sash tail falling.
+
+VIALS: All five vials (black, blue, red, orange, purple) stay on his belt, starting to swing back down.
+
+STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines.
+
+KEEP: Same face, hair, costume, colours and proportions as IMAGE 1. Same size and line weight as IMAGE 2. His body is the same size as in every other frame. Never draw him smaller to fit. Full body visible. No imp. Both feet exactly where they are in IMAGE 1: same spot, same angle, flat on the ground. Only his body, arms, coat, hair, sash and vials move.
+
+LAYOUT: One full-body figure, both feet on the same ground line as IMAGE 1, at the same spot. Nothing cropped. No numbers, labels or text.
+
+BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
+

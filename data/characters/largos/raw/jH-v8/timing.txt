@@ -1,0 +1,3 @@
+j.H Axe-Handle Smash (owner, Dec 5): pictures 619, 620, 621, 618 (batches 1-4), repeats dropped = 9 drawings.
+Holds (game frames): 2 2 2 3 | 3 (smash + smear, frames 9-11 = active) | 5 (fold, hit pose) | 3 2 3  = 25 = startup 10 + active 3 + recovery 12.
+The red slash effect is off: the smear is drawn in.

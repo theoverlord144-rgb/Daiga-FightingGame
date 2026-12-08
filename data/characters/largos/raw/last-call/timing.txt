@@ -1,0 +1,3 @@
+Last Call flip book (owner's pick: "even"). Holds in game frames, 60 = 1 second.
+01 grab 12 | 02 pull vials 10 | 03 rise 10 | 04 super flash 24 | 05 swing back 6
+06 sink 6 | 07 wind-up 12 | 08 release (smear) 12 | 09 follow-through 18 | 10 grin 42

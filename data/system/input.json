@@ -8,8 +8,8 @@
   "leniency": true,
   "motionPriority": ["236236", "214214", "41236", "63214", "623", "421", "22", "236", "214", "[4]6", "[2]8"],
   "motions": {
-    "236236": { "steps": ["2", "3", "6", "2", "3", "6"], "lenient": ["2", "3?", "6", "2", "3?", "6"], "window": 20, "lenientWindow": 26 },
-    "214214": { "steps": ["2", "1", "4", "2", "1", "4"], "lenient": ["2", "1?", "4", "2", "1?", "4"], "window": 20, "lenientWindow": 26 },
+    "236236": { "steps": ["2", "3", "6", "2", "3", "6"], "lenient": ["2", "3?", "6", "2", "3?", "6"], "window": 30, "lenientWindow": 36 },
+    "214214": { "steps": ["2", "1", "4", "2", "1", "4"], "lenient": ["2", "1?", "4", "2", "1?", "4"], "window": 30, "lenientWindow": 36 },
     "236":   { "steps": ["2", "3", "6"],           "lenient": ["12", "3?", "6"],           "window": 10, "lenientWindow": 14 },
     "214":   { "steps": ["2", "1", "4"],           "lenient": ["23", "1?", "4"],           "window": 10, "lenientWindow": 14 },
     "623":   { "steps": ["6", "2", "3"],           "lenient": ["36", "12", "3"],           "window": 10, "lenientWindow": 14 },
@@ -19,8 +19,8 @@
     "22":    { "steps": ["2", "5", "2"],           "lenient": ["123", "!123", "123"],      "window": 12, "lenientWindow": 16 },
     "[4]6":  { "charge": "147", "chargeFrames": 30, "release": "6",  "lenientRelease": "369", "window": 8, "lenientWindow": 12 },
     "[2]8":  { "charge": "123", "chargeFrames": 30, "release": "8",  "lenientRelease": "789", "window": 8, "lenientWindow": 12 },
-    "66":    { "steps": ["6", "!6", "6"],          "window": 12, "lenientWindow": 15 },
-    "44":    { "steps": ["4", "!4", "4"],          "window": 12, "lenientWindow": 15 },
+    "66":    { "steps": ["6", "5", "6"],          "window": 12, "lenientWindow": 15 },
+    "44":    { "steps": ["4", "5", "4"],          "window": 12, "lenientWindow": 15 },
     "28":    { "steps": ["123", "789"],            "window": 8,  "lenientWindow": 10 }
   }
 }

@@ -21,6 +21,9 @@ before(async () => {
   render = await server.ssrLoadModule('/src/render/fight-renderer.js');
   polish = await server.ssrLoadModule('/src/render/polish.js');
   chars = boot.loadCharacters();
+  // Malik left the cast (Nov 29, Largos took his place): his file and snap timing are kept in the archive and still checked.
+  const C = await server.ssrLoadModule('/src/core/character.js');
+  chars.malik = C.compileCharacter(JSON.parse(readFileSync(new URL('../data/characters/_archive/malik/malik.toska.json', import.meta.url), 'utf8')), boot.SYSTEM);
 });
 after(async () => { await server?.close(); });
 
@@ -36,7 +39,7 @@ function phases(holds, timing, first, end) {
 test('Snap: every move keeps its length and its startup, active and recovery frames', () => {
   let moves = 0, retimed = 0;
   for (const id of ['avner', 'malik']) {
-    const def = chars[id], snap = JSON.parse(readFileSync(new URL(`../data/snap/${id}.json`, import.meta.url), 'utf8')).moves;
+    const def = chars[id], snap = JSON.parse(readFileSync(new URL(id === 'malik' ? '../data/characters/_archive/malik/snap.json' : `../data/snap/${id}.json`, import.meta.url), 'utf8')).moves;
     for (const [name, e] of Object.entries(snap)) {
       const st = def.states[name];
       assert.ok(st, `${id} ${name}: the move exists`);
@@ -70,7 +73,7 @@ test('Snap: an entry the renderer uses shows the drawings the move really has (A
   // drawings than holds (more drawings = the move's timeline picks them).
   let used = 0;
   for (const id of ['avner', 'malik', 'warteun', 'khairo', 'toyle']) {
-    const file = `data/snap/${id}.json`;
+    const file = id === 'malik' ? 'data/characters/_archive/malik/snap.json' : `data/snap/${id}.json`;
     let S; try { S = JSON.parse(readFileSync(file, 'utf8')).moves; } catch { continue; }
     const def = chars[id];
     for (const [mv, sn] of Object.entries(S)) {
@@ -120,7 +123,7 @@ test('Determinism: a recorded match is identical with all polish on, all off, an
   for (let f = 0; f < 1500; f++) inputs.push([0, 1].map((k) => { if (hold[k]-- > 0) return cur[k]; hold[k] = 1 + (rnd() % 9); const r = rnd() % 100; cur[k] = (k ? 1 : 2) | (r < 15 ? 4 : r < 25 ? 8 : 0) | (r % 5 === 0 ? 0 : [16, 32, 64, 128, 96, 256][rnd() % 6]); return cur[k]; }));
   const stage = JSON.parse(readFileSync(new URL('../data/stages/dusk-terrace.json', import.meta.url), 'utf8'));
   const run = (mode) => {
-    const world = boot.makeWorld(chars.avner, chars.malik, boot.MATCH), game = createGame(world);
+    const world = boot.makeWorld(chars.avner, chars.largos, boot.MATCH), game = createGame(world);
     if (game.match) game.match.phase = 'fight';
     game.players[0].x = -6000; game.players[1].x = 6000;
     for (const p of game.players) p.meter = 40000;

@@ -1,0 +1,123 @@
+LARGOS 4H  HEX GUT PUNCH
+His imp pours a hex onto his fist, then he drives it into the opponent's gut with a huge, exaggerated punch. 9 drawings in 4 batches. The imp is drawn on its own (next set), so Largos's pictures have no imp: the hex just falls onto his fist from above.
+
+===== 4H Batch 1 of 4: drawings 1, 2, 3 (idle to the pour lands) =====
+
+IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
+
+CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right in all three figures.
+
+POSE: Three frames of one move, left to right. Each figure faces right.
+LEFT (drawing 1): His idle battle stance, exactly as IMAGE 1: wide stance, knees bent, weight low, chest forward, confident grin, eyes on the opponent.
+MIDDLE (drawing 2): Standing a little taller, chin tipped up, looking up at a spot above his front shoulder, a sly grin.
+RIGHT (drawing 3): Same stance, grin widening as he watches the hex land.
+
+ARMS:
+LEFT: Exactly as IMAGE 1: front hand held forward at chest height in an open claw, back hand in a fist at his hip.
+MIDDLE: Front arm bent up, fist held up beside his shoulder, knuckles up, ready for the hex to be poured on it. Back hand in a fist at his hip.
+RIGHT: Front fist held up beside his shoulder, the hex: thick dark purple liquid like ink, with a few curling wisps of purple smoke, flat colours, not a glow, splashing onto the knuckles from above and running down over the glove. Back fist at his hip.
+
+CLOAK/COAT AND HAIR: Left: coat hanging around him, hair resting. Middle: coat hanging, hair swaying back as he looks up. Right: coat hanging, hair resting.
+
+VIALS: All five vials (black, blue, red, orange, purple) stay on his belt in all three figures, swinging a beat behind his body.
+
+STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines.
+
+KEEP: Same face, hair, costume, colours and proportions as IMAGE 1. His body is the same size in all three figures and in every other frame. Never draw him smaller to fit. Full body visible in every figure. No imp.
+
+LAYOUT: Three full-body figures in one row, left to right in play order, evenly spaced, all the same size, all standing on the same invisible floor line, feet at the same height in all three. Plenty of empty space between the figures so nothing touches or overlaps. Nothing cropped. No numbers, labels or text.
+
+BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
+
+
+===== 4H Batch 2 of 4: drawings 3, 4, 5 (the pour lands to full wind-up) =====
+
+IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
+IMAGE 2: The previous batch. Its right figure is the drawing this batch starts from, the right figure of Batch 1 (drawing 3: the pour lands). Match its scale, line weight and colours exactly.
+
+CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right in all three figures.
+
+POSE: Three frames of one move, left to right. Each figure faces right.
+LEFT (drawing 3): Exactly the right figure of IMAGE 2, copied unchanged.
+MIDDLE (drawing 4): Sinking low, knees bending deep, torso twisting away from the opponent, eyes locked on their stomach, teeth bared.
+RIGHT (drawing 5): Pushed to the extreme: body coiled so far round his back is half turned to the opponent, knees deep, weight all on the back leg, like a spring.
+
+ARMS:
+LEFT: As in IMAGE 2.
+MIDDLE: Front fist pulled down and back to his hip. The fist is clenched and coated in the hex: thick dark purple liquid like ink, with a few curling wisps of purple smoke, flat colours, not a glow, dripping from the knuckles. Back arm reaching forward, open hand, to measure the distance.
+RIGHT: Front fist cocked far back and low behind his hip. The fist is clenched and coated in the hex: thick dark purple liquid like ink, with a few curling wisps of purple smoke, flat colours, not a glow, dripping from the knuckles. Back arm stretched out forward.
+
+CLOAK/COAT AND HAIR: Left: as in IMAGE 2. Middle: coat swinging round with the twist, hair swinging back. Right: coat wrapped round him with the twist, hair thrown forward over his shoulder.
+
+VIALS: All five vials (black, blue, red, orange, purple) stay on his belt in all three figures, swinging a beat behind his body.
+
+STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines.
+
+KEEP: Same face, hair, costume, colours and proportions as IMAGE 1. Same size and line weight as IMAGE 2. His body is the same size in all three figures and in every other frame. Never draw him smaller to fit. Full body visible in every figure. No imp.
+
+LAYOUT: Three full-body figures in one row, left to right in play order, evenly spaced, all the same size, all standing on the same invisible floor line, feet at the same height in all three. The left figure is an exact copy of the right figure of IMAGE 2: same pose, same size, same height. Plenty of empty space between the figures so nothing touches or overlaps. Nothing cropped. No numbers, labels or text.
+
+BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
+
+
+===== 4H Batch 3 of 4: drawings 5, 6, 7 (full wind-up to hit pose) =====
+
+IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
+IMAGE 2: The previous batch. Its right figure is the drawing this batch starts from, the right figure of Batch 2 (drawing 5: full wind-up). Match its scale, line weight and colours exactly.
+
+CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right in all three figures.
+
+POSE: Three frames of one move, left to right. Each figure faces right.
+LEFT (drawing 5): Exactly the right figure of IMAGE 2, copied unchanged.
+MIDDLE (drawing 6, the strike): Exaggerated, full-power snap: a huge lunging step in, the whole body uncoiling and driving forward and slightly upward, back leg straight, roaring.
+RIGHT (drawing 7): The deepest point of the lunge, the full power pose: shoulder and hip behind the fist, front knee bent deep, back leg straight, roaring. This drawing is held the longest.
+
+ARMS:
+LEFT: As in IMAGE 2.
+MIDDLE: Front arm driven straight out at the opponent's stomach height, the hexed fist leading, arm fully straight. The hex: thick dark purple liquid like ink, with a few curling wisps of purple smoke, flat colours, not a glow trailing off the fist. Back arm whipped back behind him.
+RIGHT: Front arm locked straight, the hexed fist buried at stomach height, the hex splashing off the knuckles forward. Back arm stretched back.
+
+SMEAR: Middle figure only: one huge, thick pale cream smear following the punch: a sweeping arc from behind his hip, low, forward and up into the fist, widest at the fist. Solid flat colour, not a glow. No smear on the left or right figures.
+
+CLOAK/COAT AND HAIR: Left: as in IMAGE 2. Middle: coat whipping out behind him, hair flung back. Right: coat still flying forward a beat behind the body, hair thrown forward past his face.
+
+VIALS: All five vials (black, blue, red, orange, purple) stay on his belt in all three figures, swinging a beat behind his body.
+
+STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects other than the smear.
+
+KEEP: Same face, hair, costume, colours and proportions as IMAGE 1. Same size and line weight as IMAGE 2. His body is the same size in all three figures and in every other frame. Never draw him smaller to fit. Full body visible in every figure. No imp.
+
+LAYOUT: Three full-body figures in one row, left to right in play order, evenly spaced, all the same size, all standing on the same invisible floor line, feet at the same height in all three. The left figure is an exact copy of the right figure of IMAGE 2: same pose, same size, same height. Plenty of empty space between the figures so nothing touches or overlaps. Nothing cropped, including the smear. No numbers, labels or text.
+
+BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
+
+
+===== 4H Batch 4 of 4: drawings 7, 8, 9 (hit pose to idle) =====
+
+IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
+IMAGE 2: The previous batch. Its right figure is the drawing this batch starts from, the right figure of Batch 3 (drawing 7: hit pose). Match its scale, line weight and colours exactly.
+
+CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right in all three figures.
+
+POSE: Three frames of one move, left to right. Each figure faces right.
+LEFT (drawing 7): Exactly the right figure of IMAGE 2, copied unchanged.
+MIDDLE (drawing 8): Weight coming back off the front knee, torso rising, a satisfied grin.
+RIGHT (drawing 9): His idle battle stance, exactly as IMAGE 1: wide stance, knees bent, weight low, chest forward, confident grin, eyes on the opponent.
+
+ARMS:
+LEFT: As in IMAGE 2.
+MIDDLE: Front arm bending back in, the fist opening, the last drips of hex falling away from the glove. Back hand coming back to his hip.
+RIGHT: Exactly as IMAGE 1: front hand held forward at chest height in an open claw, back hand in a fist at his hip.
+
+CLOAK/COAT AND HAIR: Left: as in IMAGE 2. Middle: coat swinging back, hair falling back. Right: coat hanging around him, hair resting. The same as drawing 1. No hex left on his hand.
+
+VIALS: All five vials (black, blue, red, orange, purple) stay on his belt in all three figures, swinging a beat behind his body.
+
+STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines.
+
+KEEP: Same face, hair, costume, colours and proportions as IMAGE 1. Same size and line weight as IMAGE 2. His body is the same size in all three figures and in every other frame. Never draw him smaller to fit. Full body visible in every figure. No imp.
+
+LAYOUT: Three full-body figures in one row, left to right in play order, evenly spaced, all the same size, all standing on the same invisible floor line, feet at the same height in all three. The left figure is an exact copy of the right figure of IMAGE 2: same pose, same size, same height. Plenty of empty space between the figures so nothing touches or overlaps. Nothing cropped. No numbers, labels or text.
+
+BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
+

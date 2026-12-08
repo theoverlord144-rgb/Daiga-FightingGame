@@ -12,7 +12,7 @@ import { compileCharacter } from '../src/core/character.js';
 
 const FILE = loadJSON('data/characters/warteun/warteun.toska.json');
 const WT = loadChar('data/characters/warteun/warteun.toska.json');
-const MALIK = loadChar('data/characters/malik/malik.toska.json');
+const MALIK = loadChar('data/characters/_archive/malik/malik.toska.json');
 const W = loadWorld(WT, WT);
 const WM = loadWorld(WT, MALIK);
 for (const w of [W, WM]) w.battle.maxGapUnits = 0; // these tests place the fighters wherever they need them

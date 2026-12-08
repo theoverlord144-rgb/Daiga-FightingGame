@@ -1,0 +1,2 @@
+Idle (owner's video largos_idle.mp4, Dec 5): 5 drawings, played 1 2 3 4 5 4 3 2.
+Holds taken from the video (60 fps): 15 5 5 5 15 5 5 5 = 60 frames a loop.

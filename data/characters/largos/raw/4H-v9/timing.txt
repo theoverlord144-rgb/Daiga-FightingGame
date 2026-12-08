@@ -1,0 +1,4 @@
+Thunder Clap, forward clap (owner, Dec 7): 645 / 647 / 644 / 646 joined into Largos_V8_4H_ThunderClap.png, cut as n9-4H-clap.
+Drawings: stance, rise, rear back, lunge, clap pointing forward with smear (hit), hit pose, hands parting, parting, guard.
+Holds 3 4 4 4 | 4 | 12 | 4 3 4  (clap on frame 15 = startup 16 - 1).
+The clap pulls the opponent in to 70 px (no pushback) so 5S reaches the crumple.

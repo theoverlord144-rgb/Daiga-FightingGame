@@ -1,0 +1,13 @@
+Owner's animation style: measured 2026-12-04 from two reference videos he sent (fluid 2D anime fighting games).
+Videos are 30 fps, so each video frame = 2 game frames (60 = 1 s). Measured by counting how long each drawing stays.
+
+Sprite-only stretch (video 1):
+  idle loop: every drawing held 6 frames, about 8 drawings, cape and hair always moving.
+  scythe attack: about 12 drawings at 4 frames each (some 2), big curved smears on 2 or 3 of them,
+    one 6-frame hold at the end of the swing, then quick 4-frame drawings back to stance.
+Gameplay (video 2):
+  wind-ups: a new drawing every 2 to 4 frames.
+  strike: smear on 1 or 2 drawings, then the extended pose held about 12 to 16 frames.
+  recovery: short, 3 to 4 frames a drawing.
+
+Rules taken from this: see "The owner's animation style" in CLAUDE.md.

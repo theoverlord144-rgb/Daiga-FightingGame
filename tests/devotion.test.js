@@ -59,7 +59,7 @@ test('the rules file: a bar is 100 Devotion, costs and gains are the spec\'s; no
 });
 
 test('the cast: everyone holds 400 and has no archetype; an old file that names one still loads', () => {
-  for (const id of ['avner', 'malik', 'warteun', 'khairo']) {
+  for (const id of ['avner', 'malik', 'warteun', 'khairo', 'largos']) {
     const c = loadChar(`data/characters/${id}/${id}.toska.json`);
     assert.equal(c.meterMax, 400 * D, id);
     assert.equal(c.devotion, undefined, `${id}: no archetype`);

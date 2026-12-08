@@ -210,19 +210,19 @@ test('movement effects: every rule names a real state and a real sheet, and ever
 });
 
 test('Malik: loads, stands and walks with his own art, and can be put in a match', () => {
-  const c = loadChar('data/characters/malik/malik.toska.json');
+  const c = loadChar('data/characters/_archive/malik/malik.toska.json');
   assert.equal(c.id, 'malik');
   assert.equal(c.name, 'Malik');
-  // (The redesign, Nov 26: the idle is eight drawings, each walk eight; the lengths are as before.)
-  for (const [name, n, count] of [['idle', 60, 8], ['walkF', 48, 8], ['walkB', 48, 8]]) {
+  // (The bell-warden redesign, Nov 29: the idle is nine drawings, each walk nine; the lengths are as before.)
+  for (const [name, n, count] of [['idle', 60, 9], ['walkF', 48, 12], ['walkB', 48, 12]]) { // (Nov 29 evening: the walk is twelve drawings, spirits off the bell staff)
     assert.equal(c.states[name].duration, n, name);
     assert.ok(c.states[name].frames.every((f) => f.sprite && f.sprite.sheet === name), `${name}: every frame is drawn`);
     assert.deepEqual([...new Set(c.states[name].frames.map((f) => f.sprite.index))], Array.from({ length: count }, (_, i) => i), `${name}: all ${count} drawings`);
-    assert.ok(fs.existsSync('data/characters/malik/' + c.sheets[name].image));
+    assert.ok(fs.existsSync('data/characters/_archive/malik/' + c.sheets[name].image));
   }
-  assert.deepEqual(c.commands.map((x) => x.move).sort(), ['2H', '2L', '2M', '4H', '5H', '5L', '5M', '5S', '6H', 'airBurstM', 'airOrbL', 'backHeavy', 'install', 'j.2H', 'j.H', 'j.L', 'j.M', 'j.S', 'parry_start', 'pillarH', 'pillarL', 'pillarM', 'rite_2', 'rite_4', 'rite_5', 'rite_j', 'spearH', 'spearL', 'spearM', 'specter', 'specter2H', 'specter2L', 'specter2M', 'specter5H', 'specter5L', 'specter5M', 'specterBarrage', 'specterGraspL', 'specterGraspM', 'specterJudgmentH', 'specterJudgmentL', 'specterJudgmentM', 'specterStompH', 'specterStompL', 'specterStompM', 'specterToll', 'specterTrap2', 'specterTrap5', 'spirit5H', 'spirit5L', 'spirit5M', 'spiritOrb', 'spiritOrbH', 'spiritOrbM', 'stomp']); // parry_start: the universal M+H (the parry; Vow when guardButton is vow), every character has it
+  assert.deepEqual(c.commands.map((x) => x.move).sort(), ['2H', '2L', '2M', '4H', '5H', '5L', '5M', '5S', '6H', 'airBurstM', 'airOrbL', 'backHeavy', 'j.2H', 'j.H', 'j.L', 'j.M', 'j.S', 'parry_start', 'rite_2', 'rite_4', 'rite_5', 'rite_j', 'spearH', 'spearL', 'spearM', 'specter', 'specter2H', 'specter2L', 'specter2M', 'specter5H', 'specter5L', 'specter5M', 'specterBarrage', 'specterGraspL', 'specterGraspM', 'specterJudgmentH', 'specterJudgmentL', 'specterJudgmentM', 'specterStompH', 'specterStompL', 'specterStompM', 'specterToll', 'specterTrap2', 'specterTrap5', 'spiritOrb', 'spiritOrbH', 'spiritOrbM', 'stomp']); // no Vow, Pillar or Spirit Install since Nov 29 (owner): Malik turns the universal Vow off with noUniversal
   // Twenty frames holding forward against Avner: he walks, nothing breaks.
-  const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
+  const world = loadWorld('data/characters/_archive/malik/malik.toska.json', AVNER);
   const game = createGame(world);
   const x0 = game.players[0].x;
   for (let i = 0; i < 20; i++) step(game, [script('6')[0], 0], world);
@@ -231,15 +231,16 @@ test('Malik: loads, stands and walks with his own art, and can be put in a match
 });
 
 test('Malik: Standing Light comes out on frame 4, is drawn with the arm out while it can hit, and hits Avner up close', () => {
-  const c = loadChar('data/characters/malik/malik.toska.json');
+  const c = loadChar('data/characters/_archive/malik/malik.toska.json');
   const st = c.states['5L'];
   assert.deepEqual([st.move.startup, st.move.active, st.move.recovery, st.duration], [4, 2, 7, 12]);
   assert.ok(st.frames.every((f) => f.sprite && f.sprite.sheet === '5L'));
   const active = st.frames.map((f, i) => (f.hit.length ? i : -1)).filter((i) => i >= 0);
   assert.deepEqual(active, [3, 4]);
-  for (const i of active) assert.equal(st.frames[i].sprite.index, 3, 'hits on drawing 4 (the spirit fist at full reach; the redesign, Nov 26)');
-  assert.equal(st.frames.at(-1).sprite.index, 7, 'ends in his stance (eight drawings)');
-  const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
+  // (5L redrawn Nov 28 as a stretching spirit palm: it hits on drawing 4, the palm thrusting out, then drawing 5, at full reach.)
+  assert.deepEqual(active.map((i) => st.frames[i].sprite.index + 1), [4, 5], 'the palm thrusting out, then at full reach');
+  assert.equal(st.frames.at(-1).sprite.index, 11, 'ends in his stance (twelve drawings since the bell-warden redesign, Nov 29)');
+  const world = loadWorld('data/characters/_archive/malik/malik.toska.json', AVNER);
   const game = createGame(world);
   game.players[0].x = -px(35);
   game.players[1].x = px(35);
@@ -249,22 +250,23 @@ test('Malik: Standing Light comes out on frame 4, is drawn with the arm out whil
   assert.equal(game.players[1].state, 'hitStand');
 });
 
-// (The redesign, Nov 26: 5M is eight drawings, its two hits on 3 and 4 (the spirit fist going out, then at full reach); 5H is eight, all used.)
-test('Malik: Standing Medium hits twice, on drawings 3 and 4; Standing Heavy hits on drawing 4 of its eight', () => {
-  const c = loadChar('data/characters/malik/malik.toska.json');
+// (The bell-warden redesign, Nov 29: 5M is twelve drawings, its two hits on 5 and 6 (one spirit fist, then the second); 5H is twelve, all used, the hand slams on 6 and holds on 7.)
+test('Malik: Standing Medium hits twice, on drawings 5 and 6; Standing Heavy hits on drawings 6-7 of its twelve', () => {
+  const c = loadChar('data/characters/_archive/malik/malik.toska.json');
   const m = c.states['5M'];
   const hits = m.frames.map((f, i) => (f.hit.length ? [i, f.hitId, f.sprite.index] : null)).filter(Boolean);
   assert.deepEqual([...new Set(hits.map((h) => h[1]))].length, 2, 'two separate hits');
-  assert.deepEqual([...new Set(hits.filter((h) => h[1] === hits[0][1]).map((h) => h[2]))], [2], 'first hit on drawing 3');
-  assert.deepEqual([...new Set(hits.filter((h) => h[1] !== hits[0][1]).map((h) => h[2]))], [3], 'second hit on drawing 4');
+  assert.deepEqual([...new Set(hits.filter((h) => h[1] === hits[0][1]).map((h) => h[2]))], [4], 'first hit on drawing 5');
+  assert.deepEqual([...new Set(hits.filter((h) => h[1] !== hits[0][1]).map((h) => h[2]))], [5], 'second hit on drawing 6');
   const h = c.states['5H'];
-  assert.equal(c.sheets['5H'].count, 8, 'eight drawn, all used');
-  assert.equal(new Set(h.frames.map((f) => f.sprite.index)).size, 8);
-  assert.deepEqual([...new Set(h.frames.filter((f) => f.hit.length).map((f) => f.sprite.index))], [3], 'hits on drawing 4');
+  // (Nov 29 evening: 5H is sixteen drawings, the spirit hand sweeping forward on 9-10.)
+  assert.equal(c.sheets['5H'].count, 16, 'sixteen drawn, all used');
+  assert.equal(new Set(h.frames.map((f) => f.sprite.index)).size, 16);
+  assert.deepEqual([...new Set(h.frames.filter((f) => f.hit.length).map((f) => f.sprite.index))], [8, 9], 'hits on drawings 9-10');
   assert.deepEqual(h.frames.map((f, i) => (f.hit.length ? i : -1)).filter((i) => i >= 0), [8, 9, 10]);
 
   // In a match: both hits of 5M connect as one two-hit combo; 5L chains into 5M into 5H.
-  const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
+  const world = loadWorld('data/characters/_archive/malik/malik.toska.json', AVNER);
   let game = createGame(world);
   game.players[0].x = -px(30); game.players[1].x = px(30);
   let most = 0;
@@ -278,25 +280,26 @@ test('Malik: Standing Medium hits twice, on drawings 3 and 4; Standing Heavy hit
 });
 
 test('Malik: every attack hits on the drawing its sheet shows the strike on, and every sheet exists', () => {
-  const c = loadChar('data/characters/malik/malik.toska.json');
+  const c = loadChar('data/characters/_archive/malik/malik.toska.json');
   // move -> the drawing (counted from 1) its hit lands on
-  // (The redesign, Nov 26: every redrawn attack lands on its drawing 4, the spirit limb at full reach. 2L and the stomp keep their earlier sheets.)
-  const want = { '2L': 3, '2M': 4, '2H': 4, 'j.L': 4, 'j.M': 4, 'j.H': 4, backHeavy: 4, spiritOrb: 8, stomp: 3 }; // (Spirit Orb L redrawn Nov 27: twelve drawings, the palm strike on 8)
+  // (The bell-warden redesign, Nov 29: twelve drawings each; the hit lands where the strike is drawn. 2M is the low spirit poke, its palm out on 5-6.)
+  const want = { '2L': 4, '2M': [7, 8], '2H': [7, 8], 'j.L': [4, 5], 'j.M': [5, 6], 'j.H': [10, 11], // (Nov 29 evening: 2M and j.H are sixteen drawings: 2M's spirit hand at full reach on 7-8, j.H's fists slammed forward on 10-11)
+    backHeavy: [6, 7], spiritOrb: 8, stomp: [6, 7] }; // (Spirit Orb L redrawn Nov 27: twelve drawings, the palm strike on 8; 2H redrawn Nov 28 as a sweep, twelve drawings, the leg at full reach on 7 and 8)
   for (const [move, drawing] of Object.entries(want)) {
     const st = c.states[move];
     const hits = st.frames.filter((fr) => fr.hit.length);
     assert.ok(hits.length > 0, move);
-    assert.deepEqual([...new Set(hits.map((fr) => fr.sprite.index + 1))], [drawing], move);
+    assert.deepEqual([...new Set(hits.map((fr) => fr.sprite.index + 1))], [drawing].flat(), move);
     assert.equal(st.frames[st.move.startup - 1].hit.length > 0, true, move + ': first active frame');
   }
-  for (const sheet of Object.values(c.sheets)) assert.ok(fs.existsSync('data/characters/malik/' + sheet.image), sheet.image);
+  for (const sheet of Object.values(c.sheets)) assert.ok(fs.existsSync('data/characters/_archive/malik/' + sheet.image), sheet.image);
   for (const name of ['crouch', 'jumpSquat', 'jump', 'fall', 'land']) assert.ok(c.states[name].frames.every((fr) => fr.sprite), name + ' has art');
   // Air Heavy: the spirit fists are painted into his drawings now, so no separate hand is laid over him.
   assert.ok(!c.states['j.H'].layers?.length, 'no layered effect');
 });
 
 test('Malik: Spirit Orb (236L) hits with the spin, then the orb leaves his hand and hits from range', () => {
-  const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
+  const world = loadWorld('data/characters/_archive/malik/malik.toska.json', AVNER);
   // Up close: the spin connects, then the orb: a two-hit combo.
   let game = createGame(world);
   game.players[0].x = -px(30); game.players[1].x = px(30);
@@ -319,7 +322,7 @@ test('Malik: Spirit Orb (236L) hits with the spin, then the orb leaves his hand 
 });
 
 test('Malik: Standing Heavy chains into Back Heavy on hit', () => {
-  const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
+  const world = loadWorld('data/characters/_archive/malik/malik.toska.json', AVNER);
   const game = createGame(world);
   game.players[0].x = -px(30); game.players[1].x = px(30);
   const seen = new Set(); let most = 0;
@@ -329,8 +332,8 @@ test('Malik: Standing Heavy chains into Back Heavy on hit', () => {
 });
 
 test('Malik: every dash has its own art, covering the whole state', () => {
-  const c = loadChar('data/characters/malik/malik.toska.json');
-  const drawings = { dashF: 6, dashStop: 2, backdash: 5, backdashStop: 3, airdashF: 5, airdashB: 6, airdashEnd: 3 }; // the redesign, Nov 26
+  const c = loadChar('data/characters/_archive/malik/malik.toska.json');
+  const drawings = { dashF: 6, dashStop: 3, backdash: 5, backdashStop: 3, airdashF: 5, airdashB: 6, airdashEnd: 3 }; // the bell-warden redesign, Nov 29 (a nine-drawing dash: the stop is its last three)
   for (const [name, count] of Object.entries(drawings)) {
     const st = c.states[name];
     assert.ok(st.frames.every((fr) => fr.sprite), name + ' has art on every frame');
@@ -339,16 +342,16 @@ test('Malik: every dash has its own art, covering the whole state', () => {
 });
 
 test('Malik: blocks, hit reactions, knockdown and get-up have their own art', () => {
-  const c = loadChar('data/characters/malik/malik.toska.json');
+  const c = loadChar('data/characters/_archive/malik/malik.toska.json');
   // state -> how many different drawings it shows
-  const drawings = { blockStand: 2, blockCrouch: 2, blockAir: 2, hitStand: 2, hitCrouch: 2, hitAir: 2, tumble: 2, knockdown: 2, koDown: 1, wakeup: 3, thrown: 1 };
+  const drawings = { blockStand: 2, blockCrouch: 2, blockAir: 2, hitStand: 2, hitCrouch: 2, hitAir: 2, tumble: 2, knockdown: 8, koDown: 1, wakeup: 8, thrown: 1 }; // knockdown and wake-up: eight drawings each since the bell-warden redesign (Nov 29) // wake-up: eight drawings since the bell-warden redesign (Nov 29); KO lies still on the last drawing (it loops)
   for (const [name, count] of Object.entries(drawings)) {
     const st = c.states[name];
     assert.ok(st.frames.every((fr) => fr.sprite), name + ' has art on every frame');
     assert.equal(new Set(st.frames.map((fr) => fr.sprite.index)).size, count, name);
   }
   assert.equal(c.sheets[c.states.hitCrouch.frames[0].sprite.sheet].count, 2, 'crouching hit: the recoil, then settling');
-  for (const sheet of Object.values(c.sheets)) assert.ok(fs.existsSync('data/characters/malik/' + sheet.image), sheet.image);
+  for (const sheet of Object.values(c.sheets)) assert.ok(fs.existsSync('data/characters/_archive/malik/' + sheet.image), sheet.image);
 });
 
 test('Avner: Air Spike (j.S) has its art, and the hit lands on drawing 4', () => {
@@ -364,77 +367,8 @@ test('Avner: Air Spike (j.S) has its art, and the hit lands on drawing 4', () =>
 });
 
 // The cost follows the owner's universal systems spec: a level 1 super costs one bar (it was two for a while).
-test('Malik: Spirit Install (down, down, S+H) costs one bar, runs 10 seconds, and carries its aura and art', () => {
-  const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
-  const run = (meter, text) => {
-    const game = createGame(world);
-    game.players[0].meter = meter;
-    const seen = new Set(); let flashed = false, top = 0;
-    for (const raw of script(text)) { step(game, [raw, 0], world); seen.add(game.players[0].state); flashed ||= game.flash > 0; top = Math.max(top, game.players[0].vars.install); }
-    return { game, seen, flashed, top };
-  };
-  // With a bar: the super comes out, the screen flashes, the bar is spent, the timer starts at 10 seconds and runs down.
-  const a = run(10000, '2 5 2+HS 5*100');
-  assert.ok(a.seen.has('install'));
-  assert.ok(a.flashed, 'super flash');
-  assert.equal(a.top, 600);
-  assert.equal(a.game.players[0].meter, 0, 'the bar is spent');
-  assert.ok(a.game.players[0].vars.install > 0 && a.game.players[0].vars.install < 600, 'counting down');
-  // It runs out by itself.
-  const b = run(10000, '2 5 2+HS 5*720');
-  assert.equal(b.game.players[0].vars.install, 0);
-  // Without a full bar: no install.
-  const c = run(0, '2 5 2+HS 5*60');
-  assert.ok(!c.seen.has('install'));
-  const c1 = run(9999, '2 5 2+HS 5*60');
-  assert.ok(!c1.seen.has('install'), 'just short of a bar is not enough');
-  // Already installed: it can't be done again (no bar wasted).
-  const d = run(40000, '2 5 2+HS 5*60 2 5 2+HS 5*30');
-  assert.equal(d.game.players[0].meter, 30000, 'the other three bars are kept');
-  // Drawing data: half of the lights behind him, flames and the other lights in front. The guardian is drawn with him
-  // in the newer install drawings, so the separate guardian ("none" = no effect) only shows while it attacks.
-  const v = world.chars[0].mechanic.vars.install;
-  assert.deepEqual(v.aura.map((l) => [l.effect, !!l.behind]), [['none', true], ['installMotesBack', true], ['installFlames', false], ['installMotesFront', false]]);
-  assert.equal(world.chars[0].effects.none, undefined);
-  assert.deepEqual(Object.keys(v.aura[0].swap), ['spirit5L', 'spirit5M', 'spirit5H']);
-  for (const l of v.aura.slice(1)) assert.ok(fs.existsSync('data/characters/malik/' + world.chars[0].effects[l.effect].sprite.image), l.effect);
-  assert.deepEqual(v.art, { idle: 'installIdle', walkF: 'installWalkF', dashF: 'installDashF', dashStop: 'installDashStop', jumpSquat: 'installJumpSquat', superJumpSquat: 'installJumpSquat', jump: 'installJump', superJump: 'installJump', airJump: 'installJump', fall: 'installFall', land: 'installLand' });
-  assert.equal(new Set(world.chars[0].states.install.frames.map((f) => f.sprite.index)).size, 12, 'the change shows all twelve drawings');
-  for (const [from, to] of Object.entries(v.art)) assert.ok(world.chars[0].states[from] && world.chars[0].states[to].frames.every((f) => f.sprite), `${from} -> ${to}`);
-  assert.equal(world.chars[0].states.installIdle.frames.length, world.chars[0].states.idle.frames.length);
-});
-
-test('Malik: Resilience Pillar (623 + L / M / H): heavier is slower and hits harder; only Medium is upper-body invincible', () => {
-  const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
-  const c = world.chars[0];
-  const first = (id) => c.states[id].frames.findIndex((fr) => fr.hit.length);
-  assert.ok(first('pillarL') < first('pillarM') && first('pillarM') < first('pillarH'), 'L is fastest, H slowest');
-  const dmg = ['pillarL', 'pillarM', 'pillarH'].map((id) => c.states[id].move.damage);
-  assert.ok(dmg[0] < dmg[1] && dmg[1] < dmg[2], 'L hits lightest, H hardest');
-  // The pillar stands in front of him, from the floor up, and its effect plays from the slam.
-  for (const id of ['pillarL', 'pillarM', 'pillarH']) {
-    const st = c.states[id];
-    const box = st.frames[first(id)].hit[0];
-    assert.ok(box[0] > 0 && box[1] === 0 && box[3] > 20000, id + ': a tall box in front, on the floor');
-  }
-  assert.ok(fs.existsSync('data/characters/malik/' + c.effects.pillar.sprite.image));
-  // Upper body: Medium only has his lower half hittable until the pillar is gone; L and H keep the whole body.
-  const top = (id, f) => Math.max(...c.states[id].frames[f].hurt.map((b) => b[1] + b[3]));
-  assert.ok(top('pillarM', 0) < top('pillarL', 0) / 2 + 100);
-  assert.equal(top('pillarM', first('pillarM')), top('pillarM', 0));
-  assert.equal(top('pillarM', c.states.pillarM.frames.length - 1), top('pillarL', 0), 'full body again in recovery (his standing hurtbox)');
-  assert.equal(top('pillarH', 0), top('pillarL', 0));
-  // In a match: the shoryuken motion + M launches an opponent standing in front.
-  const game = createGame(world);
-  game.players[0].x = -px(48); game.players[1].x = px(48);
-  const hp = game.players[1].health; let air = false;
-  for (const raw of script('6 2 3+M 5*60')) { step(game, [raw, 0], world); air ||= game.players[1].y > 0; }
-  assert.equal(hp - game.players[1].health, 1000);
-  assert.ok(air, 'launched');
-});
-
 test('Malik: Spirit Orb M and H start slower; M is a spout that stands where it rises, H a slower orb; H slides back first', () => {
-  const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
+  const world = loadWorld('data/characters/_archive/malik/malik.toska.json', AVNER);
   const c = world.chars[0];
   const run = (text) => {
     const game = createGame(world);
@@ -457,8 +391,8 @@ test('Malik: Spirit Orb M and H start slower; M is a spout that stands where it 
   assert.equal(M.speed, 0, 'the M spout does not travel (he strikes the floor and it rises; since Nov 27 under the opponent)');
   assert.equal(L.back, 0); assert.equal(M.back, 0);
   assert.ok(H.back >= px(20) && H.back <= px(45), 'H slides back a little');
-  // Each button has its own sheet (the redesign, Nov 26): the strike is on drawing 4 (L), 5 (M) or 5 (H) and the orb or spout appears on the next.
-  for (const [id, drawing] of [['spiritOrb', 8], ['spiritOrbM', 5], ['spiritOrbH', 5]]) {
+  // Each button has its own sheet (The bell-warden redesign, Nov 29: the push is on drawing 8 (L), the staff driven into the floor on 6 (M), Zakar's double palm on 8 (H)) and the orb or beam appears on the next.
+  for (const [id, drawing] of [['spiritOrb', 8], ['spiritOrbM', 6], ['spiritOrbH', 12]]) { // (Nov 29 evening: H is sixteen drawings, Zakar and Malik push the orb on 12)
     const hits = c.states[id].frames.filter((fr) => fr.hit.length);
     assert.deepEqual([...new Set(hits.map((fr) => fr.sprite.index + 1))], [drawing], id);
     const spawnAt = c.states[id].onEnter.findIndex((evs) => evs?.some((e) => e.spawn !== undefined));
@@ -466,14 +400,14 @@ test('Malik: Spirit Orb M and H start slower; M is a spout that stands where it 
   }
 });
 
-test('Malik: S is a launcher: the hit is on the spirit uppercut (drawing 6), it sends them up, and every ground normal chains into it', () => {
-  const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
+test('Malik: S is a launcher: the hit is on the spirit fist (drawings 6-7), it sends them up, and every ground normal chains into it', () => {
+  const world = loadWorld('data/characters/_archive/malik/malik.toska.json', AVNER);
   const c = world.chars[0];
   const st = c.states['5S'];
   const hits = st.frames.filter((fr) => fr.hit.length);
-  assert.deepEqual([...new Set(hits.map((fr) => fr.sprite.index + 1))], [6]); // (redrawn Nov 27: twelve drawings, the spirit fist erupts on 6)
-  assert.equal(st.frames.at(-1).sprite.index + 1, 12, 'all twelve drawings are used');
-  assert.ok(fs.existsSync('data/characters/malik/sheets/5S.png'));
+  assert.deepEqual([...new Set(hits.map((fr) => fr.sprite.index + 1))], [6, 7]); // (the bell-warden redesign, Nov 29: twelve drawings, the spirit fist erupts on 6 and rises on 7)
+  assert.equal(st.frames.at(-1).sprite.index + 1, 14, 'all twelve drawings are used, and two cross-fades in the recovery (scripts/malik-smooth.mjs)');
+  assert.ok(fs.existsSync('data/characters/_archive/malik/sheets/5S.png'));
   const game = createGame(world);
   game.players[0].x = -px(35); game.players[1].x = px(35);
   const hp = game.players[1].health; let top = 0; const seen = [];
@@ -483,15 +417,15 @@ test('Malik: S is a launcher: the hit is on the spirit uppercut (drawing 6), it 
   assert.ok(hp - game.players[1].health > 700);
 });
 
-test('Malik: Air S hits on drawings 8-10 (the spirit arm at full reach, Nov 28), Standing S on drawing 6, and the air normals chain into Air S', () => {
-  const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
+test('Malik: Air S hits on drawings 6-8 (the spirit arm at full reach), Standing S on drawings 6-7, and the air normals chain into Air S', () => {
+  const world = loadWorld('data/characters/_archive/malik/malik.toska.json', AVNER);
   const c = world.chars[0];
   const hitDrawings = (id) => [...new Set(c.states[id].frames.filter((fr) => fr.hit.length).map((fr) => fr.sprite.index + 1))];
-  assert.deepEqual(hitDrawings('j.S'), [8, 9, 10]);
-  assert.deepEqual(hitDrawings('5S'), [6]);
-  assert.equal(c.states['j.S'].frames.at(-1).sprite.index + 1, 16); // all sixteen drawings of the spirit lance (Nov 28)
-  assert.ok(fs.existsSync('data/characters/malik/sheets/jS.png'));
-  const file = JSON.parse(fs.readFileSync('data/characters/malik/malik.toska.json', 'utf8'));
+  assert.deepEqual(hitDrawings('j.S'), [5, 6, 7, 8]); // (Nov 29 evening) twelve drawings, the arm at full reach on 5-8
+  assert.deepEqual(hitDrawings('5S'), [6, 7]);
+  assert.equal(c.states['j.S'].frames.at(-1).sprite.index + 1, 14); // all twelve drawings of the spirit lance, and two cross-fades in the recovery
+  assert.ok(fs.existsSync('data/characters/_archive/malik/sheets/jS.png'));
+  const file = JSON.parse(fs.readFileSync('data/characters/_archive/malik/malik.toska.json', 'utf8'));
   for (const from of ['j.L', 'j.M', 'j.H']) assert.ok(file.gatlings[from].includes('j.S'), from + ' chains into j.S');
   // In a match: jump, press S in the air.
   const game = createGame(world); const seen = [];
@@ -502,7 +436,7 @@ test('Malik: Air S hits on drawings 8-10 (the spirit arm at full reach, Nov 28),
 // Costs follow the owner's universal systems spec (section 2): a bar is 100 Devotion, the meter holds 400, a super 100
 // (level 1) or 300 (level 3). (For a while every super cost two bars. EX moves, 100, went with the Rite meter, Dec 4.)
 test('Devotion meter: four bars of 100, supers cost one or three (no EX cost any more), and every piece of the meter art is there with a slot per bar', () => {
-  const world = loadWorld('data/characters/malik/malik.toska.json', AVNER);
+  const world = loadWorld('data/characters/_archive/malik/malik.toska.json', AVNER);
   const meter = JSON.parse(fs.readFileSync('data/system/systems.json', 'utf8')).devotion;
   assert.deepEqual([meter.barSize, meter.exCost, meter.superCost[1], meter.superCost[3]], [100, undefined, 100, 300]);
   for (const c of world.chars) assert.equal(c.meterMax, 4 * meter.barSize * meter.unit, c.id);

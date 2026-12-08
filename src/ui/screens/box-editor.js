@@ -11,9 +11,11 @@
 import { compileCharacter } from '../../core/character.js';
 import { UNIT } from '../../core/fixed.js';
 import { createFightRenderer } from '../../render/fight-renderer.js';
-import { SYSTEM, CHAR_SOURCES } from '../boot.js';
+import { SYSTEM, CHAR_SOURCES, EDITS_KEY } from '../boot.js';
+import { stampEdits } from '../../editor/saved-edits.js';
 import { sourcesAt, boxesOf, setBoxes, editable, overrideMove, overrideFromFrame, addHitboxField, removeSource, diffOps, stateInfo, projectileNames, projectileSource } from '../../editor/box-model.js';
 import { FONT, INK, DIM, GOLD } from './common.js';
+import { editJSON } from '../../../scripts/json-edit.mjs';
 import { createTuner } from './move-tuner.js';
 import { createCancelGrid } from './cancel-grid.js';
 import { sheetFilter, stateShown, keepSome } from '../../editor/editor-filter.js';
@@ -319,6 +321,7 @@ export function createBoxEditorScreen(app, { char, state, frame: startFrame = 0,
     const ops = diffOps(saved, raw);
     if (!ops.length) { say('Nothing to save'); return; }
     saving = true;
+    if (!import.meta.env.DEV) { download(ops); saving = false; return; }
     try {
       const res = await fetch('/__toska/save-character', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ file: CHAR_SOURCES[charId].path, base: saved, ops }) });
@@ -335,6 +338,42 @@ export function createBoxEditorScreen(app, { char, state, frame: startFrame = 0,
       say(`Not saved: ${err.message}`, '#ff6b6b', 600);
     }
     saving = false;
+  }
+
+  // Web version: the edits are added to this browser's list for the character (boot.js lays them over the shipped file
+  // on every load), so a save sticks through reloads.
+  function keep(ops) {
+    try {
+      const k = EDITS_KEY(charId), prev = JSON.parse(localStorage.getItem(k) || '[]');
+      // each edit remembers what it replaced, so a newer build that changes that value wins over it (saved-edits.js)
+      const stamped = stampEdits(JSON.parse(CHAR_SOURCES[charId].text), ops);
+      localStorage.setItem(k, JSON.stringify([...(Array.isArray(prev) ? prev : []), ...stamped]));
+    } catch { say('Saved for this visit only: this browser will not keep it', '#ffb86b', 600); }
+  }
+
+  // Web version (no dev server to write files): hand the edited character file to the browser as a download, laid
+  // out like the original. The page then treats it as saved, so the next download carries every change so far.
+  function download(ops) {
+    const src = CHAR_SOURCES[charId];
+    try {
+      const text = editJSON(src.text, ops);
+      const name = src.path.slice(src.path.lastIndexOf('/') + 1);
+      const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      keep(ops);
+      src.text = text;
+      saved = clone(raw);
+      src.file = clone(raw);
+      app.chars[charId] = def;
+      const entry = app.cast.find((x) => x.id === charId);
+      if (entry) entry.def = def;
+      say(`Saved in this browser, and downloaded ${name}: put it in ${src.path.slice(0, src.path.lastIndexOf('/') + 1)}`, '#5fd38a', 600);
+    } catch (err) {
+      say(`Not saved: ${err.message}`, '#ff6b6b', 600);
+    }
   }
 
   function nextCharacter() {

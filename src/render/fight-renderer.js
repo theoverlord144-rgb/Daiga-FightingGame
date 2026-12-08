@@ -3,6 +3,7 @@
 
 import { UNIT } from '../core/fixed.js';
 import { frameOf } from '../core/character.js';
+import { puppetPose } from '../core/puppet.js'; // PUPPET
 import { relDirAt } from '../core/input.js';
 import { createHud } from './hud.js';
 import { createStageRenderer } from './stage-renderer.js';
@@ -296,6 +297,19 @@ export function createFightRenderer(ctx, W, H) {
     for (const e of relicFx) if (e.p === p.id) drawSheetFrame(def, e.sheet, heldFrame(e.sheet.holds, e.age, false)[0], at[0], at[1], 1, 0);
   }
   // RELIC END
+  // PUPPET (drawing only): a character's helper (Largos's imp, src/core/puppet.js) at its body centre. art.puppet:
+  // { idle (loops on the game clock), post (its dash to and from a post), <action>: the drawings of each order }.
+  // It flickers while its hit flash shows.
+  function drawPuppet(p, def, frame) {
+    const pose = puppetPose(p, def);
+    if (!pose) return;
+    const q = p.puppet, S = pose.sheet;
+    let index = pose.index;
+    if (index === null) { const holds = S.holds ?? [6], tot = sumOf(holds); index = heldFrame(holds, frame % tot, false)[0]; }
+    if (q.struck > 0 && q.struck % 2 === 1) return;
+    const [sx, sy] = toScreen(q.x, q.y);
+    drawSheetFrame(def, S, index, sx, sy, q.facing, 0);
+  }
 
   // MOON BEGIN (drawing only): the Moon (src/core/moon.js) drawn from its state, and the Rite's circle before it.
   // art.moon: { diameter (the Moon's width in its sheets, px), core (the light's second pass, 0-1), form / crescent /
@@ -983,7 +997,13 @@ export function createFightRenderer(ctx, W, H) {
     for (const [k, v] of Object.entries(def.mechanic?.vars || {})) {
       const alt = v.art?.[p.state];
       const st = alt && p.vars?.[k] > 0 && def.states[alt];
-      if (st) return { ...fr, sprite: st.frames[p.frame % st.frames.length].sprite };
+      if (st) {
+        // a looping state (idle, crouch) loops from its loopFrom; a reaction (a hit, a block, a knockdown) plays
+        // once and holds its last drawing however long the reaction lasts
+        const n = st.frames.length, f = p.frame;
+        const i = f < n ? f : st.loop ? st.loopFrom + ((f - st.loopFrom) % Math.max(1, n - st.loopFrom)) : n - 1;
+        return { ...fr, sprite: st.frames[i].sprite };
+      }
     }
     return fr;
   }
@@ -1179,6 +1199,7 @@ export function createFightRenderer(ctx, W, H) {
     for (const pr of game.projectiles) {
       const def = world.chars[pr.owner];
       const d = def.projectiles[pr.kind];
+      if (pr.sleep > 0) continue; // a projectile waiting its turn is not drawn yet
       if (d?.layered && def.art?.moon) { drawLayeredProjectile(pr, d, def); continue; } // MOON
       if (d?.riseArt) { drawRise(pr, d, def); continue; } // MOONRISE
       if (!d?.sprite) continue;
@@ -1998,7 +2019,7 @@ export function createFightRenderer(ctx, W, H) {
         ?? (String(c.move).startsWith('relic:') ? src?.art?.relic?.hitFx?.[String(c.move).slice(6)] : null)); // a set object's own hit art, per action (art.relic.hitFx)
       if (ownFx === 'none') continue; // a hit with no spark of its own (its effect is drawn by the move)
       const fx = ownFx && typeof ownFx === 'object' ? ownFx : null;
-      if (fx) effects.push({ sheet: fx, def: world.chars[c.p], x: c.x, y: c.y, age: 0, life: lifeOf(fx) });
+      if (fx) effects.push({ sheet: fx, def: world.chars[c.p], x: c.x, y: c.y, age: 0, life: lifeOf(fx), facing: fx.faces ? game.players[c.p].facing * fx.faces : undefined }); // faces: 1 / -1 = the art points forward / back, so it turns with the attacker
       // The universal effects: a Witness counter, a counter hit and a projectile's hit have their own strips, a move
       // can name one (a slash), and every other hit is sized by the move's base damage. A block is the block flash,
       // which curves toward the attacker.
@@ -2276,6 +2297,7 @@ export function createFightRenderer(ctx, W, H) {
       if (r0 !== r1) front = r0 > r1 ? 0 : 1;
       const order = [game.players[1 - front], game.players[front]];
       for (const p of game.players) drawRelic(p, world.chars[p.id], game.frame); // RELIC: set lanterns hang behind the fighters
+      for (const p of game.players) drawPuppet(p, world.chars[p.id], game.frame); // PUPPET: the imp floats behind the fighters
       for (const p of game.players) drawMoon(p, world.chars[p.id], world, game); // MOON: behind the fighters too
       bodies = game.players.map((q) => bodyRect(q, world)); fxPlain = opts.effectsOpacity === false; // FXOPACITY
       for (const p of order) {

@@ -1,0 +1,3 @@
+Cross Chop (owner, Dec 7): 666 / 660 / 661 joined into Largos_V8_5M_CrossChop.png, cut as n9-5M-chop.
+Drawings: stance, hands rising, arms up in a V, first chop with smear (hit 1), X cross with smear (hit 2), recovery, stance (661 left = the wind-up again, not used).
+Holds 2 3 4 | 4 | 12 | 4 8. First chop frame 9 (startup 10), the X frame 13. Steps in 28 px over frames 2-8.

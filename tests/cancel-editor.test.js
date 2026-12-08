@@ -6,7 +6,7 @@ import { compileCharacter } from '../src/core/character.js';
 import { cancelMoves, cancelTargets, readCancels, reachedFrom, chainMakesSense, toggleChain, setChainOn, setGroup, setWindow } from '../src/editor/cancel-model.js';
 import { settingsTarget, readSetting, writeSetting, resetSetting } from '../src/editor/move-model.js';
 
-const MALIK = 'data/characters/malik/malik.toska.json';
+const MALIK = 'data/characters/_archive/malik/malik.toska.json';
 const AVNER = 'data/characters/avner/avner.toska.json';
 const RULES = { combo: loadJSON('data/system/combo.json'), battle: loadJSON('data/system/battle.json') };
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -119,6 +119,9 @@ test('timing: startup, active and recovery change the length and everything time
   for (const m of raw.moves) {
     const before = compile(raw).states[m.id];
     if (!before?.move || m.startup === undefined || !m.sprite?.holds) continue;
+    // (A one-drawing sheet, a stand-in until its art comes, is first and last drawing at once: the startup and the
+    // recovery both land on it, so "the last drawing holds the extra recovery" does not apply.)
+    if (m.sprite.holds.length < 2) continue;
     const start = clone(m);
     const t = settingsTarget(raw, SYSTEM, m.id);
     if (t.kind !== 'move' || t.layers.length > 1) continue;
@@ -153,19 +156,19 @@ test('timing: shortening takes frames from the drawings without dropping any, an
   writeSetting(raw, t, 'active', m.active + 2, RULES);
   assert.equal(compile(raw).states['5H'].frames.filter((f) => f.hit.length).length, m.active, 'two more hitting frames');
   writeSetting(raw, t, 'active', m.active - 2, RULES);
-  writeSetting(raw, t, 'recovery', 1, RULES);
+  writeSetting(raw, t, 'recovery', 8, RULES); // (16 drawings since Nov 29 evening: 9 + 1 + 8 still gives each a frame)
   assert.ok(m.sprite.holds.every((h) => h >= 1), 'every drawing still shows');
   assert.equal(m.sprite.holds.reduce((a, b) => a + b, 0), compile(raw).states['5H'].frames.length);
   assert.ok(compile(raw).states['5H'].frames.length < total);
-  // 3 active + 1 recovery leaves room for a startup of 5 at the least: eight drawings need eight frames.
+  // 1 active + 8 recovery leaves room for a startup of 6 at the least: sixteen drawings (5H since Nov 29 evening) need sixteen frames.
   const held = clone(m);
-  assert.throws(() => writeSetting(raw, t, 'startup', 0, RULES), /Too short for its 8 drawings/);
+  assert.throws(() => writeSetting(raw, t, 'startup', 0, RULES), /Too short for its 16 drawings/);
   assert.deepEqual(m, held, 'a refused change leaves the move untouched');
-  writeSetting(raw, t, 'startup', 5, RULES);
-  assert.equal(compile(raw).states['5H'].frames.length, 8);
-  assert.deepEqual(m.sprite.holds, [1, 1, 1, 1, 1, 1, 1, 1]);
+  writeSetting(raw, t, 'startup', 6, RULES);
+  assert.equal(compile(raw).states['5H'].frames.length, 16);
+  assert.deepEqual(m.sprite.holds, new Array(16).fill(1));
   assert.throws(() => resetSetting(raw, t, 'startup'), /UNDO/);
-  assert.equal(readSetting(raw, t, 'startup', RULES).value, 5);
+  assert.equal(readSetting(raw, t, 'startup', RULES).value, 6);
   // Not for projectiles, EX versions, or moves shared by every character.
   assert.throws(() => writeSetting(raw, settingsTarget(raw, SYSTEM, 'proj:palm5'), 'startup', 5, RULES), /not a setting/);
   const v = settingsTarget(raw, SYSTEM, 'vow_strike');

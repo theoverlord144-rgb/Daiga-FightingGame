@@ -601,6 +601,26 @@ try {
   mk('rite4', 100, 36, (s) => s.go('KR', '', 1));
   mk('riteJ', 150, 34, (s) => { s.go('U', '', 1); s.go('', '', 16); s.go('R', '', 1); });
   mk('install', 400, 44, (s) => { s.go('D', '', 1); s.go('', '', 1); s.go('DHS', '', 1); });
+  // Ancestral Specter (Nov 27): the transformation, then a trap the opponent walks into; and the Air Spirit Orb.
+  mk('specter', 300, 110, (s) => { for (const d of ['D', 'DF', 'F', 'D', 'DF']) s.go(d, '', 1); s.go('FS', '', 1); });
+  mk('specter-trap', 700, 70, (s) => { s.game.players[0].vars.specter = 600; s.game.players[0].state = 'specterIdle'; s.go('R', '', 1); s.go('', '', 24); s.game.players[1].x = s.game.players[0].x + 29000; });
+  // The Specter's own drawings (Nov 27, second batch): node scripts/shots.mjs <folder> mk-sp
+  const sp = (s) => { s.game.players[0].vars.specter = 600; s.game.players[0].state = 'specterIdle'; s.game.players[0].frame = 0; };
+  for (const [n, b, len, gap] of [['5L', 'L', 14, 110], ['5M', 'M', 24, 140], ['5H', 'H', 30, 150], ['2L', 'DL', 14, 110], ['2M', 'DM', 22, 120], ['2H', 'DH', 34, 150], ['trap5', 'R', 34, 500], ['toll', 'KR', 38, 120]]) mk('sp-' + n, gap, len, (s) => { sp(s); s.go(b, '', 1); });
+  mk('sp-seal', 600, 60, (s) => { sp(s); s.go('DR', '', 1); s.go('', '', 34); s.game.players[1].x = s.game.players[0].x + 26000; });
+  mk('sp-barrage', 220, 80, (s) => { sp(s); for (const d of ['D', 'DF']) s.go(d, '', 1); s.go('FH', '', 1); });
+  mk('sp-grasp', 300, 40, (s) => { sp(s); for (const d of ['D', 'DF']) s.go(d, '', 1); s.go('FL', '', 1); });
+  mk('sp-stomp', 420, 50, (s) => { sp(s); for (const d of ['F', 'D']) s.go(d, '', 1); s.go('DFM', '', 1); });
+  mk('sp-judgment', 230, 46, (s) => { sp(s); s.go('D', '', 1); s.go('', '', 1); s.go('DM', '', 1); });
+  mk('jS-lance', 330, 36, (s) => { s.go('U', '', 1); s.go('', '', 12); s.go('S', '', 1); });
+  mk('j2H', 120, 34, (s) => { s.go('U', '', 1); s.go('', '', 12); s.go('DH', '', 1); });
+  mk('air-burst', 110, 34, (s) => { s.go('U', 'U', 1); s.go('', '', 6); for (const d of ['D', 'DF']) s.go(d, '', 1); s.go('FM', '', 1); });
+  mk('sp-walk', 600, 56, (s) => { sp(s); s.go('F', '', 1); });
+  mk('sp-dash', 600, 24, (s) => { sp(s); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); });
+  mk('sp-back', 600, 24, (s) => { sp(s); s.go('K', '', 1); s.go('', '', 1); s.go('K', '', 1); });
+  mk('sp-crouch', 300, 20, (s) => { sp(s); s.go('D', '', 1); s.go('D', '', 0); });
+  scene('mk-sp-block', 'avner', 'malik', 90, (s) => { s.game.players[1].vars.specter = 600; s.game.players[1].state = 'specterIdle'; s.go('', 'F', 6); s.go('M', 'F', 1); for (let k = 0; k < 10; k++) { s.shot('stand'); s.go('', 'F', 2); } s.go('', 'DF', 20); s.go('DM', 'DF', 1); for (let k = 0; k < 10; k++) { s.shot('crouch'); s.go('', 'DF', 2); } });
+  mk('air-orb', 500, 40, (s) => { s.go('U', '', 1); s.go('', '', 8); s.go('D', '', 1); s.go('DF', '', 1); s.go('FL', '', 1); });
   mk('install-move', 500, 60, (s) => { s.game.players[0].vars.install = 600; s.go('', '', 12); s.go('F', '', 10); s.go('U', '', 1); });
   mk('install-attack', 130, 26, (s) => { s.game.players[0].vars.install = 600; s.go('', '', 6); s.go('H', '', 1); });
   mk('throw', 60, 60, (s) => s.go('FH', '', 1));
@@ -813,5 +833,84 @@ try {
   scene('lant-pulse', 'avner', 'malik', 600, (s) => { s.go('', '', 10); s.go('R', '', 1); s.go('', '', 24); s.game.players[1].x = s.game.players[0].relic.x + 4000; lantAct(s, QCB('L'), 'pulseL', true); lantFilm(s, 40); });
   scene('lant-struck', 'avner', 'malik', 300, (s) => { s.go('', '', 10); s.go('R', '', 1); s.go('', '', 24); s.game.players[1].x = s.game.players[0].relic.x + 6000; s.go('', 'H', 1); lantFilm(s, 30); });
   scene('lant-dark', 'avner', 'malik', 600, (s) => { s.go('', '', 10); s.go('FR', '', 1); s.go('', '', 30); s.game.players[0].vars.flames = 0; lantFilm(s, 40); s.go('', '', 120); s.shot('relit'); });
+  // ----- Largos (node scripts/shots.mjs <folder> lg-) -----
+  const lgFilm = (s, n, every = 2) => { for (let i = 0; i < n; i += every) { s.go('', '', every); s.shot('f' + s.game.players[0].frame); } };
+  scene('lg-5S', 'largos', 'avner', 160, (s) => { s.go('', '', 10); s.go('S', '', 1); lgFilm(s, 40); });
+  scene('lg-6R-air', 'largos', 'avner', 240, (s) => { s.go('', '', 10); s.go('', 'U', 1); s.go('', '', 6); s.go('FR', '', 1); lgFilm(s, 50); });
+  scene('lg-6R-far', 'largos', 'avner', 600, (s) => { s.go('', '', 10); s.go('FR', '', 1); lgFilm(s, 90, 3); });
+  scene('lg-6M', 'largos', 'avner', 400, (s) => { s.go('', '', 10); s.shot('idle'); s.go('FM', '', 1); lgFilm(s, 34); });
+  scene('lg-5M', 'largos', 'avner', 150, (s) => { s.go('', '', 10); s.go('M', '', 1); lgFilm(s, 26, 1); });
+  scene('lg-4H', 'largos', 'avner', 70, (s) => { s.go('', '', 10); s.go('KH', '', 1); lgFilm(s, 56); });
+  scene('lg-4H-left', 'avner', 'largos', 70, (s) => { s.go('', '', 10); s.go('', 'FH', 1); for (let i = 0; i < 56; i += 2) { s.go('', '', 2); s.shot('f' + s.game.players[1].frame); } });
+  // New design (Dec 2): node scripts/shots.mjs <folder> lgn-
+  const lgn = (name, gap, setup, inputs, n, every) => scene('lgn-' + name, 'largos', 'avner', gap, (s) => {
+    s.go('', '', 10); setup(s.game.players[0]); for (const k of inputs) s.go(k, '', 1);
+    for (let i = 0; i < n; i += every) { s.go(inputs.hold ?? '', '', every); s.shot(s.game.players[0].state + '-' + s.game.players[0].frame); }
+  });
+  const none = () => {};
+  lgn('idle', 300, none, [], 64, 8);
+  lgn('walk', 400, none, Object.assign([], { hold: 'F' }), 48, 6);
+  lgn('back', 300, none, Object.assign([], { hold: 'K' }), 48, 6);
+  lgn('5L', 140, none, ['L'], 16, 2);
+  lgn('5M', 140, none, ['M'], 50, 2);
+  lgn('5H', 120, none, ['H'], 46, 2);
+  lgn('2M', 140, none, ['DM'], 26, 2);
+  lgn('2H', 160, none, ['DH'], 40, 3);
+  lgn('bull', 300, none, ['D', 'DK', 'KL'], 36, 3);
+  lgn('cork', 140, none, ['F', 'D', 'DFL'], 44, 3);
+  lgn('toss', 300, none, ['D', 'DF', 'FL'], 42, 3);
+  lgn('rite5', 300, none, ['R'], 30, 3);
+  lgn('drink', 300, (p) => { p.vars.fume = 5; }, ['D', '', 'DR'], 140, 6);
+  lgn('feral', 300, (p) => { p.vars.feral = 600; }, [], 64, 8);
+  lgn('crouch', 300, none, Object.assign([], { hold: 'D' }), 48, 6);
+  lgn('5S', 140, none, ['S'], 30, 3);
+  lgn('6S', 140, none, ['FS'], 30, 3);
+  lgn('jump', 300, none, ['U'], 60, 5);
+  lgn('5H', 150, none, ['H'], 36, 3);
+  lgn('4H', 170, none, ['KH'], 44, 3);
+  lgn('jL', 200, none, ['U', '', '', '', '', '', '', '', '', '', 'L'], 18, 2);
+  lgn('jM', 200, none, ['U', '', '', '', '', '', '', '', '', '', 'M'], 24, 2);
+  lgn('j2H', 260, none, ['U', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'DH'], 30, 3);
+  // v7 (Dec 3)
+  const up10 = ['U', '', '', '', '', '', '', '', '', ''];
+  lgn('2L', 140, none, ['DL'], 16, 2);
+  lgn('6M', 300, none, ['FM'], 38, 3);
+  lgn('4S', 200, none, ['KS'], 40, 3);
+  lgn('jH', 200, none, [...up10, 'H'], 26, 2);
+  lgn('jS', 300, none, [...up10, 'S'], 60, 4);
+  lgn('dash', 400, none, ['F', '', 'F'], 22, 2);
+  lgn('backdash', 400, none, ['K', '', 'K'], 22, 2);
+  // the imp corner man (Dec 3)
+  const imp = (p) => { p.puppet.x = p.x - 12000; p.puppet.y = 18500; };
+  lgn('imp5R', 400, imp, ['R'], 64, 4);
+  lgn('imp2R', 400, imp, ['DR'], 64, 4);
+  lgn('imp4R', 260, imp, ['KR'], 36, 3);
+  lgn('imp6R', 200, imp, ['FR'], 36, 3);
+  lgn('impjR', 300, imp, [...up10, 'R'], 40, 3);
+  lgn('impPost', 500, imp, ['D', 'DK', 'KR', ...Array(30).fill(''), 'R'], 40, 4);
+  // Dec 3 batch: the Feral form, the new base drawings, the imp kept on screen
+  const fer = (p) => { p.vars.feral = 900; };
+  for (const [n, k, len] of [['5L', 'L', 16], ['5M', 'M', 24], ['5H', 'H', 32], ['2L', 'DL', 16], ['2M', 'DM', 26], ['2H', 'DH', 36], ['5S', 'S', 34], ['4H', 'KH', 34], ['5R', 'R', 40], ['2R', 'DR', 40]]) lgn('f' + n, 160, fer, [k], len, 2);
+  lgn('fidle', 300, fer, [], 60, 6);
+  lgn('fwalk', 300, fer, Object.assign([], { hold: 'F' }), 30, 6);
+  lgn('fcrouch', 300, fer, Object.assign([], { hold: 'D' }), 40, 5);
+  lgn('fjump', 300, fer, ['U'], 60, 5);
+  lgn('fdash', 400, fer, ['F', '', 'F'], 22, 2);
+  lgn('fpounce', 300, fer, ['D', 'DK', 'KL'], 40, 3);
+  lgn('fupper', 160, fer, ['F', 'D', 'DFL'], 40, 3);
+  lgn('fjL', 200, fer, [...up10, 'L'], 16, 2);
+  lgn('fjH', 200, fer, [...up10, 'H'], 24, 2);
+  lgn('fjS', 200, fer, [...up10, 'S'], 30, 3);
+  lgn('fjR', 300, fer, [...up10, 'R'], 30, 3);
+  lgn('fsky', 300, fer, [...up10, 'D', 'DK', 'KL'], 30, 3);
+  lgn('fhit', 140, fer, [], 30, 3);
+  lgn('drink2', 300, (p) => { p.vars.fume = 5; }, ['D', '', 'DR'], 170, 8);
+  lgn('throwF', 60, none, ['FH'], 60, 4);
+  lgn('throwB', 60, none, ['KH'], 60, 4);
+  lgn('vial', 60, none, ['K', 'DK', 'D', 'DF', 'FH'], 70, 5);
+  lgn('flick', 300, imp, [...up10, 'R'], 30, 2);
+  lgn('impFrost', 300, imp, ['DR'], 30, 2);
+  lgn('impSpiral', 400, imp, ['KR'], 50, 3);
+  lgn('impEdge', 820, imp, [], 40, 8);
 } catch (e) { console.log('ERROR', e.stack.split('\n').slice(0, 8).join('\n')); }
 await server.close();

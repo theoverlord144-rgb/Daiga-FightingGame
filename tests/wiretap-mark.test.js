@@ -12,7 +12,7 @@ import { loadWorld, loadChar, loadJSON, script } from './helpers.js';
 
 const FILE = loadJSON('data/characters/warteun/warteun.toska.json');
 const WT = loadChar('data/characters/warteun/warteun.toska.json');
-const MALIK = loadChar('data/characters/malik/malik.toska.json');
+const MALIK = loadChar('data/characters/_archive/malik/malik.toska.json');
 const M = FILE.mechanic.vars.wiretap.mark;
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 

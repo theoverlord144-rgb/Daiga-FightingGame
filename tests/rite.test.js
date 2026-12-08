@@ -11,8 +11,8 @@ import { runSyncTest } from '../src/net/sync-test.js';
 import { loadWorld, loadChar, loadJSON, script, lcg, SYSTEM } from './helpers.js';
 
 const AVNER = loadChar('data/characters/_archive/avner_chain/avner.toska.json');
-const MALIK = loadChar('data/characters/malik/malik.toska.json');
-const MALIK_FILE = loadJSON('data/characters/malik/malik.toska.json');
+const MALIK = loadChar('data/characters/_archive/malik/malik.toska.json');
+const MALIK_FILE = loadJSON('data/characters/_archive/malik/malik.toska.json');
 const WA = loadWorld(AVNER, AVNER);
 const WM = loadWorld(MALIK, MALIK);
 
@@ -67,8 +67,8 @@ test('Avner: the Vigil follow-ups still come out of the stance entered with R', 
 
 // ---------- Malik: Guardian Palm ----------
 
-test('Malik: the Rite data: 4 bars, refilling at the shared rate (80 frames while he is the Specter), unlimited during his install; four Rite moves and the Specter\'s three', () => {
-  assert.deepEqual(MALIK_FILE.rite, { gauge: { charges: 4, unlimitedWhile: 'install', fastWhile: { var: 'specter', rechargeFrames: 80 } },
+test('Malik: the Rite data: 4 bars, refilling at the shared rate (80 frames while he is the Specter); four Rite moves and the Specter\'s three', () => {
+  assert.deepEqual(MALIK_FILE.rite, { gauge: { charges: 4, fastWhile: { var: 'specter', rechargeFrames: 80 } },
     moves: ['rite_4', 'rite_5', 'rite_2', 'rite_j', 'specterTrap5', 'specterTrap2', 'specterToll'] });
   const inputs = Object.fromEntries(MALIK_FILE.moves.filter((m) => m.id.startsWith('rite_')).map((m) => [m.id, m.input]));
   assert.deepEqual(inputs, { rite_4: '4R', rite_5: '5R', rite_2: '2R', rite_j: 'j.R' });
@@ -267,7 +267,7 @@ test("Malik 4R, Colossus Clap: invincible to strikes through its startup, not to
   });
   const first = st.frames.findIndex((f) => f.hit.length);
   assert.equal(first, 8);
-  assert.equal(st.frames[first].sprite.index + 1, 8, 'on the clap drawing');
+  assert.equal(st.frames[first].sprite.index + 1, 6, 'on the clap drawing (Zakar\'s clap, drawing 6 since the bell-warden redesign, Nov 29)');
   const box = st.frames[first].hit[0];
   assert.ok(box[1] >= px(100), 'above his head, not at his feet');
   assert.ok(box[0] + box[2] > px(80), 'and reaching a little in front');
@@ -401,27 +401,6 @@ test('the gauge: bars refill one at a time, 180 frames each (systems.json rite.b
   assert.equal(a.rite, 3);
   run(g, WM, '5*2');
   assert.equal(a.rite, 4);
-});
-
-test('during his install the charges are unlimited: nothing is spent, and an empty gauge still works', () => {
-  const g = setup(WM, 900);
-  const a = g.players[0];
-  a.vars.install = 600;
-  for (let i = 0; i < 5; i++) {
-    run(g, WM, '5+R');
-    assert.equal(a.state, 'rite_5', `use ${i + 1}`);
-    assert.equal(a.rite, 4, 'no bar spent');
-    while (a.state !== 'idle') step(g, [0, 0], WM);
-  }
-  a.rite = 0;
-  run(g, WM, '5+R');
-  assert.equal(a.state, 'rite_5', 'even with none left');
-  // When the install ends, the gauge counts again.
-  a.vars.install = 0;
-  while (a.state !== 'idle') step(g, [0, 0], WM);
-  a.rite = 0; a.riteTimer = 0;
-  run(g, WM, '5+R');
-  assert.equal(a.state, 'idle');
 });
 
 test('a new game starts with every bar', () => {

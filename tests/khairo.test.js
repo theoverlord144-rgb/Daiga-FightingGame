@@ -10,7 +10,7 @@ import { loadWorld, loadChar, loadJSON, script } from './helpers.js';
 const PATH = 'data/characters/khairo/khairo.toska.json';
 const FILE = loadJSON(PATH);
 const KH = loadChar(PATH);
-const MALIK = loadChar('data/characters/malik/malik.toska.json');
+const MALIK = loadChar('data/characters/_archive/malik/malik.toska.json');
 const move = (id) => FILE.moves.find((m) => m.id === id);
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 

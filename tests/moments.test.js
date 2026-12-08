@@ -25,7 +25,8 @@ const FX = JSON.parse(readFileSync(new URL('../data/system/effects.json', import
 const stage = JSON.parse(readFileSync(new URL('../data/stages/dusk-terrace.json', import.meta.url), 'utf8'));
 
 function setup(match) {
-  const world = boot.makeWorld(chars.avner, chars.malik, match), game = core.createGame(world);
+  // Largos took Malik's place in the cast (Nov 29); Malik is archived, so the opponent here is Largos.
+  const world = boot.makeWorld(chars.avner, chars.largos, match), game = core.createGame(world);
   if (game.match) game.match.phase = 'fight';
   game.players[0].x = -3000; game.players[1].x = 3000;
   const renderer = render.createFightRenderer(any(), boot.W, boot.H);
@@ -61,7 +62,7 @@ test('Witness counter: slow motion for its slowFrames at half speed; a plain hit
 });
 
 test('Drawing never changes the game: a KO plays out the same with and without the renderer', () => {
-  const a = setup(boot.MATCH), b = boot.makeWorld(chars.avner, chars.malik, boot.MATCH), g = core.createGame(b);
+  const a = setup(boot.MATCH), b = boot.makeWorld(chars.avner, chars.largos, boot.MATCH), g = core.createGame(b);
   g.match.phase = 'fight'; g.players[0].x = -3000; g.players[1].x = 3000;
   a.game.players[1].health = 1; g.players[1].health = 1;
   for (const r of script('5+M 5*140')) { a.run(r); core.step(g, [r, 0], b); }
