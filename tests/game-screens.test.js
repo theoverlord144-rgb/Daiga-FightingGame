@@ -167,3 +167,21 @@ test('stage select: left/right picks the stage, confirm starts the fight on it (
   s.step([press('back'), idle()]);
   assert.deepEqual(went[0], ['select', { mode: 'cpu', last: picks }]);
 });
+
+test('stage select: with songs to pick, up/down moves to the song row, left/right changes the song and plays it, and the fight gets it', () => {
+  const stages = [{ id: 'a', name: 'A', layers: [] }, { id: 'b', name: 'B', layers: [] }];
+  const picks = [{ id: 'avner', pal: 0 }, { id: 'proto', pal: 1 }];
+  const went = [];
+  const played = [];
+  const music = { battle: [{ id: 'one', name: 'One' }, { id: 'two', name: 'Two' }], play: (id) => played.push(id) };
+  const app = { ctx: null, W: 960, H: 540, stages, stage: stages[0], battle: { stage: { halfWidth: 760 } }, music, song: null, go: (...a) => went.push(a) };
+  const s = createStageSelectScreen(app, { mode: 'versus', picks });
+  run(s, [[press('down'), idle()], [press('right'), idle()], [press('up'), idle()], [press('right'), idle()], [press('confirm'), idle()], ...Array(21).fill([idle(), idle()])]);
+  assert.deepEqual(played, ['two']);
+  assert.deepEqual(went[0], ['versus', { mode: 'versus', picks, stage: stages[1], song: 'two' }]);
+  // It opens on the song picked last time.
+  const again = [];
+  const s2 = createStageSelectScreen({ ...app, song: 'two', go: (...a) => again.push(a) }, { mode: 'training', picks });
+  run(s2, [[press('confirm'), idle()], ...Array(21).fill([idle(), idle()])]);
+  assert.deepEqual(again[0], ['training', { picks, stage: stages[0], song: 'two' }]);
+});

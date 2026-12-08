@@ -10,6 +10,7 @@ import { createSettingsScreen } from './screens/settings-screen.js';
 import { createBoxEditorScreen } from './screens/box-editor.js';
 import { createMenuInput } from './menu-input.js';
 import { loadSettings } from './settings.js';
+import { createMusic } from './music.js';
 
 const SCREENS = {
   title: createTitleScreen,
@@ -31,6 +32,8 @@ export function createApp(shared, start = ['title', {}]) {
     ...shared,
     settings: loadSettings(),
     panel: null,
+    music: createMusic(),
+    song: null, // the battle song last picked on stage select
     screen: null,
     screenName: '',
     menu: createMenuInput(shared.devices),
@@ -47,6 +50,8 @@ export function createApp(shared, start = ['title', {}]) {
       app.screen?.close?.(); // a screen that listens to the mouse lets go of it here
       app.screen = SCREENS[name](app, params);
       app.screenName = name;
+      if (params.song) app.song = params.song;
+      app.music.forScreen(name, params, app.song);
       app.time.paused = false;
       app.menu.sync();
     },

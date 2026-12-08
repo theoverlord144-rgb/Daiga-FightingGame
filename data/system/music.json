@@ -1,0 +1,14 @@
+{
+  "volume": 0.6,
+  "songs": [
+    { "id": "omnes-viae-daigam", "name": "Omnes Viae Daigam", "file": "omnes-viae-daigam.mp3" }
+  ],
+  "screens": {
+    "title": "omnes-viae-daigam",
+    "sides": "omnes-viae-daigam",
+    "select": "omnes-viae-daigam",
+    "stage": "omnes-viae-daigam",
+    "settings": "omnes-viae-daigam"
+  },
+  "battle": ["omnes-viae-daigam"]
+}

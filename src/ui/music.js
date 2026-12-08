@@ -1,0 +1,53 @@
+// The music player: one looping song at a time. Asking for the song that is already playing changes nothing, so a
+// song carries on across screens that share it. Sound never touches the game's rules.
+import cfg from '../../data/system/music.json';
+import { songFor, battleSongs } from './music-plan.js';
+
+const URLS = import.meta.glob('../../data/sound/*.mp3', { eager: true, query: '?url', import: 'default' });
+const urlOf = (file) => Object.entries(URLS).find(([k]) => k.endsWith(`/${file}`))?.[1] ?? null;
+
+export function createMusic() {
+  let audio = null;
+  let current = null; // song id
+  let waiting = false; // the browser refused to start sound before the first key or click
+
+  const start = () => {
+    if (!audio) return;
+    audio.play().then(() => { waiting = false; }).catch(() => {
+      if (waiting) return;
+      waiting = true;
+      const retry = () => {
+        removeEventListener('keydown', retry);
+        removeEventListener('pointerdown', retry);
+        waiting = false;
+        start();
+      };
+      addEventListener('keydown', retry);
+      addEventListener('pointerdown', retry);
+    });
+  };
+
+  const music = {
+    config: cfg,
+    /** The songs offered on stage select: [{ id, name }]. */
+    battle: battleSongs(cfg),
+    get current() { return current; },
+    get playing() { return !!audio && !audio.paused; },
+    /** Play a song by id from its start (null = silence). The song already playing just carries on. */
+    play(id) {
+      if (id === current) { if (audio?.paused) start(); return; }
+      if (audio) { audio.pause(); audio = null; }
+      current = id;
+      const song = cfg.songs.find((s) => s.id === id);
+      const url = song && urlOf(song.file);
+      if (!url || typeof Audio === 'undefined') return;
+      audio = new Audio(url);
+      audio.loop = true;
+      audio.volume = cfg.volume ?? 0.6;
+      start();
+    },
+    /** The song for a screen the game is going to. */
+    forScreen(screen, params, lastPicked) { music.play(songFor(cfg, screen, params, lastPicked)); },
+  };
+  return music;
+}
