@@ -49,15 +49,15 @@ const PAGE = async () => {
   const out = { shots: {}, log: [] };
 
   const scenes = [
-    { name: 'light', p1: 'malik', p2: 'avner', gap: 70, a: taps({ 0: L }), frames: 30, on: ['block'] },
-    { name: 'medium', p1: 'malik', p2: 'avner', gap: 70, a: taps({ 0: M }), frames: 34, on: ['block'] },
-    { name: 'heavy', p1: 'malik', p2: 'avner', gap: 80, a: taps({ 0: Hh }), frames: 44, on: ['block'] },
-    { name: 'string', p1: 'malik', p2: 'avner', gap: 60, a: (f) => (f === 0 ? L : f >= 6 && f < 22 && f % 4 === 2 ? M : f >= 22 && f < 50 && f % 4 === 2 ? Hh : 0), frames: 70, on: ['block'] },
-    { name: 'repel', p1: 'malik', p2: 'avner', gap: 80, a: taps({ 0: Hh }), b: (f, g) => RT | (g.players[1].state.startsWith('block') && g.players[1].hitstop === 0 ? L | M : 0), frames: 50, on: ['block'] },
+    { name: 'light', p1: 'largos', p2: 'avner', gap: 70, a: taps({ 0: L }), frames: 30, on: ['block'] },
+    { name: 'medium', p1: 'largos', p2: 'avner', gap: 70, a: taps({ 0: M }), frames: 34, on: ['block'] },
+    { name: 'heavy', p1: 'largos', p2: 'avner', gap: 80, a: taps({ 0: Hh }), frames: 44, on: ['block'] },
+    { name: 'string', p1: 'largos', p2: 'avner', gap: 60, a: (f) => (f === 0 ? L : f >= 6 && f < 22 && f % 4 === 2 ? M : f >= 22 && f < 50 && f % 4 === 2 ? Hh : 0), frames: 70, on: ['block'] },
+    { name: 'repel', p1: 'largos', p2: 'avner', gap: 80, a: taps({ 0: Hh }), b: (f, g) => RT | (g.players[1].state.startsWith('block') && g.players[1].hitstop === 0 ? L | M : 0), frames: 50, on: ['block'] },
     // the see-through look of other effects: the dummy does not block
-    { name: 'spark', p1: 'malik', p2: 'avner', gap: 80, a: taps({ 0: Hh }), b: () => 0, frames: 10, on: ['hit', 'counter'], compare: true },
-    { name: 'risingmoon', p1: 'avner', p2: 'malik', gap: 150, a: taps({ 0: D, 1: D | F, 2: F | L }), b: () => 0, frames: 14, on: ['spawn'], compare: true, lead: 6, center: 'p2' },
-    { name: 'halo', p1: 'avner', p2: 'malik', gap: 60, a: taps({ 0: F, 1: D, 2: D | F | Hh }), b: () => 0, frames: 16, on: ['fx'], compare: true, center: 'p1' },
+    { name: 'spark', p1: 'largos', p2: 'avner', gap: 80, a: taps({ 0: Hh }), b: () => 0, frames: 10, on: ['hit', 'counter'], compare: true },
+    { name: 'risingmoon', p1: 'avner', p2: 'largos', gap: 150, a: taps({ 0: D, 1: D | F, 2: F | L }), b: () => 0, frames: 14, on: ['spawn'], compare: true, lead: 6, center: 'p2' },
+    { name: 'halo', p1: 'avner', p2: 'largos', gap: 60, a: taps({ 0: F, 1: D, 2: D | F | Hh }), b: () => 0, frames: 16, on: ['fx'], compare: true, center: 'p1' },
   ];
   for (const sc of scenes) {
     const s = make(sc.p1, sc.p2, sc.gap);
@@ -92,7 +92,7 @@ const PAGE = async () => {
     document.body.append(c2);
     const x2 = c2.getContext('2d');
     x2.setTransform(k, 0, 0, k, 0, 0);
-    const s = make('malik', 'avner', 60, x2);
+    const s = make('largos', 'avner', 60, x2);
     const opts = { stage, palettes: [0, 0] };
     for (let i = 0; i < 12; i++) { s.renderer.draw(s.game, s.world, opts); await new Promise((r) => setTimeout(r, 100)); }
     let note = 'standing still';

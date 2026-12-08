@@ -24,6 +24,6 @@ const dropKey = (s, key) => {
 edit('src/render/fight-renderer.js', marked);
 edit('src/ui/settings.js', marked);
 edit('data/system/effects.json', (s) => { const out = dropKey(dropKey(s, 'blockFx'), 'opacity').replace(/"opacity": [\d.]+, /g, ''); JSON.parse(out); return out; });
-for (const id of ['avner', 'malik']) edit(`data/characters/${id}/${id}.toska.json`, (s) => { const out = s.replace(/\n    "opacity": \{[^\n]*\},(?=\r?\n)/, ''); JSON.parse(out); return out; });
+for (const id of ['avner', 'largos']) edit(`data/characters/${id}/${id}.toska.json`, (s) => { const out = s.replace(/\n    "opacity": \{[^\n]*\},(?=\r?\n)/, ''); JSON.parse(out); return out; });
 const gone = ['src/render/fx-opacity.js', 'tests/block-fx.test.js', 'scripts/block-fx-shots.mjs', ...fs.readdirSync('data/effects').filter((f) => f.startsWith('block-')).map((f) => `data/effects/${f}`)];
 for (const f of gone) if (fs.existsSync(f)) { fs.rmSync(f); console.log(`${f}: deleted`); }

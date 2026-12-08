@@ -11,11 +11,11 @@ import { loadWorld, loadChar, script } from './helpers.js';
 
 const FILE = 'data/characters/avner/avner.toska.json';
 const A = loadChar(FILE);
-const W = loadWorld(FILE, 'data/characters/malik/malik.toska.json');
+const W = loadWorld(FILE, 'tests/fixtures/dummy/dummy.toska.json');
 W.battle.maxGapUnits = 0;
 const AM = A.airMomentum;
 
-/** Avner (P1) and Malik (P2) `gap` px apart; `watch(g, i, before)` after each frame. */
+/** Avner (P1) and the dummy (P2) `gap` px apart; `watch(g, i, before)` after each frame. */
 function run(p1, p2 = '', gap = 80, watch = () => {}) {
   const g = createGame(W);
   g.players[0].x = -px(gap / 2);
@@ -36,7 +36,7 @@ test('the numbers are in his file: push / lift per air normal, and the shared ru
   assert.deepEqual(A.states['j.L'].move.airMomentum, { push: px(2), lift: px(4) });
   assert.deepEqual(A.states['j.M'].move.airMomentum, { push: px(2.5), lift: px(5) });
   assert.deepEqual(A.states['j.H'].move.airMomentum, { push: px(3), lift: px(2) });
-  assert.equal(loadChar('data/characters/malik/malik.toska.json').airMomentum, null, 'only Avner has it');
+  assert.equal(loadChar('tests/fixtures/dummy/dummy.toska.json').airMomentum, null, 'only Avner has it');
 });
 
 test('push: each air normal adds its forward speed on its first frame, hit or not', () => {
@@ -72,10 +72,10 @@ test('half gravity during startup and active frames, full in recovery', () => {
 test('an air-to-air hit lifts him by the move\'s lift; the opponent takes his forward speed and his lift + 1.0', () => {
   const { hits } = run('8 5*8 5+M 5*60', '8 5*80');
   const h = hits.find((x) => x.type === 'hit' && x.move === 'j.M');
-  assert.ok(h, 'j.M hits Malik in the air');
+  assert.ok(h, 'j.M hits the dummy in the air');
   assert.equal(h.A.vy, px(5), 'he rises at 5.0');
   assert.equal(h.A.airHits, 1);
-  assert.equal(h.M.vx, h.A.vx, 'Malik drifts with him');
+  assert.equal(h.M.vx, h.A.vx, 'the dummy drifts with him');
   assert.equal(h.M.vy, px(5) + px(1), '1.0 faster up');
   assert.ok(h.A.hitstop > 0 && h.M.hitstop > 0, 'set during the freeze; they move when play resumes');
 });
@@ -116,14 +116,14 @@ test('landing out of a pushed jump slides on 4 frames at his air speed, then sto
     assert.ok(landed, s);
     const steps = xs.map((x, k) => x - (k ? xs[k - 1] : landed.x));
     if (slide) {
-      assert.deepEqual(steps.slice(0, 4), [landed.vx, landed.vx, landed.vx, landed.vx], 'slides 4 frames (far from Malik: nothing in the way)');
+      assert.deepEqual(steps.slice(0, 4), [landed.vx, landed.vx, landed.vx, landed.vx], 'slides 4 frames (far from the dummy: nothing in the way)');
       assert.ok(steps.slice(4).every((d) => d === 0), 'then stops');
     } else assert.ok(steps.every((d) => d === 0), 'no air normal: stops on landing as before');
   }
 });
 
 test('no lift on a jump-in that hits a standing fighter, on a whiff or on a block', () => {
-  // Jump-in on a standing Malik (j.H late in the jump connects): his fall is untouched.
+  // Jump-in on a standing the dummy (j.H late in the jump connects): his fall is untouched.
   const jin = run('8 5*26 5+H 5*80', '', 60).hits.find((x) => x.type === 'hit' && x.move === 'j.H');
   assert.ok(jin, 'the jump-in hits');
   assert.ok(jin.A.vy < 0, 'still falling');
@@ -132,7 +132,7 @@ test('no lift on a jump-in that hits a standing fighter, on a whiff or on a bloc
   let rose = false;
   run('8 5*8 5+M 5*60', '', 600, (g, i, before) => { if (before.state === 'j.M' && g.players[0].vy > before.vy) rose = true; });
   assert.ok(!rose, 'a whiff never lifts him');
-  // Block: Malik blocks in the air (up-back held).
+  // Block: the dummy blocks in the air (up-back held).
   const blk = run('8 5*8 5+M 5*60', '8 6*80').hits.find((x) => x.type === 'hit' || x.type === 'block'); // P2 is on the right: 6 is back
   assert.ok(blk && blk.type === 'block', 'blocked in the air');
   // Early in his jump he still rises: compare with the same jump and j.M touching nobody.
@@ -146,7 +146,7 @@ test('the air-hit count resets when the combo ends, even with him still in the a
   let seen = null, freed = false;
   run('8 5*8 5+M 5*80', '8 5*80', 80, (g) => {
     const [p, m] = g.players;
-    if (!freed && p.airHits === 1 && m.hitstop === 0) { m.state = 'idle'; m.frame = 0; m.y = 0; m.vx = m.vy = 0; freed = true; return; } // Malik gets free
+    if (!freed && p.airHits === 1 && m.hitstop === 0) { m.state = 'idle'; m.frame = 0; m.y = 0; m.vx = m.vy = 0; freed = true; return; } // the dummy gets free
     if (freed && seen === null) seen = { n: p.airHits, y: p.y };
   });
   assert.ok(freed);

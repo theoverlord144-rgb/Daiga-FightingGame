@@ -1,4 +1,4 @@
-// The "snap" timing pass:  node scripts/snap-timing.mjs [avner malik]
+// The "snap" timing pass:  node scripts/snap-timing.mjs [avner largos]
 //
 // For every move of a character whose drawings are timed by plain holds, writes into data/snap/<id>.json:
 //   holds     the move's holds as they are now (the snap only applies while the character file still says the same)
@@ -65,7 +65,7 @@ async function main() {
   try {
     const boot = await server.ssrLoadModule('/src/ui/boot.js');
     const chars = boot.loadCharacters();
-    for (const id of ids.length ? ids : ['avner', 'malik']) {
+    for (const id of ids.length ? ids : ['avner', 'largos']) {
       const def = chars[id];
       const path = `data/snap/${id}.json`;
       const old = fs.existsSync(path) ? JSON.parse(fs.readFileSync(path, 'utf8')) : {};

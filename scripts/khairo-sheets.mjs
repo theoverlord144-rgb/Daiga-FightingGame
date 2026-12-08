@@ -4,7 +4,7 @@
 //
 // The owner's drawings (Nov 26) are in data/characters/Khai'ro/ (2688 x 1520, on magenta). The game's files are
 // written to data/characters/khairo/. Only the idle exists so far: a low, wide stance, one hand on the floor. It is
-// drawn 122 px tall (owner: 150 was too big; at 122 his head sits between Avner's and Malik's), to be set when he has a standing
+// drawn 122 px tall (owner: 150 was too big), to be set when he has a standing
 // drawing. No holds came with it. The fields are explained at the top of the table in avner-prep.mjs.
 export const MEASURE = 'area';
 export const SHEETS = [

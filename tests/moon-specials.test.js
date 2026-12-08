@@ -10,11 +10,11 @@ import { loadWorld, loadChar, script } from './helpers.js';
 
 const FILE = 'data/characters/_archive/avner_moon/avner.toska.json'; // the Moon kit, archived Dec 1 (Jay's three-part Rite replaced it)
 const A = loadChar(FILE);
-const W = loadWorld(FILE, 'data/characters/malik/malik.toska.json');
+const W = loadWorld(FILE, 'tests/fixtures/dummy/dummy.toska.json');
 W.battle.maxGapUnits = 0;
 const M = A.moon;
 
-/** Avner (P1, left) against Malik (P2, right), `gap` px apart. `watch(g, i, before)` sees every frame. */
+/** Avner (P1, left) against the dummy (P2, right), `gap` px apart. `watch(g, i, before)` sees every frame. */
 function run(p1, p2 = '', gap = 400, watch = () => {}) {
   const g = createGame(W);
   g.players[0].x = -px(gap / 2);
@@ -138,7 +138,7 @@ test('no follow-up: the stance ends in the feint, which can block from its 4th f
   assert.equal(r.states.indexOf('lunarFeint') - s, A.states.lunarStance.frames.length, 'after its 40 frames');
   assert.equal(A.states.lunarFeint.frames.length, 10);
   assert.equal(A.states.lunarFeint.guardFrom, 3);
-  // Malik walks in and jabs as the feint plays; Avner holds back.
+  // the dummy walks in and jabs as the feint plays; Avner holds back.
   const meet = (at) => {
     let out = null;
     run('2 3 6+L 5*28 4*80', `4*${at} 5+L 5*40`, 600, (g, i, before) => {

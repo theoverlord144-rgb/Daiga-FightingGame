@@ -13,7 +13,7 @@ import { loadWorld, loadChar, loadJSON, script } from './helpers.js';
 const PATH = 'data/characters/khairo/khairo.toska.json';
 const FILE = loadJSON(PATH);
 const KH = loadChar(PATH);
-const MALIK = loadChar('data/characters/_archive/malik/malik.toska.json');
+const DUMMY = loadChar('tests/fixtures/dummy/dummy.toska.json');
 const D = 100; // Devotion points are kept times 100 (as in the other tests)
 const MOVE = (b) => FILE.moves.find((m) => m.id === 'bracelet' + b);
 const RELEASE = (b) => MOVE(b).timeline[0].at + 1; // the frame of the move the bracelet leaves his hand
@@ -21,7 +21,7 @@ const LENGTH = (b) => MOVE(b).startup + MOVE(b).active + MOVE(b).recovery - 1;
 const LOB = (kind) => KH.projectiles[kind].lob;
 
 function game(gap = 600, ax = -300) {
-  const W = loadWorld(KH, MALIK);
+  const W = loadWorld(KH, DUMMY);
   W.battle.maxGapUnits = 0;
   const g = createGame(W);
   g.players[0].x = px(ax); g.players[1].x = px(ax + gap);
@@ -86,12 +86,12 @@ test('He is free on the frame after the move ends, the same for every strength, 
 test('No hit while it rises or hangs; it hits on the way down, and its shockwave hits along the floor for 3 frames', () => {
   for (const b of ['L', 'M', 'H']) {
     const P = KH.projectiles['bracelet' + b], [, hang, landed] = lobAges(P.lob), ahead = P.lob.land / px(1);
-    // Standing right under the apex (Malik is tall): the bracelet touches nobody until the drop begins.
+    // Standing right under the apex (the dummy is tall): the bracelet touches nobody until the drop begins.
     const under = thrown(b, { gap: ahead });
     for (let n = 0; n <= hang; n++) assert.equal(under.ages[n].hit, false, `${b}: nothing at age ${n}`);
     assert.ok(under.ages.slice(hang + 1, landed + 1).some((r) => r.hit), `${b}: the drop hits`);
     // Standing beside the landing spot, out of the ring's way: only the shockwave reaches, on the landing frame.
-    // (70 px beside it: Malik's chest box reaches 45 px in front of him since the owner's Nov 26 hurtbox, 4 more than before.)
+    // (70 px beside it: the dummy's chest box reaches 45 px in front of him since the owner's Nov 26 hurtbox, 4 more than before.)
     const beside = thrown(b, { gap: ahead + 70 });
     for (let n = 0; n < landed; n++) assert.equal(beside.ages[n].hit, false, `${b}: the ring misses at age ${n}`);
     assert.equal(beside.ages[landed].hit, true, `${b}: the shockwave on landing`);

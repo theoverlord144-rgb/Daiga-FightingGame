@@ -14,7 +14,7 @@ const PATH = (id) => `data/characters/${id}/${id}.toska.json`;
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
 test('Every effect sheet of every character is listed, readable and playable', () => {
-  for (const id of ['avner', 'malik', 'warteun']) {
+  for (const id of ['avner', 'largos', 'warteun']) {
     const raw = loadJSON(PATH(id));
     const list = fxEntries(raw);
     assert.equal(list.filter((e) => e.kind === 'effect').length, Object.values(raw.effects ?? {}).filter((e) => e.sprite).length, `${id}: every named effect`);
@@ -117,17 +117,17 @@ test('Each setting is written where the game reads it, and back-to-default takes
 });
 
 test('An effect that carries its own opacity is edited in place', () => {
-  const raw = clone(loadJSON(PATH('malik')));
+  const raw = clone(loadJSON('tests/fixtures/dummy/dummy.toska.json'));
   raw.effects.specterWall.opacity = 0.9;
   const e = fxEntry(raw, 'fx:specterWall');
   assert.deepEqual(readFx(raw, e, 'opacity', CLASSES), { value: 0.9, own: true });
   writeFx(raw, e, 'opacity', 0.3);
   assert.equal(raw.effects.specterWall.opacity, 0.3);
-  assert.equal(raw.art.opacity.pillar, loadJSON(PATH('malik')).art.opacity.pillar, 'the name rule is left alone');
+  assert.equal(raw.art.opacity.pillar, loadJSON('tests/fixtures/dummy/dummy.toska.json').art.opacity.pillar, 'the name rule is left alone');
 });
 
 test('Move X / Move Y: the drawing moves, written as sprite.offset; the rules do not change', () => {
-  for (const id of ['avner', 'malik', 'warteun']) {
+  for (const id of ['avner', 'largos', 'warteun']) {
     const raw = loadJSON(PATH(id));
     const before = JSON.stringify(compileCharacter(clone(raw), SYSTEM).states);
     for (const e of fxEntries(raw)) {
@@ -158,27 +158,3 @@ test('Move X / Move Y: the drawing moves, written as sprite.offset; the rules do
   assert.match(fs.readFileSync('src/render/fight-renderer.js', 'utf8'), /sheet\.offset\[0\]/, 'the renderer applies it');
 });
 
-test('Malik\'s effects (the redesign\'s orbs and spout, Nov 26; the Rite ones from before): every sheet his file names matches the cut, and each animation stays inside its sheet', () => {
-  const raw = loadJSON(PATH('malik'));
-  const manifest = loadJSON('data/characters/_archive/malik/sheets/manifest.json');
-  for (const [name, key, drawings] of [['spiritOrb', 'orb', 12], ['spiritOrbM', 'orb-M', 12], ['palm2', 'palm-2', 12], ['palmJ', 'air-burst', 8]]) {
-    const p = raw.projectiles[name], m = manifest[key].sprite;
-    assert.equal(p.sprite.image, `sheets/${key}.png`, name);
-    assert.ok(fs.existsSync(`data/characters/_archive/malik/sheets/${key}.png`), key);
-    for (const f of ['columns', 'count', 'frameW', 'frameH', 'originX']) assert.equal(p.sprite[f], m[f], `${name} ${f}`);
-    assert.equal(p.sprite.count, drawings, `${name}: ${drawings} drawings`);
-    assert.equal(p.sprite.additive, true, `${name}: drawn as light`);
-    assert.equal(p.anim.release.length + p.anim.loop.length + p.anim.impact.length, drawings, `${name}: every drawing is used once`);
-  }
-  // The heavy orb (owner, Nov 29 evening) is painted, not light: the dark core with the spirits over it, sixteen drawings, normal blending.
-  const H = raw.projectiles.spiritOrbH, mh = manifest['orb-H'].sprite;
-  assert.equal(H.sprite.image, 'sheets/orb-H.png');
-  for (const f of ['columns', 'count', 'frameW', 'frameH', 'originX', 'originY']) assert.equal(H.sprite[f], mh[f], `spiritOrbH ${f}`);
-  assert.equal(H.sprite.count, 16);
-  assert.ok(!H.sprite.additive, 'spiritOrbH: painted (dark smoke), not drawn as light');
-  assert.equal(H.anim.release.length + H.anim.loop.length + H.anim.impact.length, 16, 'spiritOrbH: every drawing is used once');
-  // The air Rite's burst shows on the frames it can hit: its forming drawings last exactly until the hit starts.
-  const J = raw.projectiles.palmJ;
-  assert.equal(J.anim.release.reduce((a, b) => a + b, 0), J.phases[0][0]);
-  assert.equal(raw.effects.riteClap.sprite.image, 'sheets/clap.png', 'the clap at his hands keeps its sheet');
-});

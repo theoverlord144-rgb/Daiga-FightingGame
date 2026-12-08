@@ -21,9 +21,6 @@ before(async () => {
   render = await server.ssrLoadModule('/src/render/fight-renderer.js');
   polish = await server.ssrLoadModule('/src/render/polish.js');
   chars = boot.loadCharacters();
-  // Malik left the cast (Nov 29, Largos took his place): his file and snap timing are kept in the archive and still checked.
-  const C = await server.ssrLoadModule('/src/core/character.js');
-  chars.malik = C.compileCharacter(JSON.parse(readFileSync(new URL('../data/characters/_archive/malik/malik.toska.json', import.meta.url), 'utf8')), boot.SYSTEM);
 });
 after(async () => { await server?.close(); });
 
@@ -38,8 +35,8 @@ function phases(holds, timing, first, end) {
 
 test('Snap: every move keeps its length and its startup, active and recovery frames', () => {
   let moves = 0, retimed = 0;
-  for (const id of ['avner', 'malik']) {
-    const def = chars[id], snap = JSON.parse(readFileSync(new URL(id === 'malik' ? '../data/characters/_archive/malik/snap.json' : `../data/snap/${id}.json`, import.meta.url), 'utf8')).moves;
+  for (const id of ['avner']) {
+    const def = chars[id], snap = JSON.parse(readFileSync(new URL(`../data/snap/${id}.json`, import.meta.url), 'utf8')).moves;
     for (const [name, e] of Object.entries(snap)) {
       const st = def.states[name];
       assert.ok(st, `${id} ${name}: the move exists`);
@@ -65,15 +62,16 @@ test('Snap: every move keeps its length and its startup, active and recovery fra
   // Dec 3 (Jay's redrawn 5S): its old re-timed entry is replaced by a hand entry with the brief's holds: 32.
   // Dec 4 (Jay's redrawn j.236): the three Twin Crescents entries (wind-up re-timed) are hand entries with his holds now: 29.
   // Dec 4 (Jay's redrawn j.S): its drawings are picked by its timeline now (holds [93]), a hand entry: 28.
-  assert.ok(moves >= 60 && retimed >= 28, `checked ${moves} moves, ${retimed} re-timed`);
+  // Dec 7 (Jay): Malik is gone for good, and his 30 entries with him. Avner alone: 31 / 9.
+  assert.ok(moves >= 31 && retimed >= 9, `checked ${moves} moves, ${retimed} re-timed`);
 });
 
 test('Snap: an entry the renderer uses shows the drawings the move really has (Avner\'s j.S showed its wind-up all the way down, Dec 4)', () => {
   // Mirrors snapOf in fight-renderer.js: used only while the sheet's holds equal the entry's and the sheet has no more
   // drawings than holds (more drawings = the move's timeline picks them).
   let used = 0;
-  for (const id of ['avner', 'malik', 'warteun', 'khairo', 'toyle']) {
-    const file = id === 'malik' ? 'data/characters/_archive/malik/snap.json' : `data/snap/${id}.json`;
+  for (const id of ['avner', 'warteun', 'khairo', 'toyle']) {
+    const file = `data/snap/${id}.json`;
     let S; try { S = JSON.parse(readFileSync(file, 'utf8')).moves; } catch { continue; }
     const def = chars[id];
     for (const [mv, sn] of Object.entries(S)) {
@@ -88,7 +86,7 @@ test('Snap: an entry the renderer uses shows the drawings the move really has (A
       assert.deepEqual(st.frames.map((f) => f.sprite?.index), want.slice(0, st.frames.length), `${id} ${mv}`);
     }
   }
-  assert.ok(used >= 50, `checked ${used} entries`);
+  assert.ok(used >= 31, `checked ${used} entries`);
   assert.equal(JSON.parse(readFileSync('data/snap/avner.json', 'utf8')).moves['j.S'], undefined);
 });
 

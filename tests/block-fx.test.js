@@ -36,7 +36,7 @@ test('see-through effects: every universal effect sheet has its own opacity', ()
 });
 
 test('see-through effects: every effect and projectile of each character has an opacity, and no name is stale', () => {
-  for (const id of ['avner', 'malik']) {
+  for (const id of ['avner']) { // Largos joins this check when he is built out (Jay, Dec 7: still under construction)
     const c = loadChar(`data/characters/${id}/${id}.toska.json`);
     const list = c.art.opacity;
     assert.ok(list, id);

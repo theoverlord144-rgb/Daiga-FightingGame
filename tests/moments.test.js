@@ -25,7 +25,7 @@ const FX = JSON.parse(readFileSync(new URL('../data/system/effects.json', import
 const stage = JSON.parse(readFileSync(new URL('../data/stages/dusk-terrace.json', import.meta.url), 'utf8'));
 
 function setup(match) {
-  // Largos took Malik's place in the cast (Nov 29); Malik is archived, so the opponent here is Largos.
+  // Largos took the dummy's place in the cast (Nov 29); the dummy is archived, so the opponent here is Largos.
   const world = boot.makeWorld(chars.avner, chars.largos, match), game = core.createGame(world);
   if (game.match) game.match.phase = 'fight';
   game.players[0].x = -3000; game.players[1].x = 3000;

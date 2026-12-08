@@ -4,7 +4,7 @@
 //
 // The owner's drawings (Nov 26) sit beside sheets/ in data/characters/toyle/ (2688 x 1520, two rows of five). Only
 // the idle (on magenta) and the forward walk (see-through, with a soft glow painted round him) exist so far. He is
-// drawn 205 px tall standing (owner, Nov 26: a little taller than the first 195; Avner is 190, Malik 186). No holds came with
+// drawn 205 px tall standing (owner, Nov 26: a little taller than the first 195; Avner is 190). No holds came with
 // them. The back walk is the forward walk played the other way round until it is drawn.
 // The fields are explained at the top of the table in avner-prep.mjs.
 export const MEASURE = 'area';

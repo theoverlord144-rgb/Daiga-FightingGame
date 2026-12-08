@@ -10,7 +10,7 @@ import { ARCS, arcPath, BOOMERANGS, boomerangPath } from '../scripts/arc-path.mj
 
 const FILE = 'data/characters/avner/avner.toska.json';
 const A = loadChar(FILE);
-const W = loadWorld(FILE, 'data/characters/malik/malik.toska.json');
+const W = loadWorld(FILE, 'tests/fixtures/dummy/dummy.toska.json');
 W.battle.maxGapUnits = 0;
 
 function run(p1, { gap = 200, p2 = '', watch = () => {} } = {}) {

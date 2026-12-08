@@ -48,9 +48,9 @@ const PAGE = async () => {
 
   // ---- the three captures ----
   const scenes = [
-    { name: 'heavy', p1: 'malik', p2: 'avner', gap: 90, inputs: [[Hh, 0]] },
-    { name: 'counter', p1: 'malik', p2: 'avner', gap: 90, inputs: [[Hh, 0], [0, 0], [0, 0], [0, 0], [0, Hh]] },
-    { name: 'super', p1: 'avner', p2: 'malik', gap: 110, inputs: [[D, 0], [D | F, 0], [F, 0], [D, 0], [D | F, 0], [F | S, 0]] },
+    { name: 'heavy', p1: 'largos', p2: 'avner', gap: 90, inputs: [[Hh, 0]] },
+    { name: 'counter', p1: 'largos', p2: 'avner', gap: 90, inputs: [[Hh, 0], [0, 0], [0, 0], [0, 0], [0, Hh]] },
+    { name: 'super', p1: 'avner', p2: 'largos', gap: 110, inputs: [[D, 0], [D | F, 0], [F, 0], [D, 0], [D | F, 0], [F | S, 0]] },
   ];
   const out = { shots: {}, log: [] };
   for (const sc of scenes) {
@@ -85,7 +85,7 @@ const PAGE = async () => {
     document.body.append(c2);
     const x2 = c2.getContext('2d');
     x2.setTransform(k, 0, 0, k, 0, 0);
-    const world = boot.makeWorld(chars.malik, chars.avner, null);
+    const world = boot.makeWorld(chars.largos, chars.avner, null);
     const game = createGame(world);
     game.players[0].x = -4500; game.players[1].x = 4500;
     const renderer = createFightRenderer(x2, W, H);

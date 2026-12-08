@@ -10,7 +10,7 @@ import { loadWorld, loadChar, loadJSON, script } from './helpers.js';
 const PATH = 'data/characters/khairo/khairo.toska.json';
 const FILE = loadJSON(PATH);
 const KH = loadChar(PATH);
-const MALIK = loadChar('data/characters/_archive/malik/malik.toska.json');
+const DUMMY = loadChar('tests/fixtures/dummy/dummy.toska.json');
 const move = (id) => FILE.moves.find((m) => m.id === id);
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 
@@ -76,7 +76,7 @@ test('2H: his upper body cannot be hit on frames 5-14 (only the leg box is out);
 
 test('The steps: 5H, 5S and 2M carry him forward; 5L and 5M do not', () => {
   const travel = (input, frames) => {
-    const W = loadWorld(KH, MALIK);
+    const W = loadWorld(KH, DUMMY);
     const g = createGame(W);
     g.players[0].x = -px(300); g.players[1].x = px(300);
     const x0 = g.players[0].x;
@@ -93,10 +93,10 @@ test('The steps: 5H, 5S and 2M carry him forward; 5L and 5M do not', () => {
 // The owner tunes the boxes and knockback in the editor, so this pins the ROUTE (every cancel is allowed and comes
 // out in order, the ground string and the launcher connect, the super jump follows), not how many air hits reach.
 test('The brief\'s route: 2L > 2M > 5H > 5S > super jump > j.M > j.H > j.S come out in order; the ground string and launcher connect', () => {
-  const W = loadWorld(KH, MALIK);
+  const W = loadWorld(KH, DUMMY);
   const g = createGame(W);
   const a = g.players[0], d = g.players[1];
-  a.x = -px(50); d.x = px(50); // 100 apart (was 120): the owner moved the front of Malik's standing hurtbox back on Nov 26
+  a.x = -px(50); d.x = px(50); // 100 apart (was 120): the owner moved the front of the dummy's standing hurtbox back on Nov 26
   const mash = (tok, n) => Array.from({ length: n }, () => `${tok} ${tok[0]}`).join(' ');
   const seq = `5*5 2+L 2*3 ${mash('2+M', 6)} ${mash('5+H', 8)} ${mash('5+S', 6)} 5*24 8*16 ${mash('5+M', 4)} ${mash('5+H', 6)} ${mash('5+S', 10)} 5*90`;
   const order = [];

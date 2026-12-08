@@ -4,7 +4,7 @@
 //   node scripts/avner-prep.mjs                 every sheet in the table below
 //   node scripts/avner-prep.mjs --only 5H,jump  just those
 //   node scripts/avner-prep.mjs --analyze       print what was found in each sheet, write nothing
-//   node scripts/avner-prep.mjs --char malik    another character: the table is scripts/malik-sheets.mjs (SHEETS, and
+//   node scripts/avner-prep.mjs --char warteun  another character: the table is scripts/warteun-sheets.mjs (SHEETS, and
 //                                               MEASURE = 'area': no lantern, so a drawing's size is read from how
 //                                               much of the sheet its body covers). JPEG sheets are read through ffmpeg.
 //
@@ -37,7 +37,7 @@ const DIR = `data/characters/${CHAR}/`;
 const OUT = `${DIR}sheets/`;
 const PREVIEWS = `${DIR}previews/`;
 const RES = 2; // sheet px per game px
-const STAND = 186; // game px: how tall he stands in his idle (the same body size as Malik)
+const STAND = 186; // game px: how tall he stands in his idle
 const AIR_CENTRE = 92; // game px above the fighter's position where an air drawing's body centre sits
 
 // name: the sheet's file name. file: the drawn sheet. n: drawings on it. rows: how many rows they are drawn in.

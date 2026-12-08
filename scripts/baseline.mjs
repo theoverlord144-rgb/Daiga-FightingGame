@@ -4,7 +4,7 @@
 // it writes is the out folder (default docs/baseline/):
 //   <character>/<state>.png   contact sheet: the state's drawings in play order, at game size, on the ground line
 //   <character>/<state>.gif   the same drawings played at the state's current timing (needs ffmpeg)
-//   frame-data.json           every state of Avner and Malik: length, startup / active / recovery as the data says
+//   frame-data.json           every state of Avner and Largos: length, startup / active / recovery as the data says
 //                             and as the compiled frames measure, and the drawings with their holds
 //   match-inputs.json         a recorded match (a seeded pair of button-mashers; the inputs are kept so the very same
 //                             match can be replayed later), with the frames on which the harness refilled health
@@ -24,7 +24,7 @@ const args = process.argv.slice(2);
 const CHECK = args.includes('--check');
 const NO_ART = args.includes('--no-art');
 const OUT = args.find((a) => !a.startsWith('--')) || 'docs/baseline';
-const CAST = ['avner', 'malik'];
+const CAST = ['avner', 'largos'];
 const MATCH_FRAMES = 3000;
 
 globalThis.Image = class { set src(v) { this._src = v; this.complete = false; this.naturalWidth = 0; } get src() { return this._src; } };
@@ -78,7 +78,7 @@ try {
 
   // ---------- the recorded match ----------
   function newMatch() {
-    const world = boot.makeWorld(chars.avner, chars.malik, boot.MATCH);
+    const world = boot.makeWorld(chars.avner, chars.largos, boot.MATCH);
     const game = createGame(world);
     for (const p of game.players) p.meter = 40000;
     if (game.match) game.match.phase = 'fight';
@@ -150,7 +150,7 @@ try {
     let same = true;
     replay(inputs, (f, game) => { if (hashState(game) !== hashes[f]) same = false; });
     if (!same) throw new Error('the recorded match does not replay to the same states');
-    fs.writeFileSync(path.join(OUT, 'match-inputs.json'), JSON.stringify({ chars: ['avner', 'malik'], frames: inputs.length, note: 'health, meter and Absolve are refilled by the harness after every frame f with f % 400 == 399', inputs }));
+    fs.writeFileSync(path.join(OUT, 'match-inputs.json'), JSON.stringify({ chars: ['avner', 'largos'], frames: inputs.length, note: 'health, meter and Absolve are refilled by the harness after every frame f with f % 400 == 399', inputs }));
     fs.writeFileSync(path.join(OUT, 'match-hashes.json'), JSON.stringify(hashes));
     fs.writeFileSync(path.join(OUT, 'match-states.jsonl.gz'), zlib.gzipSync(lines.join('\n')));
     console.log(`match: ${inputs.length} frames recorded; ${seen.size} fighter states and cues [${[...cues].sort().join(' ')}] seen`);

@@ -10,10 +10,10 @@ import { loadWorld, loadChar, script } from './helpers.js';
 
 const FILE = 'data/characters/avner/avner.toska.json';
 const A = loadChar(FILE);
-const W = loadWorld(FILE, 'data/characters/malik/malik.toska.json');
+const W = loadWorld(FILE, 'tests/fixtures/dummy/dummy.toska.json');
 W.battle.maxGapUnits = 0;
 
-/** Avner (P1, left) against Malik (P2, right), `gap` px apart, Avner's Moon at `stage`. */
+/** Avner (P1, left) against the dummy (P2, right), `gap` px apart, Avner's Moon at `stage`. */
 function run(p1, { gap = 90, stage = 0, p2 = '' } = {}) {
   const g = createGame(W);
   g.players[0].x = -px(gap / 2);
@@ -83,7 +83,7 @@ test('only a charged Rite that hits moves the Moon up a stage', () => {
 
 test('Rite 3 cuts both sides: it hits an opponent behind him', () => {
   const g = createGame(W);
-  g.players[0].x = px(40); g.players[1].x = -px(40); // Malik behind... and Avner facing away from him
+  g.players[0].x = px(40); g.players[1].x = -px(40); // the dummy behind... and Avner facing away from him
   g.players[0].facing = 1; g.players[0].vars.moonStage = 2;
   const box = A.states.rite3GoC.move.hitboxes ?? A.states.rite3GoC.frames.find((f) => f.hit.length).hit;
   assert.ok(box.some((b) => b[0] < 0), 'its hitbox reaches behind him');

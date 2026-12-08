@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { loadChar, loadJSON } from './helpers.js';
 
-const FILES = { avner: 'data/characters/avner/avner.toska.json', malik: 'data/characters/_archive/malik/malik.toska.json', largos: 'data/characters/largos/largos.toska.json' };
+const FILES = { avner: 'data/characters/avner/avner.toska.json', largos: 'data/characters/largos/largos.toska.json' };
 const here = (p) => new URL(`../${p}`, import.meta.url);
 
 /** Every "image" a parsed JSON value names, anywhere inside it. */
@@ -41,43 +41,3 @@ test('every universal effect sheet exists, and every effect rule names a sheet t
   assert.deepEqual(waiting, ['riteful_flash']);
 });
 
-test("Malik: every drawn attack's drawings fill the move exactly", () => {
-  const c = loadChar(FILES.malik);
-  let checked = 0;
-  for (const [name, st] of Object.entries(c.states)) {
-    const sheet = c.sheets[name];
-    if (!st.move || !sheet?.holds) continue;
-    const total = sheet.holds.slice(0, sheet.count).reduce((a, b) => a + b, 0);
-    assert.equal(total, st.duration, `${name}: holds add up to ${total}, the move lasts ${st.duration}`);
-    checked++;
-  }
-  assert.ok(checked >= 25, `checked ${checked} moves`);
-});
-
-test('Malik: the universal systems use his own drawings, timed to the rules', () => {
-  const c = loadChar(FILES.malik);
-  // No Vow since Nov 29 (owner): Malik turns it off (noUniversal), so there is no M+H command and no strike to draw.
-  assert.ok(!c.commands.some((x) => x.move === 'vow_start'), 'no Vow command');
-  const real = ['absolve', 'absolve_air',
-    'absolve_recovery', 'crumple', 'rite_5', 'rite_2', 'rite_4', 'rite_j'];
-  for (const name of real) assert.ok(c.sheets[name] && !c.sheets[name].image.includes('placeholder'), `${name} has its own art`);
-  for (const name of ['palm5', 'palm2', 'ward', 'palmJ']) assert.ok(!c.projectiles[name].sprite.image.includes('placeholder'), `${name} has its own art`);
-  // Still waiting for a drawing (a stand-in): the baited Absolve falling. (Repel, Draw and being drawn went with
-  // Repel and Draw, Dec 4.)
-  for (const name of ['absolve_recovery_air']) assert.ok(c.sheets[name].image.includes('placeholder'), name);
-
-  // Each Rite move shows the thrust on the frame the hand appears.
-  for (const name of ['rite_5', 'rite_2']) { // (j.R and 4R, redesigned Nov 27, are his own hits and release nothing)
-    const st = c.states[name];
-    const at = st.onEnter.findIndex((evs) => (evs || []).some((e) => e.type === 'spawn'));
-    assert.ok(at > 0, `${name} spawns its hand`);
-    assert.ok(st.frames[at].sprite.index >= 1, `${name}: past the wind-up drawing when the hand appears`);
-  }
-});
-
-test('Malik: his parry (the universal M+H) keeps its catch window while drawn as his own guard', () => {
-  const c = loadChar(FILES.malik);
-  const st = c.states.parry_start;
-  assert.ok(st.onEnter.some((e) => e?.some((x) => x.catch || x.type === 'catch')) || st.frames.some((f) => f.catch), 'the catch is still there');
-  assert.ok(st.frames.every((f) => f.sprite && f.sprite.sheet === 'parry_start'), 'drawn with his own guard');
-});

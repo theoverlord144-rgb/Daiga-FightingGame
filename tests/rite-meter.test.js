@@ -1,7 +1,7 @@
 // The Rite meter (Jay, Dec 4; data/system/systems.json "rite"): Rite bars every character has, refilling all the time;
 // the Rite Cancel (R+S out of a normal or special that has hit or been blocked); the Riteful state and Riteful
 // specials; the Cashout; the parry's cost and refund. It replaced EX moves, Repel / Draw, Perfect Link and the Devotion
-// archetypes. (Malik's own bars and Rite moves are in tests/rite.test.js; the readout and training switch in
+// archetypes. (the dummy's own bars and Rite moves are in tests/rite.test.js; the readout and training switch in
 // tests/systems-readout.test.js.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -65,10 +65,10 @@ function cancelled() {
 
 // ---------- The bars ----------
 
-test('the rules file holds Jay\'s numbers, and every character has bars: Avner 5, Malik 4, the rest 3, 180 frames each', () => {
+test('the rules file holds Jay\'s numbers, and every character has bars: Avner 5, the rest 3, 180 frames each', () => {
   assert.deepEqual(RULES, { bars: 3, barFrames: 180, cancel: { cost: 1, freeze: 8, window: 180, momentum: 'stop', whiff: { cost: 2, riteful: false, freezeOpponent: false } }, cashout: { cost: 3, maxLoss: 1 }, parryCost: 1, parryRefund: 0.5 });
   assert.equal(R.parryRefundPct, 5000);
-  for (const [id, bars] of [['avner', 5], ['malik', 4], ['warteun', 3], ['khairo', 3], ['toyle', 3]]) {
+  for (const [id, bars] of [['avner', 5], ['largos', 3], ['warteun', 3], ['khairo', 3], ['toyle', 3]]) {
     const c = loadChar(`data/characters/${id}/${id}.toska.json`);
     assert.equal(c.rite.gauge.charges, bars, id);
     assert.equal(c.rite.gauge.rechargeFrames, 180, `${id}: the shared rate`);

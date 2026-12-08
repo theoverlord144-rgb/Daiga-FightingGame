@@ -198,7 +198,7 @@ test('overlaps: two attack buttons with a motion are a special, with S too (no E
 });
 
 test('the cast: every command still compiles with five buttons; Riteful versions have no input and point at their special', () => {
-  for (const id of ['avner', 'malik', 'warteun', 'khairo']) {
+  for (const id of ['avner', 'largos', 'warteun', 'khairo']) {
     const c = loadChar(`data/characters/${id}/${id}.toska.json`);
     for (const cmd of c.commands) assert.ok(!cmd.move.endsWith('_rf'), `${id} ${cmd.move}: no input of its own`);
     for (const [name, st] of Object.entries(c.states)) {

@@ -160,13 +160,13 @@ test('saving: the text editor handles sets, adds and removes in objects and list
 
 test('projectiles: every one in the cast can be found, read, edited and saved (one box, or a list for a slanted beam)', () => {
   const multi = [];
-  for (const file of ['data/characters/_archive/avner_lantern/avner.toska.json', 'data/characters/_archive/malik/malik.toska.json']) { // Avner's Moon kit has no projectiles until its Phase 2: his archived lantern file has plenty; Malik is archived (Largos took his place)
+  for (const file of ['data/characters/_archive/avner_lantern/avner.toska.json', 'tests/fixtures/dummy/dummy.toska.json']) { // Avner's Moon kit has no projectiles until its Phase 2: his archived lantern file has plenty; the dummy is archived (Largos took his place)
     const ids = projectileNames(loadJSON(file));
     assert.ok(ids.length > 0, file + ' has projectiles');
     for (const id of ids) {
       const raw = loadJSON(file); // a fresh copy per projectile: each is edited and saved by itself
       const src = projectileSource(raw, id);
-      // A slanted beam is drawn as a staircase of boxes (Malik's Ancestral Barrage, Nov 28): it is edited as a list,
+      // A slanted beam is drawn as a staircase of boxes (the dummy's Ancestral Barrage, Nov 28): it is edited as a list,
       // like a move's boxes, and checked by the list test below.
       if (Array.isArray(raw.projectiles[id].hitbox?.[0])) { assert.equal(src.single, false, id); multi.push([file, id]); continue; }
       assert.ok(editable(src));
@@ -197,7 +197,7 @@ test('projectiles: every one in the cast can be found, read, edited and saved (o
   // A projectile with a list of boxes: the editor shows every box the game uses, and an edit to one of them is what
   // the game then uses, the file changing only in those numbers.
   // (No projectile in the cast uses a list since the Barrage became a straight blast, Nov 28: one is made here.)
-  if (!multi.length) multi.push(['data/characters/_archive/malik/malik.toska.json', 'barrageBeam', [[0, -90, 300, 120], [300, -80, 310, 100]]]);
+  if (!multi.length) multi.push(['tests/fixtures/dummy/dummy.toska.json', 'barrageBeam', [[0, -90, 300, 120], [300, -80, 310, 100]]]);
   for (const [file, id, list0] of multi) {
     const raw = loadJSON(file);
     if (list0) raw.projectiles[id].hitbox = list0;

@@ -10,11 +10,11 @@ import { loadWorld, loadChar, loadJSON, script } from './helpers.js';
 // src/core/moon.js for the coming summon, tested against the kit as it was.
 const FILE = 'data/characters/_archive/avner_moon/avner.toska.json';
 const A = loadChar(FILE);
-const W = loadWorld(FILE, 'data/characters/malik/malik.toska.json');
+const W = loadWorld(FILE, 'tests/fixtures/dummy/dummy.toska.json');
 W.battle.maxGapUnits = 0;
 const M = A.moon;
 
-/** Avner (P1, left) against Malik (P2, right), `gap` px apart; returns the game, every cue by frame, and P1's states. */
+/** Avner (P1, left) against the dummy (P2, right), `gap` px apart; returns the game, every cue by frame, and P1's states. */
 function run(p1, p2 = '', gap = 400, watch = () => {}) {
   const g = createGame(W);
   g.players[0].x = -px(gap / 2);
@@ -73,7 +73,7 @@ test('5R draws the Moon on its startup frame; it turns Half 45 frames later, Ful
 
 test('a Crescent breaks when the opponent strikes it, or when a projectile touches it (and stops that projectile)', () => {
   const hit = run('5+R 5*60', '5*22 5+H 5*40', 240);
-  assert.equal(hit.at('moonShatter', 'broken').length, 1, 'struck by Malik\'s 5H');
+  assert.equal(hit.at('moonShatter', 'broken').length, 1, 'struck by the dummy\'s 5H');
   assert.equal(hit.g.players[0].moon.on, 0);
   const pr = run('5*10 5+R 5*100', '2 1 4+L 5*120', 500);
   assert.equal(pr.at('moonShatter', 'projectile').length, 1, 'Spirit Orb breaks it');
@@ -82,7 +82,7 @@ test('a Crescent breaks when the opponent strikes it, or when a projectile touch
 
 test('a Full Moon cannot be broken by attacks; each projectile it absorbs costs it 60 frames of life', () => {
   const hit = run('5+R 5*170', '5*111 5+H 5*40', 270);
-  assert.equal(hit.at('moonShatter').length + hit.at('moonStruck').length, 0, 'Malik\'s 5H on a Full Moon does nothing to it');
+  assert.equal(hit.at('moonShatter').length + hit.at('moonStruck').length, 0, 'the dummy\'s 5H on a Full Moon does nothing to it');
   assert.equal(hit.g.players[0].moon.on, 1);
   // Control: the same 5H from the same place reaches it; thrown while it is still a Crescent, it breaks it.
   assert.equal(run('5+R 5*170', '5*21 5+H 5*40', 270).at('moonShatter', 'broken').length, 1, 'the 5H does reach it');
@@ -124,7 +124,7 @@ test('the Moon has no body: the opponent walks through it untouched, at every ph
       const m = g.players[0].moon, o = g.players[1];
       if (m.on && Math.abs(o.x - m.x) < px(20)) through = true;
     });
-    assert.ok(through, `Malik walks right through it (from frame ${wait})`);
+    assert.ok(through, `the dummy walks right through it (from frame ${wait})`);
     assert.equal(r.at('hit').length, 0, 'nobody is hit');
     assert.equal(r.at('moonShatter').length + r.at('moonStruck').length, 0, 'and it is not used or damaged');
   }

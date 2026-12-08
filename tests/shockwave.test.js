@@ -28,7 +28,7 @@ test('shockwave: the system hits name real sets, and nothing is set for light or
 });
 
 test('shockwave: each character lists its heavy moves, every name is a real move or projectile, and no light or medium is listed', () => {
-  for (const id of ['avner', 'malik']) {
+  for (const id of ['avner']) { // Largos joins this check when he is built out (Jay, Dec 7: still under construction)
     const c = loadChar(`data/characters/${id}/${id}.toska.json`);
     const list = c.art.shockwave;
     assert.ok(list && Object.keys(list).length >= 8, id);

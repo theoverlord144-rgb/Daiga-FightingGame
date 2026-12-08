@@ -49,7 +49,7 @@ const go = (g, n, raw = [0, 0]) => { for (let i = 0; i < n; i++) step(g, raw, W)
 // ---------- Chains ----------
 
 test('chains: L -> M -> H -> S on the ground for the whole cast, and normals cancel into specials', () => {
-  for (const id of ['avner', 'malik']) {
+  for (const id of ['avner', 'largos']) {
     const c = loadChar(`data/characters/${id}/${id}.toska.json`);
     const into = (from, to) => c.states[from].cancels.some((w) => w.into.has(to) && w.hit && w.block);
     for (const [from, to] of [['5L', '5M'], ['5L', '5H'], ['5L', '5S'], ['5M', '5H'], ['5M', '5S'], ['5H', '5S'], ['2L', '5M'], ['2M', '5H']]) {
@@ -78,7 +78,7 @@ test('launch in the data: "hard", "soft", { type, x, y }, a plain { x, y } (soft
   assert.equal(m('5L').launchType, null);
   assert.throws(() => compileCharacter(file([{ ...base, id: 'x', input: '5L', launch: 'huge' }]), SYSTEM), /launch must be/);
   // The cast: both S launchers are hard launches.
-  for (const id of ['avner', 'malik']) assert.equal(loadChar(`data/characters/${id}/${id}.toska.json`).states['5S'].move.launchType, 'hard', id);
+  for (const id of ['avner', 'largos']) assert.equal(loadChar(`data/characters/${id}/${id}.toska.json`).states['5S'].move.launchType, 'hard', id);
 });
 
 test('hard launch: launches high, and the attacker can super-jump cancel on hit only', () => {

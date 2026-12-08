@@ -166,27 +166,27 @@ try {
   const qcf = (s, b) => { s.go('D', '', 1); s.go('DF', '', 1); s.go('F' + b, '', 1); };
   const qcb = (s, b) => { s.go('D', '', 1); s.go('DK', '', 1); s.go('K' + b, '', 1); };
   const dp = (s, b) => { s.go('F', '', 1); s.go('D', '', 1); s.go('DF' + b, '', 1); };
-  scene('lamp-stand', 'avner', 'malik', 260, (s) => {
+  scene('lamp-stand', 'avner', 'largos', 260, (s) => {
     s.go('', '', 20); s.shot('idle');
     s.go('D', '', 30); s.shot('crouch'); s.go('D', '', 70); s.shot('crouch-lantern-down'); s.go('', '', 2); s.shot('stand-up');
     s.go('F', '', 12); s.shot('walk'); s.go('', '', 4);
     s.go('U', '', 1); s.go('', '', 8); s.shot('jump-rising'); s.go('', '', 12); s.shot('jump-apex'); s.go('', '', 14); s.shot('jump-falling'); s.go('', '', 8); s.shot('landed');
     s.go('K', 'L', 3); s.shot('guard'); s.go('K', '', 6); s.shot('pushed-back');
   });
-  scene('lamp-normals', 'avner', 'malik', 170, (s) => {
+  scene('lamp-normals', 'avner', 'largos', 170, (s) => {
     for (const [name, input, frames] of [['5L', 'L', 5], ['5M', 'M', 9], ['5H', 'H', 15], ['4H', 'KH', 15], ['5S', 'S', 13], ['2M', 'DM', 10]]) {
       s.go('', '', 50); s.game.players[1].x = s.game.players[0].x + 17000; s.go(input, '', 1); s.go(input.includes('D') ? 'D' : '', '', frames); s.shot(name);
     }
     s.go('', '', 60); s.go('U', '', 1); s.go('', '', 14); s.go('H', '', 1); s.go('', '', 13); s.shot('jH');
   });
-  scene('lamp-heavy', 'avner', 'malik', 150, (s) => {
+  scene('lamp-heavy', 'avner', 'largos', 150, (s) => {
     s.go('', '', 20); s.go('H', '', 1); s.go('', '', 12); s.shot('5H-last-startup'); s.go('', '', 4); s.shot('5H-hitstop'); s.go('', '', 22); s.shot('5H-after');
     s.go('', '', 70); s.game.players[1].x = s.game.players[0].x + 15000; s.go('DH', '', 1); s.go('D', '', 6); s.shot('2H-reach'); s.go('D', '', 7); s.shot('2H-slide'); s.go('D', '', 18); s.shot('2H-recover');
   });
-  scene('lamp-low', 'avner', 'malik', 120, (s) => {
+  scene('lamp-low', 'avner', 'largos', 120, (s) => {
     s.go('', '', 10); s.go('DL', '', 1); s.go('D', '', 4); s.shot('2L'); s.go('D', '', 40); s.go('DH', '', 1); s.go('D', '', 9); s.shot('2H-sliding');
   });
-  scene('lamp-drag', 'avner', 'malik', 230, (s) => {
+  scene('lamp-drag', 'avner', 'largos', 230, (s) => {
     s.go('', '', 10); s.go('DFH', '', 1); s.go('', '', 3); s.shot('windup'); s.go('', '', 5); s.shot('lunge'); s.go('', '', 3); s.shot('kick');
     s.until('', '', s.cue('hit'), 10); s.shot('hit'); s.go('', '', 3); s.shot('sparks'); s.go('', '', 14); s.shot('drag'); s.go('', '', 8); s.shot('rise'); s.go('', '', 12); s.shot('up');
   });
@@ -204,48 +204,48 @@ try {
     };
   };
   const kick = (s) => { s.go('UF', '', 6); s.go('', '', 16); s.go('DH', '', 1); };
-  scene('moon-rebound-hit', 'avner', 'malik', 260, (s) => { kick(s); filmEach(s, 28); filmEach(s, 50, (g, i) => (i === 14 ? 'M' : '')); });
-  scene('moon-rebound-block', 'avner', 'malik', 260, (s) => { kick(s); filmEach(s, 70, () => '', 'F'); });
-  scene('moon-rebound-whiff', 'avner', 'malik', 700, (s) => { kick(s); filmEach(s, 60); });
+  scene('moon-rebound-hit', 'avner', 'largos', 260, (s) => { kick(s); filmEach(s, 28); filmEach(s, 50, (g, i) => (i === 14 ? 'M' : '')); });
+  scene('moon-rebound-block', 'avner', 'largos', 260, (s) => { kick(s); filmEach(s, 70, () => '', 'F'); });
+  scene('moon-rebound-whiff', 'avner', 'largos', 700, (s) => { kick(s); filmEach(s, 60); });
   const hop = (s, b) => { s.go('U', '', 6); s.go('', '', 22); qcf(s, b); };
-  scene('moon-part1', 'avner', 'malik', 120, (s) => { hop(s, 'L'); filmEach(s, 80); });
-  scene('moon-part2', 'avner', 'malik', 120, (s) => { hop(s, 'L'); filmEach(s, 110, rekka('L', [['waxingL', 3]])); });
-  scene('moon-full', 'avner', 'malik', 120, (s) => { hop(s, 'L'); filmEach(s, 170, rekka('L', [['waxingL', 3], ['halfMoonEndL', 1]])); });
-  scene('moon-ex', 'avner', 'malik', 120, (s) => { hop(s, 'LS'); filmEach(s, 200); });
+  scene('moon-part1', 'avner', 'largos', 120, (s) => { hop(s, 'L'); filmEach(s, 80); });
+  scene('moon-part2', 'avner', 'largos', 120, (s) => { hop(s, 'L'); filmEach(s, 110, rekka('L', [['waxingL', 3]])); });
+  scene('moon-full', 'avner', 'largos', 120, (s) => { hop(s, 'L'); filmEach(s, 170, rekka('L', [['waxingL', 3], ['halfMoonEndL', 1]])); });
+  scene('moon-ex', 'avner', 'largos', 120, (s) => { hop(s, 'LS'); filmEach(s, 200); });
   // The newer sheets (owner, Nov 24): stance, crouch and the ground normals side by side, to check sizes and boxes.
-  scene('lamp-bb', 'avner', 'malik', 300, (s) => {
+  scene('lamp-bb', 'avner', 'largos', 300, (s) => {
     s.go('', '', 14); s.shot('idle'); s.go('F', '', 12); s.shot('walk'); s.go('', '', 6); s.go('D', '', 2); s.shot('crouch-down'); s.go('D', '', 20); s.shot('crouch');
     s.go('DL', '', 1); s.go('D', '', 5); s.shot('2L'); s.go('D', '', 20); s.go('DM', '', 1); s.go('D', '', 8); s.shot('2M'); s.go('D', '', 30); s.go('DH', '', 1); s.go('D', '', 12); s.shot('2H'); s.go('D', '', 40);
     s.go('', '', 12); s.go('L', '', 1); s.go('', '', 5); s.shot('5L'); s.go('', '', 20); s.go('M', '', 1); s.go('', '', 8); s.shot('5M'); s.go('', '', 30); s.go('H', '', 1); s.go('', '', 12); s.shot('5H'); s.go('', '', 40);
     s.go('S', '', 1); s.go('', '', 10); s.shot('5S'); s.go('', '', 40); s.go('KH', '', 1); s.go('', '', 12); s.shot('4H'); s.go('', '', 16); s.shot('4H-landing');
   });
-  scene('lamp-bb-move', 'avner', 'malik', 600, (s) => {
+  scene('lamp-bb-move', 'avner', 'largos', 600, (s) => {
     s.go('U', '', 4); s.go('', '', 6); s.shot('jump-rise'); s.go('', '', 12); s.shot('jump-top'); s.go('', '', 14); s.shot('jump-fall'); s.go('', '', 14);
     s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); s.go('', '', 5); s.shot('dash'); s.go('', '', 30); s.go('K', '', 1); s.go('', '', 1); s.go('K', '', 1); s.go('', '', 7); s.shot('backdash'); s.go('', '', 30);
     s.go('U', '', 4); s.go('', '', 10); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); s.go('', '', 7); s.shot('airdash');
   });
-  scene('lamp-hop', 'avner', 'malik', 190, (s) => {
+  scene('lamp-hop', 'avner', 'largos', 190, (s) => {
     s.go('', '', 10); s.go('FM', '', 1); s.go('', '', 3); s.shot('windup'); s.go('', '', 6); s.shot('hop'); s.go('', '', 8); s.shot('raised');
     s.until('', '', s.cue('hit'), 12); s.shot('hit'); s.go('', '', 4); s.shot('swing'); s.go('', '', 14); s.shot('landed'); s.go('', '', 10); s.shot('rise');
   });
   // ----- Avner's Moon (node scripts/shots.mjs <folder> mk-moon): the Rite's circle, Crescent, fill, Full, shatter, fade -----
-  scene('mk-moon-5R', 'avner', 'malik', 420, (s) => {
+  scene('mk-moon-5R', 'avner', 'largos', 420, (s) => {
     s.go('', '', 10); s.go('R', '', 1);
     for (const t of [6, 12, 16, 19]) { s.go('', '', t - (s.t ?? 0)); s.t = t; s.shot(`rite-${t}`); }
     s.go('', '', 10); s.shot('crescent'); s.go('', '', 22); s.shot('fill'); s.go('', '', 16); s.shot('full'); s.go('', '', 12); s.shot('full-later');
     s.opts = { boxes: true }; s.shot('full-boxes'); s.opts = {};
   });
-  scene('mk-moon-places', 'avner', 'malik', 420, (s) => {
+  scene('mk-moon-places', 'avner', 'largos', 420, (s) => {
     s.go('', '', 10); s.go('DR', '', 1); s.go('', '', 30); s.shot('2R');
     s.go('', '', 10); s.go('FR', '', 1); s.go('', '', 30); s.shot('6R');
     s.go('', '', 10); s.go('U', '', 1); s.go('', '', 8); s.go('R', '', 1); s.go('', '', 24); s.shot('jR');
   });
-  scene('mk-moon-break', 'avner', 'malik', 500, (s) => {
-    s.go('', '', 10); s.go('R', 'D', 1); s.go('', 'DK', 1); s.go('', 'KL', 1); // Malik's orb, thrown from the right (his forward is left), reaches it while it is a Crescent
+  scene('mk-moon-break', 'avner', 'largos', 500, (s) => {
+    s.go('', '', 10); s.go('R', 'D', 1); s.go('', 'DK', 1); s.go('', 'KL', 1); // Largos's orb, thrown from the right (his forward is left), reaches it while it is a Crescent
     s.until('', '', s.cue('moonShatter'), 60); s.shot('shatter-0');
     for (const k of [3, 7, 12, 18]) { s.go('', '', k === 3 ? 3 : k - [3, 7, 12, 18][[3, 7, 12, 18].indexOf(k) - 1]); s.shot(`shatter-${k}`); }
   });
-  scene('mk-moon-fade', 'avner', 'malik', 420, (s) => {
+  scene('mk-moon-fade', 'avner', 'largos', 420, (s) => {
     s.go('', '', 10); s.go('R', '', 1); s.go('', '', 225); s.shot('fade-0'); s.go('', '', 3); s.shot('fade-3'); s.go('', '', 4); s.shot('fade-7');
   });
   // ----- Avner's Moon kit, Phase 2 (node scripts/shots.mjs <folder> mk-sp): 214 through the Moon, 236 and its stance, j.236 -----
@@ -253,47 +253,47 @@ try {
   const qcbA = (s, b) => { s.go('D', '', 1); s.go('DK', '', 1); s.go('K' + b, '', 1); };
   const after = (s, type, label, waits) => { s.until('', '', s.cue(type), 90); let t = 0; for (const w of waits) { s.go('', '', w - t); t = w; s.shot(`${label}-${w}`); } };
   for (const [b, gap, full] of [['L', 420, 0], ['L', 420, 1], ['M', 600, 0], ['M', 600, 1], ['H', 200, 0], ['H', 200, 1]]) {
-    scene(`mk-sp-214${b}${full ? '-full' : ''}`, 'avner', 'malik', gap, (s) => {
+    scene(`mk-sp-214${b}${full ? '-full' : ''}`, 'avner', 'largos', gap, (s) => {
       s.go('', '', 10); s.go('R', '', 1); s.go('', '', full ? 60 : 40);
       qcbA(s, b); after(s, 'moonUse', 'use', b === 'M' ? [0, 6, 20, 40] : [0, 3, 6, 10, 16]);
     });
   }
-  scene('mk-sp-214-body', 'avner', 'malik', 420, (s) => { // the redrawn Waning, no Moon: entry, stab, recovery
+  scene('mk-sp-214-body', 'avner', 'largos', 420, (s) => { // the redrawn Waning, no Moon: entry, stab, recovery
     s.go('', '', 10); qcbA(s, 'H');
     for (let k = 2; k <= 44; k += 3) { s.go('', '', 3); s.shot(`f${String(k + 1).padStart(2, '0')}`); }
   });
-  scene('mk-sp-236', 'avner', 'malik', 150, (s) => {
+  scene('mk-sp-236', 'avner', 'largos', 150, (s) => {
     s.go('', '', 10); qcfA(s, 'L');
     for (const t of [3, 9, 11, 15, 19, 24, 32, 44]) { s.go('', '', t - (s.t ?? 0)); s.t = t; s.shot(`f${String(t).padStart(2, '0')}`); }
   });
-  for (const [b, waits] of [['L', [6, 10, 16, 24]], ['M', [6, 10, 16, 24]], ['R', [6, 12, 18]]]) scene(`mk-sp-stance-${b}`, 'avner', 'malik', 150, (s) => {
+  for (const [b, waits] of [['L', [6, 10, 16, 24]], ['M', [6, 10, 16, 24]], ['R', [6, 12, 18]]]) scene(`mk-sp-stance-${b}`, 'avner', 'largos', 150, (s) => {
     s.go('', '', 10); qcfA(s, 'L'); s.until('', '', (g) => g.players[0].state === 'lunarStance', 80); s.go('', '', 3); s.shot('stance');
     s.go(b, '', 1); let t = 0; for (const w of waits) { s.go('', '', w - t); t = w; s.shot(`${b}-${w}`); }
   });
-  scene('mk-sp-moonstep', 'avner', 'malik', 600, (s) => {
+  scene('mk-sp-moonstep', 'avner', 'largos', 600, (s) => {
     s.go('', '', 10); s.go('FR', '', 1); s.go('', '', 40); qcfA(s, 'L'); s.until('', '', (g) => g.players[0].state === 'lunarStance', 80); s.go('H', '', 1);
     for (const t of [1, 3, 5, 7, 9, 11, 13, 17, 20]) { s.go('', '', t - (s.t ?? 0)); s.t = t; s.shot(`step-${String(t).padStart(2, '0')}`); }
   });
-  scene('mk-sp-feint', 'avner', 'malik', 600, (s) => {
+  scene('mk-sp-feint', 'avner', 'largos', 600, (s) => {
     s.go('', '', 10); qcfA(s, 'L'); s.until('', '', (g) => g.players[0].state === 'lunarFeint', 120);
     for (const t of [0, 3, 6, 9]) { s.go('', '', t - (s.t ?? 0)); s.t = t; s.shot(`feint-${t}`); }
   });
-  for (const [b, moon] of [['L', 0], ['M', 0], ['H', 0], ['L', 1]]) scene(`mk-sp-j236${b}${moon ? '-moon' : ''}`, 'avner', 'malik', 420, (s) => {
+  for (const [b, moon] of [['L', 0], ['M', 0], ['H', 0], ['L', 1]]) scene(`mk-sp-j236${b}${moon ? '-moon' : ''}`, 'avner', 'largos', 420, (s) => {
     s.go('', '', 10); if (moon) { s.go('R', '', 1); s.go('', '', 40); }
     s.go('U', '', 1); s.go('', '', 6); qcfA(s, b);
     for (const t of [6, 9, 13, 16, 22, 30]) { s.go('', '', t - (s.t ?? 0)); s.t = t; s.shot(`t${String(t).padStart(2, '0')}`); }
   });
   // Jay's redrawn j.S (Dec 4): draw back, glint, the 40 degree dive and its trail, the landing. A still every 2 frames.
-  for (const [name, gap] of [['dec4-jS', 260], ['dec4-jS-whiff', 560]]) scene(name, 'avner', 'malik', gap, (s) => {
+  for (const [name, gap] of [['dec4-jS', 260], ['dec4-jS-whiff', 560]]) scene(name, 'avner', 'largos', gap, (s) => {
     s.go('', '', 6); s.go('UF', '', 1); s.go('', '', 10); s.go('S', '', 1);
     for (let i = 0; i < 30; i++) { s.go('', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
   });
-  scene('mk-5M', 'avner', 'malik', 120, (s) => {
+  scene('mk-5M', 'avner', 'largos', 120, (s) => {
     s.go('', '', 10); s.go('M', '', 1);
     for (let k = 1; k <= 48; k += 3) { s.go('', '', 3); s.shot(`f${String(k + 2).padStart(2, '0')}`); }
   });
   // ----- The universal hit effects (node scripts/shots.mjs <folder> fx-hits): each kind, 3 and 7 frames after it lands -----
-  scene('fx-hits', 'avner', 'malik', 100, (s) => {
+  scene('fx-hits', 'avner', 'largos', 100, (s) => {
     const hit = (label, p1, p2 = '', wait = 0, gap = 100) => {
       s.go('', '', 50); s.game.players[1].x = s.game.players[0].x + gap * 100; for (const p of s.game.players) p.health = 99999;
       if (p2) s.go('', p2, 1);
@@ -307,65 +307,65 @@ try {
     hit('counter', 'DL', 'H', 2); // he is hit while his heavy is still winding up
     hit('witness', 'DFH', 'H', 6, 230); // his heavy misses from far; Lantern Drag reaches him while he recovers
   });
-  // Damage-sized sparks (Malik's normals; Avner's use the slash): the test sparks while polish testSparks is on.
-  scene('fx-sized', 'malik', 'avner', 100, (s) => {
+  // Damage-sized sparks (Largos's normals; Avner's use the slash): the test sparks while polish testSparks is on.
+  scene('fx-sized', 'largos', 'avner', 100, (s) => {
     for (const [label, b] of [['light', 'L'], ['medium', 'M'], ['heavy', 'H']]) {
       s.go('', '', 50); s.game.players[1].x = s.game.players[0].x + 9000; for (const p of s.game.players) p.health = 99999;
       s.go(b, '', 1); s.until('', '', (g) => g.cues.some((q) => q.type === 'hit'), 40);
       for (const n of [1, 2, 3, 4]) { s.go('', '', 2); s.shot(label + '-' + n); }
     }
   });
-  scene('fx-hits-projectile', 'avner', 'malik', 200, (s) => { qcf(s, 'M'); s.until('', '', s.cue('hit'), 60); s.go('', '', 2); s.shot('a'); s.go('', '', 4); s.shot('b'); });
+  scene('fx-hits-projectile', 'avner', 'largos', 200, (s) => { qcf(s, 'M'); s.until('', '', s.cue('hit'), 60); s.go('', '', 2); s.shot('a'); s.go('', '', 4); s.shot('b'); });
   // ----- Air normals redrawn Nov 29 (node scripts/shots.mjs <folder> an): j.L, j.M, j.H from a jump, a still every 2 frames
   // (j.H pressed late in the jump: its head-height swing reaches a standing fighter only then) -----
-  for (const [b, wait, n] of [['L', 9, 12], ['M', 9, 12], ['H', 24, 16]]) scene(`an-j${b}`, 'avner', 'malik', 80, (s) => {
+  for (const [b, wait, n] of [['L', 9, 12], ['M', 9, 12], ['H', 24, 16]]) scene(`an-j${b}`, 'avner', 'largos', 80, (s) => {
     s.go('U', '', 1); s.go('', '', wait); s.shot('before');
     s.go(b, '', 1);
     for (let i = 0; i < n; i++) { s.go('', '', 2); s.shot(`f${String(i * 2 + 1).padStart(2, '0')}`); }
   });
-  // 214 Waning, the no-look back-stab (Jay's final brief, Nov 29): L / M / H against Malik 140 px away, a still every 2 frames.
+  // 214 Waning, the no-look back-stab (Jay's final brief, Nov 29): L / M / H against Largos 140 px away, a still every 2 frames.
   // (wan-whiff: 214L out of reach: the pierce effect without its crescent and shards)
-  for (const [b, gap, name] of [['L', 140, 'wan-L'], ['M', 140, 'wan-M'], ['H', 140, 'wan-H'], ['L', 320, 'wan-whiff']]) scene(name, 'avner', 'malik', gap, (s) => {
+  for (const [b, gap, name] of [['L', 140, 'wan-L'], ['M', 140, 'wan-M'], ['H', 140, 'wan-H'], ['L', 320, 'wan-whiff']]) scene(name, 'avner', 'largos', gap, (s) => {
     s.go('D', '', 1); s.go('DK', '', 1); s.go('K' + b, '', 1);
     for (let i = 0; i < 18; i++) { s.go('', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
   });
   // Jay's Nov 30 brief (node scripts/shots.mjs <folder> n30): 5L's stab, 5H's slash arc, the 2L kick, a still every 2
   // frames; crouching down and standing up (every frame). j.M / j.H: the an-jM / an-jH scenes above.
-  for (const [name, input, gap] of [['n30-5L', 'L', 110], ['n30-5H', 'H', 150], ['n30-2L', 'DL', 100], ['n30-5M', 'M', 130], ['n30-5M-far', 'M', 420], ['dec1-2M', 'DM', 150], ['dec1-2H', 'DH', 120], ['dec3-5S', 'S', 110], ['dec3-5S-far', 'S', 200]]) scene(name, 'avner', 'malik', gap, (s) => {
+  for (const [name, input, gap] of [['n30-5L', 'L', 110], ['n30-5H', 'H', 150], ['n30-2L', 'DL', 100], ['n30-5M', 'M', 130], ['n30-5M-far', 'M', 420], ['dec1-2M', 'DM', 150], ['dec1-2H', 'DH', 120], ['dec3-5S', 'S', 110], ['dec3-5S-far', 'S', 200]]) scene(name, 'avner', 'largos', gap, (s) => {
     s.go('', '', 4); s.go(input, '', 1);
     for (let i = 0; i < 14; i++) { s.go(input.startsWith('D') ? 'D' : '', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
   });
-  // The three-layer slash hit (Jay's brief, Dec 7): Avner's 5S / 5H / 5L on Malik, a still every 2 frames past the hit-stop.
-  for (const [name, input, gap] of [['slash-5S', 'S', 110], ['slash-5H', 'H', 150], ['slash-5L', 'L', 110]]) scene(name, 'avner', 'malik', gap, (s) => {
+  // The three-layer slash hit (Jay's brief, Dec 7): Avner's 5S / 5H / 5L on Largos, a still every 2 frames past the hit-stop.
+  for (const [name, input, gap] of [['slash-5S', 'S', 110], ['slash-5H', 'H', 150], ['slash-5L', 'L', 110]]) scene(name, 'avner', 'largos', gap, (s) => {
     s.go('', '', 4); s.go(input, '', 1);
     for (let i = 0; i < 30; i++) { s.go('', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
   });
   // Specials feel pass (Nov 30): 236L on hit, a still every 2 frames through both hits, the freezes and the stance.
-  scene('feel-236', 'avner', 'malik', 150, (s) => {
+  scene('feel-236', 'avner', 'largos', 150, (s) => {
     s.go('', '', 10); qcfA(s, 'L');
     for (let i = 0; i < 30; i++) { s.go('', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
   });
   // Jay's Dec 1 brief: the three Rites (tapped, then held = charged, with the Moon at that Rite's stage), the Crescent
   // Throw (236 L / H) and 22R into Lunar Stance. A still every 2 frames.
-  for (const [name, stage, hold] of [['dec1-rite1', 0, 0], ['dec1-rite1C', 0, 20], ['dec1-rite2', 1, 0], ['dec1-rite2C', 1, 20], ['dec1-rite3', 2, 0], ['dec1-rite3C', 2, 22]]) scene(name, 'avner', 'malik', 90, (s) => {
+  for (const [name, stage, hold] of [['dec1-rite1', 0, 0], ['dec1-rite1C', 0, 20], ['dec1-rite2', 1, 0], ['dec1-rite2C', 1, 20], ['dec1-rite3', 2, 0], ['dec1-rite3C', 2, 22]]) scene(name, 'avner', 'largos', 90, (s) => {
     s.go('', '', 4); s.game.players[0].vars.moonStage = stage; s.go('R', '', 1);
     for (let i = 0; i < 36; i++) { s.go(i * 2 < hold ? 'R' : '', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
   });
-  for (const [name, b] of [['dec1-throw-L', 'L'], ['dec1-throw-H', 'H']]) scene(name, 'avner', 'malik', 320, (s) => {
+  for (const [name, b] of [['dec1-throw-L', 'L'], ['dec1-throw-H', 'H']]) scene(name, 'avner', 'largos', 320, (s) => {
     s.go('', '', 4); qcfA(s, b);
     for (let i = 0; i < 34; i++) { s.go('', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
   });
   // 22R Moonrise (Jay's Dec 1 brief; replaces the Lunar Stance's dec1-stance): mr-1 / mr-2 / mr-3 spent from Crescent /
-  // Half / Full (M, 18 frames of warning) on Malik 300 px away, a still every 3 frames; mr-2-L / mr-2-H the other
+  // Half / Full (M, 18 frames of warning) on Largos 300 px away, a still every 3 frames; mr-2-L / mr-2-H the other
   // warnings; mr-0 the fizzle at Dark Moon.
-  for (const [name, stage, btn, n] of [['mr-1', 1, 'R', 30], ['mr-2', 2, 'R', 30], ['mr-3', 3, 'R', 30], ['mr-2-L', 2, 'LR', 26], ['mr-2-H', 2, 'HR', 34], ['mr-0', 0, 'R', 14]]) scene(name, 'avner', 'malik', 300, (s) => {
+  for (const [name, stage, btn, n] of [['mr-1', 1, 'R', 30], ['mr-2', 2, 'R', 30], ['mr-3', 3, 'R', 30], ['mr-2-L', 2, 'LR', 26], ['mr-2-H', 2, 'HR', 34], ['mr-0', 0, 'R', 14]]) scene(name, 'avner', 'largos', 300, (s) => {
     s.go('', '', 4); s.game.players[0].vars.moonStage = stage; s.go('D', '', 1); s.go('', '', 1); s.go(`D${btn}`, '', 1);
     for (let i = 0; i < n; i++) { s.go('', '', 3); s.shot(`f${String(i * 3 + 3).padStart(3, '0')}`); }
   });
-  // Lunar's Advent (236236S, Jay Dec 7; it replaced Halved Moon): la-0 … la-3 = with that much Moonrite, Malik 149 px
+  // Lunar's Advent (236236S, Jay Dec 7; it replaced Halved Moon): la-0 … la-3 = with that much Moonrite, Largos 149 px
   // away (the brief's 550 canvas px); a still every 3 frames, labelled by the super's own frame (frame 0 = its first),
   // so they compare with the brief's previews frame for frame. la-whiff = from 500 px away.
-  for (const name of ['la-0', 'la-1', 'la-2', 'la-3', 'la-whiff']) scene(name, 'avner', 'malik', name === 'la-whiff' ? 500 : 149, (s) => {
+  for (const name of ['la-0', 'la-1', 'la-2', 'la-3', 'la-whiff']) scene(name, 'avner', 'largos', name === 'la-whiff' ? 500 : 149, (s) => {
     const n = name === 'la-whiff' ? 3 : +name.slice(3);
     s.go('', '', 4); s.game.players[0].vars.moonStage = n; s.game.players[0].meter = 40000;
     s.go('', '', 4); s.shot('before');
@@ -374,11 +374,11 @@ try {
     while (!s.game.players[0].state.startsWith('lunarAdvent') && f++ < 6) s.go('', '', 1);
     for (f = 0; f < 165; f++) { if (f % 3 === 0) s.shot(`f${String(f).padStart(3, '0')}`); s.go('', '', 1); }
   });
-  // The Rite meter (Jay, Dec 4): rite-cancel = 5M hits Malik, R+S Rite Cancels it: a still on each of the Rite Cancel
-  // effect's 27 frames (f01 = the cancel; Jay's brief, the RITECANCEL block); rite-cancel-p2 = the same by Malik on
+  // The Rite meter (Jay, Dec 4): rite-cancel = 5M hits Largos, R+S Rite Cancels it: a still on each of the Rite Cancel
+  // effect's 27 frames (f01 = the cancel; Jay's brief, the RITECANCEL block); rite-cancel-p2 = the same by Largos on
   // the right, facing left (the word must not read backwards); rite-236 = then 236 M in the Riteful state, the
   // Riteful Crescent Throw (every 2).
-  for (const name of ['rite-cancel', 'rite-cancel-p2', 'rite-236']) scene(name, 'avner', 'malik', name === 'rite-cancel-p2' ? 90 : 110, (s) => {
+  for (const name of ['rite-cancel', 'rite-cancel-p2', 'rite-236']) scene(name, 'avner', 'largos', name === 'rite-cancel-p2' ? 90 : 110, (s) => {
     const p2 = name === 'rite-cancel-p2';
     const by = (b) => (p2 ? ['', b] : [b, '']);
     s.go('', '', 4); s.go(...by('M'), 1);
@@ -390,23 +390,23 @@ try {
     for (let i = 0; i < 24; i++) { s.go('', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
   });
   // Whiff Rite Cancel (Jay, Dec 5): 5H whiffs from far away, R+S cancels it for 2 bars: the green set, every 3 frames.
-  scene('rite-whiff', 'avner', 'malik', 500, (s) => {
+  scene('rite-whiff', 'avner', 'largos', 500, (s) => {
     s.go('', '', 4); s.go('H', '', 1); s.go('', '', 4);
     s.go('RS', '', 1);
     if (!s.cue('ritecancel')(s.game) && !s.until('', '', s.cue('ritecancel'), 14)) throw new Error('no whiff Rite Cancel');
     for (let f = 1; f <= 27; f++) { if (f % 3 === 1) s.shot(`f${String(f).padStart(2, '0')}`); s.go('', '', 1); }
   });
   // Big moments (Jay, Dec 2): the camera push-in and slow motion, fight camera on, drawn every frame, a still every 2
-  // (km-ko: the round-ending 5H on Malik; km-super: Halved Moon's flash; km-witness: a Witness counter 5H). The label
+  // (km-ko: the round-ending 5H on Largos; km-super: Halved Moon's flash; km-witness: a Witness counter 5H). The label
   // carries the screen speed (x1 / x0.35 ...), which stills cannot show.
   const filmEvery = (s, frames, input = '') => { for (let i = 1; i <= frames; i++) { s.go(input, '', 1); s.shot(`f${String(i).padStart(3, '0')}-x${s.speed()}`, i % 2 === 0); } };
-  scene('km-ko', 'avner', 'malik', 150, (s) => { s.opts = { zoom: true }; s.game.players[1].health = 1; s.go('', '', 4); s.go('H', '', 1); filmEvery(s, 110); }, boot.MATCH);
-  scene('km-super', 'avner', 'malik', 160, (s) => { s.opts = { zoom: true }; s.go('', '', 4); qcf(s, ''); qcf(s, 'S'); filmEvery(s, 80); });
-  scene('km-witness', 'avner', 'malik', 150, (s) => { s.opts = { zoom: true }; s.game.players[1].forceCounter = 2; s.go('', '', 4); s.go('H', '', 1); filmEvery(s, 50); });
+  scene('km-ko', 'avner', 'largos', 150, (s) => { s.opts = { zoom: true }; s.game.players[1].health = 1; s.go('', '', 4); s.go('H', '', 1); filmEvery(s, 110); }, boot.MATCH);
+  scene('km-super', 'avner', 'largos', 160, (s) => { s.opts = { zoom: true }; s.go('', '', 4); qcf(s, ''); qcf(s, 'S'); filmEvery(s, 80); });
+  scene('km-witness', 'avner', 'largos', 150, (s) => { s.opts = { zoom: true }; s.game.players[1].forceCounter = 2; s.go('', '', 4); s.go('H', '', 1); filmEvery(s, 50); });
   // Two-hit crescents (Jay, Dec 1): 2M / 5M / j.H whiffing, boxes drawn, every frame from the first hit through the
-  // crescent's (hit2-*); and on Malik 120 px away (hit2on-*), a still every 2 frames.
+  // crescent's (hit2-*); and on Largos 120 px away (hit2on-*), a still every 2 frames.
   for (const [name, input] of [['2M', 'DM'], ['5M', 'M'], ['jH', 'H']]) {
-    for (const on of [false, true]) scene(`hit2${on ? 'on' : ''}-${name}`, 'avner', 'malik', on ? 120 : 500, (s) => {
+    for (const on of [false, true]) scene(`hit2${on ? 'on' : ''}-${name}`, 'avner', 'largos', on ? 120 : 500, (s) => {
       s.opts = { boxes: true }; s.go('', '', 4);
       if (name === 'jH') { s.go('U', '', 1); s.go('', '', 8); }
       s.go(input, '', 1);
@@ -416,12 +416,12 @@ try {
     });
   }
   // Charged 5H (Jay, Dec 1): H held through the raised pose (the glint on the blade tip), the slash, the ground bounce.
-  scene('dec1-5HC', 'avner', 'malik', 120, (s) => {
+  scene('dec1-5HC', 'avner', 'largos', 120, (s) => {
     s.go('', '', 4); s.go('H', '', 1);
     for (let i = 0; i < 40; i++) { s.go(i < 12 ? 'H' : '', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
   });
   // Jay's route (Dec 1), the timing pinned in tests/avner-normals.test.js; a still every 4 frames.
-  scene('dec1-route', 'avner', 'malik', 100, (s) => {
+  scene('dec1-route', 'avner', 'largos', 100, (s) => {
     let n = 0;
     const DIR = { 5: '', 6: 'F', 2: 'D', 3: 'DF', 4: 'K', 8: 'U', 9: 'UF' };
     for (const tok of '5+L 5*8 5+M 5*34 5+H*30 5*8 5+R*40 5*30 5+M 5*28 6 5 6 5*3 5+M 5*6 5+S 5*66 2 3 6+MS 5*42 5+M 5*40'.split(' ')) {
@@ -430,29 +430,29 @@ try {
     }
   });
   // The super jump echo (Jay, Dec 1; effects.json superJumpEcho): super jump, j.M near the top, land; every 3 frames.
-  scene('sj-echo', 'avner', 'malik', 500, (s) => {
+  scene('sj-echo', 'avner', 'largos', 500, (s) => {
     s.go('', '', 10); s.go('D', '', 2); s.go('UF', '', 1);
     for (let n = 1; n <= 66; n++) { s.go(n === 20 ? 'M' : n < 4 ? 'UF' : '', '', 1); if (n % 3 === 0) s.shot(`f${String(n).padStart(2, '0')}`); }
   });
-  scene('n30-crouch', 'avner', 'malik', 300, (s) => {
+  scene('n30-crouch', 'avner', 'largos', 300, (s) => {
     s.go('', '', 4);
     for (let i = 0; i < 16; i++) { s.go('D', '', 1); s.shot(`down${String(i + 1).padStart(2, '0')}`); }
     s.go('D', '', 20);
     for (let i = 0; i < 8; i++) { s.go('', '', 1); s.shot(`up${String(i + 1).padStart(2, '0')}`); }
   });
   // Air momentum (Jay's brief, Nov 29): both jump, j.L > j.M > j.H air-to-air, a still every 4 frames to the landing.
-  scene('an-string', 'avner', 'malik', 80, (s) => {
+  scene('an-string', 'avner', 'largos', 80, (s) => {
     s.go('U', 'U', 1); s.go('', '', 4); s.go('L', '', 1); s.go('', '', 7); s.go('M', '', 1); s.go('', '', 12); s.go('H', '', 1);
     for (let i = 0; i < 14; i++) { s.go('', '', 4); s.shot(`f${String(i * 4 + 4).padStart(2, '0')}`); }
   });
   // ----- Moon Trace + Waxing (Jay, Nov 29; node scripts/shots.mjs <folder> mt): 5H's trace, then jabs waxing it -----
-  scene('mt-trace', 'avner', 'malik', 120, (s) => {
+  scene('mt-trace', 'avner', 'largos', 120, (s) => {
     s.go('H', '', 1);
     s.until('', '', s.cue('moonTrace'), 80); s.shot('trace-start');
     for (const t of [4, 4, 4]) { s.go('', '', t); s.shot('trace'); }
     s.until('', '', s.cue('moonSpawn'), 20); s.shot('moon-appears');
   });
-  scene('mt-wax', 'avner', 'malik', 100, (s) => {
+  scene('mt-wax', 'avner', 'largos', 100, (s) => {
     s.go('', '', 10); s.go('R', '', 1);
     s.until('', '', s.cue('moonSpawn'), 40); s.go('', '', 18);
     s.game.players[0].moon.wax = 2; // two wax already: the next jab turns it Half
@@ -460,70 +460,61 @@ try {
     s.until('', '', s.cue('moonWax'), 30);
     for (const t of [0, 2, 2, 2, 2, 2]) { s.go('', '', t); s.shot('pulse'); }
     s.go('', '', 10); s.shot('half');
-    s.game.players[1].x += 30000; s.go('', '', 1); s.shot('half-clear'); // Malik moved off it, to see the Moon
+    s.game.players[1].x += 30000; s.go('', '', 1); s.shot('half-clear'); // Largos moved off it, to see the Moon
   });
   // ----- Avner's specials with their effects (owner, Nov 25): node scripts/shots.mjs <folder> lamp-sp -----
   // A still every 2 game frames, so the stills played at 30 a second are the move at game speed.
   const film = (s, frames, label) => { for (let k = 0; k < frames; k += 2) { s.shot(label); s.go('', '', 2); } };
-  for (const [b, gap] of [['L', 150], ['M', 300], ['H', 500]]) scene('lamp-sp-moon-' + b, 'avner', 'malik', gap, (s) => { qcf(s, b); film(s, 76, 'f'); });
-  scene('lamp-sp-moon-ex', 'avner', 'malik', 250, (s) => { qcf(s, 'MS'); film(s, 90, 'f'); });
-  for (const b of ['L', 'H']) scene('lamp-sp-halo-' + b, 'avner', 'malik', 70, (s) => { dp(s, b); film(s, 56, 'f'); });
-  scene('lamp-sp-tide-M', 'avner', 'malik', 250, (s) => { qcb(s, 'M'); film(s, 70, 'f'); });
-  scene('lamp-sp-tide-ex', 'avner', 'malik', 250, (s) => { qcb(s, 'MS'); film(s, 90, 'f'); });
-  scene('lamp-sp-moonlit-5', 'avner', 'malik', 300, (s) => { s.go('R', '', 1); film(s, 50, 'f'); });
-  scene('lamp-sp-moonlit-2', 'avner', 'malik', 300, (s) => { s.go('DR', '', 1); film(s, 50, 'f'); });
-  scene('lamp-sp-moonlit-j', 'avner', 'malik', 300, (s) => { s.go('U', '', 1); s.go('', '', 12); s.go('R', '', 1); film(s, 50, 'f'); });
-  scene('lamp-sp-snap', 'avner', 'malik', 110, (s) => { s.go('R', '', 1); s.go('', '', 40); s.go('H', '', 1); s.go('', '', 13); s.go('R', '', 1); s.go('', '', 16); film(s, 60, 'f'); });
+  for (const [b, gap] of [['L', 150], ['M', 300], ['H', 500]]) scene('lamp-sp-moon-' + b, 'avner', 'largos', gap, (s) => { qcf(s, b); film(s, 76, 'f'); });
+  scene('lamp-sp-moon-ex', 'avner', 'largos', 250, (s) => { qcf(s, 'MS'); film(s, 90, 'f'); });
+  for (const b of ['L', 'H']) scene('lamp-sp-halo-' + b, 'avner', 'largos', 70, (s) => { dp(s, b); film(s, 56, 'f'); });
+  scene('lamp-sp-tide-M', 'avner', 'largos', 250, (s) => { qcb(s, 'M'); film(s, 70, 'f'); });
+  scene('lamp-sp-tide-ex', 'avner', 'largos', 250, (s) => { qcb(s, 'MS'); film(s, 90, 'f'); });
+  scene('lamp-sp-moonlit-5', 'avner', 'largos', 300, (s) => { s.go('R', '', 1); film(s, 50, 'f'); });
+  scene('lamp-sp-moonlit-2', 'avner', 'largos', 300, (s) => { s.go('DR', '', 1); film(s, 50, 'f'); });
+  scene('lamp-sp-moonlit-j', 'avner', 'largos', 300, (s) => { s.go('U', '', 1); s.go('', '', 12); s.go('R', '', 1); film(s, 50, 'f'); });
+  scene('lamp-sp-snap', 'avner', 'largos', 110, (s) => { s.go('R', '', 1); s.go('', '', 40); s.go('H', '', 1); s.go('', '', 13); s.go('R', '', 1); s.go('', '', 16); film(s, 60, 'f'); });
   // Everything at once, for the frame-time measure: two moons (EX), a Moonlit zone, then a Tide.
-  scene('lamp-sp-busy', 'avner', 'malik', 420, (s) => { s.go('R', '', 1); s.go('', '', 34); qcf(s, 'MS'); s.go('', '', 24); s.shot('two-moons-and-zone'); s.go('', '', 40); qcb(s, 'H'); s.go('', '', 19); s.shot('zone-and-tide'); });
-  scene('lamp-supers', 'avner', 'malik', 240, (s) => {
+  scene('lamp-sp-busy', 'avner', 'largos', 420, (s) => { s.go('R', '', 1); s.go('', '', 34); qcf(s, 'MS'); s.go('', '', 24); s.shot('two-moons-and-zone'); s.go('', '', 40); qcb(s, 'H'); s.go('', '', 19); s.shot('zone-and-tide'); });
+  scene('lamp-supers', 'avner', 'largos', 240, (s) => {
     qcf(s, ''); qcf(s, 'S'); s.go('', '', 3); s.shot('new-moon-flash'); s.until('', '', s.cue('hit'), 60); s.shot('new-moon-hit'); s.go('', '', 12); s.shot('new-moon-after'); s.go('', '', 90);
     s.game.players[0].meter = 40000; qcb(s, ''); qcb(s, 'S'); s.go('', '', 6); s.shot('full-moon-flash'); s.until('', '', s.cue('hit'), 90); s.go('', '', 3); s.shot('full-moon-column');
   });
 
   // ----- Vow: guard, an absorbed hit, the three strikes, the crumple -----
-  scene('pillar', 'malik', 'avner', 200, (s) => {
-    s.go('', '', 10); s.go('F', '', 1); s.go('D', '', 1); s.go('DFM', '', 1); s.go('', '', 9); s.shot('rising'); s.go('', '', 5); s.shot('peak'); s.go('', '', 2); s.shot('hit'); s.go('', '', 14); s.shot('fading');
-  });
-  scene('mthrow', 'malik', 'avner', 60, (s) => {
-    s.go('', '', 10); s.go('FH', '', 1); s.go('', '', 3); s.shot('grab'); s.go('', '', 4); s.shot('hold'); s.go('', '', 5); s.shot('push'); s.go('', '', 14); s.shot('after');
-  });
-  scene('mbthrow', 'malik', 'avner', 60, (s) => {
-    s.go('', '', 10); s.go('KH', '', 1); s.go('', '', 3); s.shot('grab'); s.go('', '', 4); s.shot('hold'); s.go('', '', 3); s.shot('heave'); s.go('', '', 5); s.shot('slam'); s.go('', '', 6); s.shot('turned'); s.go('', '', 12); s.shot('after');
-  });
-  for (const [name, dir] of [['athrow-f', 'F'], ['athrow-b', 'K']]) scene(name, 'avner', 'malik', 60, (s) => {
+  for (const [name, dir] of [['athrow-f', 'F'], ['athrow-b', 'K']]) scene(name, 'avner', 'largos', 60, (s) => {
     s.go('', '', 10); s.go(dir + 'H', '', 1); s.go('', '', 4); s.shot('grab'); s.go('', '', 9); s.shot('hold'); s.go('', '', 6); s.shot('finish-1'); s.go('', '', 8); s.shot('finish-2'); s.go('', '', 8); s.shot('finish-3'); s.go('', '', 12); s.shot('after');
   });
-  scene('tech', 'avner', 'malik', 60, (s) => {
+  scene('tech', 'avner', 'largos', 60, (s) => {
     s.go('', '', 10); s.go('FH', '', 1); s.go('', '', 3); s.go('', 'H', 1); s.go('', '', 4); s.shot('guard'); s.go('', '', 5); s.shot('push'); s.go('', '', 6); s.shot('recoil');
   });
   // ----- Avner's blocks, hit reactions, throws and system poses (node scripts/shots.mjs <folder> lamp-sys) -----
   const P0 = (st) => (g) => g.players[0].state === st;
-  for (const [label, hold, hit] of [['stand', 'K', 'M'], ['crouch', 'DK', 'DM']]) scene('lamp-sys-block-' + label, 'avner', 'malik', 90, (s) => {
+  for (const [label, hold, hit] of [['stand', 'K', 'M'], ['crouch', 'DK', 'DM']]) scene('lamp-sys-block-' + label, 'avner', 'largos', 90, (s) => {
     if (!s.until(hold, hit, s.cue('block'), 40)) return console.log(label + ': no block');
     s.shot('impact'); s.until(hold, '', (g) => !g.players[0].hitstop, 30); s.go(hold, '', 6); s.shot('guard');
     s.until('', '', (g) => !/^block/.test(g.players[0].state), 40); s.go('', '', 1); s.shot('out');
   });
-  for (const [label, hold, hit] of [['stand', '', 'M'], ['crouch', 'D', 'DM']]) scene('lamp-sys-hit-' + label, 'avner', 'malik', 90, (s) => {
+  for (const [label, hold, hit] of [['stand', '', 'M'], ['crouch', 'D', 'DM']]) scene('lamp-sys-hit-' + label, 'avner', 'largos', 90, (s) => {
     if (!s.until(hold, hit, s.cue('hit'), 40)) return console.log(label + ': no hit');
     s.shot('hit'); s.until(hold, '', (g) => !g.players[0].hitstop, 30); s.go(hold, '', 8); s.shot('reel');
   });
-  scene('lamp-sys-down', 'avner', 'malik', 90, (s) => {
+  scene('lamp-sys-down', 'avner', 'largos', 90, (s) => {
     if (!s.until('', 'DH', P0('knockdown'), 80)) return console.log('down: no knockdown, in ' + s.game.players[0].state);
     s.go('', '', 2); s.shot('landing'); s.go('', '', 12); s.shot('lying');
     if (!s.until('', '', P0('wakeup'), 80)) return console.log('down: no wakeup');
     s.go('', '', 1); s.shot('up-1'); s.go('', '', 3); s.shot('up-2'); s.go('', '', 3); s.shot('up-3'); s.go('', '', 3); s.shot('up-4');
   });
-  // Dec 7 (Jay's redrawn air hit and knockdown): Malik moved out of the way once Avner is hit, so the drawings show clear.
-  scene('dec7-air', 'avner', 'malik', 120, (s) => {
+  // Dec 7 (Jay's redrawn air hit and knockdown): Largos moved out of the way once Avner is hit, so the drawings show clear.
+  scene('dec7-air', 'avner', 'largos', 120, (s) => {
     s.go('', '', 10); s.go('U', '', 1);
     for (let i = 0; i < 40 && s.game.players[0].state !== 'hitAir'; i++) s.go('', i % 2 ? 'M' : '', 1);
     if (s.game.players[0].state !== 'hitAir') return console.log('dec7-air: not hit in the air, in ' + s.game.players[0].state);
     s.shot('hit'); s.go('', '', 1); s.game.players[1].x = s.game.players[0].x + 30000;
     for (let n = 1; n <= 5; n++) { s.go('', '', 4); s.shot('fall-' + n); }
   });
-  // Malik's 5S launches him (hitLaunch); fall: a ground bounce armed by hand (hitBounce), then a slide armed by hand.
-  for (const [label, arm] of [['launch', null], ['bounce', 'gb'], ['slide', 'slide']]) scene('dec7-' + label, 'malik', 'avner', 80, (s) => {
+  // Largos's 5S launches him (hitLaunch); fall: a ground bounce armed by hand (hitBounce), then a slide armed by hand.
+  for (const [label, arm] of [['launch', null], ['bounce', 'gb'], ['slide', 'slide']]) scene('dec7-' + label, 'largos', 'avner', 80, (s) => {
     s.go('', '', 10); s.go('S', '', 1);
     if (!s.until('', '', (g) => g.players[1].state === 'hitLaunch', 20)) return console.log('dec7-' + label + ': not launched, in ' + s.game.players[1].state);
     const d = s.game.players[1];
@@ -533,176 +524,78 @@ try {
     for (let n = 1; n <= 30; n++) { s.go('', '', 4); s.shot(d.state + '-' + n); }
   });
   // Riteful (set by hand): the aura loops behind him (the purple glow needs a real canvas: not in these pictures).
-  // Parry (Jay, Dec 7): Avner parries Malik's 5L (M+H as it comes out), then a missed parry.
-  scene('dec7-parry', 'avner', 'malik', 130, (s) => {
+  // Parry (Jay, Dec 7): Avner parries Largos's 5L (M+H as it comes out), then a missed parry.
+  scene('dec7-parry', 'avner', 'largos', 130, (s) => {
     s.go('', 'L', 1); s.go('MH', '', 1);
     for (let n = 1; n <= 10; n++) { s.shot(s.game.players[0].state + '-' + n); s.go('', '', 2); }
     s.go('', '', 40); s.go('MH', '', 1);
     for (let n = 1; n <= 8; n++) { s.shot('miss-' + n); s.go('', '', 4); }
   });
-  scene('dec7-riteful', 'avner', 'malik', 300, (s) => {
+  scene('dec7-riteful', 'avner', 'largos', 300, (s) => {
     s.go('', '', 10); s.game.players[0].riteful = 60;
     for (let n = 1; n <= 4; n++) { s.go('', '', 6); s.shot('aura-' + n); }
   });
-  scene('dec7-down', 'avner', 'malik', 90, (s) => {
+  scene('dec7-down', 'avner', 'largos', 90, (s) => {
     if (!s.until('', 'DH', P0('knockdown'), 80)) return console.log('dec7-down: no knockdown, in ' + s.game.players[0].state);
     s.game.players[1].x = s.game.players[0].x + 30000;
     s.go('', '', 4); s.shot('landing'); s.go('', '', 14); s.shot('lying'); s.go('', '', 14); s.shot('lying-2');
     s.until('', '', P0('wakeup'), 60); for (let n = 1; n <= 7; n++) { s.shot('getup-' + n); s.go('', '', 2); }
   });
-  scene('lamp-sys-air', 'avner', 'malik', 90, (s) => {
+  scene('lamp-sys-air', 'avner', 'largos', 90, (s) => {
     if (!s.until('', 'S', (g) => /^hit(Air|Tumble)$/.test(g.players[0].state), 60)) return console.log('air: not launched, in ' + s.game.players[0].state);
     for (let n = 1; n <= 8; n++) { s.until('', '', (g) => !g.players[0].hitstop, 30); s.go('', '', 5); s.shot('fall-' + n); }
   });
-  for (const [label, dir, wait] of [['f', 'F', 12], ['b', 'K', 8]]) scene('lamp-sys-throw-' + label, 'avner', 'malik', 60, (s) => {
+  for (const [label, dir, wait] of [['f', 'F', 12], ['b', 'K', 8]]) scene('lamp-sys-throw-' + label, 'avner', 'largos', 60, (s) => {
     s.go('', '', 10); s.go(dir + 'H', '', 1); s.go('', '', 3); s.shot('grab'); s.go('', '', 6); s.shot('hold-2'); s.go('', '', 5); s.shot('hold-3');
     s.go('', '', 3); s.shot('finish-1'); s.go('', '', 7); s.shot('finish-2'); s.go('', '', wait - 6); s.shot('finish-3'); s.go('', '', 12); s.shot('finish-4');
   });
-  scene('lamp-sys-vow', 'avner', 'malik', 90, (s) => {
+  scene('lamp-sys-vow', 'avner', 'largos', 90, (s) => {
     s.go('MH', '', 3); s.shot('start'); s.go('MH', '', 12); s.shot('hold');
     if (s.until('MH', 'M', s.cue('absorb'), 40)) { s.go('MH', '', 2); s.shot('absorb-1'); s.go('MH', '', 9); s.shot('absorb-2'); } else console.log('vow: no absorb');
   });
-  scene('lamp-sys-vowstrike', 'avner', 'malik', 110, (s) => {
+  scene('lamp-sys-vowstrike', 'avner', 'largos', 110, (s) => {
     s.go('MH', '', 50); s.go('', '', 4); s.shot('1'); s.go('', '', 8); s.shot('2'); s.go('', '', 5); s.shot('3-hit'); s.go('', '', 8); s.shot('4'); s.go('', '', 8); s.shot('5'); s.go('', '', 8); s.shot('6');
   });
-  for (const [label, dir] of [['repel', 'K'], ['draw', 'F']]) scene('lamp-sys-' + label, 'avner', 'malik', 100, (s) => {
+  for (const [label, dir] of [['repel', 'K'], ['draw', 'F']]) scene('lamp-sys-' + label, 'avner', 'largos', 100, (s) => {
     if (!s.until('K', 'H', s.cue('block'), 40)) return console.log(label + ': no block');
     s.until('K', '', (g) => !g.players[0].hitstop, 30);
     s.go(dir + 'LM', '', 1); s.go(dir, '', 1); s.shot('1'); s.go(dir, '', 3); s.shot('2'); s.go(dir, '', 4); s.shot('3'); s.go(dir, '', 5); s.shot('4');
   });
   // Each throw just before, on and after its hit drawing (node scripts/shots.mjs <folder> thit)
-  for (const [name, who, other, dir, wait] of [['thit-avner-f', 'avner', 'malik', 'F', 12], ['thit-avner-b', 'avner', 'malik', 'K', 8], ['thit-malik-f', 'malik', 'avner', 'F', 6], ['thit-malik-b', 'malik', 'avner', 'K', 8]]) scene(name, who, other, 60, (s) => {
+  for (const [name, who, other, dir, wait] of [['thit-avner-f', 'avner', 'largos', 'F', 12], ['thit-avner-b', 'avner', 'largos', 'K', 8]]) scene(name, who, other, 60, (s) => {
     s.go('', '', 10); s.go(dir + 'H', '', 1); s.go('', '', 14 + wait); s.shot('before'); s.go('', '', 3); s.shot('hit'); s.go('', '', 5); s.shot('after');
   });
   // Dust under moves that run or slide (node scripts/shots.mjs <folder> dust)
-  scene('dust-slide', 'avner', 'malik', 300, (s) => { s.go('', '', 10); s.go('DH', '', 1); s.go('', '', 7); s.shot('a'); s.go('', '', 5); s.shot('b'); });
-  scene('dust-lariat', 'malik', 'avner', 500, (s) => { s.go('', '', 10); s.go('D', '', 1); s.go('DK', '', 1); s.go('KH', '', 1); s.go('', '', 6); s.shot('a'); s.go('', '', 6); s.shot('b'); });
-  // Malik's Spirit Install: the look, and the guardian's L / M / H on their striking frame (node scripts/shots.mjs <folder> spirit)
-  scene('spirit-look', 'malik', 'avner', 400, (s) => {
-    s.game.players[0].vars.install = 600; s.go('', '', 20); s.shot('idle'); s.go('F', '', 14); s.shot('walk'); s.go('', '', 4); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 6); s.shot('dash');
-  });
-  for (const [b, pre, hold] of [['L', 3, 6], ['M', 6, 8], ['H', 9, 10]]) scene('spirit-' + b, 'malik', 'avner', 130, (s) => {
-    s.opts = { boxes: true };
-    s.game.players[0].vars.install = 600; s.go('', '', 20); s.go(b, '', 1); s.go('', '', 1); s.shot('start'); s.go('', '', pre - 1); s.shot('strike'); s.go('', '', hold); s.shot('after');
-  });
-  // Malik's newer drawings, Nov 25 (node scripts/shots.mjs <folder> mk): each scene is filmed, a still every 2 frames.
-  const mk = (name, gap, frames, start) => scene('mk-' + name, 'malik', 'avner', gap, (s) => { if (process.env.SHOT_BOXES) s.opts = { boxes: true }; s.go('', '', 6); start(s); film(s, frames, 'f'); }); // SHOT_BOXES=1: with the boxes drawn
-  mk('idle', 300, 24, () => {});
-  mk('walk', 500, 24, (s) => s.go('F', '', 1));
-  for (const [n, b, len, gap] of [['5L', 'L', 14, 70], ['5M', 'M', 24, 80], ['5H', 'H', 30, 90], ['2L', 'DL', 14, 70], ['2M', 'DM', 22, 90], ['2H', 'DH', 34, 100], ['5S', 'S', 36, 80], ['4H', 'KH', 36, 200], ['stomp', 'FM', 36, 100]]) mk(n, gap, len, (s) => s.go(b, '', 1));
-  for (const [n, b, len] of [['jL', 'L', 16], ['jM', 'M', 22], ['jH', 'H', 22], ['jS', 'S', 30]]) mk(n, 90, len, (s) => { s.go('U', '', 1); s.go('', '', 14); s.go(b, '', 1); });
-  mk('jump', 400, 48, (s) => s.go('U', '', 1));
-  mk('dash', 600, 30, (s) => { s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); });
-  mk('backdash', 300, 30, (s) => { s.go('K', '', 1); s.go('', '', 1); s.go('K', '', 1); });
-  for (const b of ['L', 'M', 'H']) mk('orb-' + b, 330, 60, (s) => qcf(s, b));
-  mk('pillar', 200, 40, (s) => dp(s, 'M'));
-  mk('lariat', 420, 46, (s) => qcb(s, 'M'));
-  mk('vow', 110, 40, (s) => { s.go('MH', '', 26); });
-  mk('rite4', 100, 36, (s) => s.go('KR', '', 1));
-  mk('riteJ', 150, 34, (s) => { s.go('U', '', 1); s.go('', '', 16); s.go('R', '', 1); });
-  mk('install', 400, 44, (s) => { s.go('D', '', 1); s.go('', '', 1); s.go('DHS', '', 1); });
-  // Ancestral Specter (Nov 27): the transformation, then a trap the opponent walks into; and the Air Spirit Orb.
-  mk('specter', 300, 110, (s) => { for (const d of ['D', 'DF', 'F', 'D', 'DF']) s.go(d, '', 1); s.go('FS', '', 1); });
-  mk('specter-trap', 700, 70, (s) => { s.game.players[0].vars.specter = 600; s.game.players[0].state = 'specterIdle'; s.go('R', '', 1); s.go('', '', 24); s.game.players[1].x = s.game.players[0].x + 29000; });
-  // The Specter's own drawings (Nov 27, second batch): node scripts/shots.mjs <folder> mk-sp
-  const sp = (s) => { s.game.players[0].vars.specter = 600; s.game.players[0].state = 'specterIdle'; s.game.players[0].frame = 0; };
-  for (const [n, b, len, gap] of [['5L', 'L', 14, 110], ['5M', 'M', 24, 140], ['5H', 'H', 30, 150], ['2L', 'DL', 14, 110], ['2M', 'DM', 22, 120], ['2H', 'DH', 34, 150], ['trap5', 'R', 34, 500], ['toll', 'KR', 38, 120]]) mk('sp-' + n, gap, len, (s) => { sp(s); s.go(b, '', 1); });
-  mk('sp-seal', 600, 60, (s) => { sp(s); s.go('DR', '', 1); s.go('', '', 34); s.game.players[1].x = s.game.players[0].x + 26000; });
-  mk('sp-barrage', 220, 80, (s) => { sp(s); for (const d of ['D', 'DF']) s.go(d, '', 1); s.go('FH', '', 1); });
-  mk('sp-grasp', 300, 40, (s) => { sp(s); for (const d of ['D', 'DF']) s.go(d, '', 1); s.go('FL', '', 1); });
-  mk('sp-stomp', 420, 50, (s) => { sp(s); for (const d of ['F', 'D']) s.go(d, '', 1); s.go('DFM', '', 1); });
-  mk('sp-judgment', 230, 46, (s) => { sp(s); s.go('D', '', 1); s.go('', '', 1); s.go('DM', '', 1); });
-  mk('jS-lance', 330, 36, (s) => { s.go('U', '', 1); s.go('', '', 12); s.go('S', '', 1); });
-  mk('j2H', 120, 34, (s) => { s.go('U', '', 1); s.go('', '', 12); s.go('DH', '', 1); });
-  mk('air-burst', 110, 34, (s) => { s.go('U', 'U', 1); s.go('', '', 6); for (const d of ['D', 'DF']) s.go(d, '', 1); s.go('FM', '', 1); });
-  mk('sp-walk', 600, 56, (s) => { sp(s); s.go('F', '', 1); });
-  mk('sp-dash', 600, 24, (s) => { sp(s); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); });
-  mk('sp-back', 600, 24, (s) => { sp(s); s.go('K', '', 1); s.go('', '', 1); s.go('K', '', 1); });
-  mk('sp-crouch', 300, 20, (s) => { sp(s); s.go('D', '', 1); s.go('D', '', 0); });
-  scene('mk-sp-block', 'avner', 'malik', 90, (s) => { s.game.players[1].vars.specter = 600; s.game.players[1].state = 'specterIdle'; s.go('', 'F', 6); s.go('M', 'F', 1); for (let k = 0; k < 10; k++) { s.shot('stand'); s.go('', 'F', 2); } s.go('', 'DF', 20); s.go('DM', 'DF', 1); for (let k = 0; k < 10; k++) { s.shot('crouch'); s.go('', 'DF', 2); } });
-  mk('air-orb', 500, 40, (s) => { s.go('U', '', 1); s.go('', '', 8); s.go('D', '', 1); s.go('DF', '', 1); s.go('FL', '', 1); });
-  mk('install-move', 500, 60, (s) => { s.game.players[0].vars.install = 600; s.go('', '', 12); s.go('F', '', 10); s.go('U', '', 1); });
-  mk('install-attack', 130, 26, (s) => { s.game.players[0].vars.install = 600; s.go('', '', 6); s.go('H', '', 1); });
-  mk('throw', 60, 60, (s) => s.go('FH', '', 1));
-  mk('bthrow', 60, 60, (s) => s.go('KH', '', 1));
-  scene('mk-hurt', 'avner', 'malik', 90, (s) => { s.go('', '', 6); s.go('M', '', 1); film(s, 30, 'stand'); s.go('', 'D', 20); s.go('DM', 'D', 1); for (let k = 0; k < 14; k++) { s.shot('crouch'); s.go('', 'D', 2); } s.go('', 'K', 10); s.go('M', 'K', 1); for (let k = 0; k < 10; k++) { s.shot('block'); s.go('', 'K', 2); } });
-  scene('mk-launched', 'avner', 'malik', 90, (s) => { s.go('', '', 6); s.go('S', '', 1); film(s, 90, 'air'); });
-  // Malik's Running Lariat (node scripts/shots.mjs <folder> lariat)
-  scene('lariat', 'malik', 'avner', 330, (s) => {
-    s.go('', '', 10); s.go('D', '', 1); s.go('DK', '', 1); s.go('KH', '', 1); s.go('', '', 2); s.shot('power-up'); s.go('', '', 10); s.shot('running'); s.go('', '', 9); s.shot('swing'); s.go('', '', 30); s.shot('recovery');
-  });
-  scene('vow', 'malik', 'avner', 150, (s) => {
-    s.go('MH', '', 3); s.shot('start');
-    s.go('MH', '', 12); s.shot('hold');
-    if (s.until('MH', 'M', s.cue('absorb'), 40)) { s.go('MH', '', 1); s.shot('absorb-1'); s.go('MH', '', 3); s.shot('absorb-emphasis'); s.go('MH', '', 9); s.shot('absorb-end'); } else console.log('vow: no absorb happened');
-  });
-  for (const [label, held] of [['quick', 6], ['strike', 26], ['full', 50]]) {
-    scene(`vow-${label}`, 'malik', 'avner', 110, (s) => {
-      s.go('MH', '', held);
-      s.go('', '', 5); s.shot('windup');
-      const hit = s.until('', '', (g) => g.cues.some((q) => ['hit', 'counter', 'witness', 'block'].includes(q.type)), 40);
-      s.go('', '', 2); s.shot(hit ? 'hit' : 'no-hit');
-      s.go('', '', 14); s.shot('after');
-      s.go('', '', 16); s.shot('later');
-    });
-  }
-  // ----- Rite: Guardian Palm, Ancestor's Seal, Guardian's Wrath, Guardian's Judgment (j.R also from far away: it opens on the opponent) -----
-  const hands = (s) => {
-    s.until('', '', s.cue('spawn'), 30); s.shot('hand-1');
-    for (const n of [2, 3, 4, 5, 6]) { s.go('', '', 3); s.shot('hand-' + n); }
-  };
-  for (const [label, input, gap] of [['5R', 'R', 260], ['2R', 'DR', 260], ['4R', 'KR', 160]]) {
-    scene(`rite-${label}`, 'malik', 'avner', gap, (s) => { s.go(input, '', 1); s.go('', '', label === '4R' ? 3 : 8); s.shot('windup'); hands(s); });
-  }
-  for (const [label, gap] of [['jR', 170], ['jR-far', 520]]) {
-    scene(`rite-${label}`, 'malik', 'avner', gap, (s) => { s.go('U', '', 1); s.go('', '', 16); s.go('R', '', 1); s.go('', '', 6); s.shot('windup'); hands(s); });
-  }
+  scene('dust-slide', 'avner', 'largos', 300, (s) => { s.go('', '', 10); s.go('DH', '', 1); s.go('', '', 7); s.shot('a'); s.go('', '', 5); s.shot('b'); });
   // ----- Absolve: the burst, and the baited recovery -----
   const inState = (i, name) => (g) => g.players[i].state === name;
-  scene('absolve', 'avner', 'malik', 90, (s) => {
+  scene('absolve', 'avner', 'largos', 90, (s) => {
     if (!s.until('M', '', s.cue('hit'), 40)) return console.log('absolve: no hit');
     if (!s.until('', 'RS', inState(1, 'absolve'), 30)) return console.log('absolve: did not come out');
     s.go('', '', 2); s.shot('curl'); s.go('', '', 4); s.shot('burst'); s.go('', '', 3); s.shot('burst-2'); s.go('', '', 8); s.shot('landing');
   });
   // The baited recovery, put there directly (this is a look at the drawing, not a test of the rule).
-  scene('absolve-bait', 'avner', 'malik', 140, (s) => {
+  scene('absolve-bait', 'avner', 'largos', 140, (s) => {
     s.go('', '', 2);
     enterState(s.game.players[1], s.world.chars[1], 'absolve_recovery');
     s.go('', '', 3); s.shot('shroud-1'); s.go('', '', 12); s.shot('shroud-2'); s.go('', '', 16); s.shot('shroud-3');
   });
-  // ----- Malik crumpling (hit by a Vow strike) -----
-  scene('crumple', 'avner', 'malik', 110, (s) => {
+  // ----- Largos crumpling (hit by a Vow strike) -----
+  scene('crumple', 'avner', 'largos', 110, (s) => {
     s.go('MH', '', 26);
     if (!s.until('', '', inState(1, 'crumple'), 40)) return console.log('crumple: did not happen');
     s.go('', '', 3); s.shot('1'); s.go('', '', 6); s.shot('2'); s.go('', '', 8); s.shot('3'); s.go('', '', 12); s.shot('4'); s.go('', '', 12); s.shot('5');
   });
   // ----- Repel and Draw -----
   for (const [label, dir] of [['repel', 'F'], ['draw', 'K']]) {
-    scene(label, 'avner', 'malik', 100, (s) => {
+    scene(label, 'avner', 'largos', 100, (s) => {
       if (!s.until('H', 'F', s.cue('block'), 40)) return console.log(label + ': no block');
       s.until('', 'F', (g) => !g.players[1].hitstop, 30);
       s.go('', dir + 'LM', 1); s.go('', dir, 1); s.shot('1'); s.go('', dir, 3); s.shot('2'); s.go('', dir, 4); s.shot('3'); s.go('', dir, 5); s.shot('4');
     });
   }
-  // ----- Super flash (Malik's install) and a tech -----
-  scene('super', 'malik', 'avner', 200, (s) => {
-    s.go('D', '', 2); s.go('', '', 2); s.go('D', '', 2); s.go('', '', 1); s.go('HS', '', 1);
-    if (!s.until('', '', (g) => g.flash > 0, 30)) return console.log('super: no flash');
-    s.shot('flash-1'); s.go('', '', 4); s.shot('flash-2'); s.go('', '', 5); s.shot('flash-3'); s.go('', '', 8); s.shot('flash-4');
-  });
   // ----- War'Teun (node scripts/shots.mjs <folder> wt): each special filmed (a still every 2 or 3 frames) -----
   const wtFilm = (s, frames, every = 2, p2 = '') => { every = Number(process.env.WT_EVERY) || every; for (let i = 0; i < frames; i += every) { s.shot('f' + String(i + 1).padStart(2, '0')); s.go('', p2, every); } };
-  // Malik's redrawn effects (Nov 26): the light and heavy orb, the Down Rite orb, the air Rite's burst.
-  for (const b of ['L', 'H']) scene('mfx-orb-' + b, 'malik', 'avner', 420, (s) => { qcf(s, b); wtFilm(s, 80, 2); });
-  // Late Nov 26: the redrawn throws, 5R and Spirit Spear (421 L / H).
-  scene('mnew-throw-f', 'malik', 'avner', 60, (s) => { s.go('', '', 4); s.go('FH', '', 1); wtFilm(s, 60, 3); });
-  scene('mnew-throw-b', 'malik', 'avner', 60, (s) => { s.go('', '', 4); s.go('KH', '', 1); wtFilm(s, 60, 3); });
-  scene('mnew-rite-5', 'malik', 'avner', 200, (s) => { s.go('', '', 4); s.go('R', '', 1); wtFilm(s, 44, 2); });
-  scene('mnew-spear-L', 'malik', 'avner', 200, (s) => { if (process.env.SHOT_BOXES) s.opts = { boxes: true }; s.go('K', '', 1); s.go('D', '', 1); s.go('DKL', '', 1); wtFilm(s, 40, 2); });
-  scene('mnew-spear-H', 'malik', 'avner', 200, (s) => { if (process.env.SHOT_BOXES) s.opts = { boxes: true }; s.go('K', '', 1); s.go('D', '', 1); s.go('DKH', '', 1); wtFilm(s, 44, 2); });
-  scene('mfx-rite-2', 'malik', 'avner', 300, (s) => { s.go('DR', '', 1); wtFilm(s, 70, 2); });
-  scene('mfx-rite-j', 'malik', 'avner', 300, (s) => { s.go('U', '', 1); s.go('', '', 12); s.go('R', '', 1); wtFilm(s, 44, 2); });
-  scene('mfx-airtech', 'malik', 'avner', 300, (s) => { s.go('', '', 10); const p = s.game.players[0]; p.y = 16000; enterState(p, s.world.chars[0], 'airTech'); for (let k = 0; k < 16; k++) { s.go('', '', 1); s.shot('f' + String(k + 1).padStart(2, '0')); } });
   // Khai'ro: only his idle so far.
   // Toyle (Nov 26): only his idle and walk are drawn.
   scene('ty-idle', 'toyle', 'avner', 260, (s) => { s.go('', '', 4); for (let k = 0; k < 10; k++) { s.shot('f' + String(k + 1).padStart(2, '0')); s.go('', '', 6); } });
@@ -713,17 +606,17 @@ try {
     for (let k = 0; k < 16; k++) { s.shot('f' + String(k * 3 + 1).padStart(2, '0')); s.go('', '', 3); }
   });
   scene('ty-walk', 'toyle', 'avner', 700, (s) => { s.go('', '', 4); for (let k = 0; k < 10; k++) { s.go('F', '', 5); s.shot('f' + String(k + 1).padStart(2, '0')); } for (let k = 10; k < 20; k++) { s.go('K', '', 5); s.shot('f' + String(k + 1).padStart(2, '0')); } });
-  scene('kh-idle', 'khairo', 'malik', 260, (s) => { s.go('', '', 4); for (let k = 0; k < 10; k++) { s.shot('f' + String(k + 1).padStart(2, '0')); s.go('', '', 8); } });
-  scene('kh-walk', 'khairo', 'malik', 700, (s) => { s.go('', '', 4); for (let k = 0; k < 20; k++) { s.go('F', '', 3); s.shot('f' + String(k + 1).padStart(2, '0')); } });
-  scene('kh-dash', 'khairo', 'malik', 700, (s) => { s.go('', '', 4); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); for (let k = 0; k < 24; k++) { s.shot('f' + String(k + 1).padStart(2, '0')); s.go('', '', 1); } });
+  scene('kh-idle', 'khairo', 'largos', 260, (s) => { s.go('', '', 4); for (let k = 0; k < 10; k++) { s.shot('f' + String(k + 1).padStart(2, '0')); s.go('', '', 8); } });
+  scene('kh-walk', 'khairo', 'largos', 700, (s) => { s.go('', '', 4); for (let k = 0; k < 20; k++) { s.go('F', '', 3); s.shot('f' + String(k + 1).padStart(2, '0')); } });
+  scene('kh-dash', 'khairo', 'largos', 700, (s) => { s.go('', '', 4); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); for (let k = 0; k < 24; k++) { s.shot('f' + String(k + 1).padStart(2, '0')); s.go('', '', 1); } });
   // Khai'ro's normals (Nov 26): stance, the move, stance again, every other frame (WT_EVERY=1 for every frame).
-  for (const [n, keys, len] of [['5L', 'L', 22], ['5M', 'M', 32], ['5H', 'H', 42], ['5S', 'S', 46]]) scene('khn-' + n, 'khairo', 'malik', 300, (s) => { s.go('', '', 4); s.go(keys, '', 1); wtFilm(s, len, 2); });
-  for (const [n, keys, len] of [['2L', 'DL', 22], ['2M', 'DM', 34], ['2H', 'DH', 44]]) scene('khn-' + n, 'khairo', 'malik', 300, (s) => { s.go('D', '', 8); s.go(keys, '', 1); wtFilm(s, len, 2, ''); });
-  for (const [n, keys, len] of [['jL', 'L', 22], ['jM', 'M', 28], ['jH', 'H', 34], ['jS', 'S', 34]]) scene('khn-' + n, 'khairo', 'malik', 300, (s) => { s.go('U', '', 1); s.go('', '', 9); s.go(keys, '', 1); wtFilm(s, len, 2); });
-  scene('khn-jump', 'khairo', 'malik', 300, (s) => { s.go('', '', 4); s.go('U', '', 1); wtFilm(s, 48, 2); });
-  scene('khn-crouch', 'khairo', 'malik', 300, (s) => { s.go('', '', 4); for (let k = 0; k < 10; k++) { s.shot('c' + String(k + 1).padStart(2, '0')); s.go('D', '', 7); } s.shot('up1'); s.go('', '', 2); s.shot('up2'); });
+  for (const [n, keys, len] of [['5L', 'L', 22], ['5M', 'M', 32], ['5H', 'H', 42], ['5S', 'S', 46]]) scene('khn-' + n, 'khairo', 'largos', 300, (s) => { s.go('', '', 4); s.go(keys, '', 1); wtFilm(s, len, 2); });
+  for (const [n, keys, len] of [['2L', 'DL', 22], ['2M', 'DM', 34], ['2H', 'DH', 44]]) scene('khn-' + n, 'khairo', 'largos', 300, (s) => { s.go('D', '', 8); s.go(keys, '', 1); wtFilm(s, len, 2, ''); });
+  for (const [n, keys, len] of [['jL', 'L', 22], ['jM', 'M', 28], ['jH', 'H', 34], ['jS', 'S', 34]]) scene('khn-' + n, 'khairo', 'largos', 300, (s) => { s.go('U', '', 1); s.go('', '', 9); s.go(keys, '', 1); wtFilm(s, len, 2); });
+  scene('khn-jump', 'khairo', 'largos', 300, (s) => { s.go('', '', 4); s.go('U', '', 1); wtFilm(s, 48, 2); });
+  scene('khn-crouch', 'khairo', 'largos', 300, (s) => { s.go('', '', 4); for (let k = 0; k < 10; k++) { s.shot('c' + String(k + 1).padStart(2, '0')); s.go('D', '', 7); } s.shot('up1'); s.go('', '', 2); s.shot('up2'); });
   // Khai'ro's 236 Bracelet Slam (Nov 26): each strength from mid-screen and by each wall (SHOT_BOXES=1 draws the boxes).
-  const khThrow = (name, b, ax, dx, extra) => scene('khb-' + name, 'khairo', 'malik', 300, (s) => {
+  const khThrow = (name, b, ax, dx, extra) => scene('khb-' + name, 'khairo', 'largos', 300, (s) => {
     if (process.env.SHOT_BOXES) s.opts = { boxes: true };
     s.game.players[0].x = ax * 100; s.game.players[1].x = dx * 100;
     if (b.includes('S')) s.game.players[0].meter = 40000;
@@ -735,21 +628,21 @@ try {
     khThrow(name + '-rightwall', b, 420, 700);
   }
   // 4H Back Heavy, three kicks (SHOT_BOXES=1 draws the boxes).
-  scene('khn-4H', 'khairo', 'malik', 180, (s) => { if (process.env.SHOT_BOXES) s.opts = { boxes: true }; s.go('', '', 4); s.go('KH', '', 1); wtFilm(s, 76, 2); });
+  scene('khn-4H', 'khairo', 'largos', 180, (s) => { if (process.env.SHOT_BOXES) s.opts = { boxes: true }; s.go('', '', 4); s.go('KH', '', 1); wtFilm(s, 76, 2); });
   // j.214 Sky Maul: both jump, he grabs on the way up (SKY=L|M|H picks the strength, SHOT_BOXES=1 draws the boxes).
-  scene('khn-skymaul', 'khairo', 'malik', 75, (s) => { if (process.env.SHOT_BOXES) s.opts = { boxes: true }; s.go('', '', 4); s.go('U', 'U', 1); s.go('', '', 12); qcb(s, process.env.SKY || 'H'); wtFilm(s, 120, 2); });
+  scene('khn-skymaul', 'khairo', 'largos', 75, (s) => { if (process.env.SHOT_BOXES) s.opts = { boxes: true }; s.go('', '', 4); s.go('U', 'U', 1); s.go('', '', 12); qcb(s, process.env.SKY || 'H'); wtFilm(s, 120, 2); });
   // 214 Low Blade (SHOT_BOXES=1 draws the boxes).
-  for (const b of ['L', 'M', 'H']) scene('khl-' + b, 'khairo', 'malik', 300, (s) => {
+  for (const b of ['L', 'M', 'H']) scene('khl-' + b, 'khairo', 'largos', 300, (s) => {
     if (process.env.SHOT_BOXES) s.opts = { boxes: true };
     s.game.players[0].x = -33000; s.game.players[1].x = b === 'L' ? 33000 : 12000;
     s.go('', '', 4); qcb(s, b); wtFilm(s, 60, 1);
   });
-  scene('kh-back', 'khairo', 'malik', 300, (s) => { s.go('', '', 4); for (let k = 0; k < 10; k++) { s.go('K', '', 6); s.shot('w' + String(k + 1).padStart(2, '0')); } s.go('', '', 6); s.go('K', '', 1); s.go('', '', 1); s.go('K', '', 1); for (let k = 0; k < 25; k++) { s.shot('x' + String(k + 1).padStart(2, '0')); s.go('', '', 1); } });
+  scene('kh-back', 'khairo', 'largos', 300, (s) => { s.go('', '', 4); for (let k = 0; k < 10; k++) { s.go('K', '', 6); s.shot('w' + String(k + 1).padStart(2, '0')); } s.go('', '', 6); s.go('K', '', 1); s.go('', '', 1); s.go('K', '', 1); for (let k = 0; k < 25; k++) { s.shot('x' + String(k + 1).padStart(2, '0')); s.go('', '', 1); } });
   const dd = (s, b) => { s.go('D', '', 2); s.go('', '', 2); s.go('D' + b, '', 1); };
-  for (const vs of ['avner', 'malik']) {
+  for (const vs of ['avner', 'largos']) {
     scene('wt-stand-' + vs, 'warteun', vs, 240, (s) => { s.go('', '', 20); s.shot('idle'); s.go('F', '', 14); s.shot('walk'); s.go('D', '', 20); s.shot('crouch'); s.go('', '', 4); s.go('U', '', 1); s.go('', '', 14); s.shot('jump'); s.go('', '', 40); s.go('K', 'L', 6); s.shot('block'); });
   }
-  scene('wt-normals', 'warteun', 'malik', 150, (s) => {
+  scene('wt-normals', 'warteun', 'largos', 150, (s) => {
     for (const [dir, b] of [['', 'L'], ['', 'M'], ['', 'H'], ['', 'S'], ['F', 'M'], ['K', 'H'], ['F', 'H'], ['D', 'L'], ['D', 'M'], ['D', 'H']]) {
       s.game.players[0].x = -7500; s.game.players[1].x = 7500; s.game.players[1].health = 10000; s.go('', '', 50);
       s.go(dir + b, '', 1);
@@ -757,30 +650,30 @@ try {
       s.go('', '', 60);
     }
   });
-  scene('wt-warpstep', 'warteun', 'malik', 600, (s) => { s.go('', '', 10); qcf(s, 'L'); wtFilm(s, 60, 3); });
-  scene('wt-warpstep-marked', 'warteun', 'malik', 600, (s) => { s.go('', '', 10); s.game.players[0].vars.wiretap = 300; qcf(s, 'H'); wtFilm(s, 44, 4); });
-  scene('wt-displacement', 'warteun', 'malik', 160, (s) => { s.go('', '', 10); qcb(s, 'M'); wtFilm(s, 52, 3); });
-  scene('wt-listen', 'warteun', 'malik', 110, (s) => { s.go('', '', 10); dp(s, 'M'); s.go('', '', 4); s.go('', 'L', 1); wtFilm(s, 30, 2); });
-  scene('wt-listen-whiff', 'warteun', 'malik', 300, (s) => { s.go('', '', 10); dp(s, 'M'); wtFilm(s, 44, 4); });
-  scene('wt-wiretap', 'warteun', 'malik', 120, (s) => { s.go('', '', 10); dd(s, 'M'); wtFilm(s, 40, 4); s.go('', '', 30); s.shot('marked'); });
-  scene('wt-tune', 'warteun', 'malik', 520, (s) => {
+  scene('wt-warpstep', 'warteun', 'largos', 600, (s) => { s.go('', '', 10); qcf(s, 'L'); wtFilm(s, 60, 3); });
+  scene('wt-warpstep-marked', 'warteun', 'largos', 600, (s) => { s.go('', '', 10); s.game.players[0].vars.wiretap = 300; qcf(s, 'H'); wtFilm(s, 44, 4); });
+  scene('wt-displacement', 'warteun', 'largos', 160, (s) => { s.go('', '', 10); qcb(s, 'M'); wtFilm(s, 52, 3); });
+  scene('wt-listen', 'warteun', 'largos', 110, (s) => { s.go('', '', 10); dp(s, 'M'); s.go('', '', 4); s.go('', 'L', 1); wtFilm(s, 30, 2); });
+  scene('wt-listen-whiff', 'warteun', 'largos', 300, (s) => { s.go('', '', 10); dp(s, 'M'); wtFilm(s, 44, 4); });
+  scene('wt-wiretap', 'warteun', 'largos', 120, (s) => { s.go('', '', 10); dd(s, 'M'); wtFilm(s, 40, 4); s.go('', '', 30); s.shot('marked'); });
+  scene('wt-tune', 'warteun', 'largos', 520, (s) => {
     s.go('', '', 10); s.game.players[0].vars.resonance = 18;
     qcf(s, 'H'); s.go('', '', 40); s.game.players[0].x = -30000; qcf(s, 'H'); s.go('', '', 40); s.game.players[0].x = -5000; s.game.players[1].x = -24000; s.go('', '', 2);
     s.shot('before'); s.go('R', '', 1); wtFilm(s, 30, 2);
   });
-  scene('wt-swap', 'warteun', 'malik', 600, (s) => { s.go('', '', 10); qcf(s, 'S'); wtFilm(s, 34, 2); });
-  scene('wt-air', 'warteun', 'malik', 300, (s) => { s.go('', '', 10); s.go('U', '', 1); s.go('', '', 16); s.go('S', '', 1); wtFilm(s, 40, 3); });
+  scene('wt-swap', 'warteun', 'largos', 600, (s) => { s.go('', '', 10); qcf(s, 'S'); wtFilm(s, 34, 2); });
+  scene('wt-air', 'warteun', 'largos', 300, (s) => { s.go('', '', 10); s.go('U', '', 1); s.go('', '', 16); s.go('S', '', 1); wtFilm(s, 40, 3); });
   // Silent Drop hitting: the fork planted on the strike, the burst inside the freeze, the slide (boxes drawn).
-  scene('wt-drop', 'warteun', 'malik', 130, (s) => { s.opts = { boxes: true }; s.go('', '', 10); s.go('U', '', 1); s.go('', '', 16); s.go('S', '', 1); wtFilm(s, 80, 2); });
+  scene('wt-drop', 'warteun', 'largos', 130, (s) => { s.opts = { boxes: true }; s.go('', '', 10); s.go('U', '', 1); s.go('', '', 16); s.go('S', '', 1); wtFilm(s, 80, 2); });
   // The warp tell, Wiretap Pursuit and the mark (owner, Nov 26).
-  for (const b of ['L', 'M', 'H']) scene('wt-tell-' + b, 'warteun', 'malik', 600, (s) => { s.go('', '', 10); qcf(s, b); wtFilm(s, 60, 2); });
-  scene('wt-tell-marked', 'warteun', 'malik', 600, (s) => { s.go('', '', 10); s.game.players[0].vars.wiretap = 300; s.go('', '', 20); qcf(s, 'H'); wtFilm(s, 24, 1); });
-  scene('wt-pursuit', 'warteun', 'malik', 500, (s) => { s.go('', '', 10); s.game.players[0].vars.wiretap = 300; s.go('', '', 20); s.go('D', '', 2); s.go('DR', '', 1); wtFilm(s, 60, 2); });
-  scene('wt-pursuit-jump', 'warteun', 'malik', 500, (s) => { s.go('', '', 10); s.game.players[0].vars.wiretap = 300; s.go('', '', 12); s.go('D', '', 2); s.go('DR', '', 1); s.go('', 'U', 1); wtFilm(s, 60, 2); });
-  scene('wt-mark', 'warteun', 'malik', 300, (s) => { s.go('', '', 10); s.game.players[0].vars.wiretap = 60; wtFilm(s, 70, 3); });
-  scene('wt-airwarp', 'warteun', 'malik', 500, (s) => { s.go('', '', 10); s.go('U', '', 1); s.go('', '', 14); qcb(s, 'M'); wtFilm(s, 50, 3); });
-  scene('wt-dash', 'warteun', 'malik', 600, (s) => { s.go('', '', 10); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); wtFilm(s, 22, 2); s.go('', '', 10); s.go('K', '', 1); s.go('', '', 1); s.go('K', '', 1); wtFilm(s, 22, 2); });
-  scene('wt-2M', 'warteun', 'malik', 320, (s) => { s.go('', '', 10); s.go('DM', '', 1); wtFilm(s, 50, 3); });
+  for (const b of ['L', 'M', 'H']) scene('wt-tell-' + b, 'warteun', 'largos', 600, (s) => { s.go('', '', 10); qcf(s, b); wtFilm(s, 60, 2); });
+  scene('wt-tell-marked', 'warteun', 'largos', 600, (s) => { s.go('', '', 10); s.game.players[0].vars.wiretap = 300; s.go('', '', 20); qcf(s, 'H'); wtFilm(s, 24, 1); });
+  scene('wt-pursuit', 'warteun', 'largos', 500, (s) => { s.go('', '', 10); s.game.players[0].vars.wiretap = 300; s.go('', '', 20); s.go('D', '', 2); s.go('DR', '', 1); wtFilm(s, 60, 2); });
+  scene('wt-pursuit-jump', 'warteun', 'largos', 500, (s) => { s.go('', '', 10); s.game.players[0].vars.wiretap = 300; s.go('', '', 12); s.go('D', '', 2); s.go('DR', '', 1); s.go('', 'U', 1); wtFilm(s, 60, 2); });
+  scene('wt-mark', 'warteun', 'largos', 300, (s) => { s.go('', '', 10); s.game.players[0].vars.wiretap = 60; wtFilm(s, 70, 3); });
+  scene('wt-airwarp', 'warteun', 'largos', 500, (s) => { s.go('', '', 10); s.go('U', '', 1); s.go('', '', 14); qcb(s, 'M'); wtFilm(s, 50, 3); });
+  scene('wt-dash', 'warteun', 'largos', 600, (s) => { s.go('', '', 10); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); wtFilm(s, 22, 2); s.go('', '', 10); s.go('K', '', 1); s.go('', '', 1); s.go('K', '', 1); wtFilm(s, 22, 2); });
+  scene('wt-2M', 'warteun', 'largos', 320, (s) => { s.go('', '', 10); s.go('DM', '', 1); wtFilm(s, 50, 3); });
   // ----- Avner, the Lantern-Bearer (Nov 27): node scripts/shots.mjs <folder> lant   (LANT_EVERY=1 films every frame) -----
   const lantEvery = Number(process.env.LANT_EVERY) || 2;
   const lantFilm = (s, frames, p1 = '', p2 = '') => { for (let i = 0; i < frames; i += lantEvery) { s.shot('f' + String(i + 1).padStart(3, '0')); s.go(p1, p2, lantEvery); } };
@@ -800,21 +693,21 @@ try {
     for (const [seq, want] of [[['L'], '5L'], [['M'], '5M'], [['H'], '5H'], [QCB('L'), 'moonstruckL'], [['DR'], 'riteSlide'], [QCB('L'), 'pulseL'], [['FH'], 'e6H'], [QCB('L'), 'pulseL']]) lantAct(s, seq, want, true);
     for (let i = 0; i < 60; i++) { s.go('', '', 1); s.shot('f'); }
   };
-  scene('lant-route', 'avner', 'malik', 90, lantRoute);
-  scene('lant-corner', 'avner', 'malik', 90, (s) => { const e = s.world.battle.halfWidthUnits; s.game.players[1].x = e - 3000; s.game.players[0].x = s.game.players[1].x - 9000; lantRoute(s); });
-  scene('lant-hang', 'avner', 'malik', 500, (s) => { s.go('', '', 10); s.go('R', '', 1); lantFilm(s, 24); s.go('', '', 30); s.go('R', '', 1); lantFilm(s, 40); });
-  scene('lant-lob', 'avner', 'malik', 600, (s) => { s.go('', '', 10); s.go('FR', '', 1); lantFilm(s, 30); s.go('', '', 30); s.go('R', '', 1); lantFilm(s, 60); });
-  scene('lant-slide', 'avner', 'malik', 600, (s) => { s.go('', '', 10); s.go('DR', '', 1); lantFilm(s, 40, 'D'); });
-  scene('lant-leave', 'avner', 'malik', 500, (s) => { s.go('', '', 10); s.go('U', '', 1); s.go('', '', 10); s.go('R', '', 1); lantFilm(s, 40); });
-  scene('lant-pendulum', 'avner', 'malik', 300, (s) => { s.go('', '', 10); s.go('R', '', 1); s.go('', '', 24); s.go('DR', '', 1); lantFilm(s, 130, 'D'); });
-  // The two-layer block effect (Nov 27): P1 blocks Malik standing, crouching, a heavy, and in the air (a still every 2 frames).
-  for (const [label, hold, hit, gap] of [['stand', 'K', 'M', 90], ['crouch', 'DK', 'DM', 90], ['heavy', 'K', 'H', 100], ['air', 'UK', 'H', 100]]) scene('block-fx-' + label, 'avner', 'malik', gap, (s) => {
+  scene('lant-route', 'avner', 'largos', 90, lantRoute);
+  scene('lant-corner', 'avner', 'largos', 90, (s) => { const e = s.world.battle.halfWidthUnits; s.game.players[1].x = e - 3000; s.game.players[0].x = s.game.players[1].x - 9000; lantRoute(s); });
+  scene('lant-hang', 'avner', 'largos', 500, (s) => { s.go('', '', 10); s.go('R', '', 1); lantFilm(s, 24); s.go('', '', 30); s.go('R', '', 1); lantFilm(s, 40); });
+  scene('lant-lob', 'avner', 'largos', 600, (s) => { s.go('', '', 10); s.go('FR', '', 1); lantFilm(s, 30); s.go('', '', 30); s.go('R', '', 1); lantFilm(s, 60); });
+  scene('lant-slide', 'avner', 'largos', 600, (s) => { s.go('', '', 10); s.go('DR', '', 1); lantFilm(s, 40, 'D'); });
+  scene('lant-leave', 'avner', 'largos', 500, (s) => { s.go('', '', 10); s.go('U', '', 1); s.go('', '', 10); s.go('R', '', 1); lantFilm(s, 40); });
+  scene('lant-pendulum', 'avner', 'largos', 300, (s) => { s.go('', '', 10); s.go('R', '', 1); s.go('', '', 24); s.go('DR', '', 1); lantFilm(s, 130, 'D'); });
+  // The two-layer block effect (Nov 27): P1 blocks Largos standing, crouching, a heavy, and in the air (a still every 2 frames).
+  for (const [label, hold, hit, gap] of [['stand', 'K', 'M', 90], ['crouch', 'DK', 'DM', 90], ['heavy', 'K', 'H', 100], ['air', 'UK', 'H', 100]]) scene('block-fx-' + label, 'avner', 'largos', gap, (s) => {
     if (label === 'air') { s.go('UK', '', 3); if (!s.until('K', 'H', s.cue('block'), 40)) return console.log('air: no block'); }
     else if (!s.until(hold, hit, s.cue('block'), 40)) return console.log(label + ': no block');
     for (let k = 0; k < 14; k++) { s.shot(label); s.go(hold.replace('U', ''), '', 2); }
   });
   // Stages (Nov 27): the painted desert, wide (no zoom) and as the fight camera frames it, with a jump and a walk to the wall.
-  scene('stage-desert', 'avner', 'malik', 300, (s) => {
+  scene('stage-desert', 'avner', 'largos', 300, (s) => {
     s.opts = { stage: boot.STAGES['desert-test'] };
     s.go('', '', 10); s.shot('wide');
     s.opts.zoom = true; s.go('', '', 30); s.shot('zoomed');
@@ -822,17 +715,17 @@ try {
     s.go('', '', 40); s.go('K', '', 200); s.shot('left-wall');
     s.opts.zoom = false; s.shot('left-wall-wide');
   });
-  scene('lant-pendulum-hit', 'avner', 'malik', 300, (s) => { s.go('', '', 10); s.go('R', '', 1); s.go('', '', 24); s.game.players[1].x = s.game.players[0].relic.x + 2500; s.go('DR', '', 1); lantFilm(s, 60, 'D'); });
-  scene('lant-idles', 'avner', 'malik', 500, (s) => { s.go('', '', 10); s.shot('lantern-idle'); s.go('R', '', 1); lantFilm(s, 24); s.go('', '', 10); s.shot('empty-idle'); s.go('R', '', 1); lantFilm(s, 40); s.shot('lantern-idle-again'); });
+  scene('lant-pendulum-hit', 'avner', 'largos', 300, (s) => { s.go('', '', 10); s.go('R', '', 1); s.go('', '', 24); s.game.players[1].x = s.game.players[0].relic.x + 2500; s.go('DR', '', 1); lantFilm(s, 60, 'D'); });
+  scene('lant-idles', 'avner', 'largos', 500, (s) => { s.go('', '', 10); s.shot('lantern-idle'); s.go('R', '', 1); lantFilm(s, 24); s.go('', '', 10); s.shot('empty-idle'); s.go('R', '', 1); lantFilm(s, 40); s.shot('lantern-idle-again'); });
   const lantCrescent = (rite, wait, gap, mark) => (s) => { s.go('', '', 10); s.go(rite, '', 1); s.go('', '', wait); s.game.players[1].x = s.game.players[0].relic.x + gap * 100; if (mark) s.game.players[0].vars.mark = 250; lantAct(s, QCF('H'), 'sliverH', true); lantFilm(s, 70); }; // with the lantern set 236 is the Sliver
-  scene('lant-sliver', 'avner', 'malik', 700, (s) => { s.go('', '', 10); s.go('R', '', 1); s.go('', '', 30); s.game.players[0].relic.x = s.game.players[0].x + 60000; s.game.players[1].x = s.game.players[0].x + 30000; lantAct(s, QCF('M'), 'sliverM', true); lantFilm(s, 50); });
-  scene('lant-crescent-low', 'avner', 'malik', 600, lantCrescent('DR', 40, 150, false));
-  scene('lant-crescent-high', 'avner', 'malik', 600, lantCrescent('FR', 30, 150, false));
-  scene('lant-crescent-marked', 'avner', 'malik', 600, lantCrescent('FR', 30, 260, true));
-  scene('lant-halo', 'avner', 'malik', 600, (s) => { s.go('', '', 10); s.go('R', '', 1); s.go('', '', 24); s.game.players[1].x = s.game.players[0].relic.x + 2000; lantAct(s, ['F', 'D', 'DFL'], 'haloSetL', true); lantFilm(s, 40); });
-  scene('lant-pulse', 'avner', 'malik', 600, (s) => { s.go('', '', 10); s.go('R', '', 1); s.go('', '', 24); s.game.players[1].x = s.game.players[0].relic.x + 4000; lantAct(s, QCB('L'), 'pulseL', true); lantFilm(s, 40); });
-  scene('lant-struck', 'avner', 'malik', 300, (s) => { s.go('', '', 10); s.go('R', '', 1); s.go('', '', 24); s.game.players[1].x = s.game.players[0].relic.x + 6000; s.go('', 'H', 1); lantFilm(s, 30); });
-  scene('lant-dark', 'avner', 'malik', 600, (s) => { s.go('', '', 10); s.go('FR', '', 1); s.go('', '', 30); s.game.players[0].vars.flames = 0; lantFilm(s, 40); s.go('', '', 120); s.shot('relit'); });
+  scene('lant-sliver', 'avner', 'largos', 700, (s) => { s.go('', '', 10); s.go('R', '', 1); s.go('', '', 30); s.game.players[0].relic.x = s.game.players[0].x + 60000; s.game.players[1].x = s.game.players[0].x + 30000; lantAct(s, QCF('M'), 'sliverM', true); lantFilm(s, 50); });
+  scene('lant-crescent-low', 'avner', 'largos', 600, lantCrescent('DR', 40, 150, false));
+  scene('lant-crescent-high', 'avner', 'largos', 600, lantCrescent('FR', 30, 150, false));
+  scene('lant-crescent-marked', 'avner', 'largos', 600, lantCrescent('FR', 30, 260, true));
+  scene('lant-halo', 'avner', 'largos', 600, (s) => { s.go('', '', 10); s.go('R', '', 1); s.go('', '', 24); s.game.players[1].x = s.game.players[0].relic.x + 2000; lantAct(s, ['F', 'D', 'DFL'], 'haloSetL', true); lantFilm(s, 40); });
+  scene('lant-pulse', 'avner', 'largos', 600, (s) => { s.go('', '', 10); s.go('R', '', 1); s.go('', '', 24); s.game.players[1].x = s.game.players[0].relic.x + 4000; lantAct(s, QCB('L'), 'pulseL', true); lantFilm(s, 40); });
+  scene('lant-struck', 'avner', 'largos', 300, (s) => { s.go('', '', 10); s.go('R', '', 1); s.go('', '', 24); s.game.players[1].x = s.game.players[0].relic.x + 6000; s.go('', 'H', 1); lantFilm(s, 30); });
+  scene('lant-dark', 'avner', 'largos', 600, (s) => { s.go('', '', 10); s.go('FR', '', 1); s.go('', '', 30); s.game.players[0].vars.flames = 0; lantFilm(s, 40); s.go('', '', 120); s.shot('relit'); });
   // ----- Largos (node scripts/shots.mjs <folder> lg-) -----
   const lgFilm = (s, n, every = 2) => { for (let i = 0; i < n; i += every) { s.go('', '', every); s.shot('f' + s.game.players[0].frame); } };
   scene('lg-5S', 'largos', 'avner', 160, (s) => { s.go('', '', 10); s.go('S', '', 1); lgFilm(s, 40); });

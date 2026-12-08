@@ -10,13 +10,13 @@ import { px } from '../src/core/fixed.js';
 import { loadWorld, loadChar, loadJSON, script } from './helpers.js';
 
 const PATH = 'data/characters/khairo/khairo.toska.json';
-const MALIK = 'data/characters/_archive/malik/malik.toska.json';
+const DUMMY = 'tests/fixtures/dummy/dummy.toska.json';
 const FILE = loadJSON(PATH);
 const move = (id) => FILE.moves.find((m) => m.id === id);
 
 /** Both in the air, the opponent just in front of him in `their` state; he does j.214 + buttons. Returns what happened. */
 function run(buttons = 'L', their = 'hitAir', { meter = 0, riteful = 0, frames = 260, grounded = false } = {}) {
-  const world = loadWorld(PATH, MALIK);
+  const world = loadWorld(PATH, DUMMY);
   const game = createGame(world);
   const [a, d] = game.players;
   a.x = -px(40); d.x = px(30); a.meter = meter; a.riteful = riteful;

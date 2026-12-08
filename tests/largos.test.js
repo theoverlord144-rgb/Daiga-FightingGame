@@ -1,4 +1,4 @@
-// Largos, the Vial Brawler (owner, Nov 29; he takes Malik's place in the cast). The vials are his Rite moves, each
+// Largos, the Vial Brawler (owner, Nov 29; he takes the dummy's place in the cast). The vials are his Rite moves, each
 // on its own cooldown: since Dec 7 (owner) each makes the imp drink that vial and change form (fire wisp, ice fan, hex
 // spiral, blast burst). Feral is put away for later (its moves stay in the file and are tested by setting the var);
 // Bottle Service smashes the last vial he used; Last Call and Vial Barrage are his supers.
@@ -34,9 +34,7 @@ function run(g, s, more = 0, p2 = () => 0) {
   return log;
 }
 
-test('Largos: in the cast in Malik\'s place, his art on every state, and every sheet he names is there', () => {
-  assert.ok(!existsSync('data/characters/malik/malik.toska.json'), 'Malik is archived, not in the cast');
-  assert.ok(existsSync('data/characters/_archive/malik/malik.toska.json'));
+test('Largos: in the cast in the dummy\'s place, his art on every state, and every sheet he names is there', () => {
   assert.equal(L.id, 'largos');
   const raw = loadJSON(FILE);
   for (const m of raw.moves) if (m.sprite) assert.ok(existsSync(`data/characters/largos/${m.sprite.image}`), m.sprite.image);

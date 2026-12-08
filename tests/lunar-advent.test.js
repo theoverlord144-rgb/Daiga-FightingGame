@@ -11,7 +11,7 @@ import { px } from '../src/core/fixed.js';
 import { loadWorld, loadChar, script } from './helpers.js';
 
 const A = loadChar('data/characters/avner/avner.toska.json');
-const W = loadWorld('data/characters/avner/avner.toska.json', 'data/characters/malik/malik.toska.json');
+const W = loadWorld('data/characters/avner/avner.toska.json', 'tests/fixtures/dummy/dummy.toska.json');
 const RIGHT = 2;
 
 // The brief's hit frames and lengths by Moonrite spent (section 3 and 6).

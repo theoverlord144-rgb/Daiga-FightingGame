@@ -12,9 +12,9 @@ import { compileCharacter } from '../src/core/character.js';
 
 const FILE = loadJSON('data/characters/warteun/warteun.toska.json');
 const WT = loadChar('data/characters/warteun/warteun.toska.json');
-const MALIK = loadChar('data/characters/_archive/malik/malik.toska.json');
+const DUMMY = loadChar('tests/fixtures/dummy/dummy.toska.json');
 const W = loadWorld(WT, WT);
-const WM = loadWorld(WT, MALIK);
+const WM = loadWorld(WT, DUMMY);
 for (const w of [W, WM]) w.battle.maxGapUnits = 0; // these tests place the fighters wherever they need them
 const V = FILE.projectiles.vacuum;
 const B = V.burst;
@@ -375,7 +375,7 @@ test('Listen: a strike in the window is caught (he warps behind and a vacuum bur
   const a = g.players[0], d = g.players[1];
   enterState(a, WT, 'listenM');
   for (let i = 0; i < 6; i++) step(g, [0, 0], WM);
-  enterState(d, MALIK, '5L');
+  enterState(d, DUMMY, '5L');
   const cues = [];
   for (let i = 0; i < 30; i++) { step(g, [0, 0], WM); for (const c of g.cues) cues.push({ ...c, i }); }
   assert.ok(cues.some((c) => c.type === 'catch'), 'caught');
@@ -384,10 +384,10 @@ test('Listen: a strike in the window is caught (he warps behind and a vacuum bur
   const hit = cues.find((c) => HIT.includes(c.type) && c.move === 'vacuum');
   assert.ok(hit, 'the vacuum burst on the attacker');
   assert.ok(hit.i - cues.find((c) => c.type === 'catch').i <= 2 + B.delay, 'at once');
-  assert.ok(d.health < MALIK.stats.health);
+  assert.ok(d.health < DUMMY.stats.health);
   // Before the window (frames 1-3) the strike just hits him.
   const g1 = setup(WM, 110);
-  enterState(g1.players[1], MALIK, '5L');
+  enterState(g1.players[1], DUMMY, '5L');
   for (let i = 0; i < 2; i++) step(g1, [0, 0], WM);
   enterState(g1.players[0], WT, 'listenM');
   const early = [];
@@ -397,14 +397,14 @@ test('Listen: a strike in the window is caught (he warps behind and a vacuum bur
   const g2 = setup(WM, 70);
   enterState(g2.players[0], WT, 'listenM');
   for (let i = 0; i < 6; i++) step(g2, [0, 0], WM);
-  enterState(g2.players[1], MALIK, '6H');
+  enterState(g2.players[1], DUMMY, '6H');
   const t = [];
   for (let i = 0; i < 14; i++) { step(g2, [0, 0], WM); t.push(...g2.cues.map((c) => c.type)); }
   assert.ok(t.includes('throw') && !t.includes('catch'), 'thrown out of it');
   assert.equal(g2.players[0].state, 'thrown');
   // A projectile goes through.
   const g3 = setup(WM, 300);
-  enterState(g3.players[1], MALIK, 'spiritOrb');
+  enterState(g3.players[1], DUMMY, 'spiritOrb');
   let shot = [];
   for (let i = 0; i < 70; i++) {
     if (g3.projectiles.length && g3.players[0].state === 'idle' && Math.abs(g3.projectiles[0].x - g3.players[0].x) < px(90)) enterState(g3.players[0], WT, 'listenM');
@@ -567,7 +567,7 @@ function drop(gap, ay, dy, p2 = 0, frames = 60) {
   const a = g.players[0], d = g.players[1];
   a.y = px(ay);
   enterState(a, WT, 'fall');
-  if (dy) { d.y = px(dy); enterState(d, MALIK, 'fall'); }
+  if (dy) { d.y = px(dy); enterState(d, DUMMY, 'fall'); }
   return { g, a, d, cues: play(g, WM, 'j.S', frames, p2) };
 }
 
@@ -617,7 +617,7 @@ test('Silent Drop blocked or whiffed: the burst is an ordinary one (no slide)', 
   const blocked = drop(150, 200, 0, RAW.RIGHT, 30); // standing guard: it is an overhead
   assert.ok(blocked.cues.some((c) => c.type === 'block' && c.move === 'j.S'));
   assert.ok(blocked.cues.some((c) => c.type === 'block' && c.move === 'vacuum'), 'the burst lands on the blocker and is blocked too');
-  assert.equal(blocked.d.health, MALIK.stats.health);
+  assert.equal(blocked.d.health, DUMMY.stats.health);
   assert.equal(blocked.a.vars.silentDrop, 0, 'a blocked drop does not arm the slide');
   // A whiff, and the opponent then walks into the burst: launched as any vacuum launches, not slid.
   const g = setup(WM, 600);
@@ -627,7 +627,7 @@ test('Silent Drop blocked or whiffed: the burst is an ordinary one (no slide)', 
   const m = rawMove('j.S');
   play(g, WM, 'j.S', m.startup + m.active + 1); // its own hitbox is gone before they arrive
   assert.equal(vacs(g).length, 1);
-  d.x = vacs(g)[0].x; d.y = vacs(g)[0].y - px(90); enterState(d, MALIK, 'fall');
+  d.x = vacs(g)[0].x; d.y = vacs(g)[0].y - px(90); enterState(d, DUMMY, 'fall');
   const cues = play(g, WM, null, 20);
   const boom = cues.find((c) => HIT.includes(c.type) && c.move === 'vacuum');
   assert.ok(boom, 'the burst hits them');
@@ -681,7 +681,7 @@ test('Warp tell: he can be hit during it (no invincibility, no armor)', () => {
   for (const b of ['M', 'H']) {
     const g = setup(WM, 110);
     const a = g.players[0];
-    const r = run(g, WM, `2 3 6+${b} 5*20`, (i) => (i === 2 ? RAW.L : 0)); // Malik jabs as the tell starts
+    const r = run(g, WM, `2 3 6+${b} 5*20`, (i) => (i === 2 ? RAW.L : 0)); // the dummy jabs as the tell starts
     assert.ok(r.states.includes(`warpTell${b}`));
     assert.ok(a.health < WT.stats.health, `${b}: hit out of the tell`);
     assert.ok(!r.states.includes(`warpStep${b}`), `${b}: the warp never came`);
@@ -732,7 +732,7 @@ test('2R with a mark: the tell, the vanish, then he is behind and above the oppo
     const a = g.players[0], d = g.players[1];
     a.vars.wiretap = 300;
     const x0 = a.x;
-    if (dy) { d.y = px(dy); enterState(d, MALIK, 'jump'); d.vy = 900; }
+    if (dy) { d.y = px(dy); enterState(d, DUMMY, 'jump'); d.vy = 900; }
     const states = [], cues = [];
     let seen = null, safeInVanish = true, openInTell = false;
     script('2*2 2+R 5*60').forEach((r, i) => {

@@ -12,7 +12,7 @@ import { px } from '../src/core/fixed.js';
 import { loadWorld, loadChar, loadJSON, script } from './helpers.js';
 
 const PATH = 'data/characters/khairo/khairo.toska.json';
-const MALIK = 'data/characters/_archive/malik/malik.toska.json';
+const DUMMY = 'tests/fixtures/dummy/dummy.toska.json';
 const FILE = loadJSON(PATH);
 const A = FILE.moves.find((m) => m.id === 'backHeavy');
 const B = FILE.moves.find((m) => m.id === 'backHeavyEnd');
@@ -36,7 +36,7 @@ test('Back Heavy: back + H, three separate hits, on drawings 3, 4 and 5 of its n
 });
 
 test('Back Heavy: up close all three kicks combo; neutral H is still his Standing Heavy', () => {
-  const world = loadWorld(PATH, MALIK);
+  const world = loadWorld(PATH, DUMMY);
   let game = createGame(world);
   game.players[0].x = -px(45); game.players[1].x = px(45);
   const hp = game.players[1].health; let most = 0; const seen = [];
@@ -52,7 +52,7 @@ test('Back Heavy: up close all three kicks combo; neutral H is still his Standin
 });
 
 test('Back Heavy: whiffed, it still plays all three kicks (46 frames)', () => {
-  const world = loadWorld(PATH, MALIK);
+  const world = loadWorld(PATH, DUMMY);
   const game = createGame(world);
   let frames = 0;
   for (const raw of script(`4+H 5*${LENGTH + 10}`)) { step(game, [raw, 0], world); if (/^backHeavy/.test(game.players[0].state)) frames++; }
@@ -60,7 +60,7 @@ test('Back Heavy: whiffed, it still plays all three kicks (46 frames)', () => {
 });
 
 test('Back Heavy: the first two kicks pass over a downed opponent, the third picks them up', () => {
-  const world = loadWorld(PATH, MALIK);
+  const world = loadWorld(PATH, DUMMY);
   const game = createGame(world);
   const [a, d] = game.players;
   a.x = -px(40); d.x = px(40);

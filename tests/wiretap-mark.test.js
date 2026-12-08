@@ -12,12 +12,12 @@ import { loadWorld, loadChar, loadJSON, script } from './helpers.js';
 
 const FILE = loadJSON('data/characters/warteun/warteun.toska.json');
 const WT = loadChar('data/characters/warteun/warteun.toska.json');
-const MALIK = loadChar('data/characters/_archive/malik/malik.toska.json');
+const DUMMY = loadChar('tests/fixtures/dummy/dummy.toska.json');
 const M = FILE.mechanic.vars.wiretap.mark;
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 
 function game() {
-  const W = loadWorld(WT, MALIK);
+  const W = loadWorld(WT, DUMMY);
   W.battle.maxGapUnits = 0;
   const g = createGame(W);
   g.players[0].x = -px(250); g.players[1].x = px(250);
@@ -53,7 +53,7 @@ test('Which drawing shows: the intro once, the loop (faster while live), the fad
 test('The mark lasts six seconds on the opponent wherever they go, then is gone', () => {
   const { g, W, a, d } = game();
   a.vars.wiretap = 360;
-  d.y = px(200); enterState(d, MALIK, 'fall'); // they are in the air: it is a var of his, nothing they do removes it
+  d.y = px(200); enterState(d, DUMMY, 'fall'); // they are in the air: it is a var of his, nothing they do removes it
   let frames = 0;
   while (a.vars.wiretap > 0 && frames < 500) { step(g, [0, frames % 40 < 20 ? 2 : 1], W); frames++; }
   assert.equal(frames, 360);

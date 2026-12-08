@@ -13,7 +13,7 @@ import { measure, reachOf, stateFor } from '../src/editor/preview.js';
 import { diffOps } from '../src/editor/box-model.js';
 import { editJSON } from '../scripts/json-edit.mjs';
 
-const MALIK = 'data/characters/_archive/malik/malik.toska.json';
+const DUMMY = 'tests/fixtures/dummy/dummy.toska.json';
 const RULES = { combo: loadJSON('data/system/combo.json'), battle: loadJSON('data/system/battle.json') };
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const makeWorld = (a, b) => createWorld({ match: null, input: loadJSON('data/system/input.json'), battle: RULES.battle, combo: RULES.combo,
@@ -22,16 +22,16 @@ const play = (raw, entry, dummy = 'standing', distance = undefined) => {
   const def = compileCharacter(raw, SYSTEM);
   return measure({ def, dummyDef: def, makeWorld, entry, dummy, distance: distance ?? reachOf(def, entry) });
 };
-/** A move of Malik's with known numbers, so the tests don't depend on how he is tuned. */
+/** A move of the dummy's with known numbers, so the tests don't depend on how he is tuned. */
 function fixture() {
-  const raw = loadJSON(MALIK);
+  const raw = loadJSON(DUMMY);
   const m = raw.moves.find((x) => x.id === '5L');
   for (const k of ['launch', 'launcher', 'airHit', 'knockdown', 'recoil', 'selfPushback', 'untech', 'juggleCost', 'blockHitstop', 'chip']) delete m[k];
   Object.assign(m, { damage: 500, hitstun: 20, blockstun: 14, hitstop: 8, pushbackHit: 20, pushbackBlock: 30, guard: 'mid' });
   return raw;
 }
 
-for (const file of [MALIK, 'data/characters/avner/avner.toska.json']) {
+for (const file of [DUMMY, 'data/characters/avner/avner.toska.json']) {
   test(`hit settings: what the editor shows is what the game uses, for every move and projectile (${file.split('/').at(-1)})`, () => {
     const raw = loadJSON(file);
     const def = compileCharacter(raw, SYSTEM);
@@ -135,7 +135,7 @@ test('hit settings: launch: none, soft or hard, with its own direction and stren
   assert.equal('airHit' in t.write, false);
   // An older "launcher: true" move keeps being a hard launcher when its direction is changed.
   const s = raw.moves.find((x) => x.launcher === true && x.launch);
-  assert.ok(s, 'Malik has one (his S launcher)');
+  assert.ok(s, 'the dummy has one (his S launcher)');
   const ts = settingsTarget(raw, SYSTEM, s.id);
   assert.equal(readSetting(raw, ts, 'launch.type', RULES).value, 'hard');
   writeSetting(raw, ts, 'launch.x', 3, RULES);
@@ -145,7 +145,7 @@ test('hit settings: launch: none, soft or hard, with its own direction and stren
 });
 
 test('hit settings: projectiles, and what cannot be edited', () => {
-  const raw = loadJSON(MALIK);
+  const raw = loadJSON(DUMMY);
   const t = settingsTarget(raw, SYSTEM, 'proj:palm5');
   assert.equal(t.kind, 'projectile');
   assert.equal(applies(FIELDS.find((f) => f.key === 'recoil'), t), false, 'a projectile cannot push its owner');
@@ -159,7 +159,7 @@ test('hit settings: projectiles, and what cannot be edited', () => {
   assert.equal(settingsTarget(raw, SYSTEM, 'hitStand').write, null);
   assert.match(settingsTarget(raw, SYSTEM, 'idle').why, /not an attack/);
   // A universal move the character has an entry for can be tuned for that character; the entry holds the change.
-  // (Avner: Malik has no Vow since Nov 29.)
+  // (Avner: the dummy has no Vow since Nov 29.)
   const av = loadJSON('data/characters/avner/avner.toska.json');
   const v = settingsTarget(av, SYSTEM, 'vow_strike');
   assert.equal(v.kind, 'move');
@@ -170,7 +170,7 @@ test('hit settings: projectiles, and what cannot be edited', () => {
 });
 
 test('hit settings: saving writes only the changed numbers into the file text', () => {
-  const text = fs.readFileSync(new URL(`../${MALIK}`, import.meta.url), 'utf8');
+  const text = fs.readFileSync(new URL(`../${DUMMY}`, import.meta.url), 'utf8');
   const base = JSON.parse(text);
   const raw = clone(base);
   const t = settingsTarget(raw, SYSTEM, '5L');
@@ -229,7 +229,7 @@ test('preview: the move plays against a dummy and is measured; changing a settin
 });
 
 test('preview: a projectile entry plays the move that releases it', () => {
-  const raw = loadJSON(MALIK);
+  const raw = loadJSON(DUMMY);
   const def = compileCharacter(raw, SYSTEM);
   assert.equal(stateFor(def, 'proj:palm5'), 'rite_5');
   assert.equal(stateFor(def, 'proj:palm2'), 'rite_2');
@@ -258,7 +258,7 @@ test('recoil: the attacker slides back whenever the move touches, on hit and on 
 
 test('hit settings: a move that only releases a projectile shows the settings of that projectile', async () => {
   const { hitOwner } = await import('../src/editor/preview.js');
-  const def = compileCharacter(loadJSON(MALIK), SYSTEM);
+  const def = compileCharacter(loadJSON(DUMMY), SYSTEM);
   assert.equal(hitOwner(def, 'rite_2'), 'proj:palm2');
   assert.equal(hitOwner(def, 'rite_5'), 'proj:palm5');
   assert.equal(hitOwner(def, '5L'), '5L', 'a move with its own hitbox keeps its own');
@@ -291,7 +291,7 @@ test('"Hits airborne" is yes unless the file says no, and the switch writes only
 // ---------- "Appears": in front of him / under the opponent (the owner, Nov 25 2026) ----------
 
 test('"Appears": a projectile is switched between in front of him and under the opponent, in the moves that release it', () => {
-  const text = fs.readFileSync(new URL(`../${MALIK}`, import.meta.url), 'utf8');
+  const text = fs.readFileSync(new URL(`../${DUMMY}`, import.meta.url), 'utf8');
   const base = JSON.parse(text);
   const raw = clone(base);
   const spawnOf = (id) => raw.moves.find((m) => m.id === id).timeline.find((e) => e.spawn !== undefined).spawn;
@@ -331,7 +331,7 @@ test('"Appears": a projectile is switched between in front of him and under the 
 
 test('projectile timeline: when each projectile appears, when it can hit, and the frame it reached the dummy', async () => {
   const { flightOf, firstTouch, flightWarning } = await import('../src/editor/preview.js');
-  const raw = loadJSON(MALIK);
+  const raw = loadJSON(DUMMY);
   const def = compileCharacter(raw, SYSTEM);
   assert.equal(flightOf(def, '5L'), null, 'a move that releases nothing has none');
   // The seal (2R): rises under the opponent on the slam and is live its whole life. (j.R, which used to be the
@@ -395,9 +395,9 @@ test("The preview of a move with its own hit shows that hit alone: the vacuum it
   assert.deepEqual(leftOut(def, 'proj:vacuum'), []);
   assert.deepEqual(play(raw, 'warpStepL').touches.map((t) => t.by), ['vacuum']);
   assert.deepEqual(play(raw, 'proj:vacuum').touches.map((t) => t.by), ['vacuum']);
-  // Malik releases no burst projectiles: his previews are untouched.
-  const malik = compileCharacter(loadJSON(MALIK), SYSTEM);
-  for (const name of Object.keys(malik.states)) assert.deepEqual(leftOut(malik, name), []);
+  // the dummy releases no burst projectiles: his previews are untouched.
+  const dummy = compileCharacter(loadJSON(DUMMY), SYSTEM);
+  for (const name of Object.keys(dummy.states)) assert.deepEqual(leftOut(dummy, name), []);
 });
 
 test('hit settings: Ground bounce (owner, Nov 28): yes writes a bounce the game reads, height changes it, no and "back to default" take it out', () => {

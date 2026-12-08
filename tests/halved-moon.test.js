@@ -12,7 +12,7 @@ import { loadWorld, loadChar, script } from './helpers.js';
 // Halved Moon was replaced by Lunar's Advent (Jay, Dec 7): it is tested in its archived file.
 const FILE = 'data/characters/_archive/avner_halved/avner.toska.json';
 const A = loadChar(FILE);
-const W = loadWorld(FILE, 'data/characters/malik/malik.toska.json');
+const W = loadWorld(FILE, 'tests/fixtures/dummy/dummy.toska.json');
 W.battle.maxGapUnits = 0;
 const IN = '2 3 6 2 3 6+S';
 const TAP = `${IN} 5*140`, HOLD = `${IN} 5+S*90 5*60`;

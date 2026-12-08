@@ -1,4 +1,4 @@
-// Side-by-side timing previews:  node scripts/snap-gifs.mjs [avner malik] [--only 5H,5L]
+// Side-by-side timing previews:  node scripts/snap-gifs.mjs [avner largos] [--only 5H,5L]
 // For every move the snap pass re-timed (data/snap/<id>.json), writes
 // data/characters/<id>/previews/snap/<move>.gif: the original holds on the left, the snap holds on the right, one
 // picture per game frame (played at 50 a second, GIF's fastest, so a touch slower than the game), with a short
@@ -9,7 +9,7 @@ import { decodePng, encodePng } from './png.mjs';
 
 const args = process.argv.slice(2), ids = args.filter((a) => !a.startsWith('--') && a !== args[args.indexOf('--only') + 1]);
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
-for (const id of ids.length ? ids : ['avner', 'malik']) {
+for (const id of ids.length ? ids : ['avner', 'largos']) {
   const dir = `data/characters/${id}/`, out = `${dir}previews/snap/`;
   const file = JSON.parse(fs.readFileSync(`${dir}${id}.toska.json`, 'utf8'));
   const snap = JSON.parse(fs.readFileSync(`data/snap/${id}.json`, 'utf8')).moves;

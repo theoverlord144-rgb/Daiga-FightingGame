@@ -6,7 +6,7 @@ import { compileCharacter } from '../src/core/character.js';
 import { cancelMoves, cancelTargets, readCancels, reachedFrom, chainMakesSense, toggleChain, setChainOn, setGroup, setWindow } from '../src/editor/cancel-model.js';
 import { settingsTarget, readSetting, writeSetting, resetSetting } from '../src/editor/move-model.js';
 
-const MALIK = 'data/characters/_archive/malik/malik.toska.json';
+const DUMMY = 'tests/fixtures/dummy/dummy.toska.json';
 const AVNER = 'data/characters/avner/avner.toska.json';
 const RULES = { combo: loadJSON('data/system/combo.json'), battle: loadJSON('data/system/battle.json') };
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -18,7 +18,7 @@ function allowed(def, id, target) {
   return hit ? (block ? 'both' : 'hit') : block ? 'block' : 'no';
 }
 
-for (const file of [MALIK, AVNER]) {
+for (const file of [DUMMY, AVNER]) {
   test(`cancels: what the editor shows is what the game allows, for every move (${file.split('/').at(-1)})`, () => {
     const raw = loadJSON(file);
     const def = compile(raw);
@@ -40,7 +40,7 @@ for (const file of [MALIK, AVNER]) {
 }
 
 test('cancels: adding and removing a chain, hit-only chains, and who reaches a move', () => {
-  const raw = loadJSON(MALIK);
+  const raw = loadJSON(DUMMY);
   raw.gatlings = { '5L': ['5M'], '5M': ['5H'] };
   let def = compile(raw);
   toggleChain(raw, def, '5L', '2M');
@@ -72,7 +72,7 @@ test('cancels: adding and removing a chain, hit-only chains, and who reaches a m
 });
 
 test('cancels: special, super and jump routes; only what differs from the default is written', () => {
-  const raw = loadJSON(MALIK);
+  const raw = loadJSON(DUMMY);
   const m = raw.moves.find((x) => x.id === '5M');
   for (const k of ['specialCancel', 'superCancel', 'jumpCancel', 'cancelFrom', 'cancelTo', 'launch', 'launcher']) delete m[k];
   let def = compile(raw);
@@ -114,7 +114,7 @@ test('cancels: special, super and jump routes; only what differs from the defaul
 });
 
 test('timing: startup, active and recovery change the length and everything timed to it moves along', () => {
-  const raw = loadJSON(MALIK);
+  const raw = loadJSON(DUMMY);
   let checked = 0;
   for (const m of raw.moves) {
     const before = compile(raw).states[m.id];
@@ -149,7 +149,7 @@ test('timing: startup, active and recovery change the length and everything time
 });
 
 test('timing: shortening takes frames from the drawings without dropping any, and refuses what cannot be', () => {
-  const raw = loadJSON(MALIK);
+  const raw = loadJSON(DUMMY);
   const m = raw.moves.find((x) => x.id === '5H');
   const t = settingsTarget(raw, SYSTEM, '5H');
   const total = compile(raw).states['5H'].frames.length;
@@ -187,7 +187,7 @@ test('cancels and timing: saving writes them into the file text and changes only
   const fs = await import('node:fs');
   const { diffOps } = await import('../src/editor/box-model.js');
   const { editJSON } = await import('../scripts/json-edit.mjs');
-  for (const file of [MALIK, AVNER]) {
+  for (const file of [DUMMY, AVNER]) {
     const text = fs.readFileSync(file, 'utf8');
     const base = JSON.parse(text);
     const raw = clone(base);

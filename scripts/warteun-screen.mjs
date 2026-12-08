@@ -2,7 +2,7 @@
 //
 // Needs the dev server running and Chrome (the same way as baseline-screen.mjs). With the real renderer, stage, HUD
 // and training overlay it
-//   - saves pictures of him against Avner and Malik (standing, three vacuums waiting with the Wiretap mark on, the
+//   - saves pictures of him against Avner and Largos (standing, three vacuums waiting with the Wiretap mark on, the
 //     Tune burst at Resonance 3), and
 //   - times every frame (rules + drawing) of a 900-frame loop in which three vacuums, the Wiretap mark, Resonance 3
 //     and his effects are on screen as much as the rules allow. Writes <out>/warteun-performance.json.
@@ -57,7 +57,7 @@ const PAGE = async () => {
   }
   const shots = {};
   const snap = (name, m) => { m.draw(false); shots[name] = canvas.toDataURL('image/png'); };
-  for (const vs of ['avner', 'malik']) {
+  for (const vs of ['avner', 'largos']) {
     const m = make(vs, 300);
     for (let i = 0; i < 20; i++) { m.draw(false); await new Promise((r) => setTimeout(r, 100)); } // sheets load
     m.go('5*30'); snap(`${vs}-1-standing`, m);
@@ -78,7 +78,7 @@ const PAGE = async () => {
   const stepMs = new Float64Array(N).fill(1e9), drawMs = new Float64Array(N).fill(1e9);
   let most = 0, withThree = 0;
   for (let pass = 0; pass < 3; pass++) {
-    const world = boot.makeWorld(chars.warteun, chars.malik, null);
+    const world = boot.makeWorld(chars.warteun, chars.largos, null);
     const training = createTraining(world, defaultSettings());
     const meter = createFrameMeter(), readout = createSystemsReadout();
     const renderer = createFightRenderer(ctx, W, H);
@@ -132,7 +132,7 @@ try {
   const { shots, performance } = res.result.result.value;
   fs.mkdirSync(OUT, { recursive: true });
   for (const [name, png] of Object.entries(shots)) { fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(png.split(',')[1], 'base64')); console.log(`${name}.png`); }
-  performance.note = 'headless Chrome on this machine, 960x540 canvas, real renderer + stage + HUD + training overlay; War\'Teun against Malik with the Wiretap mark on, Resonance 3 and vacuums kept on screen. Fastest of three passes per frame.';
+  performance.note = 'headless Chrome on this machine, 960x540 canvas, real renderer + stage + HUD + training overlay; War\'Teun against Largos with the Wiretap mark on, Resonance 3 and vacuums kept on screen. Fastest of three passes per frame.';
   fs.writeFileSync(path.join(OUT, 'warteun-performance.json'), `${JSON.stringify(performance, null, 1)}\n`);
   console.log(JSON.stringify(performance));
   ws.close();

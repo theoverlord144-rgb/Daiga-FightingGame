@@ -10,7 +10,7 @@ import { createTraining, defaultSettings, OPTIONS } from '../src/ui/training/tra
 import { loadWorld, loadChar, script } from './helpers.js';
 
 const W = loadWorld();
-const MALIK = loadChar('data/characters/_archive/malik/malik.toska.json');
+const DUMMY = loadChar('tests/fixtures/dummy/dummy.toska.json');
 
 function setup() {
   const g = createGame(W);
@@ -112,7 +112,7 @@ test('training toggles: infinite meter fills Devotion and the Rite gauge; "Absol
   assert.deepEqual(OPTIONS.meter, ['normal', 'always full']);
   assert.deepEqual(OPTIONS.absolve, ['normal', 'always available']);
   assert.equal(defaultSettings().absolve, 'normal');
-  const w = loadWorld(MALIK, MALIK);
+  const w = loadWorld(DUMMY, DUMMY);
   const drain = (g) => { for (const p of g.players) { p.meter = 0; p.rite = 0; p.burst = 0; } };
   // Infinite meter only.
   let t = createTraining(w, { ...defaultSettings(), meter: 'always full', refill: 'off' });
@@ -120,7 +120,7 @@ test('training toggles: infinite meter fills Devotion and the Rite gauge; "Absol
   drain(g);
   t.afterStep(g);
   for (const p of g.players) {
-    assert.equal(p.meter, MALIK.meterMax);
+    assert.equal(p.meter, DUMMY.meterMax);
     assert.equal(p.rite, 4, 'his four Rite bars');
     assert.equal(p.burst, 0, 'Absolve stays spent');
   }

@@ -83,7 +83,7 @@ const PAGE = async ({ scenes, match, switches }) => {
   const stepMs = new Float64Array(N).fill(1e9), drawMs = new Float64Array(N).fill(1e9);
   let finalHash = null;
   for (let pass = 0; pass < 3; pass++) {
-    const world = boot.makeWorld(chars.avner, chars.malik, boot.MATCH);
+    const world = boot.makeWorld(chars.avner, chars.largos, boot.MATCH);
     const game = createGame(world);
     for (const p of game.players) p.meter = 40000;
     if (game.match) game.match.phase = 'fight';

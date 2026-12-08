@@ -1,14 +1,8 @@
 // Shared test helpers.
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { RAW } from '../src/core/input.js';
 
-// A character taken out of the cast lives whole in data/characters/_archive/<id>/ (Malik, Nov 29: Largos took his
-// place): its file is read there when the cast folder no longer has it, so the tests of its kit still run.
-export const charPath = (rel) => {
-  const m = /^data\/characters\/([^/_][^/]*)\/(.*)$/.exec(rel);
-  return m && !existsSync(new URL(`../${rel}`, import.meta.url)) && existsSync(new URL(`../data/characters/_archive/${m[1]}/${m[2]}`, import.meta.url)) ? `data/characters/_archive/${m[1]}/${m[2]}` : rel;
-};
-export const loadJSON = (rel) => JSON.parse(readFileSync(new URL(`../${charPath(rel)}`, import.meta.url), 'utf8'));
+export const loadJSON = (rel) => JSON.parse(readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8'));
 
 /** Raw bits for a numpad direction (screen directions). */
 export function rawDir(d) {

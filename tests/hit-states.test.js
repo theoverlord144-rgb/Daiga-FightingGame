@@ -364,20 +364,20 @@ test('the editor offers the reaction, the air and counter reactions and OTG, and
   assert.throws(() => writeSetting(raw, t, 'hitReaction', 'stagger', rules), /must be one of/);
 });
 
-test('the cast: launchers tumble, the jumping S slams into a hard knockdown, 2L picks up off the floor, a counter-hit heavy crumples (Malik)', () => {
-  for (const id of ['avner', 'malik']) {
-    const c = compileCharacter(loadJSON(`data/characters/${id}/${id}.toska.json`), SYSTEM);
+test('the cast: launchers tumble, the jumping S slams into a hard knockdown, 2L picks up off the floor, a counter-hit heavy crumples (the dummy)', () => {
+  for (const id of ['avner', 'dummy']) {
+    const c = compileCharacter(loadJSON(id === 'dummy' ? 'tests/fixtures/dummy/dummy.toska.json' : `data/characters/${id}/${id}.toska.json`), SYSTEM);
     assert.equal(c.states['5S'].move.hitReaction, 'tumble', `${id} 5S`);
     assert.equal(c.states['5S'].move.launchType, 'hard', `${id} 5S is still the hard launcher`);
-    // (Malik's slam moved to j.2H on Nov 28, the owner's redesign; his j.S is a sideways spirit lance, a poke.)
+    // (the dummy's slam moved to j.2H on Nov 28, the owner's redesign; his j.S is a sideways spirit lance, a poke.)
     // (Avner's j.S slams into a slide since Jay's Dec 1 route, the slide ending in a hard knockdown for his EX throw.)
-    const slam = id === 'malik' ? 'j.2H' : 'j.S';
-    assert.equal(c.states[slam].move.airReaction, id === 'malik' ? 'hardKD' : 'slide', `${id} ${slam}`);
+    const slam = id === 'dummy' ? 'j.2H' : 'j.S';
+    assert.equal(c.states[slam].move.airReaction, id === 'dummy' ? 'hardKD' : 'slide', `${id} ${slam}`);
     if (id === 'avner') assert.equal(c.states[slam].move.slideEnds, 'hardKD', 'avner j.S: the slide ends in a hard knockdown');
     assert.equal(c.states[slam].move.hitReaction, 'normal', `${id} ${slam} on a standing fighter is plain hitstun`);
     assert.equal(c.states['2L'].move.otg, true, `${id} 2L`);
     // (Avner's redrawn 5H of Nov 25 is set to an ordinary reaction on counter hit in his file: the owner's setting.)
-    assert.equal(c.states['5H'].move.counterReaction, id === 'malik' ? 'crumple' : 'normal', `${id} 5H`);
+    assert.equal(c.states['5H'].move.counterReaction, id === 'dummy' ? 'crumple' : 'normal', `${id} 5H`);
     for (const s of ['hitSpin', 'hitTumble', 'slide', 'knockdownSoft']) assert.ok(c.sheets[s], `${id} has drawings for ${s}`);
   }
 });
@@ -385,7 +385,7 @@ test('the cast: launchers tumble, the jumping S slams into a hard knockdown, 2L 
 test('Avner: Lantern Drag (3H) slides him in low and sends the opponent into a slide; it chains from 5M and 5H', async () => {
   const { loadWorld } = await import('./helpers.js');
   const f = (id) => (id === 'avner' ? 'data/characters/_archive/avner_lantern/avner.toska.json' : `data/characters/${id}/${id}.toska.json`); // the lantern kit's move, archived Nov 29
-  const w = loadWorld(f('avner'), f('malik'));
+  const w = loadWorld(f('avner'), 'tests/fixtures/dummy/dummy.toska.json');
   const m = w.chars[0].states.lanternDrag.move;
   assert.equal(m.hitReaction, 'slide');
   assert.equal(m.guard, 'low');
@@ -436,7 +436,7 @@ test('Avner: Lantern Drag (3H) slides him in low and sends the opponent into a s
 test('Avner: Waning Hop (6M) is an overhead that hops over low attacks, slams an airborne fighter into a hard knockdown, and chains from 5M and 5H', async () => {
   const { loadWorld } = await import('./helpers.js');
   const f = (id) => (id === 'avner' ? 'data/characters/_archive/avner_lantern/avner.toska.json' : `data/characters/${id}/${id}.toska.json`); // the lantern kit's move, archived Nov 29
-  const w = loadWorld(f('avner'), f('malik'));
+  const w = loadWorld(f('avner'), 'tests/fixtures/dummy/dummy.toska.json');
   const st = w.chars[0].states.waningHop;
   assert.equal(st.move.guard, 'high');
   assert.equal(st.move.airReaction, 'hardKD');
@@ -477,7 +477,7 @@ test('Avner: Waning Hop (6M) is an overhead that hops over low attacks, slams an
 test('Avner: the rebound move (j.2H, his air down sheet) is a diving overhead; on hit he rebounds and can act, on block he rebounds and cannot until he lands, a miss lands with a long recovery; once per jump. Moonfall (j.214M) and the j.2M kick are cut', async () => {
   const { loadWorld } = await import('./helpers.js');
   const f = (id) => `data/characters/${id}/${id}.toska.json`;
-  const w = loadWorld(f('avner'), f('malik'));
+  const w = loadWorld(f('avner'), 'tests/fixtures/dummy/dummy.toska.json');
   const A = w.chars[0];
   const raw = loadJSON(f('avner'));
   // The cut: no Moonfall move, state, drawing or effect is left (the EX finisher "Moonfall Smash" is a different move).
@@ -526,7 +526,7 @@ test('Avner: the rebound move (j.2H, his air down sheet) is a diving overhead; o
   const old = play(260, [RAW.DOWN, RAW.DOWN | RAW.LEFT, RAW.LEFT | RAW.M]);
   assert.ok(old.seen.includes('j.M') && !old.seen.includes('j.2H'), 'j.214M does nothing special');
   // A hit: the rebound, then free in the air.
-  // (270, not 260: the owner's Nov 26 hurtbox for Malik has a chest box that reaches 4 px further forward, and from 260 the kick now
+  // (270, not 260: the owner's Nov 26 hurtbox for the dummy has a chest box that reaches 4 px further forward, and from 260 the kick now
   // lands on its very first active frame, one frame before the first trail is called.)
   const hit = play(270, RAW.DOWN | RAW.H);
   assert.ok(hit.cues.includes('hit:j.2H'));
@@ -568,7 +568,7 @@ test('Avner: the rebound move (j.2H, his air down sheet) is a diving overhead; o
 test('Avner: Moon Phase Assault (j.236 + L, M or H) is a three-part air rekka: he hangs during each part, the next part only comes out in the window on hit or block, once per jump; the Riteful version (the old EX) plays all three and the Moonfall Smash from one input', async () => {
   const { loadWorld } = await import('./helpers.js');
   const f = (id) => (id === 'avner' ? 'data/characters/_archive/avner_lantern/avner.toska.json' : `data/characters/${id}/${id}.toska.json`); // the lantern kit's move, archived Nov 29
-  const w = loadWorld(f('avner'), f('malik'));
+  const w = loadWorld(f('avner'), 'tests/fixtures/dummy/dummy.toska.json');
   const A = w.chars[0];
   const raw = loadJSON(f('avner'));
   const hitFrames = (id) => A.states[id].frames.map((fr, i) => (fr.hit.length ? i + 1 : 0)).filter(Boolean);
@@ -675,7 +675,7 @@ test('Avner: Moon Phase Assault (j.236 + L, M or H) is a three-part air rekka: h
   assert.equal(count(early, 'hit:waxingL'), 1, 'cancelled after the first hit');
   // On block the parts chain as well; only Part 1's own three hits if he stops.
   const guard = (i) => (i > 32 ? RAW.RIGHT : 0);
-  // (gap 90, not the default 120, for the two blocked runs: Malik's standing hurtbox was moved back by the owner on Nov 26, and
+  // (gap 90, not the default 120, for the two blocked runs: the dummy's standing hurtbox was moved back by the owner on Nov 26, and
   // from 120 the pushback of the first blocked hits now carries him out of reach of the rest.)
   const blocked = play({ again: late, p2: guard, gap: 90 });
   assert.deepEqual([count(blocked, 'block:waxingL'), count(blocked, 'block:halfMoonL'), count(blocked, 'block:halfMoonEndL'), count(blocked, 'block:fullPhaseL')], [3, 3, 1, 1], 'the whole thing on block');
@@ -745,9 +745,9 @@ test('heavy hits: a standing fighter with a hitStandHeavy state plays it; light 
   const n = until(g, () => g.players[1].state !== 'hitStandHeavy', 200, [0, 0], WH);
   assert.equal(g.players[1].state, 'idle');
   assert.ok(n > 0 && n <= base.hitstun + 1);
-  // Avner's file has it, with his drawings; Malik's does not.
+  // Avner's file has it, with his drawings; the dummy's does not.
   const avner = compileCharacter(loadJSON('data/characters/avner/avner.toska.json'), SYSTEM);
   assert.equal(avner.states.hitStandHeavy.frames[0].sprite.sheet, 'hitStandHeavy');
   assert.equal(avner.sheets.hitStandHeavy.image, 'sheets/hit-heavy-new.png');
-  assert.ok(!loadJSON('data/characters/malik/malik.toska.json').states?.hitStandHeavy);
+  assert.ok(!loadJSON('tests/fixtures/dummy/dummy.toska.json').states?.hitStandHeavy);
 });

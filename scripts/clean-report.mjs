@@ -1,7 +1,7 @@
-// node scripts/clean-report.mjs [avner malik]: what the cleanup pass changed, per sheet (reads sheets-clean/report.json).
+// node scripts/clean-report.mjs [avner largos]: what the cleanup pass changed, per sheet (reads sheets-clean/report.json).
 import fs from 'node:fs';
 const ids = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-for (const id of ids.length ? ids : ['avner', 'malik']) {
+for (const id of ids.length ? ids : ['avner', 'largos']) {
   const rep = JSON.parse(fs.readFileSync(`data/characters/${id}/sheets-clean/report.json`, 'utf8'));
   const rows = [];
   let n = 0, over = 0;

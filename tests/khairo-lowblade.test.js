@@ -11,11 +11,11 @@ import { loadWorld, loadChar, loadJSON, script } from './helpers.js';
 const PATH = 'data/characters/khairo/khairo.toska.json';
 const FILE = loadJSON(PATH);
 const KH = loadChar(PATH);
-const MALIK = loadChar('data/characters/_archive/malik/malik.toska.json');
+const DUMMY = loadChar('tests/fixtures/dummy/dummy.toska.json');
 const MANIFEST = loadJSON('data/characters/khairo/sheets/manifest.json');
 
 function run(buttons, gap, block = false) {
-  const W = loadWorld(KH, MALIK);
+  const W = loadWorld(KH, DUMMY);
   W.battle.maxGapUnits = 0;
   const g = createGame(W), a = g.players[0], d = g.players[1];
   a.x = -px(300); d.x = a.x + px(gap);

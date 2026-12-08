@@ -20,5 +20,5 @@ edit('data/system/effects.json', (s) => {
   JSON.parse(out);
   return out;
 });
-for (const id of ['avner', 'malik']) edit(`data/characters/${id}/${id}.toska.json`, (s) => { const out = s.replace(/\n    "shockwave": \{[^\n]*\},(?=\r?\n)/, ''); JSON.parse(out); return out; });
+for (const id of ['avner', 'largos']) edit(`data/characters/${id}/${id}.toska.json`, (s) => { const out = s.replace(/\n    "shockwave": \{[^\n]*\},(?=\r?\n)/, ''); JSON.parse(out); return out; });
 for (const f of ['tests/shockwave.test.js', 'scripts/shockwave-shots.mjs']) if (fs.existsSync(f)) { fs.rmSync(f); console.log(`${f}: deleted`); }

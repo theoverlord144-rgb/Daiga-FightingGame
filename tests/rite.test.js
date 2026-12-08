@@ -1,4 +1,4 @@
-// Universal systems, section 8 (docs/specs/universal-systems.md): the Rite button. Avner's Vigil on R; Malik's
+// Universal systems, section 8 (docs/specs/universal-systems.md): the Rite button. Avner's Vigil on R; the dummy's
 // Guardian Palm and his Rite bars (four since the Rite meter, Jay Dec 4; tests/rite-meter.test.js has the rest).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,10 +11,10 @@ import { runSyncTest } from '../src/net/sync-test.js';
 import { loadWorld, loadChar, loadJSON, script, lcg, SYSTEM } from './helpers.js';
 
 const AVNER = loadChar('data/characters/_archive/avner_chain/avner.toska.json');
-const MALIK = loadChar('data/characters/_archive/malik/malik.toska.json');
-const MALIK_FILE = loadJSON('data/characters/_archive/malik/malik.toska.json');
+const DUMMY = loadChar('tests/fixtures/dummy/dummy.toska.json');
+const DUMMY_FILE = loadJSON('tests/fixtures/dummy/dummy.toska.json');
 const WA = loadWorld(AVNER, AVNER);
-const WM = loadWorld(MALIK, MALIK);
+const WM = loadWorld(DUMMY, DUMMY);
 
 function setup(world, gap = 300) {
   const g = createGame(world);
@@ -65,18 +65,18 @@ test('Avner: the Vigil follow-ups still come out of the stance entered with R', 
   }
 });
 
-// ---------- Malik: Guardian Palm ----------
+// ---------- the dummy: Guardian Palm ----------
 
-test('Malik: the Rite data: 4 bars, refilling at the shared rate (80 frames while he is the Specter); four Rite moves and the Specter\'s three', () => {
-  assert.deepEqual(MALIK_FILE.rite, { gauge: { charges: 4, fastWhile: { var: 'specter', rechargeFrames: 80 } },
+test('the dummy: the Rite data: 4 bars, refilling at the shared rate (80 frames while he is the Specter); four Rite moves and the Specter\'s three', () => {
+  assert.deepEqual(DUMMY_FILE.rite, { gauge: { charges: 4, fastWhile: { var: 'specter', rechargeFrames: 80 } },
     moves: ['rite_4', 'rite_5', 'rite_2', 'rite_j', 'specterTrap5', 'specterTrap2', 'specterToll'] });
-  const inputs = Object.fromEntries(MALIK_FILE.moves.filter((m) => m.id.startsWith('rite_')).map((m) => [m.id, m.input]));
+  const inputs = Object.fromEntries(DUMMY_FILE.moves.filter((m) => m.id.startsWith('rite_')).map((m) => [m.id, m.input]));
   assert.deepEqual(inputs, { rite_4: '4R', rite_5: '5R', rite_2: '2R', rite_j: 'j.R' });
-  assert.equal(MALIK.rite.gauge.rechargeFrames, 180, 'systems.json rite.barFrames');
+  assert.equal(DUMMY.rite.gauge.rechargeFrames, 180, 'systems.json rite.barFrames');
   assert.equal(createGame(WM).players[0].rite, 4, 'a round starts with all four');
 });
 
-/** Malik does `input` and the spirit hand comes out. Returns its path: [{ x, y }] per frame, and what it did. */
+/** the dummy does `input` and the spirit hand comes out. Returns its path: [{ x, y }] per frame, and what it did. */
 function palm(input, { gap = 300, p2 = '5', before = '' } = {}) {
   const g = setup(WM, gap);
   const a = g.players[0];
@@ -96,7 +96,7 @@ function palm(input, { gap = 300, p2 = '5', before = '' } = {}) {
   return { g, state, kind, path, end };
 }
 
-test('Malik R: the spirit hand strikes straight ahead, as its own object with its own hitbox', () => {
+test('the dummy R: the spirit hand strikes straight ahead, as its own object with its own hitbox', () => {
   const r = palm('5+R');
   assert.equal(r.state, 'rite_5');
   assert.equal(r.kind, 'palm5');
@@ -105,28 +105,28 @@ test('Malik R: the spirit hand strikes straight ahead, as its own object with it
   assert.ok(r.path.at(-1).x > r.path[0].x, 'forward');
   assert.equal(r.end, 'hit');
   const d = r.g.players[1];
-  assert.equal(d.health, MALIK.stats.health - 700);
-  assert.equal(r.g.players[0].hitstop, 0, 'the hand hits, not Malik: he is not frozen');
-  assert.ok(MALIK.projectiles.palm5.hitbox[0][2] > 0);
-  assert.equal(MALIK.states.rite_5.frames.every((f) => f.hit.length === 0), true, 'Malik himself has no hitbox in it');
+  assert.equal(d.health, DUMMY.stats.health - 700);
+  assert.equal(r.g.players[0].hitstop, 0, 'the hand hits, not the dummy: he is not frozen');
+  assert.ok(DUMMY.projectiles.palm5.hitbox[0][2] > 0);
+  assert.equal(DUMMY.states.rite_5.frames.every((f) => f.hit.length === 0), true, 'the dummy himself has no hitbox in it');
   // It has a short reach: from far away it runs out.
   assert.equal(palm('5+R', { gap: 900 }).end, 'gone');
 });
 
-// ---------- Malik: the Rite set of Nov 25 2026 (the owner's design; it replaces the low, rising and ground-hand palms) ----------
+// ---------- the dummy: the Rite set of Nov 25 2026 (the owner's design; it replaces the low, rising and ground-hand palms) ----------
 
 const HIT = ['hit', 'counter', 'witness'];
 const mine = (g) => g.projectiles.filter((q) => q.owner === 0);
 
-test('Malik 6R: there is none any more; forward + R is the neutral Rite', () => {
-  assert.equal(MALIK.states.rite_6, undefined);
-  assert.equal(MALIK.projectiles.palm6, undefined);
+test('the dummy 6R: there is none any more; forward + R is the neutral Rite', () => {
+  assert.equal(DUMMY.states.rite_6, undefined);
+  assert.equal(DUMMY.projectiles.palm6, undefined);
   const g = setup(WM, 900);
   run(g, WM, '6+R');
   assert.equal(g.players[0].state, 'rite_5');
 });
 
-/** Malik does 2R from `gap` away while P2 jumps back over the frame the orb rises (so it finds nobody to hit). */
+/** the dummy does 2R from `gap` away while P2 jumps back over the frame the orb rises (so it finds nobody to hit). */
 function seal(g) {
   const a = g.players[0], d = g.players[1];
   let born = null;
@@ -134,20 +134,20 @@ function seal(g) {
     const before = d.x;
     step(g, [i === 8 ? RAW.DOWN | RAW.R : 0, i === 0 ? RAW.UP | RAW.RIGHT : 0], WM); // (they are near the top of a back jump as it rises: the orb reaches up to about 140 px)
     const m = mine(g).find((q) => q.kind === 'palm2' && !q.end);
-    if (m && !mine(g).some((q) => q.end)) born = { x: m.x, y: m.y, under: [before, d.x], malik: a.x };
+    if (m && !mine(g).some((q) => q.end)) born = { x: m.x, y: m.y, under: [before, d.x], dummy: a.x };
   }
   return born;
 }
 
-test("Malik 2R, Ancestor's Seal: the orb always rises under the opponent, wherever they are, then follows them for 3 seconds; one at a time", () => {
-  const P = MALIK.projectiles.palm2;
+test("the dummy 2R, Ancestor's Seal: the orb always rises under the opponent, wherever they are, then follows them for 3 seconds; one at a time", () => {
+  const P = DUMMY.projectiles.palm2;
   assert.equal(P.speed, 0, 'it does not travel');
   assert.equal(P.lifetime, 180, '3 seconds');
   for (const gap of [200, 600, 1000]) {
     const g = setup(WM, gap);
     const born = seal(g);
     assert.ok(born, 'it rose');
-    assert.ok(born.under.includes(born.x), `gap ${gap}: under the opponent, not a fixed step from Malik`);
+    assert.ok(born.under.includes(born.x), `gap ${gap}: under the opponent, not a fixed step from the dummy`);
     assert.ok(born.y > 0 && born.y < px(50), 'at shin height');
   }
   // Nobody touches it: it follows them along the floor (owner, Nov 27: "make his 2R opponent tracking"), 3 px a frame,
@@ -171,7 +171,7 @@ test("Malik 2R, Ancestor's Seal: the orb always rises under the opponent, wherev
     alive++;
   }
   assert.equal(alive, 180);
-  assert.equal(d.health, MALIK.stats.health, '(nobody was hit)');
+  assert.equal(d.health, DUMMY.stats.health, '(nobody was hit)');
   // A second one removes the first.
   a.rite = 3;
   const first = seal(g);
@@ -191,8 +191,8 @@ test("Malik 2R, Ancestor's Seal: the orb always rises under the opponent, wherev
   assert.ok(second !== null, 'the new one rose, under where they are now');
 });
 
-test('Malik 2R: the orb is a low: a crouching block stops it, a standing block does not; whoever walks back into it later is hit', () => {
-  assert.equal(MALIK.projectiles.palm2.move.guard, 'low');
+test('the dummy 2R: the orb is a low: a crouching block stops it, a standing block does not; whoever walks back into it later is hit', () => {
+  assert.equal(DUMMY.projectiles.palm2.move.guard, 'low');
   // From across the screen, on an opponent who stays where they are.
   assert.equal(palm('2+R', { gap: 900, p2: '5' }).end, 'hit');
   assert.equal(palm('2+R', { gap: 900, p2: '6' }).end, 'hit', 'standing block (walking back): it rises under them all the same');
@@ -213,13 +213,13 @@ test('Malik 2R: the orb is a low: a crouching block stops it, a standing block d
 
 // j.R is Guardian's Thrust since Nov 27 (owner): the guardian folds into an orb round him, the orb is gathered back into his
 // hands and thrust down and forward at j.H's angle, the guardian's arms ramming it home (drawings 10-11). It replaces the Shell.
-test("Malik j.R, Ancestral Roar: he hangs while the guardian's head roars and fires its orb on drawing 8; the orb hits from the moment it is out, so it combos in the air", () => {
+test("the dummy j.R, Ancestral Roar: he hangs while the guardian's head roars and fires its orb on drawing 8; the orb hits from the moment it is out, so it combos in the air", () => {
   // (Owner, Nov 28: "it needs to be active as soon as the orb comes out" so it combos; it was a trap that only woke
   // near the opponent. It still dives at 45 degrees and skims above the floor.)
-  const st = MALIK.states.rite_j;
+  const st = DUMMY.states.rite_j;
   assert.equal(st.duration, 33);
   assert.ok(st.frames.every((f) => !f.hit.length), 'the move itself never hits: the orb does');
-  const P = MALIK.projectiles.roarOrb;
+  const P = DUMMY.projectiles.roarOrb;
   assert.ok(P.speed > 0 && P.speedY === -P.speed, 'down and forward at 45 degrees');
   assert.ok(P.minY > 0, 'it skims above the floor');
   assert.equal(P.wake, null, 'no waiting: its box is out as soon as it appears');
@@ -241,8 +241,8 @@ test("Malik j.R, Ancestral Roar: he hangs while the guardian's head roars and fi
   assert.deepEqual(hits, ['j.M#1', 'roarOrb#2'], hits.join(' '));
 });
 
-test("Malik j.R: once per jump, one charge", () => {
-  assert.equal(MALIK.commands.find((c) => c.move === 'rite_j').perJump, 'rite');
+test("the dummy j.R: once per jump, one charge", () => {
+  assert.equal(DUMMY.commands.find((c) => c.move === 'rite_j').perJump, 'rite');
   const g = setup(WM, 900);
   const a = g.players[0];
   run(g, WM, '8+9 5 2*2 8 5*4 5+R'); // (a super jump, to have the air time for a second try)
@@ -258,8 +258,8 @@ test("Malik j.R: once per jump, one charge", () => {
 });
 
 // 4R is Colossus Clap since Nov 27 (owner): the guardian swells to giant size and claps overhead; it replaces Guardian's Wrath.
-test("Malik 4R, Colossus Clap: invincible to strikes through its startup, not to throws; the clap is above him and a little in front", () => {
-  const st = MALIK.states.rite_4;
+test("the dummy 4R, Colossus Clap: invincible to strikes through its startup, not to throws; the clap is above him and a little in front", () => {
+  const st = DUMMY.states.rite_4;
   assert.equal(st.duration, 40, 'startup 9, 4 active, 28 recovery');
   st.frames.forEach((f, i) => {
     assert.equal(f.invStrike, i <= 8, `frame ${i + 1}`);
@@ -279,10 +279,10 @@ test("Malik 4R, Colossus Clap: invincible to strikes through its startup, not to
   assert.equal(a.state, 'rite_4');
   assert.equal(a.rite, 3);
   for (let i = 0; i < 8; i++) step(g, [0, 0], WM);
-  assert.equal(a.health, MALIK.stats.health, 'nothing touched him');
+  assert.equal(a.health, DUMMY.stats.health, 'nothing touched him');
 });
 
-test('Malik 4R: a jump-in is clapped out of the air; blocked or whiffed he is open for a long time', () => {
+test('the dummy 4R: a jump-in is clapped out of the air; blocked or whiffed he is open for a long time', () => {
   const tries = [];
   for (let wait = 6; wait < 34; wait += 1) {
     const g = setup(WM, 300);
@@ -290,8 +290,8 @@ test('Malik 4R: a jump-in is clapped out of the air; blocked or whiffed he is op
     let got = null;
     for (let i = 0; i < 70 && !got; i++) {
       step(g, [i === wait ? RAW.LEFT | RAW.R : 0, i === 0 ? RAW.UP | RAW.LEFT : i > 20 && i < 26 ? RAW.H : 0], WM);
-      if (a.health < MALIK.stats.health) got = 'he was hit';
-      else if (d.health < MALIK.stats.health) got = d.y > 0 ? 'caught in the air' : 'caught';
+      if (a.health < DUMMY.stats.health) got = 'he was hit';
+      else if (d.health < DUMMY.stats.health) got = d.y > 0 ? 'caught in the air' : 'caught';
     }
     tries.push(got);
   }
@@ -301,9 +301,9 @@ test('Malik 4R: a jump-in is clapped out of the air; blocked or whiffed he is op
   assert.equal(rest.length, 28);
   assert.ok(rest.every((f) => !f.invStrike && !f.hit.length));
 });
-const st4 = () => MALIK.states.rite_4;
+const st4 = () => DUMMY.states.rite_4;
 
-test('Malik 4R never overlaps Absolve: in hitstun back + R does nothing and spends no charge; R+S there is Absolve', () => {
+test('the dummy 4R never overlaps Absolve: in hitstun back + R does nothing and spends no charge; R+S there is Absolve', () => {
   const stun = () => {
     const g = setup(WM, 110);
     run(g, WM, '5', '5+L');
@@ -322,13 +322,13 @@ test('Malik 4R never overlaps Absolve: in hitstun back + R does nothing and spen
   assert.equal(a.rite, 4);
   g = stun();
   a = g.players[0];
-  a.meter = MALIK.meterMax;
+  a.meter = DUMMY.meterMax;
   for (let i = 0; i < 20 && a.state === 'hitStand'; i++) step(g, [RAW.R | RAW.S, 0], WM);
   assert.equal(a.state, 'absolve');
   assert.equal(a.rite, 4, 'Absolve costs Devotion, not a bar');
 });
 
-test('Malik: Energy Sphere cancels into his ground Rite moves once the orb has left his hand, not before; it still costs a charge', () => {
+test('the dummy: Energy Sphere cancels into his ground Rite moves once the orb has left his hand, not before; it still costs a charge', () => {
   // (The owner, Nov 25 2026. From far away, so it is a whiff: the cancel needs no contact.)
   for (const [motion, id, orb] of [['2 3 6+L', 'spiritOrb', 'spiritOrb'], ['2 3 6+M', 'spiritOrbM', 'spiritOrbM'], ['2 3 6+H', 'spiritOrbH', 'spiritOrbH']]) {
     for (const [input, rite] of [[RAW.R, 'rite_5'], [RAW.LEFT | RAW.R, 'rite_4'], [RAW.DOWN | RAW.R, 'rite_2']]) {
@@ -346,7 +346,7 @@ test('Malik: Energy Sphere cancels into his ground Rite moves once the orb has l
       }
       assert.equal(a.state, rite, `${id} into ${rite}`);
       assert.ok(out, 'the orb came out first');
-      assert.ok(MALIK.states[id].duration - a.frame > 10 && at < MALIK.states[id].duration - 10, 'well before the sphere would have ended by itself');
+      assert.ok(DUMMY.states[id].duration - a.frame > 10 && at < DUMMY.states[id].duration - 10, 'well before the sphere would have ended by itself');
       assert.equal(a.rite, 3, 'one bar');
     }
   }
@@ -404,7 +404,7 @@ test('the gauge: bars refill one at a time, 180 frames each (systems.json rite.b
 });
 
 test('a new game starts with every bar', () => {
-  const w = loadWorld(MALIK, MALIK, { match: loadJSON('data/system/match.json') });
+  const w = loadWorld(DUMMY, DUMMY, { match: loadJSON('data/system/match.json') });
   const g = createGame(w);
   assert.equal(g.players[0].rite, 4);
   assert.equal(g.players[0].riteMax, 4);
@@ -423,13 +423,13 @@ test('the Rite data is checked when the character loads', () => {
     'a character with no Rite moves still has the Rite meter, with the systems.json bars');
 });
 
-test('Rite moves and the gauge survive rollback: 4000 frames of Malik against Malik, rewinding 8 frames every frame', () => {
+test('Rite moves and the gauge survive rollback: 4000 frames of the dummy against the dummy, rewinding 8 frames every frame', () => {
   const rnd = lcg(909);
   const plans = ['5+R', '2+R', '6+R', '9 5*10 5+R', '5+L', '5+M', '6*8', '4*5', '5*6', '2 5 2+HS', '2 3 6+L'];
   const queues = [[], []];
   let palms = 0;
   // Whiff Rite Cancels off here (Dec 5): these random back-to-back plans put an S right beside another plan's R, a real
-  // R+S chord now. This test is about Malik's Rite moves; whiff cancels under rollback are in rite-meter.test.js.
+  // R+S chord now. This test is about the dummy's Rite moves; whiff cancels under rollback are in rite-meter.test.js.
   const w = { ...WM, sys: { ...WM.sys, rite: { ...WM.sys.rite, cancel: { ...WM.sys.rite.cancel, whiff: null } } } };
   const r = runSyncTest(w, (g) => {
     palms += g.cues.filter((c) => c.type === 'hit' || c.type === 'block').length;
@@ -447,7 +447,7 @@ test('Rite moves and the gauge survive rollback: 4000 frames of Malik against Ma
   assert.ok(palms > 10, `contact happened (${palms})`);
 });
 
-test('Malik 236M: the spout erupts under the opponent wherever they stand (owner, Nov 27: the tracking special)', () => {
+test('the dummy 236M: the spout erupts under the opponent wherever they stand (owner, Nov 27: the tracking special)', () => {
   for (const gap of [250, 600, 900]) {
     const g = setup(WM, gap);
     const d = g.players[1];
@@ -455,6 +455,6 @@ test('Malik 236M: the spout erupts under the opponent wherever they stand (owner
     let spout = null;
     for (let i = 0; i < 30 && !spout; i++) { step(g, [0, 0], WM); spout = mine(g).find((q) => q.kind === 'spiritOrbM'); }
     assert.ok(spout, `gap ${gap}: the spout came up`);
-    assert.equal(spout.x, d.x, `gap ${gap}: right under them, not a fixed step in front of Malik`);
+    assert.equal(spout.x, d.x, `gap ${gap}: right under them, not a fixed step in front of the dummy`);
   }
 });

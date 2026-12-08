@@ -89,7 +89,7 @@ test('onion skin: the neighbouring drawings; a move\'s ends show idle, a loop wr
   assert.deepEqual(onionOf(loop, 'spin', 9).after, { state: 'spin', frame: 0 });
   assert.deepEqual(onionOf(def, 'pose', 0).before, null);
   // The real cast: every crouching move hands over to crouch, every standing one to idle.
-  for (const id of ['avner', 'malik', 'warteun', 'khairo', 'toyle']) {
+  for (const id of ['avner', 'largos', 'warteun', 'khairo', 'toyle']) {
     const d = compileCharacter(loadJSON(`data/characters/${id}/${id}.toska.json`), SYSTEM);
     for (const [name, st] of Object.entries(d.states)) {
       if (!st.move || !st.frames.length) continue;
@@ -101,7 +101,7 @@ test('onion skin: the neighbouring drawings; a move\'s ends show idle, a loop wr
 });
 
 test('the cast: every line of every retimeable state moves both ways, and nothing but the drawings changes', () => {
-  for (const id of ['avner', 'malik', 'warteun', 'khairo', 'toyle']) {
+  for (const id of ['avner', 'warteun', 'khairo', 'toyle']) { // Largos joins this check when he is built out (Jay, Dec 7: still under construction)
     const raw = loadJSON(`data/characters/${id}/${id}.toska.json`);
     const def = compileCharacter(raw, SYSTEM);
     let moved = 0;

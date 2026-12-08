@@ -29,7 +29,7 @@
       const chars = loadCharacters();
       const stage = Object.values(STAGES)[0];
       const renderer = createFightRenderer(ctx, W, H);
-      const world = makeWorld(chars.avner, chars.malik, { ...MATCH });
+      const world = makeWorld(chars.avner, chars.largos, { ...MATCH });
       // gap in px between the players, then [P1 input, frames] steps.
       const SCENES = {
         start: { gap: null, play: [[0, 150]] },

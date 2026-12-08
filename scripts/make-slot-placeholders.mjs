@@ -3,7 +3,7 @@
 //
 //  1. Effect slots: writes data/effects/<slot>-placeholder.png, a simple drawn-by-code ring or flash per slot
 //     (four frames). data/system/effects.json "slots" describes them; real art replaces the file and its entry.
-//  2. Animation slots, for each character file given (default: Avner and Malik): every slot that has no art yet
+//  2. Animation slots, for each character file given (default: Avner): every slot that has no art yet
 //     gets a COPY of one of the character's own sheets, saved as sheets/<slot>-placeholder.png, and an entry in the
 //     character file that points at it. So every new mechanic shows the character on-model, and the word
 //     "placeholder" in the file name marks what is still waiting for its own drawing. Safe to run again: a slot
@@ -66,9 +66,9 @@ const UNIVERSAL = {
   crumple: ['hitCrouch', 'crumple (hit by a Vow strike)'],
 };
 // Rite moves (already in the character's list, without art): slot → the move whose sheet stands in.
-const RITE = { malik: { rite_5: 'spiritOrb', rite_2: '2M', rite_6: 'pillarL', rite_j: 'j.H' } };
+const RITE = {};
 // Projectiles without art: projectile → the projectile whose sheet stands in.
-const PROJECTILES = { malik: { palm5: 'spiritOrb', palm2: 'spiritOrb', palm6: 'spiritOrb', palmJ: 'spiritOrb' } };
+const PROJECTILES = {};
 
 // How long each universal move lasts (frames), so a stand-in's drawings can be spread to fill it exactly.
 const SYS = JSON.parse(fs.readFileSync('data/system/systems.json', 'utf8'));
@@ -84,7 +84,7 @@ function fit(sprite, frames) {
 }
 
 const files = process.argv.slice(2).length ? process.argv.slice(2)
-  : ['data/characters/avner/avner.toska.json', 'data/characters/malik/malik.toska.json'];
+  : ['data/characters/avner/avner.toska.json'];
 for (const file of files) {
   let text = fs.readFileSync(file, 'utf8');
   const data = JSON.parse(text);

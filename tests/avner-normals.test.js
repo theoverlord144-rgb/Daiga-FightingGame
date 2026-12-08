@@ -7,10 +7,10 @@ import { loadWorld, loadChar, loadJSON, script } from './helpers.js';
 
 const FILE = 'data/characters/avner/avner.toska.json';
 const A = loadChar(FILE);
-const W = loadWorld(FILE, 'data/characters/malik/malik.toska.json');
+const W = loadWorld(FILE, 'tests/fixtures/dummy/dummy.toska.json');
 W.battle.maxGapUnits = 0;
 
-/** Avner (P1, left) against Malik (P2, right), `gap` px apart; returns the game, every cue by frame, and P1's states. */
+/** Avner (P1, left) against the dummy (P2, right), `gap` px apart; returns the game, every cue by frame, and P1's states. */
 function run(p1, p2 = '', gap = 400, watch = () => {}) {
   const g = createGame(W);
   g.players[0].x = -px(gap / 2);
@@ -84,7 +84,7 @@ test('2M, 5M and j.H: the crescent after the swing is a second hit; advantage un
   for (const [id, p1, low, adv] of [['2M', '2+M 2*60', true, { hit: -3, block: -7 }], ['5M', '5+M 5*60', false, { hit: 8, block: -11 }]]) {
     for (const what of ['hit', 'block']) {
       const g = createGame(W); g.players[0].x = -px(50); g.players[1].x = px(50);
-      const a = script(p1), b = script(what === 'block' ? '3*80' : '5*80'); // Malik on the right: 3 = down-back
+      const a = script(p1), b = script(what === 'block' ? '3*80' : '5*80'); // the dummy on the right: 3 = down-back
       let n = 0, aFree = null, dFree = null;
       for (let i = 0; i < 80; i++) {
         step(g, [a[i] ?? 0, b[i] ?? 0], W);
@@ -199,7 +199,7 @@ test('charged Rite 1: three hits up his whole rise; on hit he can act in the air
   const a = script('5*4 5+R*20 5*30 5+M 5*40'), seen = [];
   for (let i = 0; i < a.length; i++) { step(g, [a[i], 0], W); seen.push(g.players[0].state); }
   assert.equal(seen[seen.indexOf('j.M') - 1], 'rite1GoC', 'cancelled into j.M on hit');
-  const blocked = run1('5*24 6*140'); // Malik on the right: 6 = back
+  const blocked = run1('5*24 6*140'); // the dummy on the right: 6 = back
   assert.ok(blocked.seen.includes('rite1Land'), 'blocked: the whole Rite and its landing');
   assert.ok(blocked.adv <= -10, `unsafe on block (${blocked.adv})`);
 });

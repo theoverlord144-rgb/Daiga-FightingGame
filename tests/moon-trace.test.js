@@ -11,11 +11,11 @@ import { loadWorld, loadChar, script } from './helpers.js';
 
 const FILE = 'data/characters/_archive/avner_moon/avner.toska.json'; // the Moon kit, archived Dec 1 (Jay's three-part Rite replaced it)
 const A = loadChar(FILE);
-const W = loadWorld(FILE, 'data/characters/malik/malik.toska.json');
+const W = loadWorld(FILE, 'tests/fixtures/dummy/dummy.toska.json');
 W.battle.maxGapUnits = 0;
 const M = A.moon;
 
-/** Avner (P1, left) against Malik (P2, right), `gap` px apart. `setup(g)` runs before the first frame. */
+/** Avner (P1, left) against the dummy (P2, right), `gap` px apart. `setup(g)` runs before the first frame. */
 function run(p1, p2 = '', gap = 120, watch = () => {}, setup = () => {}) {
   const g = createGame(W);
   g.players[0].x = -px(gap / 2);
@@ -111,7 +111,7 @@ test('no trace with a Moon out, during the cooldown, or twice in one combo', () 
 });
 
 test('waxing: each of his hits with the opponent near the Moon adds 1 wax; 3 make it Half, with a pulse cue each', () => {
-  // 5H leaves the Moon by Malik; four jabs land near it.
+  // 5H leaves the Moon by the dummy; four jabs land near it.
   const r = run('5+H 5*60 5+L 5*14 5+L 5*14 5+L 5*14 5+L 5*40', '', 120);
   const wax = r.of('moonWax');
   assert.ok(wax.length >= 3, `waxed by the jabs (${wax.length})`);
@@ -127,7 +127,7 @@ test('waxing: each of his hits with the opponent near the Moon adds 1 wax; 3 mak
 
 test('waxing: 3 wax turn a Crescent Half and 6 turn it Full, sooner than the timer', () => {
   for (const [start, phase, cue] of [[2, 2, 'moonHalf'], [5, 3, 'moonFull']]) {
-    // The Moon right on Malik (5R from close), with `start` wax already; one jab adds the last.
+    // The Moon right on the dummy (5R from close), with `start` wax already; one jab adds the last.
     const r = run('5+R 5*40 5+L 5*30', '', 100, (g, i) => { if (i === 20) g.players[0].moon.wax = start; });
     const [w] = r.of('moonWax');
     assert.ok(w, 'the jab waxed it');
@@ -140,11 +140,11 @@ test('waxing: 3 wax turn a Crescent Half and 6 turn it Full, sooner than the tim
 });
 
 test('waxing checks distance: no wax when the opponent is far from the Moon; none once it is Full', () => {
-  // 6R puts the Moon 280 px ahead; Malik is 100 px away: his hurtbox centre is well past 1.5x the Moon's width.
+  // 6R puts the Moon 280 px ahead; the dummy is 100 px away: his hurtbox centre is well past 1.5x the Moon's width.
   const far = run('6+R 5*48 5+L 5*30', '', 100);
   assert.ok(far.g.players[0].moon.on && far.of('hit', '5L').length, 'the jab lands with a Moon out');
   assert.equal(far.of('moonWax').length, 0);
-  // Control: the same jab with the Moon right by Malik (5R) waxes it.
+  // Control: the same jab with the Moon right by the dummy (5R) waxes it.
   assert.equal(run('5+R 5*40 5+L 5*30', '', 100).of('moonWax').length, 1, 'near: it waxes');
   const full = run('5+R 5*40 5+L 5*30', '', 100, (g, i) => { if (i === 20) g.players[0].moon.wax = 6; });
   assert.equal(full.of('moonWax').length, 0, 'a Full Moon takes no more wax');
@@ -160,7 +160,7 @@ test('his own hitboxes and projectiles never damage his Moon', () => {
 test('breaking: a Crescent breaks on 1 opponent hit; a Half Moon on 2 (each hit counted once); Full never', () => {
   const cr = run('5+R 5*120', '5*22 5+H 5*60', 240);
   assert.equal(cr.of('moonShatter', 'broken').length, 1);
-  // Half (3 wax given as it appears, so the timer's Full at 90 is far off): Malik's first 5H only cracks it, his
+  // Half (3 wax given as it appears, so the timer's Full at 90 is far off): the dummy's first 5H only cracks it, his
   // second breaks it.
   const half = (g, i) => { if (i === 20) g.players[0].moon.wax = M.wax.half; };
   const h = run('5+R 5*200', '5*22 5+H 5*40 5+H 5*60', 240, half);
@@ -176,7 +176,7 @@ test('projectiles: a Crescent stops 1 and breaks; a Half Moon stops 2, then brea
   const cr = run('5*10 5+R 5*100', '2 1 4+L 5*120', 500);
   assert.equal(cr.of('moonShatter', 'projectile').length, 1);
   // Half: two orbs, both stopped; the second breaks it.
-  // (Malik's orb is one at a time: the second comes once the first is gone, still before the timer's Full at 90.)
+  // (the dummy's orb is one at a time: the second comes once the first is gone, still before the timer's Full at 90.)
   const h = run('5+R 5*200', '2 1 4+L 5*45 2 1 4+L 5*80', 400, (g, i) => { if (i === 20) g.players[0].moon.wax = M.wax.half; });
   assert.ok(h.of('moonHalf')[0].at < h.of('moonStruck', 'projectile')[0]?.at, 'Half before the first orb');
   assert.equal(h.of('moonStruck', 'projectile').length, 1, 'the first orb is stopped, the Moon holds');

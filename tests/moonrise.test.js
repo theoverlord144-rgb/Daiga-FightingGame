@@ -11,7 +11,7 @@ import { loadWorld, loadChar, script } from './helpers.js';
 
 const FILE = 'data/characters/avner/avner.toska.json';
 const A = loadChar(FILE);
-const W = loadWorld(FILE, 'data/characters/malik/malik.toska.json');
+const W = loadWorld(FILE, 'tests/fixtures/dummy/dummy.toska.json');
 W.battle.maxGapUnits = 0;
 const PLANT = 25; // the first plant frame of the move (idle 6 + gather 6 + aim 10 + drop 3)
 
@@ -60,13 +60,13 @@ test('the phase spent picks the moon and is spent on the plant; spending Full gi
 });
 
 test('the spot is locked on the plant: the moon comes up there even after the opponent walks away, and on the ground under a jumper', () => {
-  // Crescent (the smallest moon), Malik walking back after the plant: it rises where he stood and misses him
+  // Crescent (the smallest moon), the dummy walking back after the plant: it rises where he stood and misses him
   const away = run('2 5 2+R 5*100', { stage: 1, p2: '5*28 6*60' });
   const m = away.moons.find(Boolean);
   assert.equal(m.x, px(150), 'where he stood on the plant');
   assert.equal(away.hits('moonrise1').length, 0, 'he walked out of it');
   assert.ok(away.moons.every((q) => !q || q.x === px(150)), 'it never follows him');
-  // Malik in the air on the plant: still on the ground under him
+  // the dummy in the air on the plant: still on the ground under him
   const jump = run('2 5 2+R 5*100', { stage: 2, p2: '5*20 8 5*60' });
   const j = jump.moons.find(Boolean);
   const made = jump.moons.findIndex(Boolean);
@@ -113,12 +113,12 @@ test('hit before the plant: nothing spent, no moon; hit after it: the moon still
   const early = run('2 5 2+R 5*80', { stage: 2, gap: 100, p2: '5*8 5+H 5*60' });
   assert.ok(early.states.includes('moonriseM') && !early.moons.some(Boolean), 'no moon');
   assert.equal(early.g.players[0].vars.moonStage, 2, 'nothing spent');
-  // Malik reaches him with 5H during the settle (after the plant): the moon rises under where Malik was anyway
+  // the dummy reaches him with 5H during the settle (after the plant): the moon rises under where the dummy was anyway
   const late = run('2 5 2+R 5*80', { stage: 2, gap: 100, p2: '5*27 5+H 5*60' });
   assert.ok(late.moons.some(Boolean), 'made on the plant');
   const made = late.moons.findIndex(Boolean);
   assert.ok(late.cues.some((c) => ['hit', 'counter', 'witness'].includes(c.type) && c.move === '5H' && c.at > made), 'probe: Avner was hit after the plant (a Witness: his recovery)');
-  assert.equal(late.cues.filter((c) => ['hit', 'counter', 'witness'].includes(c.type) && c.move === 'moonrise2').length, 2, 'and the moon still rose and exploded on Malik');
+  assert.equal(late.cues.filter((c) => ['hit', 'counter', 'witness'].includes(c.type) && c.move === 'moonrise2').length, 2, 'and the moon still rose and exploded on the dummy');
 });
 
 test('at Dark Moon 22R fizzles: no moon, nothing spent, a short miss', () => {

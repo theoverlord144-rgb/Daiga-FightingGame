@@ -62,14 +62,6 @@ const TABLE = {
     'cocktail': { file: 'raw/Largos_super1_fx.png', grid: [4, 4], n: 16, anchor: 'ground', size: 400, rowsAt: [0, 161, 315, 472, 636] },
     'primal-roar': { file: 'raw/Largos_super3_roar_fx.png', grid: [2, 5], n: 10, anchor: 'centre', size: 420, rowsAt: [0, 440, 848] },
   },
-  malik: {
-    // Spirit Orb (H), owner Nov 29: the dark swirling core (back) with the spirits' faces and hands painted over it (front).
-    'orb-H': { file: 'new/Malik_N_orbH_core_fx.png', grid: [4, 4], n: 16, anchor: 'orb', ball: [5, 12], size: 135, layer: 'new/Malik_N_orbH_spirits_fx.png', layerFit: 0.92 },
-    // j.2H, owner Nov 29: the portal opens, hands push the stone out, it drops and shatters on the floor.
-    'j2H-stone': { file: 'new/Malik_N_j2H_stone_fx.png', grid: [3, 4], n: 12, anchor: 'ground', size: 290, eraseLines: [0, 1] },
-    // The Specter's seal (2R), owner Nov 29: a glyph ring, a dome of trapped hands, then the spirits erupt.
-    'specter-seal': { file: 'new/Malik_N_specter_seal_fx.png', grid: [3, 4], n: 12, anchor: 'ground', size: 250, clipBelow: [1] },
-  },
 };
 
 const RES = 1.2;

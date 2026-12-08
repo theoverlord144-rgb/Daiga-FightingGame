@@ -568,7 +568,7 @@ test('drawing-only settings for the specials: the Halo burst follows him and sit
 });
 
 test('none of his projectiles shares a name with a move (a hit is sized, shaken and given its effect by the name it carries)', () => {
-  // (Malik's Spirit Orb does share one, on purpose so far: its punch and its orb count as one move in a combo.)
+  // (the dummy's Spirit Orb does share one, on purpose so far: its punch and its orb count as one move in a combo.)
   const ids = new Set(RAW.moves.map((m) => m.id));
   for (const name of Object.keys(RAW.projectiles)) assert.ok(!ids.has(name), `projectile "${name}" is also a move`);
 });
