@@ -1,5 +1,10 @@
 {
-  "volume": 0.6,
+  "sounds": {
+    "scroll": "Menu_ScrollSound.wav",
+    "confirm": "Game_MenuConfirm.wav",
+    "back": "Game_MenuBack.wav",
+    "titleConfirm": "Game_TitleScreenConfirm.wav"
+  },
   "songs": [
     { "id": "omnes-viae-daigam", "name": "Omnes Viae Daigam", "file": "omnes-viae-daigam.mp3" }
   ],

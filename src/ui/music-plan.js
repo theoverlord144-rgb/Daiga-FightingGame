@@ -18,3 +18,20 @@ export function songFor(cfg, screen, params = {}, lastPicked = null) {
   if (BATTLE_SCREENS.includes(screen)) return known(params.song) ?? known(lastPicked) ?? battleSongs(cfg)[0]?.id ?? null;
   return known(cfg.screens?.[screen]);
 }
+
+/**
+ * The menu sound for one step's presses, or null. `kind` is what the screen says about itself (`menuSounds`):
+ * false = not in a menu; 'title' = the title's PRESS ANY BUTTON prompt (only the title confirm sound); otherwise the
+ * directions that move something there ('ud', 'lr', 'udlr'; true = all four). Back wins over confirm (Esc is both
+ * back and start), confirm over a move.
+ */
+export function menuSound(kind, menu) {
+  if (!kind) return null;
+  const any = (f) => menu.some(f);
+  if (kind === 'title') return any((m) => m.confirm || m.start) ? 'titleConfirm' : null; // any button that passes the prompt
+  if (any((m) => m.back)) return 'back';
+  if (any((m) => m.confirm || (m.start && !m.escape))) return 'confirm';
+  const dirs = kind === true ? 'udlr' : kind;
+  const on = { u: 'up', d: 'down', l: 'left', r: 'right' };
+  return any((m) => [...dirs].some((d) => m[on[d]])) ? 'scroll' : null;
+}

@@ -11,6 +11,7 @@ import { createBoxEditorScreen } from './screens/box-editor.js';
 import { createMenuInput } from './menu-input.js';
 import { loadSettings } from './settings.js';
 import { createMusic } from './music.js';
+import { menuSound } from './music-plan.js';
 
 const SCREENS = {
   title: createTitleScreen,
@@ -57,7 +58,10 @@ export function createApp(shared, start = ['title', {}]) {
     },
     step() {
       const menu = app.menu.read();
+      const kind = app.panel ? false : app.screen.menuSounds ?? false; // asked before the step: a confirm may change the screen
       app.screen.step(menu);
+      const sound = menuSound(kind, menu);
+      if (sound) app.music.sound(sound);
     },
     draw() {
       app.screen.draw();
@@ -66,6 +70,7 @@ export function createApp(shared, start = ['title', {}]) {
       app.screen.onKey?.(e);
     },
   };
+  app.music.setVolumes(app.settings);
   app.go(...start);
   return app;
 }

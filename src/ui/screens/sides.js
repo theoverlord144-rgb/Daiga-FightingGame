@@ -23,6 +23,7 @@ export function createSidesScreen(app) {
 
   return {
     help: '',
+    get menuSounds() { return wait < 0 && 'lr'; },
     step(menu) {
       if (wait >= 0) {
         if (++wait >= 20) app.go('select', { mode: 'versus' });

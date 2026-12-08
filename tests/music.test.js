@@ -29,3 +29,35 @@ test('a fight plays the picked song, else the last one picked, else the first ba
   assert.equal(songFor(two, 'versus', { song: 'gone' }, 'alsoGone'), 'b');
   assert.deepEqual(battleSongs(two).map((s) => s.id), ['b', 'c']);
 });
+
+test('every menu sound in the list has its file', () => {
+  for (const [name, file] of Object.entries(cfg.sounds)) assert.ok(fs.existsSync(new URL(`../data/sound/${file}`, import.meta.url)), `${name}: ${file}`);
+  for (const name of ['scroll', 'confirm', 'back', 'titleConfirm']) assert.ok(cfg.sounds[name], name);
+});
+
+test('menu sounds: a move ticks only in a direction that moves something, back beats confirm, the title prompt has its own', async () => {
+  const { menuSound } = await import('../src/ui/music-plan.js');
+  const none = {};
+  assert.equal(menuSound(false, [{ confirm: true }, none]), null); // not in a menu (a fight)
+  assert.equal(menuSound('ud', [none, none]), null);
+  assert.equal(menuSound('ud', [{ down: true }, none]), 'scroll');
+  assert.equal(menuSound('ud', [{ left: true }, none]), null);
+  assert.equal(menuSound('udlr', [none, { right: true }]), 'scroll');
+  assert.equal(menuSound(true, [{ left: true }, none]), 'scroll');
+  assert.equal(menuSound('ud', [{ confirm: true, down: true }, none]), 'confirm');
+  assert.equal(menuSound('ud', [{ back: true, start: true, escape: true }, none]), 'back'); // Esc
+  assert.equal(menuSound('ud', [{ confirm: true, start: true }, none]), 'confirm'); // Enter
+  assert.equal(menuSound('title', [{ confirm: true }, none]), 'titleConfirm');
+  assert.equal(menuSound('title', [{ back: true }, none]), null);
+  assert.equal(menuSound('title', [{ down: true }, none]), null);
+});
+
+test('volume settings: music and sound, 0 to 100% in tenths, saved like the others', async () => {
+  const { SETTING_OPTIONS, defaultSettings, settingText } = await import('../src/ui/settings.js');
+  for (const k of ['musicVolume', 'soundVolume']) {
+    assert.equal(SETTING_OPTIONS[k].length, 11);
+    assert.ok(SETTING_OPTIONS[k].includes(defaultSettings()[k]), k);
+  }
+  assert.equal(settingText('musicVolume', 0), 'Off');
+  assert.equal(settingText('soundVolume', 0.8), '80%');
+});

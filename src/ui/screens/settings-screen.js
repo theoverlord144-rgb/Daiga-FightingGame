@@ -18,9 +18,11 @@ export function createSettingsScreen(app) {
     const opts = SETTING_OPTIONS[k];
     app.settings[k] = opts[(opts.indexOf(app.settings[k]) + dir + opts.length) % opts.length];
     saveSettings(app.settings);
+    app.music?.setVolumes(app.settings);
   };
   return {
     help: '',
+    get menuSounds() { return 'udlr'; },
     step(menu) {
       if (app.panel) return;
       const n = rows().length;
@@ -43,8 +45,8 @@ export function createSettingsScreen(app) {
       g.addColorStop(1, '#0b0810');
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, W, H);
-      title(ctx, 'SETTINGS', W / 2, 90, 40);
-      drawMenu(ctx, rows(), sel, W / 2, 170, { width: 520, gap: 50 });
+      title(ctx, 'SETTINGS', W / 2, 78, 40);
+      drawMenu(ctx, rows(), sel, W / 2, 140, { width: 520, gap: 38 });
       hint(ctx, W, H, 'Up/down: choose · Left/right: change · L (J) or Enter: select · M (K) or Esc: back · saved automatically');
     },
   };

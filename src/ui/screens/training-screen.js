@@ -26,6 +26,7 @@ export function createTrainingScreen(app, { picks, stage = app.stage }) {
 
   return {
     pausable: true,
+    get menuSounds() { return cmd ? 'udlr' : paused && 'ud'; },
     get game() { return game; }, // for the debugging hook (window.toska)
     get help() { return cmd ? '' : this.helpText; }, // the command list has its own bottom bar
     helpText: 'F1 controls · F2 training menu · F3 boxes · F4 labels · F5 inputs · F6 record · F7 playback · F8 meter · P polish · F9 pause · F10 frame · ` slow · R reset · Enter menu',

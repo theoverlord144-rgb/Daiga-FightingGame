@@ -47,6 +47,7 @@ export function createFightScreen(app, { mode = 'versus', picks, stage = app.sta
 
   return {
     help: '',
+    get menuSounds() { return splash > 0 ? false : cmd ? 'udlr' : (paused || (game.match.phase === 'end' && endWait >= 90)) && 'ud'; },
     get game() { return game; }, // for the debugging hook (window.toska)
     saveReplay: () => downloadReplay(rec.finish(game), 'toska-match'),
     step(menu) {

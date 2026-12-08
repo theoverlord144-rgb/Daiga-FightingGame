@@ -1,15 +1,27 @@
 // The music player: one looping song at a time. Asking for the song that is already playing changes nothing, so a
-// song carries on across screens that share it. Sound never touches the game's rules.
+// song carries on across screens that share it; and the menu sounds (short, any number at once). Sound never touches
+// the game's rules. Volumes are the player's settings (0 to 1).
 import cfg from '../../data/system/music.json';
 import { songFor, battleSongs } from './music-plan.js';
 
-const URLS = import.meta.glob('../../data/sound/*.mp3', { eager: true, query: '?url', import: 'default' });
+const URLS = import.meta.glob('../../data/sound/*.{mp3,wav,ogg}', { eager: true, query: '?url', import: 'default' });
 const urlOf = (file) => Object.entries(URLS).find(([k]) => k.endsWith(`/${file}`))?.[1] ?? null;
 
 export function createMusic() {
   let audio = null;
   let current = null; // song id
   let waiting = false; // the browser refused to start sound before the first key or click
+  let musicVolume = 0.6;
+  let soundVolume = 0.8;
+  const sounds = {}; // name → a loaded Audio, copied for each play
+  if (typeof Audio !== 'undefined') {
+    for (const [name, file] of Object.entries(cfg.sounds ?? {})) {
+      const url = urlOf(file);
+      if (!url) continue;
+      sounds[name] = new Audio(url);
+      sounds[name].preload = 'auto';
+    }
+  }
 
   const start = () => {
     if (!audio) return;
@@ -43,8 +55,22 @@ export function createMusic() {
       if (!url || typeof Audio === 'undefined') return;
       audio = new Audio(url);
       audio.loop = true;
-      audio.volume = cfg.volume ?? 0.6;
+      audio.volume = musicVolume;
       start();
+    },
+    /** A menu sound by name (data/system/music.json `sounds`); an unknown name or a refused play is silence. */
+    sound(name) {
+      const base = sounds[name];
+      if (!base || soundVolume <= 0) return;
+      const one = base.cloneNode();
+      one.volume = soundVolume;
+      one.play().catch(() => {});
+    },
+    /** The player's volume settings. */
+    setVolumes({ musicVolume: m = musicVolume, soundVolume: s = soundVolume } = {}) {
+      musicVolume = m;
+      soundVolume = s;
+      if (audio) audio.volume = musicVolume;
     },
     /** The song for a screen the game is going to. */
     forScreen(screen, params, lastPicked) { music.play(songFor(cfg, screen, params, lastPicked)); },

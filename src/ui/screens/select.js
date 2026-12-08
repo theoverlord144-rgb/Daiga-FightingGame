@@ -390,6 +390,7 @@ export function createSelectScreen(app, { mode = 'versus', last = null, stageId 
 
   return {
     help: '',
+    get menuSounds() { return wait < 0 && 'udlr'; },
     step(menu) {
       t++;
       if (wait >= 0) {

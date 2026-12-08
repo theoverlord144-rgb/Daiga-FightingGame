@@ -49,6 +49,7 @@ export function createTitleScreen(app, { index } = {}) {
 
   return {
     help: '',
+    get menuSounds() { return phase === 'menu' ? 'ud' : phase === 'press' ? 'title' : false; },
     step(menu) {
       t++;
       menuT++;

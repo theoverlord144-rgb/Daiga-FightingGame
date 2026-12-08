@@ -21,6 +21,7 @@ export function createStageSelectScreen(app, { mode = 'versus', picks, stageId =
 
   return {
     help: '',
+    get menuSounds() { return wait < 0 && (songs.length ? 'udlr' : 'lr'); },
     step(menu) {
       t++;
       if (wait >= 0) {
