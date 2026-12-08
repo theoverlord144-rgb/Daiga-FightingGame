@@ -1,0 +1,7 @@
+{
+  "notes": "Opening screen and main menu art (owner's layers, Dec 3 2026: ~/Documents/Menu_BG_no_txt.png, Menu_Daiga_txt.png, Menu_Sub_txt.png, all 4096 x 2040). Pictures here are saved at half that size; x / y / w / h are in the original 4096 x 2040 pixels. The screen scales everything by its height and keeps the left edge in frame.",
+  "source": { "w": 4096, "h": 2040 },
+  "background": "title-bg.jpg",
+  "logo": { "image": "title-logo.png", "x": 0, "y": 40, "w": 2340, "h": 800 },
+  "tagline": { "image": "title-tagline.png", "x": 470, "y": 490, "w": 1230, "h": 330 }
+}

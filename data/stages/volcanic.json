@@ -1,0 +1,11 @@
+{
+  "notes": "Made from Stage_Test_volcanic.glb (Documents/Stage_Test_volcanic_export/). backdrop.png is the volcano painting inside the GLB; arena.png is the 108 lava ground tiles, the hut and the shrine, rendered see-through (3840 x 1620) from a fighting-game camera with the GLB guide's three lights (dusk key, volcano rim, ambient). To redo: tools/stages/render-volcanic-stage.py (how to run it is at its top). Layer type image: image (its path under data/stages/), parallax (0 = fixed, 1 = moves with the floor), scale (screen px per picture px), ground (the picture's row that sits on the ground line; bigger = the picture sits higher, smaller = lower), repeat false (drawn once, not tiled). The sky layer is only the colour behind everything.",
+  "id": "volcanic",
+  "name": "Volcanic Shrine",
+  "light": { "color": "#ff8a3d", "side": "right" },
+  "layers": [
+    {"type": "sky", "stops": [[0, "#2a2226"], [1, "#4a3532"]]},
+    {"type": "image", "image": "volcanic/backdrop.png", "parallax": 0.15, "scale": 0.85, "ground": 620, "repeat": false},
+    {"type": "image", "image": "volcanic/arena.png", "parallax": 1, "scale": 0.5, "ground": 990, "repeat": false}
+  ]
+}

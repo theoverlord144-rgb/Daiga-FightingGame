@@ -1,0 +1,13 @@
+{
+  "notes": "Made from Stage_Test.glb (Documents/Stage_Test_export/). backdrop.png is the mountain painting inside the GLB; fence.png and platform.png are see-through renders (3840 x 1620) from a fighting-game camera with the warm sun and sky fill of the Blender file. To re-render after changing the GLB: tools/stages/render-glb-stage.py (how to run it is at its top). Layer type image: image (its path under data/stages/), parallax (0 = fixed, 1 = moves with the floor), scale (screen px per picture px), ground (the picture's row that sits on the ground line; bigger = the picture sits higher, smaller = lower), repeat false (drawn once, not tiled; default tiled sideways), drift (screen px a frame it slides on its own, plus = right), alpha (opacity). clouds.png is clouds_loop.png from the export folder: it tiles sideways and drifts right, one picture width every 30 seconds, at 80% opacity, as in the Blender file. The platform is sized so the stage walls fall inside its stone top. The sky layer is only the colour behind everything.",
+  "id": "stone-platform",
+  "name": "Stone Platform",
+  "light": { "color": "#ffe6c2", "side": "left" },
+  "layers": [
+    {"type": "sky", "stops": [[0, "#2f4a58"], [1, "#4f6f7c"]]},
+    {"type": "image", "image": "stone-platform/backdrop.png", "parallax": 0.15, "scale": 0.8, "ground": 640, "repeat": false},
+    {"type": "image", "image": "stone-platform/clouds.png", "parallax": 0.2, "scale": 0.34, "ground": 1312, "drift": 0.39, "alpha": 0.8},
+    {"type": "image", "image": "stone-platform/fence.png", "parallax": 0.85, "scale": 0.7, "ground": 856, "repeat": false},
+    {"type": "image", "image": "stone-platform/platform.png", "parallax": 1, "scale": 0.7, "ground": 985, "repeat": false}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "notes": "Painted stage: five pictures in data/stages/circuit/ (3840 x 1648 each), back to front. Layer type image: image (its path under data/stages/), parallax (0 = fixed, 1 = moves with the floor), scale (screen px per picture px), ground (the picture's row that sits on the ground line; default its bottom edge; bigger = the picture sits higher, smaller = lower), repeat false (not tiled: each picture is drawn once, wide enough to cover the stage). The sky layer is only the colour behind everything. The ring is drawn last because the fighters stand on it.",
+  "id": "circuit",
+  "name": "Circuit",
+  "light": { "color": "#ff3d8a", "side": "right" },
+  "layers": [
+    {"type": "sky", "stops": [[0, "#07080d"], [1, "#07080d"]]},
+    {"type": "image", "image": "circuit/back-wall.png", "parallax": 0.25, "scale": 0.3646, "ground": 1492, "repeat": false},
+    {"type": "image", "image": "circuit/crowd.png", "parallax": 0.45, "scale": 0.3906, "ground": 1428, "repeat": false},
+    {"type": "image", "image": "circuit/side-walls.png", "parallax": 0.65, "scale": 0.4167, "ground": 1511, "repeat": false},
+    {"type": "image", "image": "circuit/lights.png", "parallax": 0.9, "scale": 0.4427, "ground": 1361, "repeat": false},
+    {"type": "image", "image": "circuit/ring.png", "parallax": 1, "scale": 0.4948, "ground": 1385, "repeat": false}
+  ]
+}

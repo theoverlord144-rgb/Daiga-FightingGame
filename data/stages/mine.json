@@ -1,0 +1,12 @@
+{
+  "notes": "Made from Stage_Mine.glb (Documents/Stage_Mine_export/, Dec 7 export: the rocky cave entrance (stalactite arch), a sandstone butte and two spires, four wooden pillars, the soft floor-to-ground blend; the two picture cards are gone). Three see-through renders (4000 x 1900, 2 picture px per game px) from the camera in its ENGINE_SETUP.md, at true scale (1.8 m = about 185 game px, the game's fighter size), lit with the guide's key, rim, ambient and four lanterns: background.png (the cave painting and the ground up to the floor, 45 m back), midground.png (what stands behind the floor's back edge: the cave entrance and the two back pillars, about 15.6 m back), floor.png (the floor, its soft back edge, the seven stones and the two front pillars). Parallax is each band's true rate (13 m lane distance / band distance), printed by the render script. Every picture has the fight lane on row 1600, so all three share scale 0.5 and ground 1600 and line up at rest; they part only as the camera pans (parallax). To redo: tools/stages/render-mine-stage.py (how to run it is at its top). Layer type image: image (its path under data/stages/), parallax (0 = fixed, 1 = moves with the floor), scale (screen px per picture px), ground (the picture's row that sits on the ground line; bigger = the picture sits higher, smaller = lower), repeat false (drawn once, not tiled). The sky layer is only the colour behind everything.",
+  "id": "mine",
+  "name": "Mine",
+  "light": { "color": "#ffb070", "side": "left" },
+  "layers": [
+    {"type": "sky", "stops": [[0, "#120e0c"], [1, "#1c1612"]]},
+    {"type": "image", "image": "mine/background.png", "parallax": 0.22, "scale": 0.5, "ground": 1600, "repeat": false},
+    {"type": "image", "image": "mine/midground.png", "parallax": 0.46, "scale": 0.5, "ground": 1600, "repeat": false},
+    {"type": "image", "image": "mine/floor.png", "parallax": 1, "scale": 0.5, "ground": 1600, "repeat": false}
+  ]
+}

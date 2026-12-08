@@ -1,0 +1,14 @@
+{
+  "notes": "Rendered from the Blender scene fight-stage-blender/fight_stage.blend (camera StageCam), one see-through picture per part, 3840 x 1620 each, in data/stages/neon-fight-club/. To re-render after changing the scene: tools/stages/render-blender-layers.py (how to run it is at its top). Layer type image: image (its path under data/stages/), parallax (0 = fixed, 1 = moves with the floor), scale (screen px per picture px), ground (the picture's row that sits on the ground line; bigger = the picture sits higher, smaller = lower), repeat false (drawn once, not tiled). The far parts are drawn smaller and lower than the camera saw them, so the neon and the lamps stay on screen. The ring is drawn last because the fighters stand on it.",
+  "id": "neon-fight-club",
+  "name": "Neon Fight Club",
+  "light": { "color": "#ff5fa8", "side": "right" },
+  "layers": [
+    {"type": "sky", "stops": [[0, "#0d0f1c"], [1, "#120b18"]]},
+    {"type": "image", "image": "neon-fight-club/back-wall.png", "parallax": 0.25, "scale": 0.4, "ground": 1225, "repeat": false},
+    {"type": "image", "image": "neon-fight-club/fence-crowd.png", "parallax": 0.5, "scale": 0.42, "ground": 1177, "repeat": false},
+    {"type": "image", "image": "neon-fight-club/side-walls.png", "parallax": 0.7, "scale": 0.4, "ground": 1150, "repeat": false},
+    {"type": "image", "image": "neon-fight-club/lighting-rig.png", "parallax": 0.85, "scale": 0.5, "ground": 1051, "repeat": false},
+    {"type": "image", "image": "neon-fight-club/ring.png", "parallax": 1, "scale": 0.68, "ground": 1130, "repeat": false}
+  ]
+}

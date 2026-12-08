@@ -1,0 +1,109 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-02T21:00:00Z"
+ },
+ "title": "Toska UI: Visual Theme Directions",
+ "launch": {
+  "view": "canvas",
+  "page": "hud"
+ },
+ "pages": [
+  {
+   "id": "themes",
+   "name": "Theme directions"
+  },
+  {
+   "id": "hud",
+   "name": "Fight HUD"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 1100,
+   "title": "A \u00b7 Lantern Rite"
+  },
+  "NeonVigil.dc.html": {
+   "x": 1680,
+   "y": 0,
+   "w": 1600,
+   "h": 1100,
+   "title": "B \u00b7 Neon Vigil"
+  },
+  "InkAsh.dc.html": {
+   "x": 3360,
+   "y": 0,
+   "w": 1600,
+   "h": 1100,
+   "title": "C \u00b7 Ink & Ash"
+  },
+  "EmberInk.dc.html": {
+   "x": 0,
+   "y": 1520,
+   "w": 1600,
+   "h": 1100,
+   "title": "D \u00b7 Ember Ink (C + glow)"
+  },
+  "CrimsonVigil.dc.html": {
+   "x": 1680,
+   "y": 1520,
+   "w": 1600,
+   "h": 1100,
+   "title": "E \u00b7 Crimson Vigil (B in C colors)"
+  },
+  "HudFight.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1920,
+   "h": 1080,
+   "title": "Fight HUD v1 \u00b7 in a match",
+   "page": "hud"
+  },
+  "HudParts.dc.html": {
+   "x": 2000,
+   "y": 0,
+   "w": 1920,
+   "h": 1400,
+   "title": "Fight HUD v1 \u00b7 parts & states",
+   "page": "hud"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "NeonVigil.dc.html",
+  "InkAsh.dc.html",
+  "EmberInk.dc.html",
+  "CrimsonVigil.dc.html",
+  "HudFight.dc.html",
+  "HudParts.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -300,
+   "text": "Toska UI \u00b7 three visual theme directions",
+   "kind": "title1",
+   "maxW": 4960
+  },
+  "t2": {
+   "x": 0,
+   "y": 1220,
+   "text": "Hybrids \u00b7 C's palette with B's glow",
+   "kind": "title1",
+   "maxW": 3280
+  },
+  "t3": {
+   "x": 0,
+   "y": -300,
+   "text": "Fight HUD v1 \u00b7 Ember Ink, angular and simple",
+   "kind": "title1",
+   "maxW": 3920,
+   "page": "hud"
+  }
+ },
+ "designSystems": []
+}

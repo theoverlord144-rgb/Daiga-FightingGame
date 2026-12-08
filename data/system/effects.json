@@ -133,10 +133,17 @@
     }
   },
   "health": {
-    "notes": "The health bar's frame (drawing only; owner's art data/UI/Game_Healthbar.png, cropped to data/effects/health-frame.png). Numbers are in the frame image's pixels: window = the six corners of the empty space the bar fills (left tip, top left, top right, right tip, bottom right, bottom left). scale = size on the 960-wide screen, top = the frame's top edge from the top of the screen, gap = from the middle of the screen to the bar's inner tip, below = from the bar's lower edge down to the name. Remove this block and the plain bar is drawn as before.",
-    "frame": { "image": "health-frame.png", "w": 1020, "h": 216 },
-    "window": [[80, 117], [107, 84], [915, 84], [940, 117], [919, 145], [101, 145]],
-    "scale": 0.395, "top": 4, "gap": 62, "below": 34
+    "notes": "The health bar (drawing only). Owner's art data/ui-source/health-bar.png (Dec 3: the dark brushy frame with the coral top line, the lavender full-health bar and the pink damage bar), cut into data/effects/health-frame.png, health-fill.png and health-trail.png by tools/ui/make-health-frame.mjs (earlier looks are kept in data/ui-source/). Drawn in layers: the frame (its dark inside is the empty bar), then the pink damage just taken (the red trail), then the lavender health; fill and trail are stretched over the window's box and cut to length with the slant of the bar's outer end. Numbers are in the frame image's pixels, drawn for Player 1; Player 2's is the mirror image. window = the corners of the frame's dark inside (top left, top right, bottom right, bottom left). scale = size on the 960-wide screen, top = the frame's top edge from the top of the screen, gap = from the middle of the screen to the bar's inner end, below = from the bar's lower edge down to the name. Remove this block and the plain bar is drawn as before.",
+    "frame": { "image": "health-frame.png", "w": 2000, "h": 271 },
+    "fill": { "image": "health-fill.png" },
+    "trail": { "image": "health-trail.png" },
+    "window": [[287, 108], [1831, 108], [1746, 174], [223, 194]],
+    "scale": 0.225, "top": 4, "gap": 64, "below": 28
+  },
+  "timer": {
+    "notes": "The timer's frame (drawing only). Owner's art data/ui-source/timer-frame.png (Dec 3: the dark shape with red-to-blue flame edges), cropped to data/effects/timer-frame.png by tools/ui/make-timer-frame.mjs. (An animated 24-drawing version, data/ui-source/timer-frame-anim.png, was tried and set aside as too low-res; the code still plays a sheet if frame has columns, count and hold.) Numbers are in the frame image's pixels: center = where the number sits (the middle of the dark inside's wide upper part), placed at the middle of the screen. scale = size on the 960-wide screen, top = the frame's top edge from the top of the screen, size = the number's height in screen px. Remove this block and the plain black box is drawn as before.",
+    "frame": { "image": "timer-frame.png", "w": 1927, "h": 828 },
+    "center": [910, 350], "scale": 0.09, "top": 0, "size": 30
   },
   "riteBar": {
     "notes": "The Rite bar's look (Jay's art data/UniversalEffects/Game_RiteBar.png, cut by scripts/rite-bar-prep.mjs into data/effects/; drawing only). Numbers are in the cut frame's pixels: the frame is drawn at 'scale' under the health bar's outer end, 'drop' px below where the old pips sat. 'row' = where the slots sit inside the frame [left, top, right] (the left edge of the first slot's picture to the right edge of the last); 'overlap' = how far one slot's picture overlaps the next (their slanted ends); 'ends' = how much of each end of the slot picture is the slanted part, kept unstretched while the middle stretches so any number of bars fills the same row. Remove this block and the plain pips are drawn as before.",
