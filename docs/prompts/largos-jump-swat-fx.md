@@ -1,6 +1,6 @@
 # Largos prompts: the jump (Dec 8)
 
-The neutral jump; the forward and back jumps use the same drawings. 9 drawings in 4 batches: stance, crouch, push off, rising, the tuck at the top, starting to fall, legs down, landing, stance. In the game: the crouch is the jump squat, the push off and rising play on the way up, the tuck holds at the top, drawings 6 and 7 on the way down, the landing and stance on the landing.
+The neutral jump; the forward and back jumps use the same drawings. 6 drawings in 3 batches: the crouch, push off, rising, the tuck at the top, falling with legs down, the landing. Batch 3's right figure is his idle stance only to show where he settles; it is not a new drawing. In the game: the crouch is the jump squat, the push off and rising play on the way up, the tuck holds at the top, drawing 5 on the way down, the landing on the landing.
 
 # Fire: Lava Orb (8 frames)
 
@@ -72,64 +72,44 @@ LAYOUT: 10 frames in one row, left to right in play order, every frame the same 
 BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
 ```
 
-# Hex: Hex Arms (8 + 6 frames)
+# Hex: Raging Hex Aura (6 + 6 frames)
 
-After the purple vial, the swatted bottle's hex soaks into his arms: 6 seconds of harder hits. Two sheets: the burst as it takes hold (played once on him), then the aura that loops round his forearms while it lasts. No creatures or faces.
+After the purple vial, the swatted bottle's hex soaks into him: 6 seconds of harder hits. Like the Feral fume, but raging, in hex purple, round the normal Largos. Two sheets: the flare-up as it takes hold (played once), then the raging loop the game plays behind and around him in every drawing while it lasts. No creatures or faces.
 
-## Sheet 1 (the hex taking hold, played once)
+## Sheet 1 (the flare-up as the hex takes hold, played once)
 
 ```
-IMAGE 1: Largos's clean idle, for art style and scale only. Do not draw Largos.
+IMAGE 1: Largos's clean idle, for size only. Do NOT draw him. Draw only the effect that bursts off his body.
 
-EFFECT: a burst of hex magic exploding outward from the centre of a man's chest and then sinking back in. Purple hex smoke and sharp crackling streaks of violet lightning blast out in a ring, thin glowing rune circles spin open around the centre, then everything is pulled back in to the centre in curling ribbons and vanishes. No creatures, no faces, no imps, no skulls.
-
-COLOURS: deep purple and violet, magenta-pink highlights on the lightning, near-black purple in the smoke shadows. No orange, no blue, no green.
-
-SIZE: at its biggest, about as wide as Largos's shoulders are in IMAGE 1 plus half again.
+EFFECT: The hex catching fire on Largos: a violent flare of hex smoke erupting off his whole body at once, black at the bottom turning deep purple and violet as it rises, with sharp magenta-pink embers and thin cracks of violet lightning. It roars up from his feet, shoulders, back, arms and hair in a tall jagged blaze twice his height, then drops down into the steady raging aura. It is a shape around an empty space the size and shape of his body in IMAGE 1. Leave that space empty. No creatures, no faces, no skulls, no imps.
 
 FRAMES, left to right:
-1. A small dark purple spark at the centre.
-2. BURST: a ring of purple smoke and violet lightning blasting outward, a thin rune circle snapping open.
-3. At its biggest: the smoke ring wide, lightning streaks crackling out past it, two rune circles spinning.
-4. The smoke ring thinning, the rune circles still spinning.
-5. Everything starting to curl back in toward the centre in ribbons.
-6. The ribbons spiralling into the centre, the rune circles shrinking.
-7. A small tight knot of purple at the centre, a few sparks.
-8. Gone: two last violet sparks.
+1. A sudden ring of black-purple smoke bursting out round his feet, embers jumping up.
+2. FLARE: the smoke shooting up all round his body in tall jagged tongues, lightning cracking through it.
+3. At its biggest: a blaze twice his height, tongues whipping outward, embers flying everywhere.
+4. The tongues tearing loose at the top and breaking into embers.
+5. Dropping down to about head height, still churning hard.
+6. Settled into the raging aura (the same size and shape as frame 1 of Sheet 2).
 
-ANCHOR: the centre of the burst sits at the same spot in every frame (the middle of the frame).
+STYLE: Same art style as IMAGE 1: clean anime fighting-game effect art, crisp shapes, flat colour in two or three tones, no soft airbrush blur. Readable at a small size.
 
-STYLE: Same art style as IMAGE 1: clean anime fighting-game effect art, crisp dark outlines on every shape, flat cel shading with one shadow tone, bold flat colours. No soft glow, no blur, no airbrush, no lens flare.
-
-LAYOUT: 8 frames in one row, left to right in play order, every frame the same size (square). Plenty of empty space between the frames so nothing touches or overlaps. Nothing cropped. No numbers, labels, borders or text.
+LAYOUT: Six frames in one row, evenly spaced, all the same size, each frame centred on the same spot, the empty body space on one shared floor line. Plenty of empty space between them. Nothing cropped. No numbers, labels or text.
 
 BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
 ```
 
-## Sheet 2 (the hex aura on his arms, a loop)
+## Sheet 2 (the raging hex aura, a loop)
 
 ```
-IMAGE 1: Largos's clean idle, for art style and scale only. Do not draw Largos.
+IMAGE 1: Largos's clean idle, for size only. Do NOT draw him. Draw only the effect that rises off his body.
 
-EFFECT: the hex aura that wraps a man's forearms while the power lasts: draw it as two separate floating bands, one for each forearm, with no arms drawn. Each band is a coiling ribbon of purple hex smoke wound round an invisible forearm from elbow to knuckles, with thin glowing violet rune marks along it and small sharp sparks of violet lightning snapping off. The smoke curls and the runes slide along the band from frame to frame. No creatures, no faces, no imps, no skulls.
+EFFECT: The raging hex aura that pours off Largos while the hex lasts. Like a dark fume, but raging: thick, fast, violent hex smoke, black at the bottom turning deep purple and violet as it rises, with sharp magenta-pink embers and thin flickers of violet lightning snapping through it. It tears upward off his shoulders, back, arms, fists and hair in jagged, whipping tongues that thrash and break apart at the top, like a blaze in a strong wind, reaching about half a head above his hair. Fierce and angry, never calm. It is a shape around an empty space the size and shape of his body in IMAGE 1. Leave that space empty. No creatures, no faces, no skulls, no imps.
 
-COLOURS: deep purple and violet smoke, magenta-pink runes and sparks, near-black purple in the shadows. No orange, no blue, no green.
+FRAMES: Six frames of one fast loop, left to right. The tongues rip upward and whip about in each frame, embers fly off, and frame 6 flows straight back into frame 1.
 
-SIZE: each band as long as Largos's forearm in IMAGE 1, from elbow to knuckles, and about twice as thick as the forearm.
+STYLE: Same art style as IMAGE 1: clean anime fighting-game effect art, crisp shapes, flat colour in two or three tones, no soft airbrush blur. Readable at a small size.
 
-FRAMES, left to right:
-1. The two bands side by side, the smoke coiled tight, runes near the elbows.
-2. The smoke uncurling a little, the runes sliding toward the knuckles, one spark.
-3. The smoke at its loosest, runes halfway, sparks off both bands.
-4. The smoke curling back in, runes near the knuckles.
-5. Coiled tight again, the runes fading at the knuckles and new ones forming at the elbows.
-6. Almost frame 1, so the loop runs smoothly into frame 1.
-
-ANCHOR: in every frame the left band is in the left half of the frame and the right band in the right half, both lying level and in the same place; only the smoke, runes and sparks move.
-
-STYLE: Same art style as IMAGE 1: clean anime fighting-game effect art, crisp dark outlines on every shape, flat cel shading with one shadow tone, bold flat colours. No soft glow, no blur, no airbrush, no lens flare.
-
-LAYOUT: 6 frames in one row, left to right in play order, every frame the same size (twice as wide as it is tall). Plenty of empty space between the frames so nothing touches or overlaps. Nothing cropped. No numbers, labels, borders or text.
+LAYOUT: Six frames in one row, evenly spaced, all the same size, each frame centred on the same spot, the empty body space on one shared floor line. Plenty of empty space between them. Nothing cropped. No numbers, labels or text.
 
 BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
 ```
@@ -170,7 +150,7 @@ LAYOUT: 10 frames in one row, left to right in play order, every frame the same 
 BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
 ```
 
-## Batch 1 (drawings 1, 2, 3: stance, the crouch, the push off)
+## Batch 1 (drawings 1, 2, 3: the crouch, the push off, rising)
 
 ```
 IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
@@ -178,102 +158,71 @@ IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exac
 CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right in all three figures.
 
 POSE: Three frames of one jump, left to right. Each figure faces right.
-LEFT (drawing 1): His idle battle stance, exactly as IMAGE 1.
-MIDDLE (drawing 2): The jump crouch: sinking down fast, knees bent deep, hips back, chest forward over his knees, heels still down, eyes up and ahead, grinning. Heavy and coiled, like a big man loading a spring.
-RIGHT (drawing 3): The push off: legs driving straight, whole body stretched long and leaning up and forward, chest lifted, chin up, only the toes of the back foot still touching the floor, the front knee starting to come up.
+LEFT (drawing 1): The jump crouch: sinking down fast from his stance, knees bent deep, hips back, chest forward over his knees, heels still down, eyes up and ahead, grinning. Heavy and coiled, like a big man loading a spring.
+MIDDLE (drawing 2): The push off: legs driving straight, whole body stretched long and leaning up and forward, chest lifted, chin up, only the toes of the back foot still touching the floor, the front knee starting to come up.
+RIGHT (drawing 3): Rising: in the air, body upright and leaning a little forward, front knee pulled high to his chest, back leg hanging long below him and bending, toes pointed down.
 
 ARMS:
-LEFT: Exactly as IMAGE 1.
-MIDDLE: Both arms swung down and back behind his hips, fists loose, elbows nearly straight.
-RIGHT: Both arms whipped forward and up in front of his chest, fists closed, elbows bent, driving him upward.
+LEFT: Both arms swung down and back behind his hips, fists loose, elbows nearly straight.
+MIDDLE: Both arms whipped forward and up in front of his chest, fists closed, elbows bent, driving him upward.
+RIGHT: Arms coming up and out to the sides at shoulder height for balance, hands open.
 
-COAT AND HAIR: Left: hanging around him. Middle: coat settling down over his bent back, hair falling forward around his face. Right: coat dragged down behind him by the lift, its hem sweeping toward the floor; hair streaming down and back.
+COAT AND HAIR: Left: coat settling down over his bent back, hair falling forward around his face. Middle: coat dragged down behind him by the lift, its hem sweeping toward the floor; hair streaming down and back. Right: coat trailing down and back below him, hair still streaming down.
 
-VIALS: All five on his belt in all three figures. Middle: hanging straight down. Right: dragged down on their straps by the lift, a beat behind his body.
+VIALS: All five on his belt in all three figures. Left: hanging straight down. Middle and right: dragged down on their straps by the lift, a beat behind his body.
 
 STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines, no dust.
 
 KEEP: Same face, hair, costume, colours and proportions as IMAGE 1. His body is the same size in all three figures and in every other frame, even when he tucks up in the air. Never draw him smaller to fit. Full body visible in every figure. No imp.
 
-LAYOUT: Three full-body figures in one row, left to right in play order, evenly spaced, all the same size, all standing on the same invisible floor line, feet at the same height in all three (in the right figure only the back toes touch the floor). Plenty of empty space between the figures so nothing touches or overlaps. Nothing cropped. No numbers, labels or text.
+LAYOUT: Three full-body figures in one row, left to right in play order, evenly spaced, all the same size. The left figure stands on an invisible floor line; the middle figure has only its back toes touching that line; the right figure is drawn higher, feet well above the line. Plenty of empty space between the figures and above and below them so nothing touches or overlaps. Nothing cropped. No numbers, labels or text.
 
 BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
 ```
 
-## Batch 2 (drawings 3, 4, 5: push off, rising, the tuck at the top)
+## Batch 2 (drawings 3, 4, 5: rising, the tuck at the top, falling with legs down)
 
 ```
 IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
-IMAGE 2: The previous batch. Its right figure (drawing 3: the push off) is the drawing this batch starts from: draw it again as this batch's left figure. Match its scale, line weight and colours exactly.
+IMAGE 2: The previous batch. Its right figure (drawing 3: rising) is the drawing this batch starts from: draw it again as this batch's left figure. Match its scale, line weight and colours exactly.
 
 CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right in all three figures.
 
 POSE: Three frames of one jump, left to right. Each figure faces right.
 LEFT (drawing 3): Exactly the right figure of IMAGE 2.
-MIDDLE (drawing 4): Rising: in the air, body upright and leaning a little forward, front knee pulled high to his chest, back leg hanging long below him and bending, toes pointed down.
-RIGHT (drawing 5): The top of the jump: tucked into a compact ball, both knees pulled up in front of his chest, shins angled forward, back rounded, head forward and up, eyes on the opponent, grinning.
+MIDDLE (drawing 4): The top of the jump: tucked into a compact ball, both knees pulled up in front of his chest, shins angled forward, back rounded, head forward and up, eyes on the opponent, grinning.
+RIGHT (drawing 5): Falling, ready to land: both legs stretched down below him, feet apart, front foot a little forward, knees slightly bent, toes pointing down at the floor, chest up, grinning.
 
 ARMS:
 LEFT: As IMAGE 2's right figure.
-MIDDLE: Arms coming up and out to the sides at shoulder height for balance, hands open.
-RIGHT: Arms pulled in, forearms crossed loosely in front of his knees, fists closed, ready to strike.
+MIDDLE: Arms pulled in, forearms crossed loosely in front of his knees, fists closed, ready to strike.
+RIGHT: Arms raised out and up above his shoulders for balance, hands open, fingers spread.
 
-COAT AND HAIR: Left: as IMAGE 2's right figure. Middle: coat trailing down and back below him, hair still streaming down. Right: at the top everything floats: coat spread open and lifted off his shoulders in a wide loose shape, hair floating up around his head.
+COAT AND HAIR: Left: as IMAGE 2's right figure. Middle: at the top everything floats: coat spread open and lifted off his shoulders in a wide loose shape, hair floating up around his head. Right: coat flying up above his shoulders like a sail, hem high above his head, hair blown straight up.
 
-VIALS: All five on his belt. Middle: trailing down on their straps. Right: floating up on their straps, weightless at the top.
+VIALS: All five on his belt. Middle: floating up on their straps, weightless at the top. Right: pulled up on their straps above the buckle by the fall, a beat behind his body.
 
 STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines, no dust.
 
 KEEP: Same face, hair, costume, colours and proportions as IMAGE 1. His body is the same size in all three figures and in every other frame, even when he tucks up in the air. Never draw him smaller to fit. Full body visible in every figure. No imp.
 
-LAYOUT: Three full-body figures in one row, left to right in play order, evenly spaced, all the same size. The left figure stands on an invisible floor line; the middle figure is drawn higher, feet well above that line; the right figure is drawn higher still. Line the three figures up so their belts are spaced evenly upward. Plenty of empty space between the figures and above and below them so nothing touches or overlaps. Nothing cropped. No numbers, labels or text.
+LAYOUT: Three full-body figures in one row, left to right in play order, evenly spaced, all the same size. All three figures in the air, their belts on one level line. No floor drawn. Plenty of empty space between the figures and above and below them so nothing touches or overlaps. Nothing cropped. No numbers, labels or text.
 
 BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
 ```
 
-## Batch 3 (drawings 5, 6, 7: the tuck, starting to fall, legs down to land)
+## Batch 3 (drawings 5, 6, then his stance: falling, the landing, back to stance)
 
 ```
 IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
-IMAGE 2: The previous batch. Its right figure (drawing 5: the tuck at the top) is the drawing this batch starts from: draw it again as this batch's left figure. Match its scale, line weight and colours exactly.
+IMAGE 2: The previous batch. Its right figure (drawing 5: falling, legs down) is the drawing this batch starts from: draw it again as this batch's left figure. Match its scale, line weight and colours exactly.
 
 CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right in all three figures.
 
 POSE: Three frames of one jump, left to right. Each figure faces right.
 LEFT (drawing 5): Exactly the right figure of IMAGE 2.
-MIDDLE (drawing 6): Starting to fall: the tuck opening, knees dropping to hip height, body upright, leaning back a little, head up.
-RIGHT (drawing 7): Falling, ready to land: both legs stretched down below him, feet apart, front foot a little forward, knees slightly bent, toes pointing down at the floor, chest up, grinning.
-
-ARMS:
-LEFT: As IMAGE 2's right figure.
-MIDDLE: Arms opening out to the sides, elbows bent, hands opening.
-RIGHT: Arms raised out and up above his shoulders for balance, hands open, fingers spread.
-
-COAT AND HAIR: Left: as IMAGE 2's right figure. Middle: coat and hair starting to lift above him as he drops. Right: coat flying up above his shoulders like a sail, hem high above his head, hair blown straight up.
-
-VIALS: All five on his belt. Middle and right: pulled up on their straps above the buckle by the fall, a beat behind his body.
-
-STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines, no dust.
-
-KEEP: Same face, hair, costume, colours and proportions as IMAGE 1. His body is the same size in all three figures and in every other frame, even when he tucks up in the air. Never draw him smaller to fit. Full body visible in every figure. No imp.
-
-LAYOUT: Three full-body figures in one row, left to right in play order, evenly spaced, all the same size. All three figures in the air at the same height, their belts on one level line. No floor drawn. Plenty of empty space between the figures and above and below them so nothing touches or overlaps. Nothing cropped. No numbers, labels or text.
-
-BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
-```
-
-## Batch 4 (drawings 7, 8, 9: legs down, the landing, back to stance)
-
-```
-IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
-IMAGE 2: The previous batch. Its right figure (drawing 7: falling, legs down) is the drawing this batch starts from: draw it again as this batch's left figure. Match its scale, line weight and colours exactly.
-
-CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right in all three figures.
-
-POSE: Three frames of one jump, left to right. Each figure faces right.
-LEFT (drawing 7): Exactly the right figure of IMAGE 2.
-MIDDLE (drawing 8): The landing: both feet planted flat, knees bent deep, hips low and back, chest forward over his knees, the weight of his big body pressing down, teeth bared.
-RIGHT (drawing 9): Back in his idle battle stance, exactly as IMAGE 1.
+MIDDLE (drawing 6): The landing: both feet planted flat, knees bent deep, hips low and back, chest forward over his knees, the weight of his big body pressing down, teeth bared.
+RIGHT His idle battle stance, exactly as IMAGE 1 (only to show where the landing settles; the game uses his idle here).
 
 ARMS:
 LEFT: As IMAGE 2's right figure.
