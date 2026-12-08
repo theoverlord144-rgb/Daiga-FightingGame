@@ -441,7 +441,7 @@ function applyStrike(game, world, r) {
       enterState(a, world.chars[a.id], move.onBlockState);
       a.contact = CONTACT.BLOCK;
     }
-    cue(game, 'block', a, rect, { move: r.moveId });
+    cue(game, 'block', a, rect, { move: r.moveId, stun: move.blockstun, guard: move.guard, raw: move.damage }); // stun / guard / raw: training's attack data
     return;
   }
 
@@ -485,6 +485,7 @@ function applyStrike(game, world, r) {
   // Damage: base (counter bonus) x combo scaling x same-move penalty, then guts.
   let base = special ? pct(move.damage, ch.damagePct) : move.damage;
   base = pct(base, damageMod(world, a));
+  const hitScale = combo.scale; // the scaling this hit got (training's attack data)
   base = pct(base, combo.scale);
   if (uses > 0) base = pct(base, move.repeatDamage ?? C.repeatDamage); // a move used again in the same combo (a move may set its own share)
   // Lying in a hard knockdown: only an OTG move reaches here. It does a share of its damage and lifts the fighter.
@@ -638,7 +639,9 @@ function applyStrike(game, world, r) {
     enterState(a, world.chars[a.id], move.onHitState);
     a.contact = CONTACT.HIT;
   }
-  const extra = { move: moveId, damage: dmg, hits: combo.hits, scale: combo.scale, stagger: r.stagger | 0, fellOut: out, react, otg: floored };
+  // raw / hitScale / stun / air / guard: read by training's attack data only.
+  const extra = { move: moveId, damage: dmg, hits: combo.hits, scale: combo.scale, stagger: r.stagger | 0, fellOut: out, react, otg: floored,
+    raw: move.damage, hitScale, stun: d.stun, air: inAir, guard: move.guard };
   if (witness) extra.slow = world.sys.witness.slowFrames;
   if (move.cutAngle != null) extra.cut = move.cutAngle; // drawing only (the slash hit's beam); hitProps can give each hit its own
   // Drawing only: a hit's own spark (hitProps can name one: "slash", "none") and slash size, and sparkAt (px above the

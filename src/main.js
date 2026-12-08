@@ -73,11 +73,12 @@ function caption(lines, color = '#e8e2d4', y = 150) {
 function drawHistories(game, show = opts.history) {
   if (!show) return;
   ctx.fillStyle = '#0009';
-  ctx.fillRect(0, 84, 126, 300);
-  ctx.fillRect(W - 126, 84, 126, 300);
+  // 10 rows (to y 290), so training's attack data card fits under them.
+  ctx.fillRect(0, 84, 126, 206);
+  ctx.fillRect(W - 126, 84, 126, 206);
   const [a, b] = game.players;
-  drawHistory(ctx, a.input, 12, 104, { rows: 15, rules: INPUT_RULES, facing: a.facing, width: 112 });
-  drawHistory(ctx, b.input, W - 12, 104, { align: 'right', rows: 15, rules: INPUT_RULES, facing: b.facing, width: 112 });
+  drawHistory(ctx, a.input, 12, 104, { rows: 10, rules: INPUT_RULES, facing: a.facing, width: 112 });
+  drawHistory(ctx, b.input, W - 12, 104, { align: 'right', rows: 10, rules: INPUT_RULES, facing: b.facing, width: 112 });
 }
 
 let saveReplay = null; // set by modes that can save one (Ctrl+S)

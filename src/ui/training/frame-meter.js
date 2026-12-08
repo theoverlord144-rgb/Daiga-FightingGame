@@ -1,7 +1,9 @@
 // Training-mode frame meter. Watches the game after every step and measures, live:
 //   - a frame bar per player (one cell per frame: startup, active, recovery, stun, busy, free; invincible marked),
 //   - each move's startup / active / recovery, as played,
-//   - the frame advantage after a hit or block.
+//   - the frame advantage after a hit or block,
+//   - the gap: between two of the attacker's hits (or blocks), how many frames the defender could have acted. 0 = a
+//     true combo or a tight blockstring; anything more is a hole the defender can jab or reversal through.
 // Pure (no DOM): the tests drive it directly. It only reads the game; it never changes it.
 // Frames where a fighter is frozen in hitstop are skipped, as frame meters usually do.
 
@@ -24,6 +26,8 @@ export function createFrameMeter({ length = 80 } = {}) {
   const last = [null, null]; // per player: the last finished move measurement
   let adv = null; // the advantage being (or last) measured
   let idleRun = 0; // frames both players have been free: after a pause, the next action starts a fresh bar
+  const gapWatch = [null, null]; // per defender: { attacker, outAt (first frame free again), endingNow }
+  let gap = null; // the last gap found: { attacker, frames, frame }
 
   function finishMove(i) {
     const t = track[i];
@@ -46,7 +50,16 @@ export function createFrameMeter({ length = 80 } = {}) {
       const pv = prev[i];
       // Hitstop at the start of this step froze the fighter; a super flash freezes everyone.
       const frozen = (pv !== null && pv.hitstop > 0) || flashPrev > 0;
-      prev[i] = { state: p.state, frame: p.frame, hitstop: p.hitstop, dur: st.duration };
+      prev[i] = { state: p.state, frame: p.frame, hitstop: p.hitstop, dur: st.duration, stun: p.stun };
+      // Gap watch: the first frame the defender is free again, or (being hit right then) whether its stun ran out
+      // at the start of this very step, so it was free to act in it.
+      const gw = gapWatch[i];
+      if (gw) {
+        const pst = pv && def.states[pv.state];
+        gw.endingNow = !!(pst?.stun && pv.stun === 0 && pv.hitstop === 0 && def.states[pst.next]?.free);
+        if (gw.outAt === null && st.free) gw.outAt = game.frame;
+        if (gw.outAt !== null && game.frame - gw.outAt > 60) gapWatch[i] = null; // the exchange is over
+      }
       if (frozen) continue;
 
       // Move tracking: a move starts on its frame 0 (a cancel ends the previous one early).
@@ -77,7 +90,7 @@ export function createFrameMeter({ length = 80 } = {}) {
       } else if (STUN_STATES.has(p.state)) kind = 'stun';
       else if (st.free) kind = 'free';
       else kind = 'busy';
-      pending[i] = { kind, inv: !!(fr.invStrike || fr.invThrow) };
+      pending[i] = { kind, inv: !!(fr.invStrike || fr.invThrow), armor: !!fr.armor };
     }
 
     flashPrev = flashNow;
@@ -87,7 +100,7 @@ export function createFrameMeter({ length = 80 } = {}) {
     const quiet = pending[0]?.kind === 'free' && pending[1]?.kind === 'free';
     if (quiet && ++idleRun > 8) return finishAdvantage(game, world);
     if (quiet) { for (const i of [0, 1]) bars[i].push(pending[i]); trim(); return finishAdvantage(game, world); }
-    if (idleRun >= 20) { bars[0].length = 0; bars[1].length = 0; }
+    if (idleRun >= 20) { bars[0].length = 0; bars[1].length = 0; gap = null; }
     idleRun = 0;
     for (const i of [0, 1]) if (pending[i]) bars[i].push(pending[i]);
     trim();
@@ -103,6 +116,12 @@ export function createFrameMeter({ length = 80 } = {}) {
     // Advantage: from a hit or block, the first frame each side can act again.
     for (const c of game.cues) {
       if ((c.type !== 'hit' && c.type !== 'counter' && c.type !== 'witness' && c.type !== 'block') || c.throw) continue;
+      const gw = gapWatch[1 - c.p];
+      if (gw && gw.attacker === c.p) {
+        const free = gw.outAt !== null ? game.frame - gw.outAt + 1 : gw.endingNow ? 1 : 0;
+        if (free > 0) gap = { attacker: c.p, frames: free, frame: game.frame };
+      }
+      gapWatch[1 - c.p] = { attacker: c.p, outAt: null, endingNow: false };
       adv = { attacker: c.p, kind: c.type === 'block' ? 'block' : 'hit', move: c.move, start: game.frame,
         aFree: null, dFree: null, value: null, done: false, note: null };
     }
@@ -135,7 +154,8 @@ export function createFrameMeter({ length = 80 } = {}) {
     bars,
     last,
     get advantage() { return adv; },
+    get gap() { return gap; },
     update,
-    reset() { bars[0].length = bars[1].length = 0; track[0] = track[1] = null; adv = null; prevA = null; prev[0] = prev[1] = null; },
+    reset() { bars[0].length = bars[1].length = 0; track[0] = track[1] = null; adv = null; prevA = null; prev[0] = prev[1] = null; gap = null; gapWatch[0] = gapWatch[1] = null; },
   };
 }

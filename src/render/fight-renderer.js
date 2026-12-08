@@ -15,6 +15,8 @@ import { markLive, markFrame } from './mark-live.js'; // MARK
 import { lobRise, lobAges } from '../core/lob.js'; // LOB (a pure path function, read here to draw the trail)
 import { moonSpot, moonBox } from '../core/moon.js'; // MOON (pure: where a Rite puts it, its box)
 import CAMERA from '../../data/system/camera.json';
+import TRAINING_DATA from '../../data/system/training.json';
+const TRAINING_BOXES = TRAINING_DATA.boxes; // the box view's colours (drawing only)
 import { riteFrame, wordPlace } from './rite-cancel.js'; // RITECANCEL
 
 // Game-ready sheets only (data/characters/<id>/sheets/): raw art dropped elsewhere in a character's folder is not
@@ -1231,12 +1233,17 @@ export function createFightRenderer(ctx, W, H) {
   }
 
   function drawBoxes(p, fr) {
+    // Colours: data/system/training.json "boxes". The hurtbox shows what it is this frame: invincible to strikes
+    // (blue), armored (orange), else green; throw-invincible adds a yellow outline round it.
+    const B = TRAINING_BOXES;
+    const hurt = fr.invStrike ? B.invincible : fr.armor ? B.armor : B.hurt;
     const sets = [
-      [fr.push, '#ffffff', 0.08],
-      [fr.hurt, '#36d27a', 0.18],
-      [fr.throwHurt, '#e0d050', 0.0],
-      [fr.throw, '#e0d050', 0.25],
-      [fr.hit, '#ff3b3b', 0.3],
+      [fr.push, B.push.color, B.push.fill],
+      [fr.hurt, hurt.color, hurt.fill],
+      ...(fr.invThrow ? [[fr.hurt, B.throwInvincible.color, B.throwInvincible.fill]] : []),
+      [fr.throwHurt, B.throwable.color, B.throwable.fill],
+      [fr.throw, B.throw.color, B.throw.fill],
+      [fr.hit, B.hit.color, B.hit.fill],
     ];
     for (const [list, color, fill] of sets) {
       for (const b of list) {
@@ -2500,8 +2507,8 @@ export function createFightRenderer(ctx, W, H) {
       if (opts.shockwave !== false) shockDraw(); // SHOCKWAVE
       riteTint(W, H); // RITECANCEL
       riteBanner(W, H); // RITECANCEL: the RITE word and end dot, pinned to the screen
-      // Combo counter, on the attacker's side: hits, damage, current scaling.
-      for (const v of [0, 1]) {
+      // Combo counter, on the attacker's side: hits, damage, current scaling (opts.combo: false leaves it out).
+      for (const v of opts.combo === false ? [] : [0, 1]) {
         const s = comboShow[v];
         if (!s || s.c.hits < 1) continue;
         const left = v === 1; // P2 is the victim: P1 attacking, show on the left

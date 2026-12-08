@@ -6,7 +6,7 @@ import { enterState } from '../src/core/fighter.js';
 import { RAW } from '../src/core/input.js';
 import { px } from '../src/core/fixed.js';
 import { createSystemsReadout } from '../src/ui/training/systems-readout.js';
-import { createTraining, defaultSettings, OPTIONS } from '../src/ui/training/training.js';
+import { createTraining, defaultSettings } from '../src/ui/training/training.js';
 import { loadWorld, loadChar, script } from './helpers.js';
 
 const W = loadWorld();
@@ -108,14 +108,12 @@ test('readout: Debt is shown while a fighter owes any', () => {
   assert.ok(!r.lines(0, g).some((l) => l.startsWith('Debt')));
 });
 
-test('training toggles: infinite meter fills Devotion and the Rite gauge; "Absolve available" is its own switch', () => {
-  assert.deepEqual(OPTIONS.meter, ['normal', 'always full']);
-  assert.deepEqual(OPTIONS.absolve, ['normal', 'always available']);
-  assert.equal(defaultSettings().absolve, 'normal');
+test('training resources: full Devotion and Rite per player; Absolve is its own switch; a Cashout loses bars that come back', () => {
   const w = loadWorld(DUMMY, DUMMY);
   const drain = (g) => { for (const p of g.players) { p.meter = 0; p.rite = 0; p.burst = 0; } };
-  // Infinite meter only.
-  let t = createTraining(w, { ...defaultSettings(), meter: 'always full', refill: 'off' });
+  const full = { devotion1: 'full', devotion2: 'full', rite1: 'full', rite2: 'full' };
+  // Devotion and Rite full only.
+  let t = createTraining(w, { ...defaultSettings(), refill: 'off', res: { ...full } });
   let g = t.newGame();
   drain(g);
   t.afterStep(g);
@@ -125,7 +123,7 @@ test('training toggles: infinite meter fills Devotion and the Rite gauge; "Absol
     assert.equal(p.burst, 0, 'Absolve stays spent');
   }
   // Absolve available only.
-  t = createTraining(w, { ...defaultSettings(), absolve: 'always available', refill: 'off' });
+  t = createTraining(w, { ...defaultSettings(), refill: 'off', res: { absolve1: 'always', absolve2: 'always' } });
   g = t.newGame();
   drain(g);
   t.afterStep(g);
@@ -134,8 +132,8 @@ test('training toggles: infinite meter fills Devotion and the Rite gauge; "Absol
     assert.equal(p.meter, 0);
     assert.equal(p.rite, 0);
   }
-  // A Cashout's lost max comes back too while the meter is always full.
-  t = createTraining(w, { ...defaultSettings(), meter: 'always full', refill: 'off' });
+  // A Cashout's lost max comes back too while the Rite is full.
+  t = createTraining(w, { ...defaultSettings(), refill: 'off', res: { ...full } });
   g = t.newGame();
   g.players[0].riteMax = 3; g.players[0].rite = 0;
   t.afterStep(g);

@@ -4,7 +4,7 @@ import { step } from '../src/core/game.js';
 import { RAW } from '../src/core/input.js';
 import { px } from '../src/core/fixed.js';
 import { createFrameMeter, advantageFromData } from '../src/ui/training/frame-meter.js';
-import { createTraining, defaultSettings, toRelative, fromRelative } from '../src/ui/training/training.js';
+import { createTraining, defaultSettings, toRelative, fromRelative, TRAINING } from '../src/ui/training/training.js';
 import { loadWorld, loadChar, script } from './helpers.js';
 import { createInputState, pushInput } from '../src/core/input.js';
 import { historyRuns, motionLabels } from '../src/ui/input-history.js';
@@ -162,6 +162,10 @@ test('recording plays back, mirrored when the dummy is on the other side', () =>
   const tr = createTraining(W);
   let g = tr.newGame();
   tr.startRecording();
+  // The 3-2-1 countdown first: nobody moves, nothing is recorded yet.
+  for (let f = 0; f < TRAINING.countdown * 3; f++) step(g, tr.inputs(g, [RAW.RIGHT, 0]), W);
+  assert.equal(tr.mode, 'record');
+  assert.deepEqual([g.players[0].x, g.players[1].x], [-px(150), px(150)], 'the countdown moves nobody');
   // Player 1's controller walks the dummy toward Player 1 (left, the dummy faces left) for 30 frames.
   for (let f = 0; f < 30; f++) step(g, tr.inputs(g, [RAW.LEFT, 0]), W);
   tr.stopRecording();

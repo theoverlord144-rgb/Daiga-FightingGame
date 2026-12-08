@@ -1,0 +1,85 @@
+{
+  "notes": "Training mode (Jay's brief, Dec 8; report docs/reports/training-mode.md). Read only by src/ui/training/ and the training screen: a real match never loads it. options: every setting the TRAINING menu shows, by page, in order: key, label, values (the first is the default unless 'default' says otherwise), help (the line shown at the bottom while it is picked). Per-player settings end in 1 or 2. Rows the menu builds from the characters (each fighter's own gauges, the reversal move lists, the recording slots) are not listed here. slots = recording slots; countdown = frames per number of the 3-2-1 before recording; saveSlots = save-state slots; reversalLead = extra button taps after a reversal's press, in case the dummy's first free frame comes a frame late; hotkeys = keyboard codes (event.code); boxes = the box view's colours (fill = how solid the inside is).",
+  "slots": 5,
+  "countdown": 30,
+  "saveSlots": 3,
+  "reversalLead": 4,
+  "pages": [
+    {
+      "id": "dummy", "title": "DUMMY",
+      "options": [
+        { "key": "stance", "label": "STANCE", "values": ["stand", "crouch", "jump", "CPU", "P2 controller"], "help": "What the dummy does when nothing else is asked of it. P2 controller: a second player drives it." },
+        { "key": "block", "label": "GUARD", "values": ["none", "all", "after first hit", "random"], "help": "After first hit: it blocks once a string leaves a gap, so only a true combo keeps hitting." },
+        { "key": "blockGuard", "label": "GUARD HEIGHT", "values": ["correct", "stand only", "crouch only"], "help": "Stand only lets lows hit; crouch only lets overheads hit." },
+        { "key": "counter", "label": "HITS LAND AS", "values": ["normal", "counter hit", "Witness counter"], "help": "Every combo's first hit on the dummy lands this way." },
+        { "key": "tech", "label": "AIR AND GROUND TECH", "values": ["air tech", "no tech"], "help": "Air tech: it recovers on the first frame it is allowed to, in the air and from a soft knockdown." },
+        { "key": "throwTech", "label": "THROW TECH", "values": ["never", "always", "random"], "help": "Whether the dummy breaks throws (H in the break window)." },
+        { "key": "absolveUse", "label": "ABSOLVE", "values": ["never", "first hit", "third hit", "random"], "help": "When the dummy Absolves a combo. It needs its Absolve gauge and the Devotion (see RESOURCES)." },
+        { "key": "position", "label": "RESET POSITION", "values": ["center", "left corner", "right corner"], "help": "Where R puts the fighters. R + left / right picks a corner, R + down swaps sides." },
+        { "key": "cornered", "label": "IN THE CORNER", "values": ["dummy", "you"], "help": "Who has their back to the wall when a corner reset is used." }
+      ]
+    },
+    {
+      "id": "reversal", "title": "REVERSALS",
+      "options": [
+        { "key": "revBlock", "label": "AFTER BLOCKING", "help": "Done on the first frame the dummy can act after blockstun. Use a jab to find frame traps." },
+        { "key": "revHit", "label": "AFTER HITSTUN", "help": "Done on the first frame the dummy can act after a ground hit." },
+        { "key": "revWake", "label": "ON WAKE-UP", "help": "Done on the first frame the dummy can act after getting up." }
+      ]
+    },
+    {
+      "id": "record", "title": "RECORDING",
+      "options": [
+        { "key": "slot", "label": "RECORD INTO", "values": ["1", "2", "3", "4", "5"], "help": "F6 records into this slot: 3-2-1, then your controls drive the dummy. F6 again stops." },
+        { "key": "playback", "label": "PLAYBACK", "values": ["this slot", "random", "in order"], "help": "F7 plays back on a loop. Random and in order use every slot that is switched on." }
+      ]
+    },
+    {
+      "id": "resources", "title": "RESOURCES",
+      "options": [
+        { "key": "refill", "label": "HEALTH REFILL", "values": ["on", "off"], "help": "Health comes back once both fighters have been free for a moment after a combo." },
+        { "key": "health1", "label": "P1 HEALTH", "values": ["100%", "75%", "50%", "25%", "10%"], "help": "What the refill brings P1's health back to." },
+        { "key": "health2", "label": "P2 HEALTH", "values": ["100%", "75%", "50%", "25%", "10%"], "help": "What the refill brings P2's health back to." }
+      ]
+    },
+    {
+      "id": "view", "title": "DISPLAY",
+      "options": [
+        { "key": "boxes", "label": "HITBOXES", "values": ["off", "on"], "help": "Red hit, green hurt, blue invincible, yellow throw-invincible, orange armor, magenta throw, grey push. F3." },
+        { "key": "frames", "label": "FRAME DATA", "values": ["on", "off"], "help": "Bar colours: green startup, red active, blue recovery, yellow stun, grey busy. Purple top = invincible. F8." },
+        { "key": "attackData", "label": "ATTACK DATA", "values": ["on", "off"], "help": "Damage, scaling, stun, guard and meter for each hit, and the last combo's totals." },
+        { "key": "history", "label": "INPUT HISTORY", "values": ["on", "off"], "help": "Newest at the top, with how many frames each input was held and the motion it completed. F5." },
+        { "key": "speed", "label": "GAME SPEED", "values": ["1x", "1/2x", "1/4x"], "help": "Slow motion. F9 pauses, F10 steps one frame (hold it to keep stepping)." }
+      ]
+    }
+  ],
+  "hotkeys": {
+    "menu": "F2",
+    "reset": "KeyR",
+    "record": "F6",
+    "playback": "F7",
+    "saveState": "BracketLeft",
+    "loadState": "BracketRight",
+    "stateSlot": "Backslash"
+  },
+  "boxes": {
+    "hit": { "color": "#ff3b3b", "fill": 0.25 },
+    "hurt": { "color": "#36d27a", "fill": 0.2 },
+    "invincible": { "color": "#4f8dff", "fill": 0.2 },
+    "throwInvincible": { "color": "#e0d050", "fill": 0 },
+    "armor": { "color": "#ff9a3c", "fill": 0.2 },
+    "throw": { "color": "#ff4fd8", "fill": 0.25 },
+    "throwable": { "color": "#ffffff", "fill": 0 },
+    "push": { "color": "#9a93a8", "fill": 0 }
+  },
+  "frameColors": {
+    "startup": "#3fb27f",
+    "active": "#e5484d",
+    "recovery": "#3b82f6",
+    "stun": "#e0c040",
+    "busy": "#8a7f9c",
+    "free": "#2a2533",
+    "invincible": "#b98cff",
+    "armor": "#ff9a3c"
+  }
+}

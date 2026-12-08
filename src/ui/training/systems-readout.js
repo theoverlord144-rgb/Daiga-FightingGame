@@ -1,5 +1,7 @@
-// Training readouts for the universal systems: what the current (or last) combo did, per player being hit.
-// Pure: reads the game after each step, changes nothing. The overlay draws `lines(i)`.
+// Training readouts for the universal systems: what the current (or last) combo did, per player being hit, and the
+// attack data of each player's last hit or block (move, raw and scaled damage, the scaling it got, stun, guard, the
+// Devotion both sides gained). Pure: reads the game and its cues after each step, changes nothing. The overlay draws
+// `lines(i)` and `hit(i)`; the numbers come from the core's own cues, never from the move tables.
 
 const HIT_TYPES = new Set(['hit', 'counter', 'witness']);
 const SOURCE_LABELS = { hit: 'hits', blocked: 'blocked', special: 'specials', vow: 'Vow', hurt: 'taking hits', parry: 'parry' };
@@ -13,10 +15,18 @@ export function createSystemsReadout() {
   const rite = [null, null];
   const counter = [null, null];
   const otg = [false, false]; // their last hit was an OTG pickup
+  const last = [null, null]; // per attacker: their last hit or block, as the core reported it
+  const meterBefore = [0, 0];
 
   function update(game, world) {
     const unit = world.meter?.unit ?? 100;
+    const gained = game.players.map((p, i) => Math.round((p.meter - meterBefore[i]) / unit));
+    for (const p of game.players) meterBefore[p.id] = p.meter;
     for (const c of game.cues) {
+      if ((HIT_TYPES.has(c.type) || c.type === 'block') && !c.throw) {
+        last[c.p] = { move: c.move, kind: c.type, damage: c.damage ?? 0, raw: c.raw ?? null, scalePct: c.hitScale != null ? Math.round(c.hitScale / 100) : null,
+          stun: c.stun ?? null, air: !!c.air, guard: c.guard ?? null, gain: gained[c.p], gainD: gained[1 - c.p], hits: c.hits ?? 0, frame: game.frame };
+      } else if (c.type === 'hit' && c.throw) last[c.p] = { move: c.move, kind: 'throw', damage: c.damage ?? 0, raw: null, scalePct: null, stun: null, air: false, guard: 'throw', gain: gained[c.p], gainD: gained[1 - c.p], hits: 1, frame: game.frame };
       if (c.type === 'ritecancel') rite[c.p] = 'Rite Cancel';
       if (c.type === 'riteful') rite[c.p] = `Riteful ${c.move.replace(/_rf$/, '')}`;
       if (c.type === 'cashout') rite[c.p] = `Cashout (max ${c.max})`;
@@ -68,5 +78,6 @@ export function createSystemsReadout() {
     return out;
   }
 
-  return { update, lines, get combo() { return combo; }, get rite() { return rite; }, get counter() { return counter; } };
+  return { update, lines, hit: (i) => last[i], reset() { last[0] = last[1] = null; combo[0] = combo[1] = null; },
+    get combo() { return combo; }, get rite() { return rite; }, get counter() { return counter; } };
 }
