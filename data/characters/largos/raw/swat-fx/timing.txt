@@ -1,0 +1,2 @@
+Flask Swat effects (owner, Dec 8; images 723-727, see-through webp): 723 lava orb (8, loop 3 each), 724 ice pillar (10: 3/3/3/4/5/5/4/3/3/3, box ages 6-22, follows the opponent until age 6), 725 floor blast (10: 2/3/4 x8, played by both bursts), 726 hex flare (6: 2/3/4/4/3/3, on the swat), 727 raging hex aura (6, 4 each, loops behind him while Hex Arms lasts).
+Cut by scripts/largos-swat-fx.py.

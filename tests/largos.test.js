@@ -563,3 +563,17 @@ test('Cork Popper is two hits (owner, Dec 8: "make his cork popper a 2 hitting m
     }
   }
 });
+
+test('Flask Swat ice pillar (owner, Dec 8: "the ice pillar isnt homing"): it follows the opponent along the floor while it forms, then erupts under them and stays put', () => {
+  const g = setup(400); g.players[0].vars.lastVial = 2;
+  const a = script('2 3 6+L 5*44 6+S');
+  let seen = null;
+  for (let i = 0; i < a.length + 40; i++) {
+    step(g, [a[i] ?? 0, i >= 50 ? script('6')[0] : 0], W);   // the opponent walks away (toward his own side) as it forms
+    const q = g.projectiles.find((x) => x.kind === 'icePillar');
+    if (q && q.age === 6) seen = { pillar: q.x, opp: g.players[1].x };
+    if (q && q.age === 12) assert.equal(q.x, seen.pillar, 'it stops following once it erupts');
+  }
+  assert.ok(seen, 'the pillar came out');
+  assert.ok(Math.abs(seen.pillar - seen.opp) <= px(16), `it is under them when it erupts (${seen.pillar / 100} vs ${seen.opp / 100})`);
+});

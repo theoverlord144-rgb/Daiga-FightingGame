@@ -814,6 +814,13 @@ try {
   lgn('5S', 140, none, ['S'], 30, 3);
   lgn('6S', 140, none, ['FS'], 30, 3);
   lgn('jump', 300, none, ['U'], 60, 5);
+  // Flask Swat (6S) after a 236L toss; SWAT=1..4 picks the last vial (fire, frost, hex, blast). GAP sets the distance.
+  scene('lgn-swat', 'largos', 'avner', +(process.env.GAP ?? 400), (s) => {
+    s.go('', '', 10); s.game.players[0].vars.lastVial = +(process.env.SWAT ?? 2);
+    for (const k of ['D', 'DF', 'FL']) s.go(k, '', 1);
+    s.go('', '', 44); s.go('FS', '', 1);
+    for (let i = 0; i < 60; i += 3) { s.go('', '', 3); s.shot(s.game.players[0].state + '-' + s.game.players[0].frame); }
+  });
   lgn('5H', 150, none, ['H'], 36, 3);
   lgn('4H', 170, none, ['KH'], 44, 3);
   lgn('jL', 200, none, ['U', '', '', '', '', '', '', '', '', '', 'L'], 18, 2);

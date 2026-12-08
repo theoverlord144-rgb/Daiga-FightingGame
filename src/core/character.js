@@ -287,6 +287,7 @@ function compileProjectiles(src, meter) {
       speed: px(p.speed ?? 0),
       speedY: px(p.speedY ?? 0), // per frame, up is positive (a rising or diving projectile)
       track: px(p.track ?? 0), // per frame: it slides along x toward the opponent at most this far (0 = it never follows)
+      trackUntil: p.trackUntil ?? null, // age it stops following at (null = it follows for its whole life; Largos's ice pillar homes in as a frost crack, then erupts in place)
       spawn: [px(sp[0]), px(sp[1])],
       fromGround: !!p.fromGround, // spawn[1] is a height above the floor, not above the fighter (it erupts from the ground)
       // hitbox: one box, or a list of boxes (a slanted beam drawn as a staircase of boxes)

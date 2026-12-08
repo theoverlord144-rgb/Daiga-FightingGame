@@ -651,7 +651,7 @@ export function moveProjectiles(game, world) {
       } else pr.carrying = 0;
     }
     // A tracking projectile follows the opponent along x until it has touched something.
-    if (pd.track > 0 && !pr.end && !pr.hit) {
+    if (pd.track > 0 && !pr.end && !pr.hit && (pd.trackUntil == null || pr.age < pd.trackUntil)) {
       const dx = game.players[1 - pr.owner].x - pr.x;
       pr.x += dx > pd.track ? pd.track : dx < -pd.track ? -pd.track : dx;
     }
