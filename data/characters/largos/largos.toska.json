@@ -1874,12 +1874,12 @@
    "pushbackBlock": 20,
    "selfPushback": 12,
    "guard": "low",
-   "reach": 108,
+   "reach": 97,
    "starterProration": 8000,
-   "hitboxes": [[43, 0, 65, 43]],
-   "sprite": {"image": "sheets/n9-2L.png", "columns": 6, "rows": 1, "count": 6, "frameW": 421, "frameH": 355, "originX": 219, "originY": 348, "scale": 0.5375, "holds": [2, 2, 2, 5, 3, 2]}
+   "hitboxes": [[39, 0, 58, 39]],
+   "sprite": {"image": "sheets/n9-2L.png", "columns": 6, "rows": 1, "count": 6, "frameW": 421, "frameH": 355, "originX": 219, "originY": 348, "scale": 0.48375, "holds": [2, 2, 2, 5, 3, 2]}
   },
-  { "id": "2M", "name": "Lunging Low Claw (two hits)", "input": "2M", "stance": "crouch", "startup": 8, "active": 3, "recovery": 19, "damage": 250, "hitstun": 18, "blockstun": 12, "hitstop": 6, "pushbackHit": 4, "pushbackBlock": 6, "selfPushback": 0, "guard": "low", "reach": 155, "hitboxes": [[40, 20, 105, 60]], "sprite": { "image": "sheets/n9-2M.png", "columns": 7, "rows": 1, "count": 7, "frameW": 573, "frameH": 366, "originX": 286, "originY": 358, "scale": 0.5375, "holds": [3, 4, 3, 9, 3, 3, 5] }, "timeline": [{ "from": 10, "to": 12, "hit": [[40, 0, 115, 40]], "hitProps": { "damage": 350, "hitstun": 17, "blockstun": 13, "hitstop": 9, "pushbackHit": 20, "pushbackBlock": 26, "selfPushback": 14 } }] },
+  { "id": "2M", "name": "Lunging Low Claw (two hits)", "input": "2M", "stance": "crouch", "startup": 8, "active": 3, "recovery": 19, "damage": 250, "hitstun": 18, "blockstun": 12, "hitstop": 6, "pushbackHit": 4, "pushbackBlock": 6, "selfPushback": 0, "guard": "low", "reach": 132, "hitboxes": [[34, 17, 89, 51]], "sprite": { "image": "sheets/n9-2M.png", "columns": 7, "rows": 1, "count": 7, "frameW": 573, "frameH": 366, "originX": 286, "originY": 358, "scale": 0.45688, "holds": [3, 4, 3, 9, 3, 3, 5] }, "timeline": [{ "from": 10, "to": 12, "hit": [[34, 0, 98, 34]], "hitProps": { "damage": 350, "hitstun": 17, "blockstun": 13, "hitstop": 9, "pushbackHit": 20, "pushbackBlock": 26, "selfPushback": 14 } }] },
   {
    "id": "2H",
    "name": "Spinning Sweep",
@@ -1896,10 +1896,10 @@
    "pushbackBlock": 30,
    "selfPushback": 18,
    "guard": "low",
-   "reach": 140,
+   "reach": 126,
    "hitReaction": "softKD",
-   "hitboxes": [[32, 0, 108, 43]],
-   "sprite": {"image": "sheets/n9-2H.png", "columns": 8, "rows": 1, "count": 8, "frameW": 668, "frameH": 390, "originX": 382, "originY": 380, "scale": 0.5, "holds": [2, 2, 2, 2, 2, 12, 8, 9]}
+   "hitboxes": [[29, 0, 97, 39]],
+   "sprite": {"image": "sheets/n9-2H.png", "columns": 8, "rows": 1, "count": 8, "frameW": 668, "frameH": 390, "originX": 382, "originY": 380, "scale": 0.45, "holds": [2, 2, 2, 2, 2, 12, 8, 9]}
   },
   {
    "id": "5S",
@@ -2210,26 +2210,21 @@
     }
    },
    "startup": 6,
-   "active": 8,
-   "recovery": 28,
-   "damage": 1000,
-   "hitstun": 30,
+   "active": 4,
+   "recovery": 32,
+   "damage": 400,
+   "hitstun": 24,
    "untech": 40,
    "blockstun": 16,
    "hitstop": 12,
-   "pushbackHit": 10,
-   "pushbackBlock": 30,
+   "pushbackHit": 3,
+   "pushbackBlock": 6,
    "selfPushback": 10,
    "guard": "mid",
    "reach": 101,
-   "launch": {
-    "type": "soft",
-    "x": 2,
-    "y": 16
-   },
-   "airReaction": "softKD",
-   "hitboxes": [[-14, 105, 115, 210]],
+   "hitboxes": [[0, 60, 100, 150]],
    "timeline": [
+    { "from": 13, "to": 16, "hit": [[-14, 105, 115, 210]], "hitProps": { "damage": 650, "hitstun": 30, "untech": 40, "pushbackHit": 10, "pushbackBlock": 30, "launch": { "type": "soft", "x": 2, "y": 16 }, "airReaction": "softKD" } },
     {
      "from": 3,
      "to": 22,
@@ -2252,26 +2247,21 @@
     }
    },
    "startup": 7,
-   "active": 8,
-   "recovery": 28,
-   "damage": 1100,
-   "hitstun": 30,
+   "active": 4,
+   "recovery": 32,
+   "damage": 450,
+   "hitstun": 24,
    "untech": 40,
    "blockstun": 16,
    "hitstop": 12,
-   "pushbackHit": 10,
-   "pushbackBlock": 30,
+   "pushbackHit": 3,
+   "pushbackBlock": 6,
    "selfPushback": 10,
    "guard": "mid",
    "reach": 101,
-   "launch": {
-    "type": "soft",
-    "x": 2,
-    "y": 16
-   },
-   "airReaction": "softKD",
-   "hitboxes": [[-14, 105, 115, 210]],
+   "hitboxes": [[0, 60, 100, 150]],
    "timeline": [
+    { "from": 14, "to": 17, "hit": [[-14, 105, 115, 210]], "hitProps": { "damage": 700, "hitstun": 30, "untech": 40, "pushbackHit": 10, "pushbackBlock": 30, "launch": { "type": "soft", "x": 2, "y": 16 }, "airReaction": "softKD" } },
     {
      "from": 0,
      "to": 6,
@@ -2302,26 +2292,21 @@
     }
    },
    "startup": 8,
-   "active": 8,
-   "recovery": 28,
-   "damage": 1200,
-   "hitstun": 30,
+   "active": 4,
+   "recovery": 32,
+   "damage": 500,
+   "hitstun": 24,
    "untech": 40,
    "blockstun": 16,
    "hitstop": 12,
-   "pushbackHit": 10,
-   "pushbackBlock": 30,
+   "pushbackHit": 3,
+   "pushbackBlock": 6,
    "selfPushback": 10,
    "guard": "mid",
    "reach": 101,
-   "launch": {
-    "type": "soft",
-    "x": 2,
-    "y": 16
-   },
-   "airReaction": "softKD",
-   "hitboxes": [[-14, 105, 115, 210]],
+   "hitboxes": [[0, 60, 100, 150]],
    "timeline": [
+    { "from": 15, "to": 18, "hit": [[-14, 105, 115, 210]], "hitProps": { "damage": 750, "hitstun": 30, "untech": 40, "pushbackHit": 10, "pushbackBlock": 30, "launch": { "type": "soft", "x": 2, "y": 16 }, "airReaction": "softKD" } },
     {
      "from": 0,
      "to": 12,
@@ -3055,7 +3040,7 @@
   {
    "id": "crouch",
    "name": "Crouch",
-   "sprite": { "image": "sheets/n8-crouch.png", "columns": 8, "rows": 1, "count": 8, "frameW": 290, "frameH": 442, "originX": 133, "originY": 433, "scale": 0.5375, "holds": [1, 2, 6, 6, 6, 6, 6, 6] }
+   "sprite": { "image": "sheets/n13-crouch.png", "columns": 6, "rows": 1, "count": 6, "frameW": 323, "frameH": 386, "originX": 157, "originY": 379, "scale": 0.5375, "holds": [1, 2, 6, 6, 6, 6] }
   },
   {
    "id": "jumpSquat",
@@ -3100,12 +3085,12 @@
   {
    "id": "walkF",
    "name": "Walk forward",
-   "sprite": {"image": "sheets/n12-walk.png", "columns": 13, "rows": 1, "count": 13, "frameW": 357, "frameH": 370, "originX": 172, "originY": 361, "scale": 0.5375, "holds": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]}
+   "sprite": {"image": "sheets/n12-walk.png", "columns": 13, "rows": 1, "count": 13, "frameW": 405, "frameH": 395, "originX": 189, "originY": 387, "scale": 0.5375, "holds": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]}
   },
   {
    "id": "walkB",
    "name": "Walk back (his own backpedal)",
-   "sprite": {"image": "sheets/n12-walk-back.png", "columns": 13, "rows": 1, "count": 13, "frameW": 357, "frameH": 370, "originX": 172, "originY": 361, "scale": 0.5375, "holds": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]}
+   "sprite": {"image": "sheets/n12-walk-back.png", "columns": 13, "rows": 1, "count": 13, "frameW": 405, "frameH": 395, "originX": 189, "originY": 387, "scale": 0.5375, "holds": [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]}
   },
   {
    "id": "absolve",

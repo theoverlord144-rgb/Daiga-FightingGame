@@ -1,0 +1,5 @@
+Walk fix (owner, Dec 8: "really choppy and the sizing is off"):
+- the six batches were drawn at different floor heights (drawings 1-5 floated ~8 px, then dropped): every drawing now has its own feet on the floor;
+- each batch drifted a few percent in size (the last ~6% bigger than the first): scaled back by the repeated drawing at each join (CHAIN);
+- the walk was drawn ~12% small beside his stance: its upright first drawing is now 190 game px;
+- each drawing placed by the hips (mode 'walk'), so the body glides while the legs swing. Holds unchanged: 5 x 13.

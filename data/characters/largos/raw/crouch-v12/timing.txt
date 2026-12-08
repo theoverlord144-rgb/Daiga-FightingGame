@@ -1,0 +1,4 @@
+Crouch (owner's drawings 721 / 722, Dec 8): joined as raw/Largos_V12_Crouch.png, cut as sheets/n13-crouch.png.
+Drawings: 1 stance, 2 half down, 3 crouch (hand on knee), 4 breathe up, 5 crouch, 6 breathe up (= 4).
+Holds: 1 / 2 / 6 / 6 / 6 / 6; state loops from frame 3 (crouch, up, crouch, up).
+Each drawing's own feet on the floor ('plant'); batch 2 scaled to batch 1 by the repeated drawing (CHAIN in largos-new-cut.py).

@@ -549,3 +549,17 @@ test('the blast imp (owner\'s drawings, Dec 7): drinks where it floats, dives, i
   assert.ok(gone > 0 && back > gone, `hidden from the burst, then back (${seen.join('')})`);
   assert.equal(back - gone, 14, 'inside the explosion for 14 frames');
 });
+
+test('Cork Popper is two hits (owner, Dec 8: "make his cork popper a 2 hitting move"): the uppercut on its first active frame, then the stretch drawing pops them up; L, M and H all land both from close', () => {
+  for (const k of ['L', 'M', 'H']) {
+    const mv = loadJSON(FILE).moves.find((x) => x.id === 'cork' + k), sp = mv.sprite;
+    const x = mv.timeline.find((e) => e.hit);
+    assert.equal(sp.holds.slice(0, 2).reduce((a, b) => a + b, 0), mv.startup - 1, `${k}: the uppercut drawing on the first hit frame`);
+    assert.equal(sp.holds.slice(0, 3).reduce((a, b) => a + b, 0), x.from, `${k}: the stretch drawing on the second hit`);
+    assert.ok(!mv.launch && x.hitProps.launch, `${k}: only the second hit launches`);
+    for (const gap of [60, 100]) {
+      const g = setup(gap);
+      assert.deepEqual(run(g, `6 2 3+${k}`, 45), ['cork' + k, 'cork' + k], `${k}: both hits from ${gap} px`);
+    }
+  }
+});

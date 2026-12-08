@@ -223,8 +223,10 @@ TABLE = {
     'n10-jM':        ('Largos_V9_jM_PalmShove.png', 'p6', 'n10-5L', 'air', [0, 1, 2, 4]),  # Palm Shove 667/671: air guard, claw wound back, palm out with smear (hit), air guard; same scale as the 5L sheet (drawn at the same size)
     # ---- Dec 8 (owner 688-720): three drawings per batch, each batch opening on the last drawing of the one before; the batches joined into raw/Largos_V11_*.png and the repeats skipped ----
     'n12-toss':      ('Largos_V11_Toss.png', 'p9', ('px', 0, 186), 'ground', [0, 1, 2, 4, 5, 7, 8]),  # Juggler's Toss: stance, bottle from the belt, wind-up low, swing with smear, release (arm up), point, stance
-    'n12-walk':      ('Largos_V11_Walk.png', 'p18', 'n12-toss', 'ground', [0, 1, 2, 4, 5, 7, 8, 10, 11, 13, 14, 16, 17]),  # confident forward walk, 13-drawing loop
-    'n12-walk-back': ('Largos_V11_Walk.png', 'p18', 'n12-toss', 'ground', [17, 16, 14, 13, 11, 10, 8, 7, 5, 4, 2, 1, 0]),  # the same walk played backwards
+    'n12-walk':      ('Largos_V11_Walk.png', 'p18', ('px', 0, 190), 'walk', [0, 1, 2, 4, 5, 7, 8, 10, 11, 13, 14, 16, 17]),  # confident forward walk, 13-drawing loop; Dec 8: drawn ~12% small beside his stance (head, belt, torso), so its upright first drawing is 190 px
+    'n12-walk-back': ('Largos_V11_Walk.png', 'p18', ('px', 0, 190), 'walk', [17, 16, 14, 13, 11, 10, 8, 7, 5, 4, 2, 1, 0]),  # the same walk played backwards
+    # ---- Dec 8, later (owner's drawings 721 / 722): the crouch, two batches joined, the repeat (cell 3) skipped ----
+    'n13-crouch':    ('Largos_V12_Crouch.png', 'p6', ('px', 0, 186), 'plant', [0, 1, 2, 4, 5, 4]),  # stance, half down, crouch (hand on knee), breathe up, crouch, breathe up: loops from drawing 3
     'n12-dash':      ('Largos_V11_Dash.png', 'p6', ('px', 5, 186), 'ground', [0, 1, 2]),        # stance, lean, run (sized by the last drawing, his upright stance)
     'n12-dash-stop': ('Largos_V11_Dash.png', 'p6', ('px', 5, 186), 'ground', [4, 5]),           # skid stop, stance
     'n12-backdash':  ('Largos_V11_Backdash.png', 'p9', ('px', 0, 186), 'ground', [0, 1, 2, 4]), # stance, dip, leap back, tuck
@@ -358,6 +360,14 @@ def anchors(cells, rowof, idx, mode):
             m = body(cells[i]); ys, xs = np.where(m)
             out[i] = ((xs.min() + xs.max()) / 2, ys.mean())
         return out
+    if mode in ('plant', 'walk'):   # each drawing's own lowest body row on the floor (batches drawn at different floor heights);
+        for i in idx:               # plant: the middle of the feet on the origin column; walk: the hips (steady while the legs swing)
+            m = body(cells[i]); ys, xs = np.where(m); low, top = ys.max(), ys.min(); h = low - top
+            if mode == 'walk':
+                sel = (ys > top + 0.45 * h) & (ys < top + 0.6 * h); out[i] = (float(np.median(xs[sel])), low)
+            else:
+                band = m[max(0, int(low - 0.15 * h)):low + 1]; bx = np.where(band.any(0))[0]; out[i] = ((bx.min() + bx.max()) / 2, low)
+        return out
     lows = {i: np.where(body(cells[i]).any(1))[0].max() for i in idx}
     rows = {}
     for i in idx: rows.setdefault(rowof[i], []).append(i)
@@ -368,6 +378,22 @@ def anchors(cells, rowof, idx, mode):
             h = ys.max() - ys.min(); band = m[max(0, int(lows[i] - 0.15 * h)):lows[i] + 1]
             bx = np.where(band.any(0))[0]
             out[i] = ((bx.min() + bx.max()) / 2, fl)
+    return out
+
+# Dec 8 (owner: the walk "really choppy and the sizing is off"): raw sheets joined from batches of three drawings, each batch
+# opening on a redraw of the last drawing of the one before. The image maker drifts a few percent in size from batch to
+# batch; the repeated pair says by how much, so every batch is scaled back to the first one's size. {raw: batch size}
+CHAIN = {'Largos_V11_Walk.png': 3, 'Largos_V12_Crouch.png': 3}
+
+def chain_fix(src, cells):
+    n = CHAIN.get(src)
+    if not n: return [1.0] * len(cells)
+    hgt = lambda m: np.ptp(np.where(m.any(1))[0])
+    out, k = [1.0] * len(cells), 1.0
+    for a in range(n - 1, len(cells) - 1, n):
+        m1, m2 = body(cells[a]), body(cells[a + 1])
+        k *= (hgt(m1) / hgt(m2) + (m1.sum() / m2.sum()) ** 0.5) / 2
+        for j in range(a + 1, min(a + 1 + n, len(cells))): out[j] = k
     return out
 
 def factor(name):
@@ -396,13 +422,15 @@ def build(name):
         m = body(cells[F[1]]); ys = np.where(m.any(1))[0]; F = (ys.max() - ys.min()) * IDLE_H / IDLE_SRC_H / STANCE_H / (F[2] if len(F) > 2 else 1)
     s = IDLE_H / IDLE_SRC_H / F * RES   # (the idle's F 1.25: owner, Dec 2, the upright idle drawn 20% smaller so it fits beside his stance)
     anc = anchors(cells, rowof, sorted(set(idx)), mode)
+    fix = chain_fix(src, cells); s0 = s
     placed = []
     for i in idx:
+        s = s0 * fix[i]
         c = cells[i]; ys, xs = np.where(c[..., 3] > 8)
         x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
         ax, ay = anc[i]
         img = scaled(c[y0:y1, x0:x1], s)
-        oy = (ay - y0) * s - (0 if mode in ('ground', 'fx', 'fxu', 'centre', 'feet', 'core', 'tip', 'floorc') else -AIR_Y * RES)
+        oy = (ay - y0) * s - (0 if mode in ('ground', 'fx', 'fxu', 'centre', 'feet', 'core', 'tip', 'floorc', 'plant', 'walk') else -AIR_Y * RES)
         placed.append((img, (ax - x0) * s, oy))
     L = max(p[1] for p in placed); Rr = max(p[0].shape[1] - p[1] for p in placed)
     T = max(p[2] for p in placed); B = max(p[0].shape[0] - p[2] for p in placed)
