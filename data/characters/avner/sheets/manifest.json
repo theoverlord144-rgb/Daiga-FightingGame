@@ -14566,20 +14566,20 @@
    "columns": 2,
    "rows": 1,
    "count": 2,
-   "frameW": 279,
-   "frameH": 365,
-   "originX": 126,
-   "originY": 369,
+   "frameW": 380,
+   "frameH": 369,
+   "originX": 190,
+   "originY": 325,
    "scale": 0.5,
    "holds": [
     5,
     1
    ]
   },
-  "from": "Avner_HitReaction_Launch_And_Air.png",
+  "from": "Avner_HitReaction_Air.png",
   "drawings": [
-   2,
-   3
+   1,
+   2
   ],
   "lantern": [
    [
@@ -14593,16 +14593,16 @@
   ],
   "reach": [
    [
-    -55,
-    3,
-    75,
-    170
+    -94,
+    -21,
+    61,
+    161
    ],
    [
-    -62,
-    33,
-    66,
-    183
+    -91,
+    4,
+    70,
+    161
    ]
   ]
  },
@@ -14679,23 +14679,69 @@
  "knockdown-new": {
   "sprite": {
    "image": "sheets/knockdown-new.png",
-   "columns": 5,
+   "columns": 2,
    "rows": 1,
-   "count": 5,
-   "frameW": 402,
-   "frameH": 291,
-   "originX": 210,
-   "originY": 289,
+   "count": 2,
+   "frameW": 476,
+   "frameH": 268,
+   "originX": 238,
+   "originY": 241,
    "scale": 0.5,
    "holds": [
-    3,
-    3,
-    3,
-    4,
+    13,
     27
    ]
   },
-  "from": "Avner_HitReaction_Knockdown_And_Getup.png",
+  "from": "Avner_KnockedDown.png",
+  "drawings": [
+   1,
+   2
+  ],
+  "lantern": [
+   [
+    0,
+    60
+   ],
+   [
+    0,
+    60
+   ]
+  ],
+  "reach": [
+   [
+    -78,
+    -12,
+    111,
+    119
+   ],
+   [
+    -94,
+    -9,
+    117,
+    78
+   ]
+  ]
+ },
+ "wakeup-new": {
+  "sprite": {
+   "image": "sheets/wakeup-new.png",
+   "columns": 5,
+   "rows": 1,
+   "count": 5,
+   "frameW": 453,
+   "frameH": 379,
+   "originX": 230,
+   "originY": 377,
+   "scale": 0.5,
+   "holds": [
+    2,
+    2,
+    3,
+    3,
+    2
+   ]
+  },
+  "from": "Avner_Getup.png",
   "drawings": [
    1,
    2,
@@ -14727,106 +14773,61 @@
   ],
   "reach": [
    [
-    -63,
-    0,
-    95,
-    143
+    -97,
+    1,
+    110,
+    107
    ],
    [
-    -67,
-    0,
-    78,
-    131
+    -106,
+    1,
+    76,
+    115
    ],
    [
-    -88,
-    0,
-    78,
-    127
+    -113,
+    1,
+    56,
+    124
    ],
    [
-    -98,
-    0,
-    68,
-    96
+    -114,
+    1,
+    56,
+    132
    ],
    [
-    -104,
-    0,
-    72,
-    78
-   ]
-  ]
- },
- "wakeup-new": {
-  "sprite": {
-   "image": "sheets/wakeup-new.png",
-   "columns": 4,
-   "rows": 1,
-   "count": 4,
-   "frameW": 396,
-   "frameH": 383,
-   "originX": 180,
-   "originY": 381,
-   "scale": 0.5,
-   "holds": [
-    3,
-    3,
-    3,
-    3
-   ]
-  },
-  "from": "Avner_HitReaction_Knockdown_And_Getup.png",
-  "drawings": [
-   6,
-   7,
-   8,
-   9
-  ],
-  "lantern": [
-   [
-    0,
-    60
-   ],
-   [
-    0,
-    60
-   ],
-   [
-    0,
-    60
-   ],
-   [
-    0,
-    60
+    -91,
+    1,
+    57,
+    187
    ]
   ],
-  "reach": [
-   [
-    -64,
-    0,
-    84,
-    99
-   ],
-   [
-    -89,
-    0,
-    72,
-    131
-   ],
-   [
-    -78,
-    0,
-    88,
-    161
-   ],
-   [
-    -63,
-    0,
-    107,
-    189
+  "canvas": {
+   "k": 0.54131,
+   "at": [
+    [
+     325.9,
+     481
+    ],
+    [
+     325.9,
+     481
+    ],
+    [
+     325.9,
+     481
+    ],
+    [
+     325.9,
+     481
+    ],
+    [
+     325.9,
+     481
+    ]
    ]
-  ]
+  }
  },
  "5M2-new": {
   "sprite": {
@@ -18187,5 +18188,289 @@
     108
    ]
   ]
+ },
+ "hit-launch-new": {
+  "sprite": {
+   "image": "sheets/hit-launch-new.png",
+   "columns": 3,
+   "rows": 1,
+   "count": 3,
+   "frameW": 268,
+   "frameH": 390,
+   "originX": 130,
+   "originY": 336,
+   "scale": 0.5,
+   "holds": [
+    4,
+    6,
+    1
+   ]
+  },
+  "from": "Avner_HitReaction_Launched.png",
+  "drawings": [
+   1,
+   2,
+   3
+  ],
+  "lantern": [
+   [
+    0,
+    60
+   ],
+   [
+    0,
+    60
+   ],
+   [
+    0,
+    60
+   ]
+  ],
+  "reach": [
+   [
+    -61,
+    -25,
+    64,
+    167
+   ],
+   [
+    -64,
+    -11,
+    60,
+    148
+   ],
+   [
+    -60,
+    0,
+    68,
+    150
+   ]
+  ]
+ },
+ "slide-new": {
+  "sprite": {
+   "image": "sheets/slide-new.png",
+   "columns": 2,
+   "rows": 1,
+   "count": 2,
+   "frameW": 485,
+   "frameH": 149,
+   "originX": 250,
+   "originY": 123,
+   "scale": 0.5,
+   "holds": [
+    12,
+    1
+   ]
+  },
+  "from": "Avner_HitReaction_Slide.png",
+  "drawings": [
+   1,
+   2
+  ],
+  "lantern": [
+   [
+    0,
+    60
+   ],
+   [
+    0,
+    60
+   ]
+  ],
+  "reach": [
+   [
+    -124,
+    -10,
+    90,
+    60
+   ],
+   [
+    -93,
+    -12,
+    116,
+    26
+   ]
+  ]
+ },
+ "hit-bounce-new": {
+  "sprite": {
+   "image": "sheets/hit-bounce-new.png",
+   "columns": 2,
+   "rows": 1,
+   "count": 2,
+   "frameW": 487,
+   "frameH": 293,
+   "originX": 296,
+   "originY": 291,
+   "scale": 0.5,
+   "holds": [
+    5,
+    1
+   ]
+  },
+  "from": "Avner_HitReaction_Groundbounce.png",
+  "drawings": [
+   2,
+   3
+  ],
+  "lantern": [
+   [
+    0,
+    60
+   ],
+   [
+    0,
+    60
+   ]
+  ],
+  "reach": [
+   [
+    -147,
+    0,
+    43,
+    132
+   ],
+   [
+    -66,
+    12,
+    94,
+    144
+   ]
+  ]
+ },
+ "parry-new": {
+  "sprite": {
+   "image": "sheets/parry-new.png",
+   "columns": 2,
+   "rows": 1,
+   "count": 2,
+   "frameW": 411,
+   "frameH": 383,
+   "originX": 239,
+   "originY": 381,
+   "scale": 0.5,
+   "holds": [
+    8,
+    19
+   ]
+  },
+  "from": "Avner_Parry.png",
+  "drawings": [
+   2,
+   5
+  ],
+  "lantern": [
+   [
+    0,
+    60
+   ],
+   [
+    0,
+    60
+   ]
+  ],
+  "reach": [
+   [
+    -103,
+    1,
+    84,
+    179
+   ],
+   [
+    -118,
+    1,
+    23,
+    189
+   ]
+  ],
+  "canvas": {
+   "k": 0.62251,
+   "at": [
+    [
+     325.9,
+     481
+    ],
+    [
+     325.9,
+     481
+    ]
+   ]
+  }
+ },
+ "parry-catch-new": {
+  "sprite": {
+   "image": "sheets/parry-catch-new.png",
+   "columns": 3,
+   "rows": 1,
+   "count": 3,
+   "frameW": 376,
+   "frameH": 383,
+   "originX": 239,
+   "originY": 381,
+   "scale": 0.5,
+   "holds": [
+    2,
+    3,
+    3
+   ]
+  },
+  "from": "Avner_Parry.png",
+  "drawings": [
+   3,
+   4,
+   5
+  ],
+  "lantern": [
+   [
+    0,
+    60
+   ],
+   [
+    0,
+    60
+   ],
+   [
+    0,
+    60
+   ]
+  ],
+  "reach": [
+   [
+    -105,
+    1,
+    67,
+    180
+   ],
+   [
+    -113,
+    1,
+    61,
+    188
+   ],
+   [
+    -118,
+    1,
+    23,
+    189
+   ]
+  ],
+  "canvas": {
+   "k": 0.62251,
+   "at": [
+    [
+     325.9,
+     481
+    ],
+    [
+     325.9,
+     481
+    ],
+    [
+     325.9,
+     481
+    ]
+   ]
+  }
  }
 }

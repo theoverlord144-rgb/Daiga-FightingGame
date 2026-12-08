@@ -1,4 +1,14 @@
 {
+  "slashHit": {
+    "unit": 0.2714, "cellScale": 2, "defaultCut": 0,
+    "order": ["sphere", "beam", "star"],
+    "size": { "light": 0.6, "medium": 0.85, "heavy": 1.0, "counter": 1.15 },
+    "layers": {
+      "sphere": { "image": "slashhit-sphere.png", "frameW": 453, "frameH": 384, "pivot": [226.5, 192], "scale": [0.52, 0.52], "gain": 0.9, "holds": [1, 1, 2, 2, 2, 2], "behind": true, "grow": { "from": 3, "over": 6, "by": 0.7, "pow": 0.8 } },
+      "beam": { "image": "slashhit-beam.png", "frameW": 680, "frameH": 192, "pivot": [340, 96], "scale": [1.6, 0.5], "gain": 0.75, "holds": [1, 2, 2, 2, 2, 2, 3, 3], "turns": true },
+      "star": { "image": "slashhit-star.png", "frameW": 453, "frameH": 384, "pivot": [226.5, 192], "scale": [0.6, 0.6], "gain": 0.9, "holds": [1, 1, 1, 1, 2, 2] }
+    }
+  },
   "notes": "Universal hit and block effects (drawing only: the game never reads this). One sheet in data/effects/, a row per effect, drawn as light (additive). A hit picks its row by the move's base damage: the first entry whose \"below\" it is under. A move with its own hitFx shows that instead. \"sparks\" are the newer hit effects, one strip each in data/effects/ (cut by scripts/hit-fx-prep.mjs) with its own holds, frames per drawing: a hit plays the strip named like its size (light / medium / heavy); \"sparkFor\" names the strip for a counter hit, a Witness counter and a projectile's hit, which come first in that order; a move whose hitFx is a strip's name (\"hitFx\": \"slash\") plays that one on a plain hit. A size with no strip falls back to its row of the old sheet (a counter one row stronger). The block flash is still the old sheet's row.",
   "sheet": { "image": "hit-block.png", "columns": 4, "rows": 4, "count": 16, "frameW": 384, "frameH": 432, "originX": 192, "originY": 216, "scale": 0.5 },
   "frames": 4,
@@ -13,6 +23,10 @@
   },
   "sparkFor": { "witness": "witness", "counter": "counter", "projectile": "projectile" },
   "sparks": {
+    "slashTest": {"opacity": 1, "holds": [1, 2, 2, 3, 3, 4], "sprite": {"image": "hit-slash-test.png", "columns": 6, "rows": 1, "count": 6, "frameW": 604, "frameH": 604, "originX": 302, "originY": 302, "scale": 0.5}},
+    "lightTest": {"opacity": 1, "holds": [1,2,2,2,2,2], "sprite": {"image": "hit-light-test.png", "columns": 6, "rows": 1, "count": 6, "frameW": 304, "frameH": 304, "originX": 152, "originY": 152, "scale": 0.5}},
+    "mediumTest": {"opacity": 1, "holds": [1,2,2,2,3,3], "sprite": {"image": "hit-medium-test.png", "columns": 6, "rows": 1, "count": 6, "frameW": 384, "frameH": 384, "originX": 192, "originY": 192, "scale": 0.5}},
+    "heavyTest": {"opacity": 1, "holds": [1,2,2,3,3,4], "sprite": {"image": "hit-heavy-test.png", "columns": 6, "rows": 1, "count": 6, "frameW": 424, "frameH": 424, "originX": 212, "originY": 212, "scale": 0.5}},
     "light": { "opacity": 1, "holds": [1,2,2,2,2,2], "sprite": { "image": "hit-light.png", "columns": 6, "rows": 1, "count": 6, "frameW": 304, "frameH": 304, "originX": 152, "originY": 152, "scale": 0.5 } },
     "medium": { "opacity": 1, "holds": [1,2,2,2,3,3], "sprite": { "image": "hit-medium.png", "columns": 6, "rows": 1, "count": 6, "frameW": 384, "frameH": 384, "originX": 192, "originY": 192, "scale": 0.5 } },
     "heavy": { "opacity": 1, "holds": [1,2,2,2,3,3,3,4], "sprite": { "image": "hit-heavy.png", "columns": 8, "rows": 1, "count": 8, "frameW": 424, "frameH": 424, "originX": 212, "originY": 212, "scale": 0.5 } },
@@ -47,11 +61,17 @@
     "tint": { "alpha": 0.10, "frames": 24 }
   },
   "slots": {
-    "notes": "Effects of the universal systems (drawing only). Each sheet is in data/effects/ (cut from the owner's art in data/UniversalEffects/ with scripts/sprite-prep.mjs), one row of drawings, each held 'hold' frames; 'additive' sheets are drawn as light, the others as painted. A sheet with 'placeholder' in its file name is drawn by scripts/make-slot-placeholders.mjs and waits for real art. 'cues' = what plays once when the game reports something: 'on' is whose position (self = the fighter the cue is about, other = their opponent, between = halfway between the two, point = where the hit landed, screen = across the whole screen at the fighter's height), 'at' is feet / body / head, 'forward' moves it that many px the way the fighter faces. 'while' = what loops on a fighter for as long as they are in a state: it plays through once, then repeats from drawing 'loopFrom' (or stops on the last drawing with 'once'); 'behind' draws it behind the fighter, 'after' makes it wait that many frames, 'y' puts it that many px above the feet. 'flash' = the super flash: 'lines' is stretched over the whole screen, behind the fighters, while the game is frozen (screen effects are behind the fighters too). bodyY is in 'motion' below; headY = how far above the feet 'head' is. absorbPoseFrames = how long the vow_absorb drawing shows after an absorbed hit when the character's own art does not say (a character's vow_absorb state length wins). ritefulTint = how strongly a Riteful special with no art of its own is brightened (0 to 1). Rite cues: ritecancel (a Rite Cancel; the old Repel wave until it has its own art), riteful (a Riteful special starts), cashout (a Rite Cashout).",
+    "notes": "Effects of the universal systems (drawing only). Each sheet is in data/effects/ (cut from the owner's art in data/UniversalEffects/ with scripts/sprite-prep.mjs), one row of drawings, each held 'hold' frames; 'additive' sheets are drawn as light, the others as painted. A sheet with 'placeholder' in its file name is drawn by scripts/make-slot-placeholders.mjs and waits for real art. 'cues' = what plays once when the game reports something: 'on' is whose position (self = the fighter the cue is about, other = their opponent, between = halfway between the two, point = where the hit landed, screen = across the whole screen at the fighter's height), 'at' is feet / body / head, 'forward' moves it that many px the way the fighter faces. 'while' = what loops on a fighter for as long as they are in a state: it plays through once, then repeats from drawing 'loopFrom' (or stops on the last drawing with 'once'); 'behind' draws it behind the fighter, 'after' makes it wait that many frames, 'y' puts it that many px above the feet. 'flash' = the super flash: 'lines' is stretched over the whole screen, behind the fighters, while the game is frozen (screen effects are behind the fighters too). bodyY is in 'motion' below; headY = how far above the feet 'head' is. absorbPoseFrames = how long the vow_absorb drawing shows after an absorbed hit when the character's own art does not say (a character's vow_absorb state length wins). ritefulTint = how strongly a Riteful special with no art of its own is brightened (0 to 1), in ritefulAura.glow.color. Rite cues: ritecancel (a Rite Cancel; the old Repel wave until it has its own art), riteful (a Riteful special starts), cashout (a Rite Cashout).",
     "absorbPoseFrames": 8,
-    "ritefulTint": 0.45,
+    "ritefulTint": 0.3,
+    "ritefulAura": { "notes": "Jay, Dec 7: while Riteful, a rising purple aura loops behind the fighter (sheet riteful_aura, baked by scripts/aura-bake.mjs; Jay did not like his glints sheet, riteful_glints, kept unused), its origin y game px above the feet; it also shows through the Riteful move and lingers 'linger' frames after (fading over the last 'fade') and a soft purple glow: glow.width px of outline behind at glow.alpha, a wash of glow.tint over the drawing, pulsing every glow.pulse frames by pulseDepth. Numbers mine.", "glints": "riteful_aura", "y": 0, "behind": true, "linger": 15, "fade": 15, "glow": { "color": "#9a5cff", "alpha": 0.22, "width": 3, "tint": 0.14, "pulse": 40, "pulseDepth": 0.35 } },
     "headY": 200,
     "sheets": {
+      "parry_sparks": { "opacity": 1, "sprite": { "image": "parry-sparks.png", "columns": 6, "rows": 1, "count": 6, "frameW": 604, "frameH": 604, "originX": 302, "originY": 302, "scale": 0.3 }, "hold": 2, "additive": true },
+      "parry_ring": { "opacity": 1, "sprite": { "image": "parry-ring.png", "columns": 6, "rows": 1, "count": 6, "frameW": 444, "frameH": 444, "originX": 222, "originY": 222, "scale": 0.3 }, "hold": 2, "additive": true },
+      "ground_bounce": { "opacity": 1, "sprite": { "image": "ground-bounce.png", "columns": 6, "rows": 1, "count": 6, "frameW": 564, "frameH": 564, "originX": 282, "originY": 282, "scale": 0.5 }, "hold": 3, "additive": true },
+      "riteful_aura": { "opacity": 1, "sprite": { "image": "riteful-aura.png", "columns": 16, "rows": 1, "count": 16, "frameW": 480, "frameH": 560, "originX": 240, "originY": 560, "scale": 0.5 }, "hold": 3, "additive": true },
+      "riteful_glints": { "opacity": 1, "sprite": { "image": "riteful-glints.png", "columns": 8, "rows": 1, "count": 8, "frameW": 684, "frameH": 684, "originX": 342, "originY": 342, "scale": 0.5 }, "hold": 3, "additive": true },
       "vow_guard": { "opacity": 0.75, "sprite": { "image": "vow-guard.png", "columns": 8, "rows": 1, "count": 8, "frameW": 346, "frameH": 498, "originX": 173, "originY": 249, "scale": 0.5 }, "hold": 4, "additive": true },
       "vow_absorb": { "opacity": 0.8, "sprite": { "image": "vow-absorb.png", "columns": 4, "rows": 1, "count": 4, "frameW": 352, "frameH": 488, "originX": 176, "originY": 244, "scale": 0.5 }, "hold": 3, "additive": true },
       "vow_strike": { "opacity": 0.85, "sprite": { "image": "vow-strike.png", "columns": 6, "rows": 1, "count": 6, "frameW": 238, "frameH": 444, "originX": 119, "originY": 222, "scale": 0.5 }, "hold": 3, "additive": true },
@@ -62,15 +82,16 @@
       "super_flash": { "opacity": 0.8, "sprite": { "image": "super-flash.png", "columns": 8, "rows": 1, "count": 8, "frameW": 556, "frameH": 686, "originX": 278, "originY": 343, "scale": 0.5 }, "hold": 3, "additive": true },
       "super_slash": { "opacity": 0.8, "sprite": { "image": "super-slash.png", "columns": 4, "rows": 1, "count": 4, "frameW": 964, "frameH": 482, "originX": 482, "originY": 241, "scale": 1 }, "hold": 3 },
       "super_lines": { "opacity": 1, "sprite": { "image": "super-lines.png", "columns": 4, "rows": 1, "count": 4, "frameW": 644, "frameH": 644, "originX": 322, "originY": 322, "scale": 1 }, "hold": 2, "additive": true, "alpha": 0.7 },
-      "riteful_flash": { "opacity": 0.8, "sprite": { "image": "ex_flash-placeholder.png", "columns": 4, "rows": 1, "count": 4, "frameW": 128, "frameH": 128, "originX": 64, "originY": 64, "scale": 2 }, "hold": 3, "additive": true }
+      "riteful_flash": { "opacity": 0.8, "sprite": { "image": "riteful_flash-placeholder.png", "columns": 4, "rows": 1, "count": 4, "frameW": 128, "frameH": 128, "originX": 64, "originY": 64, "scale": 2 }, "hold": 3, "additive": true }
     },
     "cues": {
       "absorb": { "play": "vow_absorb", "on": "other", "at": "body" },
       "vowhit": { "play": "vow_strike", "on": "point" },
       "burst": { "play": "absolve_burst", "on": "self", "at": "body" },
       "riteful": { "play": "riteful_flash", "on": "self", "at": "body" },
+      "groundbounce": { "play": "ground_bounce", "on": "point", "replacesSpark": true },
       "cashout": { "play": "absolve_burst", "on": "self", "at": "body" },
-      "superflash": [{ "play": "super_flash", "on": "self", "at": "body" }, { "play": "super_slash", "on": "screen", "at": "body" }], "parry": { "play": "vow_absorb", "on": "self", "at": "body" }
+      "superflash": [{ "play": "super_flash", "on": "self", "at": "body" }, { "play": "super_slash", "on": "screen", "at": "body" }], "parry": [{ "play": "parry_ring", "on": "point", "replacesSpark": true }, { "play": "parry_sparks", "on": "point", "replacesSpark": true }]
     },
     "while": {
       "vow_hold": { "play": "vow_guard", "at": "body", "loopFrom": 2 },

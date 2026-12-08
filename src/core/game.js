@@ -16,7 +16,7 @@ import { compileSystems, compileHitStates } from './systems.js';
 export const FPS = 60;
 
 /** States a fighter can be in while still being comboed. */
-export const COMBO_STATES = new Set(['hitStand', 'hitStandHeavy', 'hitCrouch', 'hitAir', 'hitSpin', 'hitTumble', 'slide', 'tumble', 'knockdown', 'knockdownSoft', 'thrown', 'crumple', 'grabbed']);
+export const COMBO_STATES = new Set(['hitStand', 'hitStandHeavy', 'hitCrouch', 'hitAir', 'hitLaunch', 'hitBounce', 'hitSpin', 'hitTumble', 'slide', 'tumble', 'knockdown', 'knockdownSoft', 'thrown', 'crumple', 'grabbed']);
 
 /** Bundle the system data and two compiled characters into the read-only world. */
 export function createWorld({ input, battle, combo, meter = null, burst = null, match = null, systems = null, chars }) {

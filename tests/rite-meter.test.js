@@ -66,7 +66,7 @@ function cancelled() {
 // ---------- The bars ----------
 
 test('the rules file holds Jay\'s numbers, and every character has bars: Avner 5, Malik 4, the rest 3, 180 frames each', () => {
-  assert.deepEqual(RULES, { bars: 3, barFrames: 180, cancel: { cost: 1, freeze: 8, window: 60, momentum: 'stop', whiff: { cost: 2, riteful: false, freezeOpponent: false } }, cashout: { cost: 3, maxLoss: 1 }, parryCost: 1, parryRefund: 0.5 });
+  assert.deepEqual(RULES, { bars: 3, barFrames: 180, cancel: { cost: 1, freeze: 8, window: 180, momentum: 'stop', whiff: { cost: 2, riteful: false, freezeOpponent: false } }, cashout: { cost: 3, maxLoss: 1 }, parryCost: 1, parryRefund: 0.5 });
   assert.equal(R.parryRefundPct, 5000);
   for (const [id, bars] of [['avner', 5], ['malik', 4], ['warteun', 3], ['khairo', 3], ['toyle', 3]]) {
     const c = loadChar(`data/characters/${id}/${id}.toska.json`);
@@ -273,7 +273,7 @@ test('Riteful: a special without a Riteful version still uses the state up; norm
   assert.ok(r.states.includes('fire_rf'), 'still there for the special');
 });
 
-test('Riteful: the window runs out (60 frames); a combo ending doesn\'t end it early', () => {
+test('Riteful: the window runs out (180 frames, Jay Dec 7; was 60); a combo ending doesn\'t end it early', () => {
   const g = cancelled();
   run(g, `5*${R.cancel.window - 4}`);
   assert.ok(g.players[0].riteful > 0, 'still Riteful after the opponent has recovered');

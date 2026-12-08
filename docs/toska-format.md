@@ -82,6 +82,7 @@ dead stop. A teleporting dash (no velocity) has none.
 | `hitRequires` | A condition on the attacker (same shape as `requires`), read when the hitbox touches: unmet, it touches nothing at all (Anchor only hits a branded opponent). |
 | `stagger` | `{ when, hitstun }`: extra hitstun when the attacker meets `when` at the moment of the hit (read before the hit's own `onHit`). |
 | `onHitState` | On hit (not block) the attacker switches to this state: an animation branch (a catch). |
+| `carry` | A state name. A hit on an airborne opponent sends the attacker to this state instead of `onHitState`, and the opponent is carried: kept where that state's timeline `hold` says (x forward, y up from the attacker's feet), moving at the attacker's speed, until they reach the floor (their own landing takes over: a slam's slide, a knockdown) or the attacker's frames stop holding. Hits on a grounded opponent still use `onHitState`. |
 | `remote` | `true`: the hit lands wherever the opponent is, with no box check (it still respects invincibility and `guard`). |
 | `oneAtATime` | A projectile name: the move can't start while the fighter has one of those out. |
 | `anyDir` | `true`: a plain-button input (`"L"`) that works whatever direction is held (stance follow-ups; pair with `neutral: false`). |
@@ -380,7 +381,7 @@ Heights are pixels above the ground line.
   out of the fighter's palm while the hitbox travels along it); `"angle": 45` tilts an upright sheet forward by
   that many degrees.
 - **The Rite meter** (Jay, Dec 4; `rite` in `data/system/systems.json`: `bars` 3, `barFrames` 180, `cancel { cost 1,
-  freeze 8, window 60 }`, `cashout { cost 3, maxLoss 1 }`, `parryCost` 1, `parryRefund` 0.5). Every character has Rite
+  freeze 8, window 180 }`, `cashout { cost 3, maxLoss 1 }`, `parryCost` 1, `parryRefund` 0.5). Every character has Rite
   bars (`p.rite`, max `p.riteMax`), refilling one at a time all the time, even in hit freezes. Top level of the file:
   `"rite": { "gauge": { "charges": 5, "rechargeFrames": 180, "unlimitedWhile": "install" }, "moves": ["rite_5", ...] }`;
   a missing gauge (or `null`) gets the system's (3 bars, 180 frames). `moves` lists ids of moves whose input uses R;
@@ -455,6 +456,8 @@ played in its place when the var drops to 0 before its fade (spent, not run out)
 - Move `noFallOut: true`: the hit keeps its stun and reaction past the juggle limit.
 - Timeline `hold: { x, y, rot }` (lasting; `null` lets go): where the held fighter is kept, in px from the holder's feet to theirs (x forward, y up); `rot` turns their drawing (degrees, drawing only). While a frame has a `hold`, the holder's hits only touch the held fighter and do damage and hitstop only. A frame without one lets go.
 - State `gravityPct` (default 10000): the state's share of gravity.
+- Move `lock: true` (Dec 7, Avner's Lunar's Advent): a hit (not a block) that takes hold like a grab, on the ground or in the air; blockable as usual, no pushback, never falls out. Pair it with `onHitState`: that state's `hold` keeps them.
+- `hold.still: true`: the held fighter stays exactly where they are (`x` / `y` unused). `hold.pose: "<state>"` (drawing only): they show the first drawing of that state of theirs (default their air hit drawing).
 
 ## A set object: the relic (Avner's lantern, Nov 27)
 
@@ -468,3 +471,7 @@ Rules in `src/core/relic.js`; the state is `p.relic` (plain data, part of the ga
 - Move `requires.vars.lantern` picks the hand / set versions of a move. Move fields: `toRelic: { speed, maxUp, grace }` (an air hit throws them at it), `slideTo: "relic"` (a slide hit sends them toward it), `slideLimit: { perCombo, then, key }` (after that many, the hit uses `then` instead), `repeatDamage` / `repeatHitstun` / `repeatLaunch` (this move's own repeat penalty).
 - Projectile `bend: { range, rangeY, pull, through, into, floorY }`: passing within range of a set relic pulls it toward it; touching it (its hurtbox grown by `through` px) spends a flame and turns it into the projectile `into`, re-aimed (low relic: along the floor at `floorY`; else at the opponent; a marked opponent: homing, `homeTurn`). Projectile `hits` / `rehit`: several hits, `rehit` frames apart.
 - Drawing only, `art.relic`: `sprite` (6 drawings: front, 3/4, side, 3/4, dark, struck; origin = the ring), `spin`, `sway`, `swayFrames`, `swing`, `tilt`, `bob`, `light` (sheets for 1 / 2 / 3 flames, drawn over it as light), `lightAt` (px from the ring to the glass), `snuff`, `relight`, `pulse`. A mechanic var `display: "flames"` draws its count as flames under the health bar. A mark's `shatter.first` = the drawing its shatter starts at in the sheet.
+
+- Drawing only, move or `hitProps` (Dec 7): `hitFx: "none"` = no spark (a string in `hitProps` names that hit's own spark: "slash", "none"); `slashSize` = the slash hit's size for that hit (default by damage); `sparkAt` = px above the feet of the fighter hit (at their x) where the hit cue goes, in place of the boxes' overlap.
+- Named effects (drawing only, Dec 7): `onOpponent: true` = placed from the opponent's feet on the ground (`at[0]` still forward for the one who played it); `wash: { from, to, alpha }` = the whole fight washed white on those frames of the effect. `art.afterimages[state].ghosts: [{ drawing, from, alpha: [..] }]` = from the state's frame `from`, a copy of how he looked the last time that drawing of the state's sheet showed, drawn where he was then, one alpha per frame.
+- `cutAngle` (move or `hitProps`, drawing only, Dec 7): the way the blade travels when the hit lands, degrees, written as if facing right (0 forward, 90 up, -90 down, 180 back). Turns the slash hit's beam (`hitFx: "slash"`, effects.json `slashHit`).

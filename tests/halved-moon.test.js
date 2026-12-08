@@ -9,7 +9,8 @@ import { createGame, step } from '../src/core/game.js';
 import { px } from '../src/core/fixed.js';
 import { loadWorld, loadChar, script } from './helpers.js';
 
-const FILE = 'data/characters/avner/avner.toska.json';
+// Halved Moon was replaced by Lunar's Advent (Jay, Dec 7): it is tested in its archived file.
+const FILE = 'data/characters/_archive/avner_halved/avner.toska.json';
 const A = loadChar(FILE);
 const W = loadWorld(FILE, 'data/characters/malik/malik.toska.json');
 W.battle.maxGapUnits = 0;

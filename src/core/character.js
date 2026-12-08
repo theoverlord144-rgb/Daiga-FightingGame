@@ -181,6 +181,9 @@ function compileMoveData(m, ctx = {}) {
     // A heavy hit: a standing fighter whose file has a hitStandHeavy state plays it instead of hitStand. H normals
     // are heavy unless they say `heavyHit: false`; any other move (or one hit, in hitProps) can say `heavyHit: true`.
     heavyHit: m.heavyHit ?? !!ctx.heavy,
+    // launchPose: a launch by this move on a fighter standing on the ground plays their launched drawings (hitLaunch,
+    // when their file has it). S normals do unless they say `launchPose: false`; any other move can say true (Jay, Dec 7).
+    launchPose: m.launchPose ?? !!ctx.sNormal,
     airReaction: m.airReaction ?? null, // the reaction on a fighter already in the air (null = the same as hitReaction)
     counterReaction: m.counterReaction ?? null, // the reaction when the hit is a counter or Witness counter (null = the same)
     otg: !!m.otg, // can hit a fighter lying in a hard knockdown (once per combo, for a share of its damage)
@@ -226,6 +229,9 @@ function compileMoveData(m, ctx = {}) {
     stagger: m.stagger ? { when: condition(m.stagger.when), hitstun: m.stagger.hitstun | 0 } : null, // met: extra hitstun
     onBlockState: m.onBlockState ?? null, // when it is blocked the attacker switches to this state (Absolve's bait)
     onHitState: m.onHitState ?? null, // on hit (not block) the attacker switches to this state (an animation branch)
+    // carry: a state name. A hit on an airborne fighter sends the attacker there instead of onHitState, and the fighter
+    // is carried along by that state's `hold` (combat.js carryVictim) until they land or the hold ends.
+    carry: m.carry ?? null,
     remote: !!m.remote, // the hit lands wherever the opponent is (no box check)
     pierce: !!m.pierce, // hits through Vow's guard (supers always do)
     crumple: hitReaction === 'crumple', // a grounded hit puts the opponent in the crumple (Vow's stronger strikes)
@@ -239,6 +245,9 @@ function compileMoveData(m, ctx = {}) {
     // grab: a hit that takes hold instead of knocking away (an air command grab): it cannot be blocked, passes through a
     // fighter in blockstun, and puts the one it touches in `grabbed`, kept where the grabber's frames say (`hold`).
     grab: !!m.grab,
+    // lock: a hit (not a block) that takes hold of the fighter like a grab, on the ground or in the air, so the move's
+    // onHitState can keep them where its frames' `hold` says (Avner's Lunar's Advent, Jay Dec 7). Blockable as usual.
+    lock: !!m.lock,
     noFallOut: !!m.noFallOut, // this hit keeps its stun and reaction past the juggle limit (the hits of a grab)
     // moonUse (moon.js): touching its owner's Moon in frames from..to (default: its active frames) with its hitbox, or
     // with his body when body is true, uses the Moon up and makes projectile `crescent` / `full` (by the Moon's phase)
@@ -250,6 +259,9 @@ function compileMoveData(m, ctx = {}) {
     // Drawing only (the core never reads these): a chain drawn from the hand to the hit, and an effect on hit.
     chain: m.chain ?? null,
     hitFx: m.hitFx ?? null,
+    sparkAt: m.sparkAt ?? null, // drawing only: px above the fighter hit's feet (at their x) where its hit cue goes, in place of the boxes' overlap
+    slashSize: m.slashSize ?? null, // drawing only: the slash hit's size for this hit (null = by damage)
+    cutAngle: m.cutAngle ?? null, // drawing only: the way the blade travels on the hit, degrees (0 forward, 90 up), for the slash hit
     pinFx: m.pinFx ?? null, // drawing only: { effect, fromSprite } an effect pinned to the lantern from that drawing on
     // Devotion and the character mechanic. `meter: { hit, block }` on a move replaces the usual gain from damage
     // (Devotion points, before the character's give); null = the usual rule.
@@ -705,7 +717,9 @@ function normalizeEvent(e, stats, sheetName) {
     }
     // hold: where the fighter this one has grabbed is kept, from this fighter's feet: { x (forward), y (up) } px, and
     // rot (degrees, drawing only). null lets go. See holdVictims in combat.js.
-    else if (k === 'hold') out[k] = v ? { x: px(v.x ?? 0), y: px(v.y ?? 0), rot: v.rot ?? 0 } : null;
+    // still: true keeps them exactly where they are (x / y unused); pose: a state of theirs whose first drawing they
+    // show while held (drawing only; default their air hit drawing).
+    else if (k === 'hold') out[k] = v ? { x: px(v.x ?? 0), y: px(v.y ?? 0), rot: v.rot ?? 0, still: !!v.still, pose: v.pose ?? null } : null;
     else if (k === 'toOpponent') out[k] = { to: ref(v.to ?? 70, stats, 'px'), frames: Math.max(1, v.frames ?? 6) };
     // spawn: a projectile name, or { name, x, y, under: "opponent" } to put this one somewhere else than its own spawn point.
     else if (k === 'spawn' && typeof v === 'object') out[k] = { name: v.name, x: v.x === undefined ? null : px(v.x), y: v.y === undefined ? null : px(v.y), under: v.under ?? null, fuse: v.fuse ?? null, collapse: v.collapse ?? null,
@@ -818,7 +832,7 @@ export function compileCharacter(file, system) {
     const parsed = parseInput(m.input);
     const kind = inferKind(m, parsed);
     const stance = inferStance(m, parsed);
-    const move = compileMoveData(m, { kind, meter: system.meter, chord: !!parsed && parsed.buttons.length > 1, heavy: kind === 'normal' && parsed?.buttons === 'H' });
+    const move = compileMoveData(m, { kind, meter: system.meter, chord: !!parsed && parsed.buttons.length > 1, heavy: kind === 'normal' && parsed?.buttons === 'H', sNormal: kind === 'normal' && parsed?.buttons === 'S' });
     checkVars(ch.id, m.id, mechanic, [move.cost, move.requires, move.onHit, move.onBlock, move.onWhiff, move.hitRequires, move.stagger?.when]);
     for (const name of [...(move.oneAtATime || []), move.needsOut].filter(Boolean)) if (!projectiles[name]) throw new Error(`${ch.id}: move ${m.id} names unknown projectile ${name}`);
     if (m.sprite) sheets[m.id] = m.sprite;
@@ -869,7 +883,7 @@ export function compileCharacter(file, system) {
         if (s.type === 'warp' && s.value.behindIf && !mechanic.vars[s.value.behindIf]) throw new Error(`${ch.id}: ${st.name} warps by unknown var ${s.value.behindIf}`);
       }
     }
-    for (const to of [st.next, st.timeout ? st.timeoutTo : null, st.onBack, st.move?.onHitState, st.move?.onBlockState, ...st.nextIf.map((b) => b.to), ...st.branchIf.map((b) => b.to)]) {
+    for (const to of [st.next, st.timeout ? st.timeoutTo : null, st.onBack, st.move?.onHitState, st.move?.onBlockState, st.move?.carry, ...st.nextIf.map((b) => b.to), ...st.branchIf.map((b) => b.to)]) {
       if (to && !states[to]) throw new Error(`${ch.id}: state ${st.name} goes to unknown state ${to}`);
     }
     for (const b of [...st.nextIf, ...st.branchIf]) checkVars(ch.id, st.name, mechanic, [b.when]);
@@ -878,7 +892,7 @@ export function compileCharacter(file, system) {
   // the move (combat.js keeps its contact), so a Rite Cancel can come out of them too (fighter.js riteCancel).
   for (const st of Object.values(states)) {
     if (st.move?.kind !== 'normal' && st.move?.kind !== 'special') continue;
-    for (const to of [st.move.onHitState, st.move.onBlockState]) if (to && !states[to].move) states[to].handOff = true;
+    for (const to of [st.move.onHitState, st.move.onBlockState, st.move.carry]) if (to && !states[to].move) states[to].handOff = true;
   }
   for (const p of Object.values(projectiles)) if (p.move.varHit && !mechanic.vars[p.move.varHit.var]) throw new Error(`${ch.id}: projectile ${p.name} reads var "${p.move.varHit.var}", which the mechanic doesn't declare`);
   for (const st of Object.values(states)) if (st.move?.varHit && !mechanic.vars[st.move.varHit.var]) throw new Error(`${ch.id}: move ${st.name} reads var "${st.move.varHit.var}", which the mechanic doesn't declare`);

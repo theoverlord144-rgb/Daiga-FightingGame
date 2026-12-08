@@ -151,7 +151,7 @@ test('charged 5H into charged Rite 1: the bounce gives time to charge the Rite',
 // air dash > j.M (j.M cancels into the air dash on hit) > j.S (slams them into a slide that ends in a hard knockdown) >
 // Riteful Crescent Throw (five hits, it picks them up off the slide and carries them out and back to him) > 5M (both
 // hits). Pinned with one working timing. The Crescent Throw was the EX (236 + M + S, one Devotion bar) until the Rite
-// meter (Jay, Dec 4): now R+S Rite Cancels j.S once it has hit (in crashFall, the state j.S hands over to on hit; one
+// meter (Jay, Dec 4): now R+S Rite Cancels j.S once it has hit (in crashCarry, the state j.S hands over to on an air hit; one
 // Rite bar) and the 236 M after it is the Riteful one. (Probed: the cancel works anywhere in the crashFall, and the
 // route holds over a wide range of 236 timings; this one is from the middle.)
 test('Jay\'s route links: 5L 5M charged-5H charged-Rite-1 j.M airdash j.M j.S, Rite Cancel, Riteful Crescent Throw, 5M (17 hits)', () => {
@@ -260,4 +260,45 @@ test('Avner j.236M (Dec 4): stops his momentum and pops him straight up; its cre
   assert.ok(hit >= 0, 'the crescent hit');
   assert.equal(new Set(bx).size, 1, 'the opponent goes straight up, not back');
   assert.ok(Math.max(...by) > px(40), 'the opponent pops up');
+});
+
+// j.S carries an airborne opponent down his dive line (Jay, Dec 7): on an air hit he goes on diving in `crashCarry`
+// (move field `carry`), the opponent held 75 px ahead of and 70 px below his feet (its `hold`) until they reach the floor
+// and slide into the hard knockdown. The dive is 2.5x its Dec 4 speed (12.22 forward, 10.18 down a frame; was 4.89 / 4.07).
+test('j.S carries an airborne opponent down along his dive angle, then they slide', () => {
+  const g = createGame(W); g.players[0].x = -px(50); g.players[1].x = px(50);
+  const a = script('5+L 5*8 5+M 5*34 5+H*30 5*8 5+R*40 5*30 5+M 5*28 6 5 6 5*3 5+M 5*6 5+S 5*120');
+  let hit = false, carried = 0, slid = false, last = null;
+  for (let i = 0; i < a.length; i++) {
+    step(g, [a[i], 0], W);
+    const [p, d] = g.players;
+    if (g.cues.some((c) => c.type === 'hit' && c.move === 'j.S')) hit = true;
+    if (!hit) continue;
+    if (p.state === 'crashCarry' && d.heldBy === 0 && d.hitstop === 0) {
+      carried++;
+      assert.equal(d.x - p.x, px(75), 'kept ahead of his blade');
+      if (d.y > 0) assert.equal(d.y - p.y, -px(70), 'and below it');
+      if (last) { // moving with him, down and forward at his dive angle
+        assert.equal(d.x - last.x, p.x - last.px);
+        assert.ok(d.y < last.y && d.x > last.x);
+      }
+      last = { x: d.x, y: d.y, px: p.x };
+    }
+    if (d.state === 'slide') slid = true;
+  }
+  assert.ok(hit, 'j.S hit in the air');
+  assert.ok(carried >= 10, `carried ${carried} frames`);
+  assert.ok(slid, 'then slammed into the slide');
+  assert.equal(g.players[1].heldBy, -1, 'and let go');
+});
+
+test('j.S on a grounded opponent still drops him straight down (no carry)', () => {
+  const st = A.states['j.S'].move;
+  assert.equal(st.carry, 'crashCarry');
+  const g = createGame(W); g.players[0].x = -px(120); g.players[1].x = 0;
+  const a = script('9 5*8 5+S 5*80'), seen = new Set();
+  let hit = false;
+  for (const r of a) { step(g, [r, 0], W); seen.add(g.players[0].state); if (g.cues.some((c) => c.type === 'hit' && c.move === 'j.S')) hit = true; }
+  assert.ok(hit, 'j.S hit the standing opponent');
+  assert.ok(seen.has('crashFall') && !seen.has('crashCarry') && g.players[1].heldBy === -1, 'a grounded hit is not carried');
 });

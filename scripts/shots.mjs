@@ -307,6 +307,14 @@ try {
     hit('counter', 'DL', 'H', 2); // he is hit while his heavy is still winding up
     hit('witness', 'DFH', 'H', 6, 230); // his heavy misses from far; Lantern Drag reaches him while he recovers
   });
+  // Damage-sized sparks (Malik's normals; Avner's use the slash): the test sparks while polish testSparks is on.
+  scene('fx-sized', 'malik', 'avner', 100, (s) => {
+    for (const [label, b] of [['light', 'L'], ['medium', 'M'], ['heavy', 'H']]) {
+      s.go('', '', 50); s.game.players[1].x = s.game.players[0].x + 9000; for (const p of s.game.players) p.health = 99999;
+      s.go(b, '', 1); s.until('', '', (g) => g.cues.some((q) => q.type === 'hit'), 40);
+      for (const n of [1, 2, 3, 4]) { s.go('', '', 2); s.shot(label + '-' + n); }
+    }
+  });
   scene('fx-hits-projectile', 'avner', 'malik', 200, (s) => { qcf(s, 'M'); s.until('', '', s.cue('hit'), 60); s.go('', '', 2); s.shot('a'); s.go('', '', 4); s.shot('b'); });
   // ----- Air normals redrawn Nov 29 (node scripts/shots.mjs <folder> an): j.L, j.M, j.H from a jump, a still every 2 frames
   // (j.H pressed late in the jump: its head-height swing reaches a standing fighter only then) -----
@@ -326,6 +334,11 @@ try {
   for (const [name, input, gap] of [['n30-5L', 'L', 110], ['n30-5H', 'H', 150], ['n30-2L', 'DL', 100], ['n30-5M', 'M', 130], ['n30-5M-far', 'M', 420], ['dec1-2M', 'DM', 150], ['dec1-2H', 'DH', 120], ['dec3-5S', 'S', 110], ['dec3-5S-far', 'S', 200]]) scene(name, 'avner', 'malik', gap, (s) => {
     s.go('', '', 4); s.go(input, '', 1);
     for (let i = 0; i < 14; i++) { s.go(input.startsWith('D') ? 'D' : '', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
+  });
+  // The three-layer slash hit (Jay's brief, Dec 7): Avner's 5S / 5H / 5L on Malik, a still every 2 frames past the hit-stop.
+  for (const [name, input, gap] of [['slash-5S', 'S', 110], ['slash-5H', 'H', 150], ['slash-5L', 'L', 110]]) scene(name, 'avner', 'malik', gap, (s) => {
+    s.go('', '', 4); s.go(input, '', 1);
+    for (let i = 0; i < 30; i++) { s.go('', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
   });
   // Specials feel pass (Nov 30): 236L on hit, a still every 2 frames through both hits, the freezes and the stance.
   scene('feel-236', 'avner', 'malik', 150, (s) => {
@@ -349,14 +362,17 @@ try {
     s.go('', '', 4); s.game.players[0].vars.moonStage = stage; s.go('D', '', 1); s.go('', '', 1); s.go(`D${btn}`, '', 1);
     for (let i = 0; i < n; i++) { s.go('', '', 3); s.shot(`f${String(i * 3 + 3).padStart(3, '0')}`); }
   });
-  // Halved Moon super (236236S, Jay Dec 2): hm-tap at Full spends nothing; hm-hold at Full holds S and spends all 3
-  // phases. Malik 160 px away; a still every 3 frames after the super freeze (40 frames, skipped).
-  for (const [name, hold] of [['hm-tap', false], ['hm-hold', true]]) scene(name, 'avner', 'malik', 160, (s) => {
-    s.go('', '', 4); s.game.players[0].vars.moonStage = 3; s.game.players[0].vars.moonUp = 99; s.game.players[0].meter = 40000;
-    s.go('', '', 10); s.shot('f000-before');
+  // Lunar's Advent (236236S, Jay Dec 7; it replaced Halved Moon): la-0 … la-3 = with that much Moonrite, Malik 149 px
+  // away (the brief's 550 canvas px); a still every 3 frames, labelled by the super's own frame (frame 0 = its first),
+  // so they compare with the brief's previews frame for frame. la-whiff = from 500 px away.
+  for (const name of ['la-0', 'la-1', 'la-2', 'la-3', 'la-whiff']) scene(name, 'avner', 'malik', name === 'la-whiff' ? 500 : 149, (s) => {
+    const n = name === 'la-whiff' ? 3 : +name.slice(3);
+    s.go('', '', 4); s.game.players[0].vars.moonStage = n; s.game.players[0].meter = 40000;
+    s.go('', '', 4); s.shot('before');
     qcf(s, ''); qcf(s, 'S');
-    s.go(hold ? 'S' : '', '', 42);
-    for (let i = 0; i < 30; i++) { s.go(hold && i < 8 ? 'S' : '', '', 3); s.shot(`f${String(i * 3 + 3).padStart(3, '0')}`); }
+    let f = 0;
+    while (!s.game.players[0].state.startsWith('lunarAdvent') && f++ < 6) s.go('', '', 1);
+    for (f = 0; f < 165; f++) { if (f % 3 === 0) s.shot(`f${String(f).padStart(3, '0')}`); s.go('', '', 1); }
   });
   // The Rite meter (Jay, Dec 4): rite-cancel = 5M hits Malik, R+S Rite Cancels it: a still on each of the Rite Cancel
   // effect's 27 frames (f01 = the cancel; Jay's brief, the RITECANCEL block); rite-cancel-p2 = the same by Malik on
@@ -497,6 +513,42 @@ try {
     s.go('', '', 2); s.shot('landing'); s.go('', '', 12); s.shot('lying');
     if (!s.until('', '', P0('wakeup'), 80)) return console.log('down: no wakeup');
     s.go('', '', 1); s.shot('up-1'); s.go('', '', 3); s.shot('up-2'); s.go('', '', 3); s.shot('up-3'); s.go('', '', 3); s.shot('up-4');
+  });
+  // Dec 7 (Jay's redrawn air hit and knockdown): Malik moved out of the way once Avner is hit, so the drawings show clear.
+  scene('dec7-air', 'avner', 'malik', 120, (s) => {
+    s.go('', '', 10); s.go('U', '', 1);
+    for (let i = 0; i < 40 && s.game.players[0].state !== 'hitAir'; i++) s.go('', i % 2 ? 'M' : '', 1);
+    if (s.game.players[0].state !== 'hitAir') return console.log('dec7-air: not hit in the air, in ' + s.game.players[0].state);
+    s.shot('hit'); s.go('', '', 1); s.game.players[1].x = s.game.players[0].x + 30000;
+    for (let n = 1; n <= 5; n++) { s.go('', '', 4); s.shot('fall-' + n); }
+  });
+  // Malik's 5S launches him (hitLaunch); fall: a ground bounce armed by hand (hitBounce), then a slide armed by hand.
+  for (const [label, arm] of [['launch', null], ['bounce', 'gb'], ['slide', 'slide']]) scene('dec7-' + label, 'malik', 'avner', 80, (s) => {
+    s.go('', '', 10); s.go('S', '', 1);
+    if (!s.until('', '', (g) => g.players[1].state === 'hitLaunch', 20)) return console.log('dec7-' + label + ': not launched, in ' + s.game.players[1].state);
+    const d = s.game.players[1];
+    if (arm === 'gb') d.gbY = 1000;
+    if (arm === 'slide') { d.slideV = -1000; d.slideT = 30; }
+    s.go('', '', 1); s.game.players[0].x = d.x + 30000;
+    for (let n = 1; n <= 30; n++) { s.go('', '', 4); s.shot(d.state + '-' + n); }
+  });
+  // Riteful (set by hand): the aura loops behind him (the purple glow needs a real canvas: not in these pictures).
+  // Parry (Jay, Dec 7): Avner parries Malik's 5L (M+H as it comes out), then a missed parry.
+  scene('dec7-parry', 'avner', 'malik', 130, (s) => {
+    s.go('', 'L', 1); s.go('MH', '', 1);
+    for (let n = 1; n <= 10; n++) { s.shot(s.game.players[0].state + '-' + n); s.go('', '', 2); }
+    s.go('', '', 40); s.go('MH', '', 1);
+    for (let n = 1; n <= 8; n++) { s.shot('miss-' + n); s.go('', '', 4); }
+  });
+  scene('dec7-riteful', 'avner', 'malik', 300, (s) => {
+    s.go('', '', 10); s.game.players[0].riteful = 60;
+    for (let n = 1; n <= 4; n++) { s.go('', '', 6); s.shot('aura-' + n); }
+  });
+  scene('dec7-down', 'avner', 'malik', 90, (s) => {
+    if (!s.until('', 'DH', P0('knockdown'), 80)) return console.log('dec7-down: no knockdown, in ' + s.game.players[0].state);
+    s.game.players[1].x = s.game.players[0].x + 30000;
+    s.go('', '', 4); s.shot('landing'); s.go('', '', 14); s.shot('lying'); s.go('', '', 14); s.shot('lying-2');
+    s.until('', '', P0('wakeup'), 60); for (let n = 1; n <= 7; n++) { s.shot('getup-' + n); s.go('', '', 2); }
   });
   scene('lamp-sys-air', 'avner', 'malik', 90, (s) => {
     if (!s.until('', 'S', (g) => /^hit(Air|Tumble)$/.test(g.players[0].state), 60)) return console.log('air: not launched, in ' + s.game.players[0].state);

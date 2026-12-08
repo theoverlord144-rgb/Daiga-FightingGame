@@ -73,6 +73,7 @@ const AIRDASH_F1 = 176, AIRDASH_B1 = 183;
 // px. CROUCH_TOE: game px from his front toe back to his position on the stand -> crouch sheet's standing drawing (TOE=1
 // prints it), which the crouch sheets lined up on the toe are placed by.
 const NOV30 = 190 / 700, CROUCH_TOE = 49.1;
+const HIT7_PX = 0.14, KD7_PX = 0.18, LAUNCH7_PX = 0.17, SLIDE7_PX = 0.19, BOUNCE7_PX = 0.195; // the Dec 7 air hit and knockdown sheets (by eye)
 // CROUCH_FIX (Jay, Nov 30: 'makes him slightly bigger'): his crouch drawings are drawn about 1 / 0.82 the size of his
 // standing ones (head, clasp and shoes, by eye against the idle); they are cut at this much of the sheet's scale.
 const CROUCH_FIX = 0.82;
@@ -293,13 +294,48 @@ const AVNER_SHEETS = [
   { ref: [1, AIRDASH_B1], name: 'airdash-back-new', bb: true, file: 'Avner_Back_Airdash.png', n: 5, rows: 1, mode: 'air', holds: [2, 3, 4, 3, 3] },
   // Launched and in the air: 2-3 the air hit, 4-5-6 looped as the tumble (7-10 turn him upside down: not used).
   { ref: [1, 190], bb: true, file: 'Avner_HitReaction_Launch_And_Air.png', n: 10, rows: 2, parts: [
-    { name: 'hit-air-new', frames: [2, 3], mode: 'air', holds: [5, 1] },
     { name: 'tumble-new', frames: [4, 5, 6, 5], mode: 'air', holds: [6, 6, 6, 6] },
   ] },
-  // Knockdown 1-5 (5 lying flat, also the KO), getting up 6-9.
-  { ref: [10, 190], bb: true, file: 'Avner_HitReaction_Knockdown_And_Getup.png', n: 10, rows: 2, parts: [
-    { name: 'knockdown-new', frames: [1, 2, 3, 4, 5], anchor: 'upper', lineFrom: [5, 9, 10], holds: [3, 3, 3, 4, 27] },
-    { name: 'wakeup-new', frames: [6, 7, 8, 9], anchor: 'upper', lineFrom: [5, 9, 10], holds: [3, 3, 3, 3] },
+  // Redrawn Dec 7 (Jay): the air hit (1 the hit, 2 falling) and the knockdown (1 landing, legs up; 2 lying flat,
+  // also the KO), two drawings each on magenta, no standing drawing to size them by: HIT7_PX game px per drawn px, set
+  // by eye (his head matched to the earlier air hit's); the knockdown is drawn smaller on its sheet (his head about
+  // 3/4 the air hit's), so KD7_PX matches the heads (Jay: "he gets very small while he is on the ground"). Facing (Jay:
+  // every drawing faces the opponent): his locs always hang behind his head, so the side they are on says which way
+  // he looks. Air hit drawing 2 and knockdown drawing 1 look the other way from the rest: those are stored mirrored.
+  // Launched (hitLaunch), Slide and Ground bounce (hitBounce) came after, all already facing the opponent; each
+  // sized by its head against the knockdown's.
+  { px: HIT7_PX, bb: true, file: 'Avner_HitReaction_Air.png', n: 2, rows: 1, parts: [
+    { name: 'hit-air-new', frames: [1, 2], mode: 'air', holds: [5, 1], mirror: [2] },
+  ] },
+  { px: KD7_PX, bb: true, file: 'Avner_KnockedDown.png', n: 2, rows: 1, parts: [
+    { name: 'knockdown-new', frames: [1, 2], anchor: 'upper', holds: [13, 27], mirror: [1], sink: [12, 18] },
+  ] },
+  { px: LAUNCH7_PX, bb: true, file: 'Avner_HitReaction_Launched.png', n: 3, rows: 1, parts: [
+    { name: 'hit-launch-new', frames: [1, 2, 3], mode: 'air', holds: [4, 6, 1] },
+  ] },
+  { px: SLIDE7_PX, bb: true, file: 'Avner_HitReaction_Slide.png', n: 2, rows: 1, parts: [
+    { name: 'slide-new', frames: [1, 2], anchor: 'upper', holds: [12, 1], sink: [10, 12] },
+  ] },
+  // Ground bounce: 1 slammed down (unused: the fall into the bounce is the move's own air hit), 2 hitting the floor,
+  // 3 bouncing up. See-through, with a soft glow round him (drawn as it is).
+  { px: BOUNCE7_PX, bb: true, file: 'Avner_HitReaction_Groundbounce.png', n: 3, rows: 1, parts: [
+    { name: 'hit-bounce-new', frames: [2, 3], anchor: 'upper', lineFrom: [2], air: [3], holds: [5, 1] }, // 2 on the floor, 3 in the air
+  ] },
+  // Parry (Jay, Dec 7): 5 drawings on one 700 x 495 canvas on flat grey: 1 the idle (sizes and places the sheet, not
+  // played), 2 the guard ready, 3 the blade up (the catch), 4 the deflecting swing, 5 recovering. The parry (2 frames up
+  // + a 6-frame window + stuck after a miss = 27) holds 2 through the window, then 5; a catch (parry_success, 8 free
+  // frames) plays 3, 4, 5.
+  // Drawings 2-5 are drawn about 0.87 the size of the idle (belt-to-shoe, head and body measured against it): scaled up.
+  { ref: [1, 190], bb: true, file: 'Avner_Parry.png', n: 5, rows: 1, canvas: [700, 495], scales: [1, 1.15, 1.15, 1.15, 1.15], parts: [
+    { name: 'parry-new', frames: [2, 5], anchor: 'canvas', holds: [8, 19] },
+    { name: 'parry-catch-new', frames: [3, 4, 5], anchor: 'canvas', holds: [2, 3, 3] },
+  ] },
+  // Getting up (Jay, Dec 7; replaces the getting-up drawings of Avner_HitReaction_Knockdown_And_Getup.png): 6 drawings
+  // on one 700 x 495 canvas on flat grey, all standing on the same floor: 1 sitting up, 2 pushing off, 3-4 on one knee,
+  // 5 risen, 6 the idle (sizes and places the sheet, not played: wakeup goes to idle). Fitted to the shared 12-frame
+  // wakeup.
+  { ref: [6, 190], bb: true, file: 'Avner_Getup.png', n: 6, rows: 1, canvas: [700, 495], parts: [
+    { name: 'wakeup-new', frames: [1, 2, 3, 4, 5], anchor: 'canvas', holds: [2, 2, 3, 3, 2] },
   ] },
   { ref: [3, 190], name: 'walk', bb: true, file: 'Avner_Test_Walk_Forward.png', n: 10, rows: 2, anchor: 'upper', holds: [5, 6, 5, 5, 5, 5, 6, 5, 5, 5] },
   { ref: [4, 190], name: 'walk-back', bb: true, file: 'old/Avner_Back_Walk.png', n: 8, rows: 2, anchor: 'upper', holds: [6, 6, 6, 6, 6, 6, 6, 6] },
@@ -1302,7 +1338,7 @@ function processBody(spec, manifest) {
     const mode = part.mode ?? spec.mode ?? 'ground';
     const idx = part.frames.map((f) => f - 1);
     const anchor = part.anchor ?? spec.anchor ?? 'core';
-    const pts = idx.map((i) => {
+    const pts = idx.map((i, n) => {
       const m = ms[i];
       // clasp (Jay, Nov 29: air attacks drawn on one canvas, lined up on the chest clasp): every drawing hangs from its
       // clasp, which sits CLASP_DROP game px above where the jump's air drawings put their body centre; no re-centring.
@@ -1343,7 +1379,10 @@ function processBody(spec, manifest) {
       // of it as in the sheet's reference drawing (its stance); no drawing is re-centred by its width.
       const r = ms[(spec.ref?.[0] ?? 1) - 1], ri = (spec.ref?.[0] ?? 1) - 1;
       const backAt = anchor === 'backFoot' ? m.feet[0] + ((r.upper - r.feet[0]) * ks[ri]) / ks[i] : 0;
-      return { ax: (anchor === 'foot' ? footAt : anchor === 'backFoot' ? backAt : anchor === 'rear' ? m.feet[0] + 60 : anchor === 'upper' ? m.upper : m.core[0]) - sh, ay };
+      // sink: [game px per drawing of the part]: lowers a drawing that far below the ground line (a body lying on the
+      // floor whose sword, drawn nearer the viewer, reaches lower than his back: the back rests on the floor).
+      const sk = ((part.sink ?? spec.sink)?.[n] ?? 0) * RES / ks[i];
+      return { ax: (anchor === 'foot' ? footAt : anchor === 'backFoot' ? backAt : anchor === 'rear' ? m.feet[0] + 60 : anchor === 'upper' ? m.upper : m.core[0]) - sh, ay: ay - sk };
     });
     // One cell that holds every drawing with the anchor in the same place.
     let left = 0, right = 0, up = 0, down = 0;

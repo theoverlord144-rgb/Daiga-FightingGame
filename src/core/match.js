@@ -90,7 +90,7 @@ export function matchAfter(game, world) {
 function koFall(p, world) {
   // Being thrown or already down: the throw / knockdown plays out and ends in koDown.
   if (p.state === 'thrown' || p.state === 'knockdown' || p.state === 'knockdownSoft' || p.state === 'koDown') return;
-  const airborne = p.state === 'hitAir' || p.state === 'hitSpin' || p.state === 'hitTumble' || p.state === 'slide' || p.state === 'tumble' || p.y > 0;
+  const airborne = p.state === 'hitAir' || p.state === 'hitLaunch' || p.state === 'hitBounce' || p.state === 'hitSpin' || p.state === 'hitTumble' || p.state === 'slide' || p.state === 'tumble' || p.y > 0;
   enterState(p, world.chars[p.id], 'hitAir');
   p.stun = 999; // never recovers or techs: falls until it lands in a knockdown
   if (!airborne) { // standing: knocked off their feet

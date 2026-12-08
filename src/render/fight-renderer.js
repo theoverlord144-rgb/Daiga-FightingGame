@@ -1340,6 +1340,47 @@ export function createFightRenderer(ctx, W, H) {
     return a * FXO.global;
   }
   // FXOPACITY END
+  // SLASHHIT BEGIN (drawing only; data/system/effects.json "slashHit", Jay's brief Dec 7:
+  // data/UniversalEffects/Slash_Hit_Effect_v3/Slash_Hit_Effect_Brief.md). Three layers added as light on the contact
+  // point: a sphere behind the fighters that grows as it fades, then a beam turned to the move's cutAngle, then a star.
+  // The effect frame j stays 0 through the hit-stop of the fighter who was hit, then counts up.
+  function slashHitCue(c, src, game) {
+    const S = FX.slashHit, move = src?.states[c.move]?.move ?? src?.projectiles[c.move]?.move;
+    const base = move?.damage ?? 0;
+    let i = FX.hit.findIndex((h) => h.below === undefined || base < h.below);
+    if (i < 0) i = FX.hit.length - 1;
+    let size = S.size[FX.hit[i].name] ?? 1;
+    if (c.type !== 'hit' || move?.kind === 'special' || move?.kind === 'super') size = Math.max(size, S.size.counter ?? 1);
+    if (c.slashSize != null) size = c.slashSize; // the hit's own (slashSize)
+    const life = Math.max(...Object.values(S.layers).map((L) => L.holds.reduce((a, b) => a + b, 0)));
+    effects.push({ slashHit: true, x: c.x, y: c.y, facing: game.players[c.p].facing, cut: c.cut ?? S.defaultCut ?? 0, size, victim: 1 - c.p, age: 0, life: life - 1 });
+  }
+  function slashHitDraw(e, behind) {
+    const S = FX.slashHit, j = e.age;
+    const [x, y] = toScreen(e.x, e.y);
+    for (const name of S.order) {
+      const L = S.layers[name];
+      if (!!L.behind !== behind) continue;
+      let k = 0, t = j;
+      while (k < L.holds.length && t >= L.holds[k]) t -= L.holds[k++];
+      if (k >= L.holds.length) continue; // this layer is done
+      const img = spriteImage(null, L.image);
+      if (!img) continue;
+      const G = L.grow ? 1 + L.grow.by * Math.max(0, (j - L.grow.from) / L.grow.over) ** L.grow.pow : 1;
+      const m = S.unit * S.cellScale * e.size * G;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = L.gain * (fxPlain ? 1 : FXO.global ?? 1);
+      ctx.translate(x, y);
+      ctx.scale(e.facing, 1); // mirrored after turning
+      if (L.turns) ctx.rotate((-e.cut * Math.PI) / 180); // screen y points down: a positive angle turns up
+      ctx.scale(L.scale[0] * m, L.scale[1] * m);
+      ctx.drawImage(img, k * L.frameW, 0, L.frameW, L.frameH, -L.pivot[0], -L.pivot[1], L.frameW, L.frameH);
+      ctx.restore();
+    }
+  }
+  // SLASHHIT END
+
   // BLOCKFX BEGIN (drawing only; data/system/effects.json "blockFx": the block effect, one sheet, Jay Dec 4)
   const BLK = FX.blockFx;
   const guards = [null, null]; // one per defender
@@ -1560,13 +1601,31 @@ export function createFightRenderer(ctx, W, H) {
       if (!A) { H.length = 0; continue; }
       if (p.hitstop > 0) continue;
       H.push({ id: p.id, x: p.x, y: p.y, vy: p.vy, facing: p.facing, state: p.state, frame: p.frame, vars: p.vars, input: p.input });
-      if (H.length > 12) H.shift();
+      if (H.length > 16) H.shift();
     }
   }
+  // A rule can instead (or as well) give `ghosts`: [{ drawing, from, alpha: [..] }] (Jay's Lunar's Advent, Dec 7):
+  // from the state's frame `from`, a copy of how he looked the last time that drawing of the state's sheet showed, one
+  // alpha per frame (so it can fade), drawn where he was then.
   function afterDraw(p, def, pal, game, world) {
     const rule = def.art?.afterimages?.[p.state];
-    if (!rule || p.frame < (rule.from ?? 0)) return;
+    if (!rule) return;
     const H = aiHist[p.id];
+    for (const G of rule.ghosts ?? []) {
+      const i = p.frame - G.from;
+      if (i < 0 || i >= G.alpha.length) continue;
+      for (let k = H.length - 1; k >= 0; k--) {
+        const e = H[k], fr = frameOf(def, e.state, e.frame);
+        if (fr.sprite?.index !== G.drawing || def.sheets[fr.sprite.sheet]?.image !== def.sheets[p.state]?.image) continue; // the same drawing of the same sheet
+        const shown = ruleFrame(e, def, artFrame(e, def, timed(e, def, fr).fr), game, world);
+        ctx.save();
+        ctx.globalAlpha *= G.alpha[i];
+        drawSprite(e, def, shown, pal, G.color ?? rule.color ?? 'rgb(170,200,255)');
+        ctx.restore();
+        break;
+      }
+    }
+    if (p.frame < (rule.from ?? 0)) return;
     (rule.lags ?? []).forEach((lag, i) => {
       const e = H[H.length - 1 - lag];
       if (!e || e.state !== p.state || e.frame < (rule.from ?? 0)) return;
@@ -1754,6 +1813,60 @@ export function createFightRenderer(ctx, W, H) {
     if ((c.type === 'hit' || c.type === 'counter' || c.type === 'witness') && String(c.move).startsWith('vow_strike')) slotPlay(rules.vowhit, p, game, c);
     slotPlay(rules[c.type], p, game, c);
   }
+  // RITEFUL AURA BEGIN (drawing only; effects.json slots.ritefulAura). While a fighter is Riteful (p.riteful > 0): a soft
+  // purple glow round their drawing and a rising aura or glints looping on them (sheet RA.glints, behind them when RA.behind) (glow: copies of it in one colour, `width` px out in eight directions behind them,
+  // and a faint wash of that colour over them, both pulsing every `pulse` frames) and a column of glints looping on them.
+  const RA = SLOTS.ritefulAura;
+  // It shows while Riteful, through the Riteful move (a state ending _rf), and RA.linger game frames after both,
+  // fading over the last RA.fade of them (Jay, Dec 7). ritefulSeen[id] = the last game frame either was true.
+  const ritefulSeen = [-1e9, -1e9];
+  function ritefulTrack(game) {
+    for (const q of game.players) if ((q.riteful | 0) > 0 || q.state.endsWith('_rf')) ritefulSeen[q.id] = game.frame;
+  }
+  /** 0..1: how strongly the aura shows on p now (0 = not at all). */
+  function ritefulLevel(p, game) {
+    if (!RA) return 0;
+    const since = game.frame - ritefulSeen[p.id];
+    if (since < 0) { ritefulSeen[p.id] = -1e9; return 0; } // a new game or a rewind
+    const linger = RA.linger ?? 0, fade = Math.max(1, RA.fade ?? 1);
+    if (since > linger) return 0;
+    return Math.min(1, (linger - since) / fade + (since <= 0 ? 1 : 0));
+  }
+  const riteful = (p, game) => ritefulLevel(p, game) > 0;
+  function ritefulGlints(p, game, behind) {
+    const lv = ritefulLevel(p, game), s = lv > 0 && SLOTS.sheets[RA.glints];
+    if (!s || !!RA.behind !== behind) return;
+    const [x, y] = toScreen(p.x, p.y + (RA.y !== undefined ? RA.y * UNIT : heightOf(RA.at)));
+    ctx.save();
+    if (s.additive) ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha *= lv;
+    fxOp = opOf(s, null, null, 'aura'); // FXOPACITY
+    drawSheetFrame(null, s.sprite, Math.floor(game.frame / s.hold) % s.sprite.count, x, y, p.facing);
+    ctx.restore();
+  }
+  function ritefulGlow(p, def, shown, pal, game, behind) {
+    const g = RA?.glow;
+    const lv = ritefulLevel(p, game);
+    if (!g || lv <= 0 || !canTint) return;
+    const pulse = lv * (g.pulse ? 1 - (g.pulseDepth ?? 0.3) * (0.5 + 0.5 * Math.cos((game.frame / g.pulse) * 2 * Math.PI)) : 1);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    if (behind) {
+      ctx.globalAlpha *= g.alpha * pulse;
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        ctx.save();
+        ctx.translate(Math.round(Math.cos(a) * g.width), Math.round(Math.sin(a) * g.width));
+        drawSprite(p, def, shown, pal, g.color);
+        ctx.restore();
+      }
+    } else {
+      ctx.globalAlpha *= g.tint * pulse;
+      drawSprite(p, def, shown, pal, g.color);
+    }
+    ctx.restore();
+  }
+  // RITEFUL AURA END
   /** The effect looping on a fighter for as long as they are in a state (the Vow guard, the crumple stars...). */
   function drawWhile(p, behind) {
     const rule = SLOTS.while?.[p.state];
@@ -1809,6 +1922,7 @@ export function createFightRenderer(ctx, W, H) {
     hud.notice(game);
     if (world) echoTrack(game, world); // SUPERJUMP ECHO
     momentsTrack(game, world); // MOMENTS
+    ritefulTrack(game); // RITEFUL AURA
     if (world) afterTrack(game, world); // AFTERIMAGES
     riteTrack(game); // RITECANCEL
     if (shake.left > 0) shake.left--;
@@ -1845,13 +1959,16 @@ export function createFightRenderer(ctx, W, H) {
       const named = c.type === 'fx' && world.chars[c.p]?.effects?.[c.name];
       if (named) {
         const at = named.at ?? [0, 0];
+        // onOpponent: true (Lunar's Advent's crescents and explosion): placed from the opponent's feet on the ground, not
+        // from the fighter who played it (at[0] still counts forward for that fighter).
+        const o = named.onOpponent ? game.players[1 - c.p] : null, bx = o ? o.x : c.x, by = o ? 0 : c.y;
         // `follow: true` keeps it on the fighter as they move; `behind: true` draws it behind their body.
-        const e = { sheet: named, def: world.chars[c.p], x: c.x + c.facing * at[0] * UNIT, y: c.y + at[1] * UNIT, facing: c.facing, age: 0, life: named.life ?? lifeOf(named), owner: named.follow || named.behind ? c.p : undefined, off: at, by: c.p, state: game.players[c.p].state };
+        const e = { sheet: named, def: world.chars[c.p], x: bx + c.facing * at[0] * UNIT, y: by + at[1] * UNIT, facing: c.facing, age: 0, life: named.life ?? lifeOf(named), owner: named.follow || named.behind ? c.p : undefined, off: at, by: c.p, state: game.players[c.p].state };
         // `onHit: true` (214's crescent and shards): only if this move hits; then it plays from where and when it was
         // called, as if it had started with the rest (fxOnHit, below).
         if (named.onHit) fxOnHit.push({ e, p: c.p, state: game.players[c.p].state, born: game.frame });
         else effects.push(e);
-        if (!named.onHit) ringOf(named, c.x + c.facing * at[0] * UNIT, c.y + at[1] * UNIT, undefined); // GROUNDFX: a move's effect can bring a ring
+        if (!named.onHit) ringOf(named, bx + c.facing * at[0] * UNIT, by + at[1] * UNIT, undefined); // GROUNDFX: a move's effect can bring a ring
       }
       if (c.type === 'hit' || c.type === 'counter' || c.type === 'witness') {
         for (const w of fxOnHit) if (w.p === c.p) { w.e.age = game.frame - w.born; effects.push(w.e); } // in call order (draw order)
@@ -1877,8 +1994,9 @@ export function createFightRenderer(ctx, W, H) {
       // A move (or projectile) with its own hit effect (art) shows that instead of the generic spark.
       const src = world.chars[c.p];
       // (hitFx as a name, "slash", picks one of the universal strips instead: see below.)
-      const ownFx = (c.type === 'hit' || c.type === 'counter' || c.type === 'witness') && ((src?.states[c.move]?.move ?? src?.projectiles[c.move]?.move)?.hitFx
+      const ownFx = (c.type === 'hit' || c.type === 'counter' || c.type === 'witness') && (c.fx ?? (src?.states[c.move]?.move ?? src?.projectiles[c.move]?.move)?.hitFx
         ?? (String(c.move).startsWith('relic:') ? src?.art?.relic?.hitFx?.[String(c.move).slice(6)] : null)); // a set object's own hit art, per action (art.relic.hitFx)
+      if (ownFx === 'none') continue; // a hit with no spark of its own (its effect is drawn by the move)
       const fx = ownFx && typeof ownFx === 'object' ? ownFx : null;
       if (fx) effects.push({ sheet: fx, def: world.chars[c.p], x: c.x, y: c.y, age: 0, life: lifeOf(fx) });
       // The universal effects: a Witness counter, a counter hit and a projectile's hit have their own strips, a move
@@ -1887,6 +2005,11 @@ export function createFightRenderer(ctx, W, H) {
       const isHit = c.type === 'hit' || c.type === 'counter' || c.type === 'witness';
       let uni = false;
       const ownFlash = isHit && String(c.move).startsWith('vow_strike') && !!SLOTS.sheets[SLOTS.cues?.vowhit?.play];
+      // SLASHHIT: a move whose hitFx is "slash" plays the three-layer slash hit instead (polish switch slashHit).
+      if (isHit && !fx && !ownFlash && ownFx === 'slash' && POLISH.slashHit?.on && FX.slashHit) {
+        slashHitCue(c, src, game);
+        continue;
+      }
       if ((isHit && !fx && !ownFlash) || c.type === 'block') {
         let row, spark = null;
         let facing = game.players[c.p].facing;
@@ -1895,7 +2018,11 @@ export function createFightRenderer(ctx, W, H) {
           let i = FX.hit.findIndex((h) => h.below === undefined || base < h.below);
           if (i < 0) i = FX.hit.length - 1;
           const byKind = FX.sparkFor?.[c.type] ?? (typeof ownFx === 'string' ? ownFx : null) ?? (src?.projectiles[c.move] && !src.states[c.move] ? FX.sparkFor?.projectile : null);
-          spark = FX.sparks?.[byKind] ?? FX.sparks?.[FX.hit[i].name] ?? null;
+          // Polish switch testSparks: a damage-sized spark shows its '<name>Test' strip when there is one (to compare), and
+          // a move asking for a named strip shows '<name>Test' when there is one (Jay, Dec 7: the new slash).
+          const on = POLISH.testSparks?.on, test = on && FX.sparks?.[FX.hit[i].name + 'Test'];
+          const sized = test || FX.sparks?.[FX.hit[i].name];
+          spark = (on && byKind && FX.sparks?.[byKind + 'Test']) || (FX.sparks?.[byKind] ?? sized ?? null);
           if (c.type === 'counter' || c.type === 'witness') i = Math.min(FX.hit.length - 1, i + 1);
           row = FX.hit[i].row;
         } else {
@@ -1908,7 +2035,8 @@ export function createFightRenderer(ctx, W, H) {
       }
       // The drawn-in-code spark stays for what has no art (clash, armor, throw, tech, bounces, burst), and as the
       // COUNTER label over the art.
-      if (!uni && !fx && !ownFlash && SPARK[c.type]) effects.push({ ...SPARK[c.type], x: c.x, y: c.y, age: 0 });
+      const drawnArt = [].concat(SLOTS.cues?.[c.type] ?? []).some((r) => r.replacesSpark && SLOTS.sheets[r.play]);
+      if (!uni && !fx && !ownFlash && !drawnArt && SPARK[c.type]) effects.push({ ...SPARK[c.type], x: c.x, y: c.y, age: 0 });
       else if (c.type === 'counter') effects.push({ ...SPARK.counter, labelOnly: true, x: c.x, y: c.y, age: 0 });
     }
     // A mark that runs out (the Brand fading by itself) plays its fizzle on the opponent.
@@ -1932,7 +2060,10 @@ export function createFightRenderer(ctx, W, H) {
       if (was && was.state !== p.state) {
         const swapped = Object.entries(world.chars[p.id].mechanic?.vars || {}).some(([k, v]) => v.art?.[was.state] && p.vars[k] > 0); // drawn from another state's art: its exit drawings don't belong
         const rule = swapped ? null : world.chars[p.id].art?.exit?.find((r) => r.from === was.state && r.into.includes(p.state) && was.since >= (r.after ?? 0));
-        exitArt[p.id] = rule ? { rule, t: 0, total: rule.holds.reduce((a, b) => a + b, 0) } : null;
+        // An exit rule with `continue` carries on from where the state left off (time already spent in it), so a state left
+        // early (a free state, as the parry catch) still finishes its drawings and one that ran its length shows none.
+        const t0 = rule?.continue ? was.since + 1 : 0, total = rule ? rule.holds.reduce((a, b) => a + b, 0) : 0;
+        exitArt[p.id] = rule && t0 < total ? { rule, t: t0, total } : null;
         const dx = p.x - was.x;
         if (FX.impact && (p.state === 'knockdown' || p.state === 'knockdownSoft' || p.state === 'slide')) jolt(FX.impact.shake.knockdown);
         if (FX.motion.leave[was.state]) motionFx(FX.motion.leave[was.state], p, dx);
@@ -1960,7 +2091,7 @@ export function createFightRenderer(ctx, W, H) {
     }
     // freeze: true (a named effect: Avner's crescents, Jay Dec 1): it pauses while the fighter who played it is in a hit
     // pause, as his body does, so a crescent that hits a second time is still there when play resumes.
-    for (const e of effects) if (!(e.sheet?.freeze && e.by !== undefined && game.players[e.by].hitstop > 0)) e.age++;
+    for (const e of effects) if (!(e.sheet?.freeze && e.by !== undefined && game.players[e.by].hitstop > 0) && !(e.slashHit && game.players[e.victim].hitstop > 0)) e.age++; // SLASHHIT: held on its first cells through the hit-stop
     // keep: [states] (a charge ring): it goes as soon as its fighter is in neither the state it was played in nor one of these.
     for (let i = effects.length - 1; i >= 0; i--) { const e = effects[i], K = e.sheet?.keep; if (K && e.by !== undefined && game.players[e.by].state !== e.state && !K.includes(game.players[e.by].state)) effects.splice(i, 1); }
     for (let i = fxOnHit.length - 1; i >= 0; i--) if (game.players[fxOnHit[i].p].state !== fxOnHit[i].state) fxOnHit.splice(i, 1); // the move ended without a hit
@@ -2122,6 +2253,7 @@ export function createFightRenderer(ctx, W, H) {
           ctx.restore();
         }
       }
+      for (const e of effects) if (e.slashHit) slashHitDraw(e, true); // SLASHHIT: the sphere, behind the fighters
       // Whole-screen effects (the super's slash) go behind the fighters: centred, stretched to the screen's width.
       for (const e of effects) {
         if (!e.screen) continue;
@@ -2172,6 +2304,7 @@ export function createFightRenderer(ctx, W, H) {
         riteLayer(p, def, 'ring'); // RITECANCEL: behind him
         drawAuras(p, def, T.still, true);
         drawWhile(p, true);
+        ritefulGlints(p, game, true); // RITEFUL AURA (behind him)
         drawLayers(p, def, fr, true);
         for (const e of effects) if (e.sheet?.behind && e.owner === p.id) drawNamed(e, game);
         let shown = ruleFrame(p, def, artFrame(p, def, timed(p, def, fr).fr), game, world);
@@ -2181,25 +2314,31 @@ export function createFightRenderer(ctx, W, H) {
         // about the middle of their body by the angle the holder's frame gives (`hold.rot`, degrees).
         let turn = 0;
         if (p.state === 'grabbed') {
-          if (!shown.sprite && def.states.hitAir) shown = { ...shown, sprite: def.states.hitAir.frames[0].sprite };
           const h = game.players[p.heldBy];
           const hf = h && world ? world.chars[h.id].states[h.state].frames : null;
-          turn = hf ? (hf[Math.min(h.frame, hf.length - 1)].hold?.rot ?? 0) * h.facing : 0;
+          const hold = hf ? hf[Math.min(h.frame, hf.length - 1)].hold : null;
+          // hold.pose: the held fighter shows that state's first drawing (Lunar's Advent keeps them standing, hit).
+          const pose = hold?.pose && def.states[hold.pose]?.frames[0]?.sprite;
+          if (pose) shown = { ...shown, sprite: pose };
+          else if (!shown.sprite && def.states.hitAir) shown = { ...shown, sprite: def.states.hitAir.frames[0].sprite };
+          turn = (hold?.rot ?? 0) * (h?.facing ?? 1);
         }
         const [nx, ny] = polishOffset(p, T);
         ctx.save();
         ctx.translate(nx, ny);
         if (turn) { const [cx, cy] = toScreen(p.x, p.y + 80 * UNIT); ctx.translate(cx, cy); ctx.rotate((turn * Math.PI) / 180); ctx.translate(-cx, -cy); }
         drawRelicHand(p, def, shown, game.frame, true); // RELIC: the held lantern's light, behind him
+        if (!impact) ritefulGlow(p, def, shown, pal, game, true); // RITEFUL AURA: the glow behind him
         if (!drawSprite(p, def, shown, pal, impact ? (POLISH.impactFrame.style === 'whiteOnBlack' ? '#ffffff' : '#000000') : null)) drawPlaceholder(p, def, fr, placeholderColors(def.palettes, pal));
         else if (!impact && p.state.endsWith('_rf') && def.sheets[p.state]?.image === def.sheets[p.state.slice(0, -3)]?.image) {
-          // A Riteful move with no art of its own: the normal animation, brightened.
+          // A Riteful move with no art of its own: the normal animation, brightened (in the aura's purple when there is one).
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
           ctx.globalAlpha = SLOTS.ritefulTint;
-          drawSprite(p, def, shown, pal);
+          drawSprite(p, def, shown, pal, canTint ? RA?.glow?.color : undefined);
           ctx.restore();
         }
+        if (!impact) ritefulGlow(p, def, shown, pal, game, false); // RITEFUL AURA: the wash over him
         if (!impact && POLISH.rimLight.on && opts.stage?.light) drawRim(p, def, shown, opts.stage.light);
         if (impact) { /* flat shapes only */ } else if (POLISH.hitFlash.on && canTint) {
           if (T.flash > 0) {
@@ -2226,6 +2365,7 @@ export function createFightRenderer(ctx, W, H) {
         riteLayer(p, def, 'threads'); // RITECANCEL: in front of him
         drawAuras(p, def, T.still, false);
         drawWhile(p, false);
+        ritefulGlints(p, game, false); // RITEFUL AURA
         blockDraw(p); // BLOCKFX
         drawChain(p, def, game.players[1 - p.id]);
         ctx.globalAlpha = 1;
@@ -2256,6 +2396,7 @@ export function createFightRenderer(ctx, W, H) {
       for (const e of effects) {
         const [sx, sy] = toScreen(e.x, e.y);
         if (e.screen) continue; // drawn behind the fighters, above
+        if (e.slashHit) { slashHitDraw(e, false); continue; } // SLASHHIT: beam, then star, in front
         if (e.proj) {
           ctx.save();
           if (e.proj.sprite.additive) ctx.globalCompositeOperation = 'lighter';
@@ -2318,6 +2459,17 @@ export function createFightRenderer(ctx, W, H) {
           ctx.fillText(e.text, sx, sy - e.size - 6 - e.age);
         }
         ctx.globalAlpha = 1;
+      }
+      // wash: { from, to, alpha } on a named effect (Lunar's Advent's explosion): the whole fight washed white on those
+      // frames of the effect.
+      for (const e of effects) {
+        const Wsh = e.sheet?.wash;
+        if (!Wsh || e.age < Wsh.from || e.age > Wsh.to) continue;
+        ctx.save();
+        ctx.globalAlpha = Wsh.alpha ?? 0.2;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(-W, -H, 3 * W, 3 * H); // the zoom and the jolt only ever enlarge or nudge: this covers the screen
+        ctx.restore();
       }
       riteTop(game, world); // RITECANCEL: the white flash over everything in the fight
       ctx.restore(); // the zoom ends here

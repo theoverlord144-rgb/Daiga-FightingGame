@@ -22,7 +22,7 @@ const RES = 2; // sheet px per game px
 // drawings are added on top, drawing for drawing, each with its own bright core on the same point as the first
 // sheet's (the slash: the star flash plus the spray that bursts forward from it; the game flips a spark to face the
 // way the attacker faces, so a layer drawn pointing right always points forward). `size` then covers both.
-// `tight: true` centres every drawing on its brightest knot (the point of impact a spray bursts from) instead of the
+// `black: 0-255` clears a sheet's not-quite-black ground. `edgeFade: px` fades light out toward each grid cell's edges (streaks drawn off the cell). `tight: true` centres every drawing on its brightest knot (the point of impact a spray bursts from) instead of the
 // middle of all its light, so a burst that grows forward does not slide back as it plays. `out` names the strip file
 // (default hit-<name>.png).
 const SHEETS = [
@@ -31,12 +31,30 @@ const SHEETS = [
   ['light', 'Game_HitEffect_Light&Medium.png', 6, 150, null, { grid: [3, 2], tight: true }],
   ['medium', 'Game_HitEffect_Light&Medium.png', 6, 190, null, { grid: [3, 2], tight: true }],
   ['heavy', 'Game_HitEffect_Heavy.png', 8, 210, null, { grid: [4, 2], tight: true }],
+  // Test sparks (Jay, Dec 7, to compare): 6 drawings each, 2 across x 3 down, same sizes as the sparks above. Shown in
+  // place of light / medium / heavy while the polish switch testSparks is on (training mode, P).
+  ['lightTest', 'Game_HitEffect_Light&Medium_Test.png', 6, 150, null, { grid: [2, 3], tight: true, edgeFade: 140, out: 'hit-light-test.png' }],
+  ['mediumTest', 'Game_HitEffect_Light&Medium_Test.png', 6, 190, null, { grid: [2, 3], tight: true, edgeFade: 140, out: 'hit-medium-test.png' }],
+  ['heavyTest', 'Game_HitEffect_Heavy_Test.png', 6, 210, null, { grid: [2, 3], tight: true, edgeFade: 140, out: 'hit-heavy-test.png' }],
   // The block effect (Jay, Dec 4: one layer, this sheet alone): 6 drawings, 3 x 2, the shield's curve drawn on the
   // right (drawn facing the defender, so it faces the attacker). Played by effects.json blockFx, not as a spark.
   ['block', 'Game_Block_Effect.png', 6, 170, null, { grid: [3, 2], tight: true, out: 'block-glow.png' }],
+  // Jay, Dec 7: the ground bounce (6 drawings, 3 x 2: a flash, then a ring with rocks on the floor), played on the
+  // groundbounce cue with its centre on the floor; and the Riteful glints (8 drawings, 4 x 2: a column of purple
+  // sparkles), looped on a fighter while Riteful lasts. Sizes are mine.
+  ['groundbounce', 'Game_Groundbounce_Effect.png', 6, 280, null, { grid: [3, 2], out: 'ground-bounce.png' }],
+  // Parry (Jay, Dec 7): a spark spray off the blade (each drawing centred on its bright knot, the spray flying up and
+  // forward) and a ring burst.
+  ['parrySparks', 'Game_Parry_Effect1.png', 6, 300, null, { grid: [3, 2], tight: true, out: 'parry-sparks.png' }],
+  ['parryRing', 'Game_Parry_Effect2.png', 6, 220, null, { grid: [3, 2], out: 'parry-ring.png' }],
+  ['ritefulGlints', 'Game_Riteful_Effects.png', 8, 340, null, { grid: [4, 2], out: 'riteful-glints.png' }],
   // Redrawn Nov 29 (Jay): the star flash, 8 drawings 4 x 2, plus its spray (Game_HitEffect_Slash_Effect1.png, same
   // grid). Size 380 keeps the star as large as the earlier slash (190 across); the spray reaches about 190 forward.
-  ['slash', 'Game_HitEffect_Slash.png', 8, 380, null, { grid: [4, 2], layer: 'Game_HitEffect_Slash_Effect1.png' }],
+  // (The Nov 29 star flash, renamed _Old on Dec 7 when Jay's new slash took its file name.)
+  ['slash', 'Game_HitEffect_Slash_Old.png', 8, 380, null, { grid: [4, 2], layer: 'Game_HitEffect_Slash_Effect1.png' }],
+  // Test slash (Jay, Dec 7, second try 15:15): a purple star with a diagonal streak, 6 drawings 2 across x 3 down; shown for slash hits while the
+  // polish switch testSparks is on.
+  ['slashTest', 'Game_HitEffect_Slash.png', 6, 300, null, { grid: [2, 3], tight: true, edgeFade: 100, black: 20, out: 'hit-slash-test.png' }],
   ['counter', 'Game_HitEffect_Counter.png', 6, 220],
   ['witness', 'Game_HitEffect_WitnessCounter.png', 6, 230],
   ['projectile', 'Game_HitEffect_Projectile.png', 6, 150, [457, 902, 1397, 1836, 2281]],
@@ -54,14 +72,25 @@ function gridToRow(im, cols, rows) {
 }
 
 /** Reads a sheet: its brightness map, the band of rows the drawings live in, and its cuts into n drawings. */
-function readSheet(file, n, handCuts, grid, freeCuts) {
+function readSheet(file, n, handCuts, grid, freeCuts, edgeFade = 0, black = 0) {
   let im = decodePng(readFileSync(SRC + file));
   let byHand = handCuts;
   if (grid) {
     im = gridToRow(im, grid[0], grid[1]);
+    // edgeFade (sheet px): light fades to nothing toward each cell's edges, for drawings whose streaks run off the cell
+    // (cut flat by the cell otherwise).
+    if (edgeFade > 0) for (let y = 0; y < im.height; y++) for (let x = 0; x < im.width; x++) {
+      const cx = x % im.cell, d = Math.min(cx, im.cell - 1 - cx, y, im.height - 1 - y);
+      if (d >= edgeFade) continue;
+      const f = (d / edgeFade) ** 1.5, o = (y * im.width + x) * 4;
+      for (let c = 0; c < 3; c++) im.data[o + c] = Math.round(im.data[o + c] * f);
+    }
     // On the grid lines, unless the drawings spill over them (`freeCuts`: cut at the darkest gaps instead).
     if (!freeCuts) byHand = Array.from({ length: n - 1 }, (_, i) => (i + 1) * im.cell);
   }
+  // black (0-255): a sheet whose "black" is a faint dark grey; everything that dim or dimmer becomes nothing, the rest
+  // is stretched back to full brightness.
+  if (black > 0) for (let i = 0; i < im.data.length; i += 4) for (let c = 0; c < 3; c++) im.data[i + c] = Math.max(0, Math.round(((im.data[i + c] - black) * 255) / (255 - black)));
   const { width: W, height: H, data: D } = im;
   const lum = new Float32Array(W * H);
   for (let i = 0; i < W * H; i++) { const m = Math.max(D[i * 4], D[i * 4 + 1], D[i * 4 + 2]) * (D[i * 4 + 3] / 255); lum[i] = m < 6 ? 0 : m; }
@@ -149,7 +178,7 @@ function sample(s, f, cx, cy, k, cell, ox, oy) {
 const blocks = {};
 for (const [name, file, n, size, handCuts, opt = {}] of SHEETS) {
   if (ONLY && !ONLY.includes(name)) continue;
-  const s = readSheet(file, n, handCuts, opt.grid);
+  const s = readSheet(file, n, handCuts, opt.grid, false, opt.edgeFade, opt.black);
   const frames = drawingsOf(s, n, !!opt.tight);
   // The sparks fly from one point of impact: every drawing shares the height of the first (the flash).
   const cy = frames[0].cy;

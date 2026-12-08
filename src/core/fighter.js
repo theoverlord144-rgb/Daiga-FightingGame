@@ -44,7 +44,7 @@ export function refundRite(p, def, pctOfBar) {
 const hasRite = (p, def, n) => n <= 0 || riteUnlimited(p, def) || p.rite >= n;
 
 /** Hitstun states a fighter can tech out of once the combo has run past combo.json techOutAt. */
-const TECH_OUT_STATES = new Set(['hitStand', 'hitStandHeavy', 'hitCrouch', 'hitAir', 'hitSpin', 'hitTumble', 'slide', 'crumple']);
+const TECH_OUT_STATES = new Set(['hitStand', 'hitStandHeavy', 'hitCrouch', 'hitAir', 'hitLaunch', 'hitBounce', 'hitSpin', 'hitTumble', 'slide', 'crumple']);
 
 /**
  * The knockdown a fall ends in: the hard one (lying still, an OTG move can pick the fighter up) or the soft one
@@ -110,7 +110,7 @@ export function createFighter(def, side, x) {
     slideV: 0, // pending slide: the speed the fighter skids at once they reach the ground (signed, units; 0 = none)
     slideT: 0, // and for how many frames
     throwBy: -1, // while being thrown: the attacker's id
-    heldBy: -1, // while in `grabbed`: the id of the fighter holding them
+    heldBy: -1, // while in `grabbed` or carried (a `carry` move): the id of the fighter holding them
     throwMove: '',
     throwWait: 0, // frames this throw waits after the hold before it hits (the move's throwHit)
     throwHeld: 0, // how long the hold of the throw this fighter is in lasts (the break window is its first frames)
@@ -1033,7 +1033,7 @@ export function land(game, p, def, world) {
     p.vy = p.gbY;
     p.gbY = 0;
     p.combo.gb++;
-    enterState(p, def, 'hitAir');
+    enterState(p, def, def.states.hitBounce ? 'hitBounce' : 'hitAir'); // hitBounce: the fighter's own bounce drawings (acts as hitAir)
     p.stun = world.combo.bounceUntech;
     game.cues.push({ type: 'groundbounce', p: p.id, x: p.x, y: 0 });
     return;

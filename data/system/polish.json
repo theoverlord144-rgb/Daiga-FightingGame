@@ -1,5 +1,7 @@
 {
   "notes": "Look-only polish (never part of the game: the rules never read this file). Every item has its own on / off switch (\"on\" here is the default; training mode's polish panel, key P, flips them live and remembers your choice in this browser). With every switch off the game is drawn exactly as before. Sizes are in game px, times in game frames.",
+  "slashHit": { "on": true, "label": "Slash hit (Jay's brief, Dec 7): sphere, beam turned to the cut, star", "part": 3 },
+  "testSparks": { "on": true, "label": "Test hit sparks (Jay, Dec 7): the new light / medium / heavy and slash", "part": 3 },
   "cleanSprites": { "on": false, "label": "Cleaned sprites (parked: off = original sheets)", "part": 1 },
   "impactFrame": { "on": false, "label": "Impact frame on big hits", "part": 3, "frames": 2, "style": "blackOnWhite", "heavies": true, "launchers": true, "supers": true, "vowFull": true, "counterHits": true },
   "hitFlash": { "on": true, "label": "Hit flash toward white", "part": 3, "frames": 2, "alpha": 0.5, "heavyAlpha": 0.85 },

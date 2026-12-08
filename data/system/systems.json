@@ -5,7 +5,7 @@
   "rite": {
     "bars": 3,
     "barFrames": 180,
-    "cancel": { "cost": 1, "freeze": 8, "window": 60, "momentum": "stop", "whiff": { "cost": 2, "riteful": false, "freezeOpponent": false } },
+    "cancel": { "cost": 1, "freeze": 8, "window": 180, "momentum": "stop", "whiff": { "cost": 2, "riteful": false, "freezeOpponent": false } },
     "cashout": { "cost": 3, "maxLoss": 1 },
     "parryCost": 1,
     "parryRefund": 0.5

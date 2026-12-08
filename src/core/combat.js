@@ -206,16 +206,37 @@ function grabbable(ddef, d) {
  */
 export function holdVictims(game, world) {
   for (const d of game.players) {
-    if (d.state !== 'grabbed') { if (d.heldBy !== -1) d.heldBy = -1; continue; }
+    if (d.state !== 'grabbed') { if (d.heldBy !== -1) carryVictim(game, world, d); continue; }
     const a = game.players[d.heldBy];
     const hold = a ? frameOf(world.chars[a.id], a.state, a.frame).hold : null;
     if (!hold) { d.heldBy = -1; d.stun = Math.min(d.stun, 1); continue; }
+    if (hold.still) { d.vx = d.vy = 0; d.stun = HELD_STUN; continue; } // kept where they are
     const half = world.battle.halfWidthUnits;
     d.x = Math.max(-half, Math.min(half, a.x + a.facing * hold.x));
     d.y = Math.max(0, a.y + hold.y);
     d.vx = d.vy = 0;
     d.stun = HELD_STUN;
   }
+}
+
+/** The air hit states a carried fighter is kept in (see `carry` in character.js). */
+const CARRIED = new Set(['hitAir', 'hitLaunch', 'hitBounce', 'hitSpin', 'hitTumble', 'tumble']);
+
+/**
+ * A fighter hit by a `carry` move rides along with the attacker: kept where the attacker's current frame says
+ * (`hold`), moving at the attacker's speed, their stun never running out, until they reach the ground (their own
+ * landing takes over: a slam's slide, a knockdown) or the attacker's frames stop holding. Let go, they keep that speed.
+ */
+function carryVictim(game, world, d) {
+  const a = game.players[d.heldBy];
+  const hold = a ? frameOf(world.chars[a.id], a.state, a.frame).hold : null;
+  if (!hold || !CARRIED.has(d.state)) { d.heldBy = -1; return; }
+  const half = world.battle.halfWidthUnits;
+  d.x = Math.max(-half, Math.min(half, a.x + a.facing * hold.x));
+  d.y = Math.max(0, a.y + hold.y);
+  d.vx = a.vx;
+  d.vy = Math.min(a.vy, -1); // falling, so reaching the floor counts as a landing
+  if (d.stun < 2) d.stun = 2;
 }
 
 /**
@@ -511,7 +532,7 @@ function applyStrike(game, world, r) {
   // the fighter falls out: the hit does its damage but gives no untechable time, no launch and no bounce.
   if (floored) { combo.otg++; combo.juggle += H.otg.juggleCost; }
   else if (airborne || soft || skid) combo.juggle += zoneHit?.juggleCost ?? move.juggleCost ?? (skid ? H.slide.juggleCost : soft && !airborne ? C.softLaunchCost : C.juggleCost);
-  const out = !move.grab && !move.noFallOut && !r.held && (airborne || soft || skid || floored) && combo.juggle > C.juggleLimit;
+  const out = !move.grab && !move.lock && !move.noFallOut && !r.held && (airborne || soft || skid || floored) && combo.juggle > C.juggleLimit;
   if (out) react = 'normal'; // past the juggle limit every special reaction is gone
   const whirl = whirlOf(react);
   const R = H[react];
@@ -534,7 +555,7 @@ function applyStrike(game, world, r) {
   // The knockdown this hit asks for when the fighter reaches the ground (0 = the system's rule).
   d.kd = react === 'hardKD' ? 1 : react === 'softKD' ? 2 : react === 'slide' ? ((zoneHit?.slideEnds ?? move.slideEnds ?? (R.endsHard ? 'hardKD' : 'softKD')) === 'hardKD' ? 1 : 2) : 0;
   d.slideV = d.slideT = 0;
-  if (move.grab) {
+  if (move.grab || move.lock) {
     // Taken hold of: kept in `grabbed` wherever the grabber's frames put them, until those frames let go.
     enterState(d, ddef, 'grabbed');
     d.heldBy = a.id;
@@ -549,7 +570,11 @@ function applyStrike(game, world, r) {
     // repeatLaunch: each earlier use of the move in this combo sends them that share as high (the pulse).
     let vy = v.y;
     if (launches && move.repeatLaunch) for (let i = 0; i < uses; i++) vy = pct(vy, move.repeatLaunch);
-    enterState(d, ddef, react === 'spin' ? 'hitSpin' : react === 'tumble' ? 'hitTumble' : 'hitAir');
+    // An S normal's launch on a fighter on the ground plays their own launched drawings when their file has a
+    // hitLaunch state (it acts as hitAir; move field launchPose).
+    const launchPose = launches && !airborne && move.launchPose && ddef.states.hitLaunch;
+    // (It takes over from a tumble reaction, whose rules still apply; a spin keeps its own drawings.)
+    enterState(d, ddef, react === 'spin' ? 'hitSpin' : launchPose ? 'hitLaunch' : react === 'tumble' ? 'hitTumble' : 'hitAir');
     if (react === 'slide') { d.slideV = (move.slideTo === 'relic' ? relicSide(a, d) || away : away) * R.speed; d.slideT = skidFor; combo.slide++; } // slammed down: the skid starts on landing (slideTo: toward the attacker's set lantern)
     d.vx = v.x * away; // x is authored as "away from the attacker"
     d.vy = vy;
@@ -582,8 +607,8 @@ function applyStrike(game, world, r) {
     const stand = move.heavyHit && ddef.states.hitStandHeavy ? 'hitStandHeavy' : 'hitStand';
     enterState(d, ddef, ddef.states[d.state].stance === 'crouch' ? 'hitCrouch' : stand);
   }
-  d.stun = move.grab || r.held ? HELD_STUN : d.state === 'crumple' ? world.sys.vow.crumpleStun : d.state === 'slide' ? skidFor : stun;
-  if (move.grab || r.held) {
+  d.stun = move.grab || move.lock || r.held ? HELD_STUN : d.state === 'crumple' ? world.sys.vow.crumpleStun : d.state === 'slide' ? skidFor : stun;
+  if (move.grab || move.lock || r.held) {
     // no pushback: the hold places them
   } else if (move.pull) {
     // Pull-in: the defender slides toward the attacker (instead of pushback), ending pull.to in front of them.
@@ -597,14 +622,26 @@ function applyStrike(game, world, r) {
   }
   if (move.toRelic && !out && !r.held && inAir) relicToss(game, world, a, d, move.toRelic); // thrown at the attacker's set lantern
   if (body) recoil(world, a, away, move);
-  if (body && move.onHitState) {
+  const carried = body && move.carry && airborne && !out && !r.held && CARRIED.has(d.state);
+  if (carried) {
+    // Carried: the attacker goes on in the carry state, holding the fighter with it (carryVictim).
+    enterState(a, world.chars[a.id], move.carry);
+    a.contact = CONTACT.HIT;
+    d.heldBy = a.id;
+  } else if (body && move.onHitState) {
     // An animation branch on hit (a catch): still the same use of the move, so it keeps its contact.
     enterState(a, world.chars[a.id], move.onHitState);
     a.contact = CONTACT.HIT;
   }
   const extra = { move: moveId, damage: dmg, hits: combo.hits, scale: combo.scale, stagger: r.stagger | 0, fellOut: out, react, otg: floored };
   if (witness) extra.slow = world.sys.witness.slowFrames;
-  cue(game, witness ? 'witness' : counter ? 'counter' : 'hit', a, rect, extra);
+  if (move.cutAngle != null) extra.cut = move.cutAngle; // drawing only (the slash hit's beam); hitProps can give each hit its own
+  // Drawing only: a hit's own spark (hitProps can name one: "slash", "none") and slash size, and sparkAt (px above the
+  // feet of the fighter hit, at their x) in place of the boxes' overlap.
+  if (typeof move.hitFx === 'string') extra.fx = move.hitFx;
+  if (move.slashSize != null) extra.slashSize = move.slashSize;
+  const at = move.sparkAt != null ? [d.x, d.y + px(move.sparkAt), d.x, d.y + px(move.sparkAt)] : rect;
+  cue(game, witness ? 'witness' : counter ? 'counter' : 'hit', a, at, extra);
 }
 
 // ---------- Projectiles ----------
