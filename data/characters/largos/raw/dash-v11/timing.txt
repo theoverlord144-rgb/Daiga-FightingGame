@@ -1,0 +1,2 @@
+Dash (owner's 696, 697; Dec 8). n12-dash: stance, lean, run, holds 2 / 3 / 7 (12 frames, as before).
+n12-dash-stop: skid, stance, holds 2 / 1. Sized by the last drawing (upright stance) at 186 px. Speeds unchanged.

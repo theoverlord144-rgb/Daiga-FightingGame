@@ -365,7 +365,7 @@ test('2L is the owner\'s slide kick (Dec 5, pictures 622-628) and 2H his spinnin
     assert.equal(sp.holds.reduce((a, b) => a + b, 0), m.startup + m.active + m.recovery, id);
   }
   const dash = loadJSON(FILE).moves.find((x) => x.id === 'dashF').sprite;
-  assert.equal(dash.image, 'sheets/n7-dash.png', 'the dash keeps its own drawings (622-629 are 2L, not the dash)');
+  assert.equal(dash.image, 'sheets/n12-dash.png', 'the dash keeps its own drawings (622-629 are 2L; the dash is the owner drawings 696/697, Dec 8)');
 });
 
 test('j.H is drawn the size of the rest of him (owner, Dec 5: "fix his size for his j.H"): cut at 190, measured by his vials against the idle', () => {

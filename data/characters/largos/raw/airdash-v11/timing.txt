@@ -1,0 +1,3 @@
+Air dash (owner's 698, 699) and back air dash (703, 704); Dec 8.
+n12-airdash: air guard, tuck, dash, dash, holds 2 / 3 / 5 / 4 (14). n12-airdash-end: dash, air guard, holds 4 / 56.
+n12-airdash-back: air guard, tuck, flung back, flung back, air guard, holds 2 / 2 / 3 / 3 / 2 (12). Speeds unchanged.

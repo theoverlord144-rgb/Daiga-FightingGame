@@ -221,6 +221,23 @@ TABLE = {
     # ---- Dec 7, latest (owner's drawings 667-674) ----
     'n10-5L':        ('Largos_V9_5L_Backhand.png', 'p9', ('px', 0, 186), 'ground', [0, 1, 2, 4, 5, 7]),  # Backhand 673/674/672 (in that order, each batch opens on the last drawing of the one before): stance, wind-up (hand to shoulder), backhand with smear (hit), claw out, claw back, stance
     'n10-jM':        ('Largos_V9_jM_PalmShove.png', 'p6', 'n10-5L', 'air', [0, 1, 2, 4]),  # Palm Shove 667/671: air guard, claw wound back, palm out with smear (hit), air guard; same scale as the 5L sheet (drawn at the same size)
+    # ---- Dec 8 (owner 688-720): three drawings per batch, each batch opening on the last drawing of the one before; the batches joined into raw/Largos_V11_*.png and the repeats skipped ----
+    'n12-toss':      ('Largos_V11_Toss.png', 'p9', ('px', 0, 186), 'ground', [0, 1, 2, 4, 5, 7, 8]),  # Juggler's Toss: stance, bottle from the belt, wind-up low, swing with smear, release (arm up), point, stance
+    'n12-walk':      ('Largos_V11_Walk.png', 'p18', 'n12-toss', 'ground', [0, 1, 2, 4, 5, 7, 8, 10, 11, 13, 14, 16, 17]),  # confident forward walk, 13-drawing loop
+    'n12-walk-back': ('Largos_V11_Walk.png', 'p18', 'n12-toss', 'ground', [17, 16, 14, 13, 11, 10, 8, 7, 5, 4, 2, 1, 0]),  # the same walk played backwards
+    'n12-dash':      ('Largos_V11_Dash.png', 'p6', ('px', 5, 186), 'ground', [0, 1, 2]),        # stance, lean, run (sized by the last drawing, his upright stance)
+    'n12-dash-stop': ('Largos_V11_Dash.png', 'p6', ('px', 5, 186), 'ground', [4, 5]),           # skid stop, stance
+    'n12-backdash':  ('Largos_V11_Backdash.png', 'p9', ('px', 0, 186), 'ground', [0, 1, 2, 4]), # stance, dip, leap back, tuck
+    'n12-backdash-stop': ('Largos_V11_Backdash.png', 'p9', ('px', 0, 186), 'ground', [5, 7, 8]),  # land low, rise, stance
+    'n12-jS':        ('Largos_V11_jS_Cannonball.png', 'p9', ('px', 8, 186), 'air', [0, 1, 2, 4]),  # Cannonball: hang fists up, curl, cannonball, arms out feet down
+    'n12-jS-land':   ('Largos_V11_jS_Cannonball.png', 'p9', ('px', 8, 186), 'ground', [5, 7, 8]),  # impact squat fists on the floor, rising, stance
+    'n12-airdash':   ('Largos_V11_AirDash.png', 'p6', 'n12-jS', 'air', [0, 1, 2, 4]),          # air guard, tuck, dash, dash
+    'n12-airdash-end': ('Largos_V11_AirDash.png', 'p6', 'n12-jS', 'air', [4, 5]),             # dash, air guard
+    'n12-airdash-back': ('Largos_V11_AirBackDash.png', 'p6', 'n12-jS', 'air', [0, 1, 2, 4, 5]),  # air guard, tuck, flung back, flung back, air guard
+    'n12-j2H':       ('Largos_V11_j2H_Dive.png', 'p9', 'n12-jS', 'air', [0, 1, 2, 4, 5, 7, 8]),  # Dive Kick: air guard, wind-up, knee up, dive kick (hit), dive kick, recover, air guard
+    'n12-6S':        ('Largos_V11_6S_FlaskSnatch.png', 'p9', ('px', 0, 186), 'ground', [0, 1, 2, 4, 5, 7, 8]),  # Flask Snatch: stance, dip, snatch with smear (hit), crush with shards, shake off, settle, stance
+    'n12-cork':      ('Largos_V11_CorkPopper.png', 'p6', ('px', 0, 186), 'ground', [0, 1, 2, 4, 5]),  # Cork Popper: stance, crouch, uppercut (hit), full stretch in the air, falling (landing: the Cannonball's impact squat, rise and stance, see JOIN)
+    'n12-bull':      ('Largos_V11_BullRush.png', 'p9', ('px', 0, 186), 'ground', [0, 3, 4, 5, 7, 8]),  # Bull Rush: stance (695), coil, explode, blitz, blitz, lariat (718 + 719; then the dash's skid and the stance, see JOIN)
     'fx-wisp-orb':   ('Largos_Rite_FireOrb.png', 'g6', ('pxmax', 62), 'core', R(0, 6)),     # 668: ember, swelling, full ball, ball turned, flying, flying (loop)
     'fx-ice-lance':  ('Largos_Rite_IceLance.png', 'g6', ('wmax', 96), 'tip', R(0, 6)),     # 669: shard forms, grows, full lance + glint, glint further, flying with frost trail x2 (loop)
     'fx-imp-blast':  ('Largos_Rite_ImpBlast.png', 'g8', ('pxmax', 180), 'floorc', R(0, 8)), # 670: flash, ring of fire, burst, biggest, smoke takes over, smoke, puffs, last puffs
@@ -235,6 +252,7 @@ FIXES = {
     'Largos_V7_2M.png': [((1000, 655, 1281, 800), 3, 2)],   # the claw and its smear end at the next drawing's shoe
     'Largos_V7_5M.png': [((830, 470, 900, 740), 3, 2)],      # the knee's swoosh arc sits past the cut line
     'Largos_V7_4H.png': [((640, 220, 760, 540), 1, 2), ((1050, 180, 1110, 500), 3, 2)],   # drawing 3's swipe arc crosses both cut lines
+    'Largos_V8_4H_ThunderClap.png': [((4600, 460, 4712, 625), 7, 6), ((4705, 430, 4722, 520), 6, 7), ((5290, 450, 5400, 548), 8, 7)],   # the clapped fingertips touch the next drawing's cape (owner, Dec 8: hand cut off, stray hand behind him)
 }
 
 def split(src, grid):
@@ -402,17 +420,22 @@ def build(name):
 # sheets joined from two cuts (one animation drawn on two raw sheets): name -> the cut sheets, in order
 JOIN = {
     'n8-comedown': ['n8-revert', 'n8-cough'],   # Feral ends: the wolf fades back into Largos, then he coughs it up
+    # (name, drawings) picks some drawings of a cut sheet
+    'n12-cork-all': ['n12-cork', 'n12-jS-land'],   # Cork Popper falls into the heavy landing (the old landing was his old cape)
+    'n12-bull-all': ['n12-bull', ('n12-dash-stop', [0]), ('n12-bull', [0])],   # lariat, skid, stance
 }
 
 def join(name, parts, res):
-    bl = [res[p] for p in parts]
+    parts = [p if isinstance(p, tuple) else (p, None) for p in parts]
+    bl = [res[p] for p, _ in parts]
     L = max(b['originX'] for b in bl); Rr = max(b['frameW'] - b['originX'] for b in bl)
     T = max(b['originY'] for b in bl); B = max(b['frameH'] - b['originY'] for b in bl)
-    fw, fh, n = L + Rr, T + B, sum(b['count'] for b in bl)
+    picks = [list(range(b['count'])) if ii is None else ii for b, (_, ii) in zip(bl, parts)]
+    fw, fh, n = L + Rr, T + B, sum(len(ii) for ii in picks)
     out = Image.new('RGBA', (fw * n, fh)); k = 0
-    for b in bl:
+    for b, ii in zip(bl, picks):
         im = Image.open(OUT + b['image'][len('sheets/'):])
-        for i in range(b['count']):
+        for i in ii:
             fr = im.crop((i * b['frameW'], 0, (i + 1) * b['frameW'], b['frameH']))
             out.paste(fr, (k * fw + L - b['originX'], T - b['originY'])); k += 1
     out.save(OUT + name + '.png')
@@ -427,7 +450,8 @@ if __name__ == '__main__':
         except Exception as e: print('FAILED', n, repr(e)); continue
         print(n, res[n]['count'], 'drawings', res[n]['frameW'], 'x', res[n]['frameH'])
     for jn, parts in JOIN.items():
-        if any(p in res for p in parts) and all(p in res for p in parts): res[jn] = join(jn, parts, res); print(jn, 'joined')
+        nm = [p[0] if isinstance(p, tuple) else p for p in parts]
+        if all(p in res for p in nm): res[jn] = join(jn, parts, res); print(jn, 'joined')
     path = '/tmp/claude-0/-home-user/5e191edc-b6bb-5030-948f-7464ea6e7c76/scratchpad/newcut/sprites.json'
     old = json.load(open(path)) if os.path.exists(path) else {}
     old.update(res); json.dump(old, open(path, 'w'), indent=1)

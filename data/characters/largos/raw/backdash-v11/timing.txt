@@ -1,0 +1,2 @@
+Back dash (owner's 700-702; Dec 8). n12-backdash: stance, dip, leap back, tuck, holds 2 / 3 / 5 / 4 (14 frames).
+n12-backdash-stop: land low, rise, stance, holds 2 / 2 / 2. Speeds unchanged.

@@ -1,0 +1,4 @@
+Bull Rush (owner's 695 stance, 718 coil / explode / blitz, 719 blitz / blitz / lariat; Dec 8; batch 3 not sent; 720 was a second
+version of batch 2, kept here unused). n12-bull-all = stance, coil, explode, blitz, blitz, lariat, then the dash's skid and the stance.
+Holds L 2 / 1 / 3 / 2 / 3 / 12 / 6 / 5, M 2 / 1 / 3 / 4 / 3 / ..., H 2 / 1 / 4 / 4 / 4 / ... The explode drawing starts on frame 3 with the
+speed burst; the lariat on frame 11 / 13 / 15 = startup - 1, with lariatTrail.

@@ -1,0 +1,2 @@
+Walk (owner's drawings 689-694; Dec 8). Joined into Largos_V11_Walk.png, cut as n12-walk (13 drawings, the repeats skipped)
+and n12-walk-back (the same drawings played backwards). Holds 5 each, a 65-frame loop (walkF / walkB duration 65).

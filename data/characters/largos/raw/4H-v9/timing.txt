@@ -2,3 +2,5 @@ Thunder Clap, forward clap (owner, Dec 7): 645 / 647 / 644 / 646 joined into Lar
 Drawings: stance, rise, rear back, lunge, clap pointing forward with smear (hit), hit pose, hands parting, parting, guard.
 Holds 3 4 4 4 | 4 | 12 | 4 3 4  (clap on frame 15 = startup 16 - 1).
 The clap pulls the opponent in to 70 px (no pushback) so 5S reaches the crumple.
+Dec 8 (owner: "the hand is cut off and is appearing behind him"): the clapped fingertips of drawings 6 and 7 touched the next drawing's
+cape, so the split gave them to the next drawing (a hand behind him there). Fixed by hand boxes in largos-new-cut.py FIXES; recut.
