@@ -16,16 +16,67 @@ export function createHud(ctx, W, image = () => null) {
   const popups = []; // { p, text, color, frame }: words shown for a moment (visual only)
   const POPUP_LIFE = 50;
   const POPUP = { perfect: ['PERFECT', '#ffffff'], counter: ['COUNTER', '#ff9a4a'], witness: ['WITNESS', '#c9a2ff'] };
-  // The bar's place and size. With a drawn frame (effects.json `health`) they come from the frame's window: the bar
-  // fills that window, clipped to its six corners, and the frame is drawn over it.
+  // The bar's place and size. With drawn art (effects.json `health`) they come from the frame's window, the frame's
+  // dark inside. The art is layered in the frame's own pixels: the frame (its inside is the empty bar), then the
+  // damage trail, then the health fill, each cut to its length with the slant of the bar's outer end. The art is
+  // drawn for Player 1; Player 2's is its mirror image.
   const HB = FX.health ?? null;
   const HBX = HB ? HB.window.map((c) => c[0]) : null, HBY = HB ? HB.window.map((c) => c[1]) : null;
   const HB0 = HB ? [Math.min(...HBX), Math.min(...HBY)] : null; // the window's left and top, in the frame's pixels
-  const BAR_W = HB ? Math.round((Math.max(...HBX) - HB0[0]) * HB.scale) : 360;
-  const BAR_H = HB ? Math.round((Math.max(...HBY) - HB0[1]) * HB.scale) : 18;
+  const HBX1 = HB ? Math.max(...HBX) : 0, HBY1 = HB ? Math.max(...HBY) : 0; // the window's right and bottom
+  const BAR_W = HB ? Math.round((HBX1 - HB0[0]) * HB.scale) : 360;
+  const BAR_H = HB ? Math.round((HBY1 - HB0[1]) * HB.scale) : 18;
   const BAR_Y = HB ? HB.top + Math.round(HB0[1] * HB.scale) : 22;
   const BAR_GAP = HB ? HB.gap : 44;
   const UNDER = HB ? HB.below - 5 : 13; // from the bar's lower edge to the row of round markers; the name is 5 lower
+
+  /** The bar from the owner's art (effects.json `health`). x = the window's left on screen. */
+  function drawnBar(p, left, x, max) {
+    const s = HB.scale, [wx0, wy0] = HB0, ww = HBX1 - wx0, wh = HBY1 - wy0;
+    const [[ax, ay], [rx]] = HB.window, [bx, by] = HB.window[HB.window.length - 1];
+    const k = (bx - ax) / (by - ay); // the outer end's slant: x per row
+    const cut = (v) => ax + (rx - ax) * (1 - Math.max(0, v) / max); // where v health ends, on the window's top edge
+    const yA = wy0 - 20, yB = HBY1 + 20;
+    const inside = () => { ctx.beginPath(); HB.window.forEach(([vx, vy], i) => ctx[i ? 'lineTo' : 'moveTo'](vx, vy)); ctx.closePath(); };
+    // band(a, b): the part of the bar between the cuts for a and b health (a > b), as a path.
+    const band = (a, b) => {
+      const ca = cut(a), cb = b === null ? HBX1 + 400 : cut(b);
+      ctx.beginPath();
+      ctx.moveTo(ca + k * (yA - ay), yA); ctx.lineTo(cb + k * (yA - ay), yA);
+      ctx.lineTo(cb + k * (yB - ay), yB); ctx.lineTo(ca + k * (yB - ay), yB);
+      ctx.closePath();
+    };
+    const layer = (v, draw) => { // draw, inside the window, over the part holding v health
+      if (v <= 0) return;
+      ctx.save(); inside(); ctx.clip(); band(v, null); ctx.clip(); draw(); ctx.restore();
+    };
+    ctx.save();
+    ctx.translate(left ? x - wx0 * s : x + HBX1 * s, BAR_Y - wy0 * s);
+    ctx.scale(left ? s : -s, s); // from here on: the frame's own pixels, mirrored for Player 2
+    const frame = image(HB.frame.image), fillImg = image(HB.fill.image), trailImg = image(HB.trail.image);
+    if (frame) ctx.drawImage(frame, 0, 0, HB.frame.w, HB.frame.h);
+    layer(trail[p.id], () => {
+      if (trailImg) ctx.drawImage(trailImg, wx0, wy0, ww, wh);
+      else { ctx.fillStyle = '#c0392b'; ctx.fillRect(wx0, wy0, ww, wh); }
+    });
+    layer(p.health, () => {
+      if (fillImg) ctx.drawImage(fillImg, wx0, wy0, ww, wh);
+      else { ctx.fillStyle = '#e8e2ff'; ctx.fillRect(wx0, wy0, ww, wh); }
+      if (p.health * 4 < max) { ctx.fillStyle = 'rgba(255, 110, 70, 0.45)'; ctx.fillRect(wx0, wy0, ww, wh); } // low health
+    });
+    // Debt (Vow): the part of the health that is owed, in red at the draining end of the bar.
+    if (p.debt > 0 && p.health > 0) {
+      const owed = Math.max(Math.min(p.debt, p.health), max / 180);
+      ctx.save(); inside(); ctx.clip(); band(p.health, p.health - owed); ctx.clip();
+      ctx.fillStyle = '#ff2f4f'; ctx.fillRect(wx0, wy0, ww, wh);
+      ctx.fillStyle = '#7a0f22';
+      for (let sx = wx0 + 12; sx < HBX1 + wh; sx += 26) {
+        ctx.beginPath(); ctx.moveTo(sx, wy0); ctx.lineTo(sx + 9, wy0); ctx.lineTo(sx + 9 + k * wh, HBY1); ctx.lineTo(sx + k * wh, HBY1); ctx.fill();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
 
   function healthBar(p, def, game) {
     const left = p.id === 0;
@@ -34,42 +85,33 @@ export function createHud(ctx, W, image = () => null) {
     // Trail: holds while the player is being comboed, then drains toward the real health.
     if (trail[p.id] === null || trail[p.id] < p.health) trail[p.id] = p.health;
     else if (!p.combo) trail[p.id] = Math.max(p.health, trail[p.id] - Math.ceil(max / 220));
-    ctx.save();
-    if (HB) {
-      ctx.beginPath();
-      HB.window.forEach(([vx, vy], i) => ctx[i ? 'lineTo' : 'moveTo'](x + (vx - HB0[0]) * HB.scale, BAR_Y + (vy - HB0[1]) * HB.scale));
-      ctx.closePath();
-      ctx.clip();
-      ctx.beginPath();
-    } else {
+    if (HB) drawnBar(p, left, x, max);
+    else {
       ctx.fillStyle = '#0b0910';
       ctx.fillRect(x - 3, BAR_Y - 3, BAR_W + 6, BAR_H + 6);
+      ctx.fillStyle = '#2a2535';
+      ctx.fillRect(x, BAR_Y, BAR_W, BAR_H);
+      const fill = (v) => Math.round((BAR_W * v) / max);
+      const tw = fill(trail[p.id]);
+      ctx.fillStyle = '#c0392b';
+      ctx.fillRect(left ? x + BAR_W - tw : x, BAR_Y, tw, BAR_H);
+      const hw = fill(p.health);
+      const g = ctx.createLinearGradient(0, BAR_Y, 0, BAR_Y + BAR_H);
+      const low = p.health * 4 < max;
+      g.addColorStop(0, low ? '#ff8a5c' : '#ffe39a');
+      g.addColorStop(1, low ? '#e0482c' : '#e0a93a');
+      ctx.fillStyle = g;
+      ctx.fillRect(left ? x + BAR_W - hw : x, BAR_Y, hw, BAR_H);
+      // Debt (Vow): the part of the health that is owed, in red at the draining end of the bar.
+      if (p.debt > 0) {
+        const dw = Math.min(hw, Math.max(2, fill(Math.min(p.debt, p.health))));
+        const dx = left ? x + BAR_W - hw : x + hw - dw;
+        ctx.fillStyle = '#ff2f4f';
+        ctx.fillRect(dx, BAR_Y, dw, BAR_H);
+        ctx.fillStyle = '#7a0f22';
+        for (let sx = dx + 3; sx < dx + dw; sx += 6) ctx.fillRect(sx, BAR_Y, 2, BAR_H);
+      }
     }
-    ctx.fillStyle = '#2a2535';
-    ctx.fillRect(x, BAR_Y, BAR_W, BAR_H);
-    const fill = (v) => Math.round((BAR_W * v) / max);
-    const tw = fill(trail[p.id]);
-    ctx.fillStyle = '#c0392b';
-    ctx.fillRect(left ? x + BAR_W - tw : x, BAR_Y, tw, BAR_H);
-    const hw = fill(p.health);
-    const g = ctx.createLinearGradient(0, BAR_Y, 0, BAR_Y + BAR_H);
-    const low = p.health * 4 < max;
-    g.addColorStop(0, low ? '#ff8a5c' : '#ffe39a');
-    g.addColorStop(1, low ? '#e0482c' : '#e0a93a');
-    ctx.fillStyle = g;
-    ctx.fillRect(left ? x + BAR_W - hw : x, BAR_Y, hw, BAR_H);
-    // Debt (Vow): the part of the health that is owed, in red at the draining end of the bar.
-    if (p.debt > 0) {
-      const dw = Math.min(hw, Math.max(2, fill(Math.min(p.debt, p.health))));
-      const dx = left ? x + BAR_W - hw : x + hw - dw;
-      ctx.fillStyle = '#ff2f4f';
-      ctx.fillRect(dx, BAR_Y, dw, BAR_H);
-      ctx.fillStyle = '#7a0f22';
-      for (let sx = dx + 3; sx < dx + dw; sx += 6) ctx.fillRect(sx, BAR_Y, 2, BAR_H);
-    }
-    ctx.restore();
-    const frame = HB ? image(HB.frame.image) : null;
-    if (frame) ctx.drawImage(frame, x - HB0[0] * HB.scale, BAR_Y - HB0[1] * HB.scale, HB.frame.w * HB.scale, HB.frame.h * HB.scale);
     // Name.
     ctx.font = `700 15px ${FONT}`;
     ctx.fillStyle = '#f2ecdf';
@@ -134,13 +176,28 @@ export function createHud(ctx, W, image = () => null) {
 
   function timer(game) {
     const m = game.match;
-    ctx.fillStyle = '#0b0910';
-    ctx.fillRect(W / 2 - 36, 12, 72, 46);
+    // With drawn art (effects.json `timer`): the frame, placed so its `center` sits mid-screen; the number goes there.
+    // An animated frame is a sheet (columns x rows of w x h cells) played in order, each drawing held `hold` game
+    // frames, looping (drawing only: it follows the game's frame count).
+    const T = FX.timer ?? null, F = T?.frame, frame = T ? image(F.image) : null;
+    let cy = 36, size = 34;
+    if (frame) {
+      const i = F.count ? Math.floor(game.frame / (F.hold ?? 1)) % F.count : 0, cols = F.columns ?? 1;
+      ctx.drawImage(frame, (i % cols) * F.w, Math.floor(i / cols) * F.h, F.w, F.h,
+        W / 2 - T.center[0] * T.scale, T.top, F.w * T.scale, F.h * T.scale);
+      cy = T.top + T.center[1] * T.scale;
+      size = T.size;
+    } else {
+      ctx.fillStyle = '#0b0910';
+      ctx.fillRect(W / 2 - 36, 12, 72, 46);
+    }
     ctx.textAlign = 'center';
-    ctx.font = `800 34px ${FONT}`;
+    ctx.textBaseline = 'middle';
+    ctx.font = `800 ${size}px ${FONT}`;
     const t = m && m.timer > 0 ? Math.ceil(m.timer / 60) : m && m.timer === 0 && m.phase !== 'fight' ? 0 : null;
     ctx.fillStyle = t !== null && t <= 10 ? '#ff6b4a' : '#f2ecdf';
-    ctx.fillText(t === null ? '∞' : String(t).padStart(2, '0'), W / 2, 48);
+    ctx.fillText(t === null ? '∞' : String(t).padStart(2, '0'), W / 2, cy + 1);
+    ctx.textBaseline = 'alphabetic';
   }
 
   /** The super meter, drawn as the Devotion meter (layout in data/system/effects.json "devotion"). Returns its top y. */

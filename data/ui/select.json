@@ -1,0 +1,13 @@
+{
+  "notes": "Character select (owner, Dec 4 2026). Slots in the order shown; id = the character file, name = what the screen shows. Portraits are the owner's art cut out of their flat backgrounds (sources in ui-design/05_characters/<name>/select-portrait), 1000 x 565. focus = the face, in portrait pixels, used to crop the roster tiles. fighter = the full-body art shown big on the chosen side (data/ui/fighters/, cut out; the close-up portrait is for the roster tile). nameArt = the hand-lettered name shown on the name bar (data/ui/names/); without it the name is set in the font. A slot whose character file does not exist yet (Largos, Dec 4) shows as COMING SOON and cannot be picked; it unlocks by itself once data/characters/<id>/ exists. Characters not listed are only offered on the dev server, except those in hidden (Malik is out for now, owner Dec 4). background = the picture behind the screen (owner, Dec 5: the neon ring painting; source in ui-design/03_screens/04_character-select/exports/); without it the title key art is used. vs = the owner's VS lettering between the fighters (Dec 5; source in the same exports folder; VS_W in select.js sets its width); without it VS is set in the font. fighterScale = how big a slot's full-body art is drawn (1 = normal; Kha'iro 1.12, owner Dec 5).",
+  "background": "select-bg.jpg",
+  "vs": "select-vs.png",
+  "hidden": ["malik"],
+  "slots": [
+    { "id": "avner", "name": "AVNER", "portrait": "portraits/avner.png", "fighter": "fighters/avner.png", "focus": [540, 300], "nameArt": "names/avner.png" },
+    { "id": "warteun", "name": "WAR'TEUN", "portrait": "portraits/warteun.png", "fighter": "fighters/warteun.png", "focus": [550, 230], "nameArt": "names/warteun.png" },
+    { "id": "largos", "name": "LARGOS", "portrait": "portraits/largos.png", "fighter": "fighters/largos.png", "focus": [570, 290], "nameArt": "names/largos.png" },
+    { "id": "khairo", "name": "KHAI'RO", "portrait": "portraits/khairo.png", "fighter": "fighters/khairo.png", "fighterScale": 1.12, "focus": [480, 330], "nameArt": "names/khairo.png" },
+    { "id": "toyle", "name": "TOYLE", "portrait": "portraits/toyle.png", "fighter": "fighters/toyle.png", "focus": [570, 290], "nameArt": "names/toyle.png" }
+  ]
+}

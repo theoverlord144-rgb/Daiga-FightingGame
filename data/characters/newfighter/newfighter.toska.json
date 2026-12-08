@@ -1,0 +1,28 @@
+{
+  "engine": "Toska",
+  "version": 2,
+  "notes": "New Fighter (placeholder name until the owner names him). Only his idle is drawn so far (owner, Nov 28, redrawn the same day; the first version is NewFighter_Idle_v1.png: the caped swordsman with the crescent-moon clasp, 10 drawings on white, two rows of five), so that is all he has: he stands in his own art and has no attacks, specials, throws or Rite of his own. Every other state (walks, crouch, jump, dashes, blocks, hit reactions) is the engine's shared one with no art yet. Default stats; 190 px tall, the same as Avner. Sheet cut by scripts/avner-prep.mjs --char newfighter (table: scripts/newfighter-sheets.mjs); holds 9 frames per drawing (owner, Nov 28: slower than the first 6).",
+  "character": {
+    "id": "newfighter",
+    "name": "New Fighter",
+    "stats": {}
+  },
+  "moves": [
+    {
+      "id": "idle",
+      "name": "Idle (system state art)",
+      "sprite": {
+        "image": "sheets/idle.png",
+        "columns": 10,
+        "rows": 1,
+        "count": 10,
+        "frameW": 290,
+        "frameH": 387,
+        "originX": 125,
+        "originY": 385,
+        "scale": 0.5,
+        "holds": [9, 9, 9, 9, 9, 9, 9, 9, 9, 9]
+      }
+    }
+  ]
+}
