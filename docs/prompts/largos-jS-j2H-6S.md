@@ -1,4 +1,4 @@
-# Largos prompts: j.S and j.2H
+# Largos prompts: j.S, j.2H and 6S
 
 Three drawings per prompt; from the second batch on, attach the previous batch as IMAGE 2 (its right figure is that batch's left figure). Effects (the floor shockwave, dust) are drawn by the game.
 
@@ -194,6 +194,106 @@ STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp da
 KEEP: Same face, hair, costume, colours and proportions as IMAGE 1. His body is the same size in all three figures and in every other frame. Never draw him smaller to fit. Full body visible in every figure. No imp.
 
 LAYOUT: Three full-body figures in one row, left to right in play order, evenly spaced, all the same size, all in the air at the same height (the middle of his body on one level line). Plenty of empty space between the figures so nothing touches or overlaps. Nothing cropped. No numbers, labels or text.
+
+BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
+```
+
+## Flask Snatch (6S): 7 drawings
+
+He snatches the bottle he lobbed with Juggler's Toss out of the air (drawing 3 is the snatch, held longest; its reach is high and a little forward) and crushes it in his fist. The game draws the flying bottle before he catches it and the power it turns into after.
+
+### Batch 1 (drawings 1, 2, 3: stance, eyes up, the snatch)
+
+```
+IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
+
+CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right in all three figures.
+
+POSE: Three frames of the Flask Snatch (6S), a high reach that snatches his own tossed bottle out of the air and crushes it, left to right. Each figure faces right.
+LEFT (drawing 1): His idle battle stance, exactly as IMAGE 1.
+MIDDLE (drawing 2): Eyes up: dipping into his knees, weight loading, head tilted back, eyes locked on a point high above and ahead of him, grinning.
+RIGHT (drawing 3): The snatch: springing up onto the toes of his front foot, body stretched tall and leaning slightly forward, the front arm reaching high above his head and a little forward, closing his hand round a plain empty glass bottle (clear green glass, no label, as long as his hand). This is the hit drawing.
+
+ARMS:
+LEFT: Exactly as IMAGE 1.
+MIDDLE: The front hand drawn back low beside his hip, fingers spread; the back hand at his belt.
+RIGHT: The front arm straight up above his head and slightly forward, fingers closed round the bottle's neck; the back arm thrown down behind him for balance.
+
+SMEAR: Right only: one upward curved smear following the reaching arm from his hip to his hand.
+
+COAT AND HAIR: Left: hanging. Middle: coat bunching on his shoulders, hair swinging forward. Right: coat lifting off his shoulders as he stretches up, hair flicked up.
+
+VIALS: All five on his belt, bouncing up in the right figure.
+
+STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines.
+
+KEEP: Same face, hair, costume, colours and proportions as IMAGE 1. His body is the same size in all three figures and in every other frame. Never draw him smaller to fit. Full body visible in every figure. No imp.
+
+LAYOUT: Three full-body figures in one row, left to right in play order, evenly spaced, all the same size, all on the same invisible floor line (the lowest foot of each figure on that line). Plenty of empty space between the figures so nothing touches or overlaps. Nothing cropped. No numbers, labels or text.
+
+BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
+```
+
+### Batch 2 (drawings 3, 4, 5: the snatch, the crush, shake it off)
+
+```
+IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
+IMAGE 2: The previous batch. Its right figure (drawing 3: the snatch) is the drawing this batch starts from: draw it again as this batch's left figure. Match its scale, line weight and colours exactly.
+
+CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right in all three figures.
+
+POSE: Three frames of the Flask Snatch (6S), a high reach that snatches his own tossed bottle out of the air and crushes it, left to right. Each figure faces right.
+LEFT (drawing 3): Exactly the right figure of IMAGE 2.
+MIDDLE (drawing 4): The crush: dropping back onto both feet, the caught bottle brought down to head height, crushing it in his fist, glass bursting, roaring with laughter.
+RIGHT (drawing 5): Shaking it off: the fist swung down and open at his side, shaking glass off his hand, body settling.
+
+ARMS:
+LEFT: As IMAGE 2's right figure.
+MIDDLE: The front fist clenched at head height, the bottle cracking apart inside it; a few clear glass shards breaking off it.
+RIGHT: The front hand flicked down and open at his side, fingers spread, empty; the back hand at his hip.
+
+SMEAR: Middle only: a small ring of clear glass shards bursting from his fist (the game adds the vial's power).
+
+COAT AND HAIR: Left: lifting. Middle: coat dropping back onto his shoulders, hair falling forward. Right: coat swinging, hair settling.
+
+VIALS: All five on his belt, jumping on their straps as he lands.
+
+STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines.
+
+KEEP: Same face, hair, costume, colours and proportions as IMAGE 1. His body is the same size in all three figures and in every other frame. Never draw him smaller to fit. Full body visible in every figure. No imp.
+
+LAYOUT: Three full-body figures in one row, left to right in play order, evenly spaced, all the same size, all on the same invisible floor line (the lowest foot of each figure on that line). Plenty of empty space between the figures so nothing touches or overlaps. Nothing cropped. No numbers, labels or text.
+
+BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
+```
+
+### Batch 3 (drawings 5, 6, 7: shake it off, settle, stance)
+
+```
+IMAGE 1: Largos's clean idle. Copy his design, colours, scale and art style exactly.
+IMAGE 2: The previous batch. Its right figure (drawing 5: shaking it off) is the drawing this batch starts from: draw it again as this batch's left figure. Match its scale, line weight and colours exactly.
+
+CHARACTER: Largos, a big, broad brawler, exactly as in IMAGE 1. Long wavy brown hair, short beard, confident grin. Maroon coat with gold trim worn over the shoulders like a cape, black fitted long-sleeve shirt, orange sash tied at the hip, brown belt with a round gold buckle, five small corked vials hanging from the belt (black, blue, red, orange, purple), cream cloth panel hanging at the front, baggy black pants, white leg wraps, brown shoes, fingerless black gloves, gold bracelets. Faces right in all three figures.
+
+POSE: Three frames of the Flask Snatch (6S), a high reach that snatches his own tossed bottle out of the air and crushes it, left to right. Each figure faces right.
+LEFT (drawing 5): Exactly the right figure of IMAGE 2.
+MIDDLE (drawing 6): Settling back into his stance, rolling his shoulders, smug.
+RIGHT (drawing 7): His idle battle stance, exactly as IMAGE 1.
+
+ARMS:
+LEFT: As IMAGE 2's right figure.
+MIDDLE: Hands coming back up toward his guard.
+RIGHT: Exactly as IMAGE 1.
+
+COAT AND HAIR: Left: swinging. Middle: coat settling, hair swinging a beat behind. Right: resting as IMAGE 1.
+
+VIALS: Settling back onto his belt.
+
+STYLE: Same art style as IMAGE 1: clean anime fighting-game sprite art, crisp dark outlines, flat cel shading with one shadow tone, flat even lighting from the upper left. No glow, no effects, no motion lines.
+
+KEEP: Same face, hair, costume, colours and proportions as IMAGE 1. His body is the same size in all three figures and in every other frame. Never draw him smaller to fit. Full body visible in every figure. No imp.
+
+LAYOUT: Three full-body figures in one row, left to right in play order, evenly spaced, all the same size, all on the same invisible floor line (the lowest foot of each figure on that line). Plenty of empty space between the figures so nothing touches or overlaps. Nothing cropped. No numbers, labels or text.
 
 BACKGROUND: One flat solid magenta #FF00FF. No shadow, no floor, no gradient.
 ```
