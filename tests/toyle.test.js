@@ -191,12 +191,12 @@ test('Toyle: crouch and jump are his Dec 10 drawings (owner)', () => {
   assert.deepEqual([...seen], [1, 2, 3], 'a neutral jump shows rise, top, fall in order');
 });
 
-test('Toyle: air dashes are his Dec 10 drawings, travelling the brief distances with no gravity (owner)', () => {
+test('Toyle: air dashes are his Dec 10 drawings, travelling the brief distances x1.4 with no gravity (owner)', () => {
   const c = loadChar(PATH);
   assert.equal(c.states.airdashF.duration, 15);
   assert.equal(c.states.airdashB.duration, 13);
   assert.equal(c.states.airdashEnd.frames[0].sprite.index, 3, 'then the fall drawing');
-  for (const [taps, state, want, n] of [['9 9 5 6 5 6', 'airdashF', 30 + 650, 15], ['7 7 5 4 5 4', 'airdashB', -(30 + 520), 13]]) {
+  for (const [taps, state, want, n] of [['9 9 5 6 5 6', 'airdashF', (30 + 650) * 1.4, 15], ['7 7 5 4 5 4', 'airdashB', -(30 + 520) * 1.4, 13]]) {
     const world = loadWorld(PATH, AVNER), game = createGame(world), p = game.players[0];
     p.x = 0; game.players[1].x = 60000; world.battle.maxGapUnits = 0;
     const raws = script(taps);

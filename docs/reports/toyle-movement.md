@@ -105,3 +105,6 @@ camera now glides sideways toward the fighters' midpoint (30% of the way each ga
 everyone; smooth movers barely notice it.
 
 Film: `node scripts/shots.mjs <folder> ty-air`.
+
+**Later (owner):** both air dashes go 40% further (every sideways speed x1.4, same timing): about 129 px forward and
+98 px back.
