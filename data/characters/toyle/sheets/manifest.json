@@ -858,5 +858,51 @@
       ]
     },
     "from": "raw/base-movement-restyled/ (node scripts/avner-canvas-prep.mjs toyle)"
+  },
+  "dash-v2": {
+    "sprite": {
+      "image": "sheets/dash-v2.png",
+      "columns": 5,
+      "rows": 1,
+      "count": 5,
+      "frameW": 656,
+      "frameH": 362,
+      "originX": 355,
+      "originY": 349,
+      "scale": 0.5,
+      "holds": [
+        2,
+        2,
+        8,
+        4,
+        4
+      ]
+    },
+    "from": "raw/dashes/ (node scripts/avner-canvas-prep.mjs toyle-dash)"
+  },
+  "backdash-v2": {
+    "sprite": {
+      "image": "sheets/backdash-v2.png",
+      "columns": 9,
+      "rows": 1,
+      "count": 9,
+      "frameW": 707,
+      "frameH": 400,
+      "originX": 355,
+      "originY": 383,
+      "scale": 0.5,
+      "holds": [
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        5
+      ]
+    },
+    "from": "raw/dashes/ (node scripts/avner-canvas-prep.mjs toyle-dash)"
   }
 }

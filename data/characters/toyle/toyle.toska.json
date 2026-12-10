@@ -1,11 +1,14 @@
 {
   "engine": "Toska",
   "version": 2,
-  "notes": "Toyle. Only his idle and forward walk are drawn so far (owner, Nov 26), so that is all he has: he stands and walks in his own art, and has no attacks, specials, throws or Rite of his own (owner's word: just the two sheets). The back walk is the forward walk played the other way round. Every other state (crouch, jump, dashes, blocks, hit reactions) is the engine's shared one with no art yet. Default stats; 205 px tall (owner: a little taller than the first 195). Owner, Nov 27: 5H High Side Kick and 6H Spin Elbow Drop from his GIFs, with his frame data and holds (6H last hold 10 → 12 so the drawings fill his 45 frames); hitboxes, damage, pushback and the 6H forward step (about 44 px) are my placements. He has no specials or S launcher yet, so those cancels have nothing to go to. Dec 10 (owner's restyled Toyle_Base_Movement brief, raw/base-movement-restyled/; the first Dec 10 set is replaced): new idle (5 drawings played 1 2 3 4 5 4 3 2, 44 frames) and shuffle walks (forward 20 frames, back 28, each ending on idle 1). The walks move in steps, not at a steady speed: one-frame vel steps on each drawing's first frame are the brief's x_offsets (205/1369 game px per drawn px), so the planted foot never slides; the step back to the loop's start only fires once the walk has come round (when looped). stopAt: letting go finishes the drawing on screen before he stands. Owner, later Dec 10: he was too big, now 185 px standing (his 5H / 6H sheets, boxes, reach and 6H step shrunk with him, x185/205), and the forward walk's drawings hold 6 frames each (30 a loop). Forward about 42 px a loop (1.4 px a frame), back about 55 (2.0).",
+  "notes": "Toyle. Only his idle and forward walk are drawn so far (owner, Nov 26), so that is all he has: he stands and walks in his own art, and has no attacks, specials, throws or Rite of his own (owner's word: just the two sheets). The back walk is the forward walk played the other way round. Every other state (crouch, jump, dashes, blocks, hit reactions) is the engine's shared one with no art yet. Default stats; 205 px tall (owner: a little taller than the first 195). Owner, Nov 27: 5H High Side Kick and 6H Spin Elbow Drop from his GIFs, with his frame data and holds (6H last hold 10 → 12 so the drawings fill his 45 frames); hitboxes, damage, pushback and the 6H forward step (about 44 px) are my placements. He has no specials or S launcher yet, so those cancels have nothing to go to. Dec 10 (owner's restyled Toyle_Base_Movement brief, raw/base-movement-restyled/; the first Dec 10 set is replaced): new idle (5 drawings played 1 2 3 4 5 4 3 2, 44 frames) and shuffle walks (forward 20 frames, back 28, each ending on idle 1). The walks move in steps, not at a steady speed: one-frame vel steps on each drawing's first frame are the brief's x_offsets (205/1369 game px per drawn px), so the planted foot never slides; the step back to the loop's start only fires once the walk has come round (when looped). stopAt: letting go finishes the drawing on screen before he stands. Owner, later Dec 10: he was too big, now 185 px standing (his 5H / 6H sheets, boxes, reach and 6H step shrunk with him, x185/205), and the forward walk's drawings hold 6 frames each (30 a loop). Forward about 42 px a loop (1.4 px a frame), back about 55 (2.0). Dec 10, dashes (owner's Toyle_Dashes brief, raw/dashes/): forward dash 20 frames + a 1-frame dashStop (idle 1) that steps to the brief's end_x_offset, back hop 15 + 1-frame backdashStop; the brief's per-frame x_offsets are one-frame vel steps, so his boxes follow the drawing (and jump back a little at the pull-up, as drawn); the hop's lift is in the drawings only. Brief's suggested defaults: forward dash cancels into attacks and jumps from the pull-up (frame 12); back dash strike and throw invulnerable on frames 0-5, throw invulnerable 6-7 (his 'airborne' frames; he stays a ground state). No dash skid (dashSkid 0): the drawings set the distance, about 70 px forward and 62 back.",
   "character": {
     "id": "toyle",
     "name": "Toyle",
-    "stats": {}
+    "stats": {
+      "dashSkid": 0,
+      "backdashInvuln": 6
+    }
   },
   "gatlings": {
     "5H": [
@@ -177,6 +180,243 @@
           }
         }
       ]
+    },
+    "dashF": {
+      "duration": 20,
+      "next": "dashStop",
+      "timeline": [
+        {
+          "at": 0,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "at": 0,
+          "vel": {
+            "x": 16.76
+          }
+        },
+        {
+          "at": 1,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "at": 2,
+          "vel": {
+            "x": 33.24
+          }
+        },
+        {
+          "at": 3,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "at": 4,
+          "vel": {
+            "x": -1.62
+          }
+        },
+        {
+          "at": 5,
+          "vel": {
+            "x": 9.32
+          }
+        },
+        {
+          "at": 6,
+          "vel": {
+            "x": 4.73
+          }
+        },
+        {
+          "at": 7,
+          "vel": {
+            "x": 3.79
+          }
+        },
+        {
+          "at": 8,
+          "vel": {
+            "x": 3.37
+          }
+        },
+        {
+          "at": 9,
+          "vel": {
+            "x": 3.11
+          }
+        },
+        {
+          "at": 10,
+          "vel": {
+            "x": 2.84
+          }
+        },
+        {
+          "at": 11,
+          "vel": {
+            "x": 2.57
+          }
+        },
+        {
+          "at": 12,
+          "vel": {
+            "x": -11.62
+          }
+        },
+        {
+          "at": 13,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "at": 16,
+          "vel": {
+            "x": -2.3
+          }
+        },
+        {
+          "at": 17,
+          "vel": {
+            "x": 0
+          }
+        }
+      ],
+      "cancels": [
+        {
+          "from": 12,
+          "into": [
+            "#normal",
+            "#special",
+            "#super",
+            "#jump"
+          ],
+          "on": [
+            "whiff",
+            "hit",
+            "block"
+          ]
+        }
+      ]
+    },
+    "dashStop": {
+      "duration": 1,
+      "timeline": [
+        {
+          "at": 0,
+          "vel": {
+            "x": 6.08
+          }
+        }
+      ]
+    },
+    "backdash": {
+      "duration": 15,
+      "next": "backdashStop",
+      "timeline": [
+        {
+          "at": 0,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "at": 0,
+          "vel": {
+            "x": 9.46
+          }
+        },
+        {
+          "at": 1,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "at": 2,
+          "vel": {
+            "x": -25
+          }
+        },
+        {
+          "at": 3,
+          "vel": {
+            "x": -8.38
+          }
+        },
+        {
+          "at": 4,
+          "vel": {
+            "x": -8.51
+          }
+        },
+        {
+          "at": 5,
+          "vel": {
+            "x": -8.52
+          }
+        },
+        {
+          "at": 6,
+          "vel": {
+            "x": -8.51
+          }
+        },
+        {
+          "at": 7,
+          "vel": {
+            "x": -8.51
+          }
+        },
+        {
+          "at": 8,
+          "vel": {
+            "x": -9.06
+          }
+        },
+        {
+          "at": 9,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "at": 10,
+          "vel": {
+            "x": 12.98
+          }
+        },
+        {
+          "at": 11,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "from": 6,
+          "for": 2,
+          "invuln": {
+            "throw": true
+          }
+        }
+      ]
+    },
+    "backdashStop": {
+      "duration": 1,
+      "timeline": [
+        {
+          "at": 0,
+          "vel": {
+            "x": -8.11
+          }
+        }
+      ]
     }
   },
   "moves": [
@@ -246,6 +486,90 @@
           6,
           6,
           5
+        ]
+      }
+    },
+    {
+      "id": "dashF",
+      "name": "Forward dash (system state art)",
+      "sprite": {
+        "image": "sheets/dash-v2.png",
+        "columns": 5,
+        "rows": 1,
+        "count": 5,
+        "frameW": 656,
+        "frameH": 362,
+        "originX": 355,
+        "originY": 349,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2,
+          8,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "id": "dashStop",
+      "name": "Dash end (system state art: idle 1)",
+      "sprite": {
+        "image": "sheets/idle-v2.png",
+        "columns": 8,
+        "rows": 1,
+        "count": 1,
+        "frameW": 293,
+        "frameH": 373,
+        "originX": 170,
+        "originY": 371,
+        "scale": 0.5,
+        "holds": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "backdash",
+      "name": "Back dash (system state art)",
+      "sprite": {
+        "image": "sheets/backdash-v2.png",
+        "columns": 9,
+        "rows": 1,
+        "count": 9,
+        "frameW": 707,
+        "frameH": 400,
+        "originX": 355,
+        "originY": 383,
+        "scale": 0.5,
+        "holds": [
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          5
+        ]
+      }
+    },
+    {
+      "id": "backdashStop",
+      "name": "Back dash end (system state art: idle 1)",
+      "sprite": {
+        "image": "sheets/idle-v2.png",
+        "columns": 8,
+        "rows": 1,
+        "count": 1,
+        "frameW": 293,
+        "frameH": 373,
+        "originX": 170,
+        "originY": 371,
+        "scale": 0.5,
+        "holds": [
+          1
         ]
       }
     },

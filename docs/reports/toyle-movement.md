@@ -35,3 +35,22 @@ plays F1 for 4 frames and stands). Check the walk speeds feel right; they come s
 faster walk means bigger steps in the drawings or shorter holds.
 
 Cut again with `node scripts/avner-canvas-prep.mjs toyle`.
+
+## Dashes (later Dec 10)
+
+From `Toyle_Dashes.zip` (unpacked into `raw/dashes/`), cut by `node scripts/avner-canvas-prep.mjs toyle-dash` at the
+same size as the idle.
+
+- **Forward dash** (the low shoot): drop 2, launch 2, shoot 8, pull-up 4, recover 4 = 20 frames, then one frame of
+  idle as he steps to the brief's end point. He moves by the brief's offset on every frame, so his boxes follow the
+  drawing; at the pull-up he moves back about 12 px, as drawn. About 70 px in all.
+- **Back dash** (the hop): push-off 2, air 6 (raised by the brief's lift in the drawings themselves), touchdown 2,
+  land 5 = 15 frames, then one frame of idle. About 62 px back.
+- **Your suggested defaults, used as they are:** the forward dash cancels into attacks and jumps from the pull-up
+  (frame 12). The back dash is invulnerable on its first 6 frames, then can't be thrown on frames 7-8 (the rules keep
+  him on the ground during the hop, so lows still hit him there).
+- **No dash skid** for Toyle: the shared rule that slides a dash on a bit after it ends would add distance the
+  drawings don't show.
+
+To play-test: dash both ways next to Avner, check the boots don't skate, and try a 5H out of the forward dash's
+pull-up.

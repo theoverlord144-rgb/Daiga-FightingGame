@@ -1,0 +1,60 @@
+{
+ "units": "source px at the idle size; frames are already scaled to match the idle",
+ "frames": [
+  {
+   "file": "dash_back/1_KeyA_pushoff.png",
+   "hold": 2,
+   "x_offset": 70,
+   "lift": 0
+  },
+  {
+   "file": "dash_back/2_KeyB_air.png",
+   "hold": 1,
+   "x_offset": -115,
+   "lift": 20
+  },
+  {
+   "file": "dash_back/2_KeyB_air.png",
+   "hold": 1,
+   "x_offset": -177,
+   "lift": 35
+  },
+  {
+   "file": "dash_back/2_KeyB_air.png",
+   "hold": 1,
+   "x_offset": -240,
+   "lift": 44
+  },
+  {
+   "file": "dash_back/2_KeyB_air.png",
+   "hold": 1,
+   "x_offset": -303,
+   "lift": 44
+  },
+  {
+   "file": "dash_back/2_KeyB_air.png",
+   "hold": 1,
+   "x_offset": -366,
+   "lift": 35
+  },
+  {
+   "file": "dash_back/2_KeyB_air.png",
+   "hold": 1,
+   "x_offset": -429,
+   "lift": 20
+  },
+  {
+   "file": "dash_back/3_touchdown.png",
+   "hold": 2,
+   "x_offset": -496,
+   "lift": 0
+  },
+  {
+   "file": "dash_back/4_KeyC_land.png",
+   "hold": 5,
+   "x_offset": -400,
+   "lift": 0
+  }
+ ],
+ "end_x_offset": -460
+}

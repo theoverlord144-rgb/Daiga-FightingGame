@@ -78,6 +78,17 @@ const MOVES = {
       { out: 'walk-back-v2.png', anchor: [1309, 1465], at: [0, 0], frames: ['walk_back/1_B1', 'walk_back/2_BX', 'walk_back/3_B2', 'walk_back/4_B3', 'idle/toyle_idle_1'] },
     ],
   },
+  // toyle-dash (Dec 10, Toyle_Dashes_Brief.md in data/characters/toyle/raw/dashes/): same canvas, scale and anchor. The
+  // forward dash's repeated shoot drawing is one cell (his steps place it); the back hop's air drawing is one cell per
+  // entry, each raised by the brief's `lift`, so the hop's arc is in the drawings (the rules keep him on the ground).
+  'toyle-dash': {
+    dir: 'data/characters/toyle/', src: 'raw/dashes/', flat: true, k: 185 / 1369,
+    bodies: [
+      { out: 'dash-v2.png', anchor: [1309, 1465], at: [0, 0], frames: ['1_KeyA_drop', '2_launch', '3_KeyB_shoot', '4_pullup', '5_KeyC_recover'].map((n) => 'dash_forward/' + n) },
+      { out: 'backdash-v2.png', anchor: [1309, 1465], at: [0, 0], frames: ['1_KeyA_pushoff', ...Array(6).fill('2_KeyB_air'), '3_touchdown', '4_KeyC_land'].map((n) => 'dash_back/' + n),
+        lifts: [0, 20, 35, 44, 44, 35, 20, 0, 0] },
+    ],
+  },
 };
 
 const read =(f) => { const im = decodePng(fs.readFileSync(f)); const ch = im.data.length / (im.width * im.height); return { ...im, ch }; };
@@ -129,7 +140,7 @@ for (const id of process.argv[2] ? [process.argv[2]] : Object.keys(MOVES)) {
   for (const B of M.bodies) {
     // One crop for every drawing of a sheet, so each keeps its place on the canvas.
     const cache = new Map(), load = (f) => { if (!cache.has(f)) cache.set(f, read(frameFile(f))); return cache.get(f); };
-    let body = B.frames.map(load);
+    let body = B.frames.map((f, n) => (B.lifts?.[n] ? moveTo(load(f), [0, 0], [0, -B.lifts[n]]) : load(f))); // lifts: canvas px raised off the floor
     if (B.more) body = body.concat(B.more.frames.map((f) => moveTo(load(f), B.more.anchor, B.anchor, B.more.mirror)));
     const bb = bounds(body, false);
     const pad = [bb[0] - 4, bb[1] - 4, bb[2] + 4, bb[3] + 4];

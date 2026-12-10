@@ -70,6 +70,8 @@ test('Toyle: every sprite block in his file matches the cut sheet', () => {
   const file = loadJSON(PATH), manifest = loadJSON('data/characters/toyle/sheets/manifest.json');
   for (const m of file.moves) {
     const name = /^sheets\/(.+)\.png$/.exec(m.sprite.image)[1];
+    // the dash ends show only the idle's first drawing: same sheet and placement, one drawing for one frame
+    if (/Stop$/.test(m.id)) { const { count, holds, ...rest } = m.sprite, { count: c2, holds: h2, ...want } = manifest[name].sprite; assert.deepEqual(rest, want, m.id); assert.deepEqual([count, holds], [1, [1]], m.id); continue; }
     assert.deepEqual(m.sprite, manifest[name].sprite, m.id);
   }
 });
@@ -142,4 +144,29 @@ test('Toyle: 6H\'s spin hits first (owner, Nov 27), mid, and on hit the elbow dr
   const seen = [];
   for (let f = 0; f < 60; f++) { step(g2, [f === 2 ? script('6+H')[0] : 0, script('3')[0]], w2); for (const c of g2.cues) if (c.p === 0 && (c.type === 'hit' || c.type === 'block')) seen.push(c.type); }
   assert.deepEqual(seen, ['block', 'hit']);
+});
+
+test('Toyle: the dashes move him by the brief offsets on every frame and end on end_x_offset (owner, Dec 10)', () => {
+  const fwd = [[124, 2], [370, 2], [358, 1], [427, 1], [462, 1], [490, 1], [515, 1], [538, 1], [559, 1], [578, 1], [492, 4], [475, 4]];
+  const bck = [[70, 2], [-115, 1], [-177, 1], [-240, 1], [-303, 1], [-366, 1], [-429, 1], [-496, 2], [-400, 5]];
+  for (const [taps, list, end, state] of [['6 5 6', fwd, 520, 'dashF'], ['4 5 4', bck, -460, 'backdash']]) {
+    const world = loadWorld(PATH, AVNER), game = createGame(world), p = game.players[0];
+    p.x = 0; game.players[1].x = 40000; world.battle.maxGapUnits = 0;
+    const x0 = p.x, raws = script(taps);
+    for (let i = 0; i < raws.length - 1; i++) step(game, [raws[i], 0], world);
+    const want = list.flatMap(([o, h]) => Array(h).fill(o));
+    for (let t = 0; t < want.length; t++) {
+      step(game, [t === 0 ? raws.at(-1) : 0, 0], world);
+      assert.equal(p.state, state, `${state} frame ${t}`);
+      assert.ok(Math.abs((p.x - x0) / 100 - want[t] * K) < 0.05, `${state} frame ${t}: ${(p.x - x0) / 100} vs ${want[t] * K}`);
+    }
+    step(game, [0, 0], world);
+    step(game, [0, 0], world);
+    assert.equal(p.state, 'idle');
+    assert.ok(Math.abs((p.x - x0) / 100 - end * K) < 0.05, `${state} ends at end_x_offset`);
+  }
+  const c = loadChar(PATH);
+  assert.ok(c.states.backdash.frames.slice(0, 6).every((f) => f.invStrike && f.invThrow), 'back dash invulnerable on its first 6 frames');
+  assert.ok(c.states.backdash.frames.slice(6, 8).every((f) => !f.invStrike && f.invThrow), 'then throw invulnerable while airborne');
+  assert.ok(c.states.dashF.cancels.some((w) => w.from === 12), 'forward dash cancels from the pull-up');
 });

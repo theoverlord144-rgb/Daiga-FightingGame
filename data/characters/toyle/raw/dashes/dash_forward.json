@@ -1,0 +1,78 @@
+{
+ "units": "source px at the idle size; frames are already scaled to match the idle",
+ "frames": [
+  {
+   "file": "dash_forward/1_KeyA_drop.png",
+   "hold": 2,
+   "x_offset": 124,
+   "lift": 0
+  },
+  {
+   "file": "dash_forward/2_launch.png",
+   "hold": 2,
+   "x_offset": 370,
+   "lift": 0
+  },
+  {
+   "file": "dash_forward/3_KeyB_shoot.png",
+   "hold": 1,
+   "x_offset": 358,
+   "lift": 0
+  },
+  {
+   "file": "dash_forward/3_KeyB_shoot.png",
+   "hold": 1,
+   "x_offset": 427,
+   "lift": 0
+  },
+  {
+   "file": "dash_forward/3_KeyB_shoot.png",
+   "hold": 1,
+   "x_offset": 462,
+   "lift": 0
+  },
+  {
+   "file": "dash_forward/3_KeyB_shoot.png",
+   "hold": 1,
+   "x_offset": 490,
+   "lift": 0
+  },
+  {
+   "file": "dash_forward/3_KeyB_shoot.png",
+   "hold": 1,
+   "x_offset": 515,
+   "lift": 0
+  },
+  {
+   "file": "dash_forward/3_KeyB_shoot.png",
+   "hold": 1,
+   "x_offset": 538,
+   "lift": 0
+  },
+  {
+   "file": "dash_forward/3_KeyB_shoot.png",
+   "hold": 1,
+   "x_offset": 559,
+   "lift": 0
+  },
+  {
+   "file": "dash_forward/3_KeyB_shoot.png",
+   "hold": 1,
+   "x_offset": 578,
+   "lift": 0
+  },
+  {
+   "file": "dash_forward/4_pullup.png",
+   "hold": 4,
+   "x_offset": 492,
+   "lift": 0
+  },
+  {
+   "file": "dash_forward/5_KeyC_recover.png",
+   "hold": 4,
+   "x_offset": 475,
+   "lift": 0
+  }
+ ],
+ "end_x_offset": 520
+}
