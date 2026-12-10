@@ -606,6 +606,8 @@ try {
     for (let k = 0; k < 16; k++) { s.shot('f' + String(k * 3 + 1).padStart(2, '0')); s.go('', '', 3); }
   });
   scene('ty-walk', 'toyle', 'avner', 700, (s) => { s.go('', '', 4); for (let k = 0; k < 10; k++) { s.go('F', '', 5); s.shot('f' + String(k + 1).padStart(2, '0')); } for (let k = 10; k < 20; k++) { s.go('K', '', 5); s.shot('f' + String(k + 1).padStart(2, '0')); } });
+  // Toyle's dashes (Dec 10): every frame of the forward dash (with its afterimages), then the back hop.
+  scene('ty-dash', 'toyle', 'avner', 700, (s) => { s.go('', '', 4); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); for (let k = 0; k < 22; k++) { s.shot('f' + String(k + 1).padStart(2, '0')); s.go('', '', 1); } s.go('', '', 10); s.go('K', '', 1); s.go('', '', 1); s.go('K', '', 1); for (let k = 22; k < 39; k++) { s.shot('f' + String(k + 1).padStart(2, '0')); s.go('', '', 1); } });
   scene('kh-idle', 'khairo', 'largos', 260, (s) => { s.go('', '', 4); for (let k = 0; k < 10; k++) { s.shot('f' + String(k + 1).padStart(2, '0')); s.go('', '', 8); } });
   scene('kh-walk', 'khairo', 'largos', 700, (s) => { s.go('', '', 4); for (let k = 0; k < 20; k++) { s.go('F', '', 3); s.shot('f' + String(k + 1).padStart(2, '0')); } });
   scene('kh-dash', 'khairo', 'largos', 700, (s) => { s.go('', '', 4); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); for (let k = 0; k < 24; k++) { s.shot('f' + String(k + 1).padStart(2, '0')); s.go('', '', 1); } });

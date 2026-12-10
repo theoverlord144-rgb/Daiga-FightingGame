@@ -54,3 +54,9 @@ same size as the idle.
 
 To play-test: dash both ways next to Avner, check the boots don't skate, and try a 5H out of the forward dash's
 pull-up.
+
+**Later Dec 10 (owner):** the forward dash goes 3 times as far (about 210 px; Avner's is 197) and the back dash twice
+as far (about 124 px), every offset scaled together as the brief allows. The drawings were spaced for the shorter
+distances, so the boots now slide a little, and the forward dash's launch covers about 100 px in one frame. The forward
+dash draws three warm afterimages behind him from its launch on (`art.afterimages.dashF`, the same system as Avner's
+j.S). Film: `node scripts/shots.mjs <folder> ty-dash`.
