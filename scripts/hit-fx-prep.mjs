@@ -55,6 +55,10 @@ const SHEETS = [
   // Test slash (Jay, Dec 7, second try 15:15): a purple star with a diagonal streak, 6 drawings 2 across x 3 down; shown for slash hits while the
   // polish switch testSparks is on.
   ['slashTest', 'Game_HitEffect_Slash.png', 6, 300, null, { grid: [2, 3], tight: true, edgeFade: 100, black: 20, out: 'hit-slash-test.png' }],
+  // The dash streak (Jay, Dec 10): 6 drawings, 2 across x 3 down, light streaks pointing forward. `tip: true` keeps
+  // every drawing where it sits in its grid cell, all centred on one point: the streaks' front tip (the rightmost
+  // light of any drawing, at the drawings' average height), so the streak grows and fades behind a fixed tip.
+  ['dash', 'Game_DashEffect.png', 6, 260, null, { grid: [2, 3], tip: true, black: 12, out: 'dash-streak.png' }],
   ['counter', 'Game_HitEffect_Counter.png', 6, 220],
   ['witness', 'Game_HitEffect_WitnessCounter.png', 6, 230],
   ['projectile', 'Game_HitEffect_Projectile.png', 6, 150, [457, 902, 1397, 1836, 2281]],
@@ -180,6 +184,11 @@ for (const [name, file, n, size, handCuts, opt = {}] of SHEETS) {
   if (ONLY && !ONLY.includes(name)) continue;
   const s = readSheet(file, n, handCuts, opt.grid, false, opt.edgeFade, opt.black);
   const frames = drawingsOf(s, n, !!opt.tight);
+  // tip: every drawing on the same point of its cell (see the dash streak above)
+  if (opt.tip) {
+    const tx = Math.max(...frames.map((f) => f.bx1 - f.x0)), ty = frames.reduce((a, f) => a + f.cy, 0) / n;
+    for (const f of frames) { f.cx = f.x0 + tx; f.cy = ty; }
+  }
   // The sparks fly from one point of impact: every drawing shares the height of the first (the flash).
   const cy = frames[0].cy;
   // (The spray's spikes cross the grid lines here and there, so the layer is cut at its darkest gaps.)

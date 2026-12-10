@@ -111,12 +111,12 @@
       "landF": { "opacity": 0.7, "sprite": { "image": "land-f.png", "columns": 4, "rows": 1, "count": 4, "frameW": 384, "frameH": 155, "originX": 192, "originY": 155, "scale": 0.32 }, "hold": 3, "fade": true },
       "landN": { "opacity": 0.7, "sprite": { "image": "land-n.png", "columns": 4, "rows": 1, "count": 4, "frameW": 384, "frameH": 133, "originX": 192, "originY": 133, "scale": 0.32 }, "hold": 3, "fade": true },
       "landB": { "opacity": 0.7, "sprite": { "image": "land-b.png", "columns": 4, "rows": 1, "count": 4, "frameW": 384, "frameH": 170, "originX": 192, "originY": 170, "scale": 0.32 }, "hold": 3, "fade": true },
-      "airDashBurst": { "opacity": 0.8, "sprite": { "image": "airdash-burst.png", "columns": 4, "rows": 1, "count": 4, "frameW": 384, "frameH": 417, "originX": 211, "originY": 206, "scale": 0.4 }, "hold": 3, "additive": true },
+      "dashStreak":{"opacity":0.9,"sprite":{"image":"dash-streak.png","columns":6,"rows":1,"count":6,"frameW":524,"frameH":524,"originX":262,"originY":262,"scale":0.5,"offset":[0,75]},"hold":2,"once":true,"additive":true},"airDashBurst": { "opacity": 0.8, "sprite": { "image": "airdash-burst.png", "columns": 4, "rows": 1, "count": 4, "frameW": 384, "frameH": 417, "originX": 211, "originY": 206, "scale": 0.4 }, "hold": 3, "additive": true },
       "airDashTrail": { "opacity": 0.85, "sprite": { "image": "airdash-trail.png", "columns": 4, "rows": 1, "count": 4, "frameW": 384, "frameH": 210, "originX": 384, "originY": 98, "scale": 0.4 }, "hold": 3, "alpha": 0.7, "additive": true },
       "airDashPuff": { "opacity": 0.7, "sprite": { "image": "airdash-puff.png", "columns": 4, "rows": 1, "count": 4, "frameW": 384, "frameH": 252, "originX": 150, "originY": 127, "scale": 0.4 }, "hold": 3, "additive": true }, "smokeLand": { "opacity": 0.6, "sprite": { "image": "smoke-land.png", "columns": 10, "rows": 1, "count": 10, "frameW": 320, "frameH": 120, "originX": 160, "originY": 100, "scale": 0.8 }, "hold": 2 }, "smokeDash": { "opacity": 0.6, "sprite": { "image": "smoke-dash.png", "columns": 10, "rows": 1, "count": 10, "frameW": 300, "frameH": 120, "originX": 250, "originY": 100, "scale": 0.8 }, "hold": 2 }
     },
     "enter": {
-      "dashF": { "play": "dashDustF", "at": "feet", "also": "smokeDash" },
+      "dashF": { "play": "dashDustF", "at": "feet", "also": "smokeDash", "trail": "dashStreak" },
       "backdash": { "play": "dashDustB", "at": "feet", "also": { "play": "smokeDash", "back": true } },
       "airdashF": { "play": "airDashBurst", "at": "body", "trail": "airDashTrail" },
       "airdashB": { "play": "airDashBurst", "at": "body", "trail": "airDashTrail", "back": true },

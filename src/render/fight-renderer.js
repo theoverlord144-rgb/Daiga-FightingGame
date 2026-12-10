@@ -1940,7 +1940,9 @@ export function createFightRenderer(ctx, W, H) {
       if (extra) effects.splice(s ? effects.length - 1 : effects.length, 0, { motion: extra, x: p.x, y: rule.at === 'body' ? y : 0, facing: a.back ? -facing : facing, age: 0, life: extra.sprite.count * extra.hold });
     }
     const t = M.sheets[rule.trail];
-    if (t) effects.push({ motion: t, follow: p.id, state: p.state, dy: y - p.y, x: p.x, y, facing, age: 0, life: 1 });
+    // A trail sheet with `once: true` (the dash streak) plays its drawings once, riding the fighter while the state lasts
+    // and finishing where they left it; other trails loop for as long as the state does.
+    if (t) effects.push({ motion: t, follow: p.id, state: p.state, dy: y - p.y, x: p.x, y, facing, age: 0, life: t.once ? t.sprite.count * t.hold : 1 });
   }
   /** How long a sheet effect lasts: its `holds` (frames per drawing), or one `hold` for every drawing. */
   const lifeOf = (e) => (e.holds ? e.holds.reduce((a, b) => a + b, 0) : e.sprite.count * (e.hold ?? 3));
@@ -2115,7 +2117,7 @@ export function createFightRenderer(ctx, W, H) {
     for (const e of effects) {
       if (e.follow === undefined) continue;
       const p = game.players[e.follow];
-      if (p.state === e.state) { e.x = p.x; e.y = p.y + e.dy; e.life = e.age + 1; }
+      if (p.state === e.state) { e.x = p.x; e.y = p.y + e.dy; if (!e.motion?.once) e.life = e.age + 1; }
     }
     // freeze: true (a named effect: Avner's crescents, Jay Dec 1): it pauses while the fighter who played it is in a hit
     // pause, as his body does, so a crescent that hits a second time is still there when play resumes.
@@ -2437,7 +2439,7 @@ export function createFightRenderer(ctx, W, H) {
         if (e.motion) {
           const m = e.motion, n = m.sprite.count;
           const step = Math.floor((e.age - 1) / m.hold);
-          const fr = e.follow !== undefined ? step % n : Math.min(n - 1, step);
+          const fr = e.follow !== undefined && !m.once ? step % n : Math.min(n - 1, step);
           ctx.save();
           if (m.additive) ctx.globalCompositeOperation = 'lighter';
           if (m.alpha) ctx.globalAlpha = m.alpha;
