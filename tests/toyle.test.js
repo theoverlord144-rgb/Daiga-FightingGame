@@ -14,7 +14,7 @@ test('Toyle: loads, and stands and walks in his Dec 10 drawings, every drawing s
   const c = loadChar(PATH);
   assert.equal(c.id, 'toyle');
   assert.equal(c.name, 'Toyle');
-  for (const [state, sheet, length, n] of [['idle', 'idle-v2', 44, 8], ['walkF', 'walk-v2', 20, 5], ['walkB', 'walk-back-v2', 28, 5]]) {
+  for (const [state, sheet, length, n] of [['idle', 'idle-v2', 44, 8], ['walkF', 'walk-v2', 30, 5], ['walkB', 'walk-back-v2', 28, 5]]) {
     const st = c.states[state];
     assert.equal(st.duration, length, state);
     assert.ok(st.frames.every((f) => f.sprite), `${state}: every frame is drawn`);
@@ -25,8 +25,8 @@ test('Toyle: loads, and stands and walks in his Dec 10 drawings, every drawing s
   assert.deepEqual(raw.find((m) => m.id === 'idle').sprite.holds, [8, 5, 5, 4, 8, 4, 5, 5], 'the brief ping-pong holds');
 });
 
-// The brief's x_offsets (drawn px) at 205 / 1369 game px per drawn px: where he stands on each drawing of the loop.
-const K = 205 / 1369;
+// The brief's x_offsets (drawn px) at 185 / 1369 game px per drawn px: where he stands on each drawing of the loop.
+const K = 185 / 1369;
 const walkPlaces = (dirKey, n) => {
   const world = loadWorld(PATH, AVNER), game = createGame(world), p = game.players[0];
   p.x = -20000; game.players[1].x = 20000; world.battle.maxGapUnits = 0;
@@ -36,7 +36,7 @@ const walkPlaces = (dirKey, n) => {
 };
 
 test('Toyle: the walks move in the brief steps, the planted foot never slides (owner, Dec 10)', () => {
-  for (const [key, holds, offs, travel] of [['6', [4, 4, 4, 4, 4], [0, 86, 135, 136, 317], 309], ['4', [6, 5, 6, 6, 5], [0, -70, -71, -271, -382], -407]]) {
+  for (const [key, holds, offs, travel] of [['6', [6, 6, 6, 6, 6], [0, 86, 135, 136, 317], 309], ['4', [6, 5, 6, 6, 5], [0, -70, -71, -271, -382], -407]]) {
     const len = holds.reduce((a, b) => a + b, 0);
     const { at } = walkPlaces(key, 1 + len * 2);
     const starts = holds.map((_, i) => holds.slice(0, i).reduce((a, b) => a + b, 0));
@@ -52,11 +52,11 @@ test('Toyle: the walks move in the brief steps, the planted foot never slides (o
 test('Toyle: letting go of a walk finishes the drawing on screen, then he stands (owner, Dec 10)', () => {
   const world = loadWorld(PATH, AVNER), game = createGame(world), p = game.players[0];
   p.x = -20000; game.players[1].x = 20000;
-  for (let i = 0; i < 6; i++) step(game, [script('6')[0], 0], world); // into FN (frames 4-7)
+  for (let i = 0; i < 8; i++) step(game, [script('6')[0], 0], world); // on FN's second frame (frames 6-11)
   const x = p.x;
   const seen = [];
-  for (let i = 0; i < 4; i++) { step(game, [0, 0], world); seen.push(p.state); }
-  assert.deepEqual(seen, ['walkF', 'walkF', 'idle', 'idle'], 'FN plays to its end (frame 7), idle on frame 8');
+  for (let i = 0; i < 5; i++) { step(game, [0, 0], world); seen.push(p.state); }
+  assert.deepEqual(seen, ['walkF', 'walkF', 'walkF', 'walkF', 'idle'], 'FN plays to its end (frame 11), idle on frame 12');
   assert.equal(p.x, x, 'and he does not move while it finishes');
   // anything else still comes out at once
   for (let i = 0; i < 30; i++) step(game, [0, 0], world);

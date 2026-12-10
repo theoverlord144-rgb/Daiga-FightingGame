@@ -5,14 +5,15 @@ into `data/characters/toyle/raw/base-movement-restyled/`, zip beside it). They r
 the first set's raw files were removed (still in git history).
 
 - **Idle:** your five breath drawings played 1 2 3 4 5 4 3 2 with your holds (8 5 5 4 8 4 5 5 = 44 frames).
-- **Walk forward:** F1, FN, F2, F3, then idle 1, 4 frames each (20 a loop).
+- **Walk forward:** F1, FN, F2, F3, then idle 1, 6 frames each (30 a loop; owner, later Dec 10: was 4 each).
 - **Walk back:** B1, BX, B2, B3, then idle 1, holds 6 5 6 6 5 (28 a loop).
 
 **How the feet stay planted.** Your brief says he moves in steps, not at a steady speed. Each drawing keeps its
 place on your canvas, and on the first frame of each drawing he steps by exactly the brief's x_offset (one frame of
 movement, then still). His hurtbox and pushbox move with him, as the brief asks. One scale for everything: his top
-of the breath is 205 game px tall (same as before), so 1 drawn px = 0.15 game px. That makes his walk about 46 px a
-loop forward (2.3 px a frame) and about 61 px a loop back (2.2 px a frame).
+of the breath is 185 game px tall (owner, later Dec 10: 205 was too big; Avner is 190), so 1 drawn px = 0.135 game
+px. His 5H and 6H sheets were recut at the same size, and their hit / hurt boxes, reach and 6H's forward step shrunk
+with him (x 185 / 205). His walk is about 42 px a loop forward (1.4 px a frame) and about 55 px a loop back (2.0).
 
 **Two small engine rules (general, any character can use them):**
 - `stopAt` on a state: letting go of the stick only drops to idle as a new drawing would start, so the drawing on

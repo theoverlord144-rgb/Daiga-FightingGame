@@ -9,7 +9,7 @@
 // The fields are explained at the top of the table in avner-prep.mjs.
 export const MEASURE = 'area';
 
-const S = 205; // standing height in game px
+const S = 185; // standing height in game px (owner, Dec 10: 205 was too big)
 export const SHEETS = [
   { name: 'idle', bb: true, scaleRef: true, stand: S, file: 'Toyle_Idle.png', n: 10, rows: 2, anchor: 'upper', holds: [6, 6, 6, 6, 6, 6, 6, 6, 6, 6] },
   { ref: [3, S - 5], bb: true, file: 'Toyle_Forward_Walk.png', n: 10, rows: 2, parts: [
