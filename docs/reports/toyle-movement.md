@@ -84,3 +84,24 @@ at his one size (the jump on its taller canvas, lined up on its own ground line)
   the hair and the front hand. They didn't show at game size in my pictures; say if they should be cleaned.
 
 Film: `node scripts/shots.mjs <folder> ty-cj`.
+
+## Air dashes, and the camera during his walk (Dec 10)
+
+**Air dashes** (`Toyle_AirDashes.zip` in `raw/air-dashes/`, cut by `node scripts/avner-canvas-prep.mjs toyle-air` on
+the jump canvas):
+- **Forward:** the burst for 3 frames (nudging forward and up), then the tackle for 12 frames at an even speed with no
+  gravity (your 650 drawn px, about 88 game px; about 92 px with the burst). 15 frames in all.
+- **Back:** the pull-back for 3 frames, then the drift for 10 (your 520, about 70 px back). 13 frames.
+- Then gravity returns and he shows the fall drawing until he lands (the landing drawing as usual). The shared air
+  dash rules are unchanged: one per jump, available a few frames after leaving the ground, attacks from frame 5, and
+  30% of the dash speed carried into the fall.
+- These distances are shorter than the shared air dash (about 210 px), as your brief gives them.
+- Effects: every character's air dash already plays the game's air dash burst and speed trail, so his does too. Your
+  brief's own speed-line sheet was not in the zip; when it comes it can replace those for him.
+
+**Camera:** his walk moves in sudden steps (so the boots stay planted), and the camera snapped to every step. The
+camera now glides sideways toward the fighters' midpoint (30% of the way each game frame; `camera.json` `follow`,
+1 = the old snap) and still snaps for anything over 200 px (a reset, a new round). This is drawing only and applies to
+everyone; smooth movers barely notice it.
+
+Film: `node scripts/shots.mjs <folder> ty-air`.

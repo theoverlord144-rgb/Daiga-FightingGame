@@ -91,6 +91,14 @@ const MOVES = {
       { out: 'jump-v2.png', anchor: [1309, 2145], at: [0, 0], frames: ['jump/jump_1_prejump_land', 'jump/jump_2_rise', 'jump/jump_3_top', 'jump/jump_4_fall'] },
     ],
   },
+  // toyle-air (Dec 10, Toyle_AirDash_Brief.md in data/characters/toyle/raw/air-dashes/): on the jump canvas and anchor.
+  'toyle-air': {
+    dir: 'data/characters/toyle/', src: 'raw/air-dashes/', flat: true, k: 185 / 1369,
+    bodies: [
+      { out: 'airdash-v2.png', anchor: [1309, 2145], at: [0, 0], frames: ['airdash_forward/1_KeyA_burst', 'airdash_forward/2_KeyB_travel'] },
+      { out: 'airdash-back-v2.png', anchor: [1309, 2145], at: [0, 0], frames: ['airdash_back/1_KeyA_pullback', 'airdash_back/2_KeyB_drift'] },
+    ],
+  },
   'toyle-dash': {
     dir: 'data/characters/toyle/', src: 'raw/dashes/', flat: true, k: 185 / 1369,
     bodies: [

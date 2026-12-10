@@ -1944,11 +1944,21 @@ export function createFightRenderer(ctx, W, H) {
     // and finishing where they left it; other trails loop for as long as the state does.
     if (t) effects.push({ motion: t, follow: p.id, state: p.state, dy: y - p.y, x: p.x, y, facing, age: 0, life: t.once ? t.sprite.count * t.hold : 1 });
   }
+  // CAMERA FOLLOW (Jay, Dec 10: Toyle's walk steps shook the camera). Where the camera looks across the stage eases
+  // toward the fighters' midpoint once per game frame (camera.json follow: the share of the gap closed each frame,
+  // 1 = snaps as before); a jump bigger than followSnap px (a reset, a new round) snaps.
+  let camMid = null;
+  function camTrack(game) {
+    const mid = (game.players[0].x + game.players[1].x) / 2 / UNIT;
+    const F = CAMERA.follow ?? 1;
+    camMid = camMid === null || Math.abs(mid - camMid) > (CAMERA.followSnap ?? 200) ? mid : camMid + (mid - camMid) * F;
+  }
   /** How long a sheet effect lasts: its `holds` (frames per drawing), or one `hold` for every drawing. */
   const lifeOf = (e) => (e.holds ? e.holds.reduce((a, b) => a + b, 0) : e.sprite.count * (e.hold ?? 3));
   function collect(game, world) {
     if (game.frame === collected) return;
     collected = game.frame;
+    camTrack(game); // CAMERA FOLLOW
     hud.notice(game);
     if (world) echoTrack(game, world); // SUPERJUMP ECHO
     momentsTrack(game, world); // MOMENTS
@@ -2213,7 +2223,8 @@ export function createFightRenderer(ctx, W, H) {
       cam.z = cam.z ? cam.z + (wantZ - cam.z) * Z.ease : wantZ;
       if (Math.abs(wantZ - cam.z) < 0.0005) cam.z = wantZ;
       // Camera follows the midpoint, held inside the stage.
-      const mid = (game.players[0].x + game.players[1].x) / 2 / UNIT;
+      const rawMid = (game.players[0].x + game.players[1].x) / 2 / UNIT;
+      const mid = camMid !== null && Math.abs(camMid - rawMid) <= (CAMERA.followSnap ?? 200) ? camMid : rawMid; // CAMERA FOLLOW
       const half = world.battle.stage.halfWidth;
       const lim = Math.max(0, half - W / cam.z / 2 + CAMERA.wallMargin);
       cam.x = Math.max(-lim, Math.min(lim, mid));

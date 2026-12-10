@@ -610,6 +610,8 @@ try {
   scene('ty-dash', 'toyle', 'avner', 700, (s) => { s.go('', '', 4); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); for (let k = 0; k < 22; k++) { s.shot('f' + String(k + 1).padStart(2, '0')); s.go('', '', 1); } s.go('', '', 10); s.go('K', '', 1); s.go('', '', 1); s.go('K', '', 1); for (let k = 22; k < 39; k++) { s.shot('f' + String(k + 1).padStart(2, '0')); s.go('', '', 1); } });
   // Toyle's crouch and jump (Dec 10): going down, the loop, standing up; then a jump every 4 frames.
   scene('ty-cj', 'toyle', 'avner', 300, (s) => { s.go('', '', 4); s.go('D', '', 1); s.shot('down'); s.go('D', '', 20); s.shot('crouch'); s.go('', '', 1); s.shot('stand-up'); s.go('', '', 10); s.go('U', '', 1); for (let k = 0; k < 13; k++) { s.go('', '', 4); s.shot('jump' + String(k + 1).padStart(2, '0')); } });
+  // Toyle's air dashes (Dec 10): forward, a still every 3 frames, then back.
+  scene('ty-air', 'toyle', 'avner', 500, (s) => { for (const [d, n] of [['F', 0], ['K', 1]]) { s.go('', '', 30); s.go('U', '', 1); s.go('', '', 9); s.go(d, '', 1); s.go('', '', 1); s.go(d, '', 1); for (let k = 0; k < 8; k++) { s.shot(`${n ? 'back' : 'fwd'}${String(k + 1).padStart(2, '0')}`); s.go('', '', 3); } } });
   scene('kh-idle', 'khairo', 'largos', 260, (s) => { s.go('', '', 4); for (let k = 0; k < 10; k++) { s.shot('f' + String(k + 1).padStart(2, '0')); s.go('', '', 8); } });
   scene('kh-walk', 'khairo', 'largos', 700, (s) => { s.go('', '', 4); for (let k = 0; k < 20; k++) { s.go('F', '', 3); s.shot('f' + String(k + 1).padStart(2, '0')); } });
   scene('kh-dash', 'khairo', 'largos', 700, (s) => { s.go('', '', 4); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); for (let k = 0; k < 24; k++) { s.shot('f' + String(k + 1).padStart(2, '0')); s.go('', '', 1); } });

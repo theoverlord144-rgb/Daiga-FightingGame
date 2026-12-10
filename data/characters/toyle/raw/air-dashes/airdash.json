@@ -1,0 +1,53 @@
+{
+ "canvas": "2688x2200, same canvas and anchor as the jump frames: each frame's body centre sits where jump_3_top's does, so swapping between jump frames and air dash frames needs no offset",
+ "forward": {
+  "frames": [
+   {
+    "file": "airdash_forward/1_KeyA_burst.png",
+    "hold": 3,
+    "x_offset": [
+     0,
+     15,
+     30
+    ],
+    "y_offset": [
+     0,
+     3,
+     6
+    ]
+   },
+   {
+    "file": "airdash_forward/2_KeyB_travel.png",
+    "hold": 12,
+    "travel_x": 650,
+    "y": "held"
+   }
+  ],
+  "then": "jump/jump_4_fall.png with gravity until landing, then jump_1_prejump_land for 4 frames"
+ },
+ "back": {
+  "frames": [
+   {
+    "file": "airdash_back/1_KeyA_pullback.png",
+    "hold": 3,
+    "x_offset": [
+     0,
+     -15,
+     -30
+    ],
+    "y_offset": [
+     0,
+     3,
+     6
+    ]
+   },
+   {
+    "file": "airdash_back/2_KeyB_drift.png",
+    "hold": 10,
+    "travel_x": -520,
+    "y": "held"
+   }
+  ],
+  "then": "jump/jump_4_fall.png with gravity until landing, then jump_1_prejump_land for 4 frames"
+ }
+}

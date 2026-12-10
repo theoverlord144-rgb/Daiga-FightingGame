@@ -70,8 +70,9 @@ test('Toyle: every sprite block in his file matches the cut sheet', () => {
   const file = loadJSON(PATH), manifest = loadJSON('data/characters/toyle/sheets/manifest.json');
   for (const m of file.moves) {
     const name = /^sheets\/(.+)\.png$/.exec(m.sprite.image)[1];
-    // states that show only a sheet's first drawing(s) (the dash ends, the pre-jump and landing): same sheet and placement
-    if (m.sprite.count < manifest[name].sprite.count) { const { count, holds, ...rest } = m.sprite, { count: c2, holds: h2, ...want } = manifest[name].sprite; assert.deepEqual(rest, want, m.id); assert.ok(count >= 1, m.id); continue; }
+    // states that show only a sheet's first drawing(s) (the dash ends, the pre-jump and landing), or one drawing picked by
+    // their timeline (holds: [whole length], after an air dash): same sheet and placement
+    if (m.sprite.count < manifest[name].sprite.count || (m.sprite.holds?.length === 1 && m.sprite.count > 1)) { const { count, holds, ...rest } = m.sprite, { count: c2, holds: h2, ...want } = manifest[name].sprite; assert.deepEqual(rest, want, m.id); assert.ok(count >= 1, m.id); continue; }
     assert.deepEqual(m.sprite, manifest[name].sprite, m.id);
   }
 });
@@ -188,4 +189,25 @@ test('Toyle: crouch and jump are his Dec 10 drawings (owner)', () => {
   step(game, [script('8')[0], 0], world);
   for (let i = 0; i < 60 && (i < 5 || p.state !== 'idle'); i++) { step(game, [0, 0], world); if (p.state === 'jump') seen.add(pick(p.vy / 100)); }
   assert.deepEqual([...seen], [1, 2, 3], 'a neutral jump shows rise, top, fall in order');
+});
+
+test('Toyle: air dashes are his Dec 10 drawings, travelling the brief distances with no gravity (owner)', () => {
+  const c = loadChar(PATH);
+  assert.equal(c.states.airdashF.duration, 15);
+  assert.equal(c.states.airdashB.duration, 13);
+  assert.equal(c.states.airdashEnd.frames[0].sprite.index, 3, 'then the fall drawing');
+  for (const [taps, state, want, n] of [['9 9 5 6 5 6', 'airdashF', 30 + 650, 15], ['7 7 5 4 5 4', 'airdashB', -(30 + 520), 13]]) {
+    const world = loadWorld(PATH, AVNER), game = createGame(world), p = game.players[0];
+    p.x = 0; game.players[1].x = 60000; world.battle.maxGapUnits = 0;
+    const raws = script(taps);
+    for (let i = 0; i < 12; i++) step(game, [raws[Math.min(i, 1)], 0], world); // jump, rise a little
+    let started = null;
+    for (const raw of raws.slice(2)) { step(game, [raw, 0], world); if (p.state === state && started === null) started = { x: p.x, y: p.y }; }
+    assert.ok(started, `${state} came out`);
+    while (p.state === state) step(game, [0, 0], world);
+    assert.equal(p.state, 'airdashEnd');
+    // within one frame's movement of the brief's total (the frame the dash began on is counted by the press)
+    assert.ok(Math.abs((p.x - started.x) / 100 - want * K) < 8, `${state}: ${(p.x - started.x) / 100} vs ${want * K}`);
+    assert.ok(Math.abs(p.y - started.y) < 300, `${state}: holds its height`);
+  }
 });
