@@ -77,10 +77,10 @@ test('Toyle: every sprite block in his file matches the cut sheet', () => {
   }
 });
 
-test('Toyle: in a match he walks both ways; his only attacks are 5H and 6H (owner, Nov 27)', () => {
+test('Toyle: in a match he walks both ways; his attacks are 5L (and its mash), 5M, 5H and 6H (owner, Nov 27 / Dec 10)', () => {
   const world = loadWorld(PATH, AVNER);
   const own = loadJSON(PATH).moves.filter((m) => m.input);
-  assert.deepEqual(own.map((m) => m.input), ['5H', '6H'], 'only his two heavies have an input');
+  assert.deepEqual(own.map((m) => m.input), ['5L', '5L', '5M', '5H', '6H'], 'his standing normals and 6H');
   let game = createGame(world);
   const x0 = game.players[0].x;
   for (let i = 0; i < 20; i++) step(game, [script('6')[0], 0], world);
@@ -90,11 +90,11 @@ test('Toyle: in a match he walks both ways; his only attacks are 5H and 6H (owne
   for (let i = 0; i < 20; i++) step(game, [script('4')[0], 0], world);
   assert.equal(game.players[0].state, 'walkB');
   assert.ok(game.players[0].x < x0, 'back');
-  // L does nothing of his own; H is his High Side Kick.
+  // L is his Knife Flurry, H his Lunging Thrust.
   game = createGame(world);
-  for (const raw of script('5+L 5*10')) step(game, [raw, 0], world);
-  assert.equal(game.players[0].state, 'idle');
-  for (const raw of script('5+H')) step(game, [raw, 0], world);
+  for (const raw of script('5+L')) step(game, [raw, 0], world);
+  assert.equal(game.players[0].state, '5L');
+  for (const raw of script('5*20 5+H')) step(game, [raw, 0], world);
   assert.equal(game.players[0].state, '5H');
   // He can be hit like anyone.
   const w2 = loadWorld(AVNER, PATH), g2 = createGame(w2);
@@ -104,22 +104,18 @@ test('Toyle: in a match he walks both ways; his only attacks are 5H and 6H (owne
   assert.ok(g2.players[1].health < hp, 'Avner\'s light hits him');
 });
 
-test('Toyle: 5H High Side Kick and 6H Spin Elbow Drop are the owner\'s frame data (Nov 27)', () => {
+test('Toyle: 5H Lunging Thrust (Dec 10) and 6H Spin Elbow Drop are the owner\'s frame data (Nov 27)', () => {
   const def = loadChar(PATH);
   const k = def.states['5H'], e = def.states['6H'];
-  assert.deepEqual([k.move.startup, k.move.active, k.move.recovery, k.frames.length], [13, 4, 22, 38]);
+  assert.deepEqual([k.move.startup, k.move.active, k.move.recovery, k.frames.length], [9, 5, 10, 23], 'the brief holds 8 / 5 / 4 / 6, the thrust on frames 8-12');
   assert.deepEqual([e.move.startup, e.move.active, e.move.recovery, e.frames.length], [22, 4, 20, 45]);
   assert.equal(k.move.guard, 'mid');
   assert.equal(e.move.guard, 'high', 'overhead');
-  assert.equal(advantageFromData(k.move, { block: true }), -6);
-  assert.equal(advantageFromData(k.move), 1);
   assert.equal(advantageFromData(e.move, { block: true }), -6);
-  assert.equal(k.move.blockstun, 19);
-  assert.equal(k.move.hitstun, 26);
   assert.equal(e.move.blockstun, 17);
   assert.ok(e.move.knockdown, 'hard knockdown');
   const raw = loadJSON(PATH).moves;
-  assert.deepEqual(raw.find((m) => m.id === '5H').sprite.holds, [2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4]);
+  assert.deepEqual(raw.find((m) => m.id === '5H').sprite.holds, [8, 5, 4, 6]);
   assert.deepEqual(raw.find((m) => m.id === '6H').sprite.holds, [2, 2, 2, 2, 2, 3, 4, 4, 2, 2, 8, 12], 'his holds, the last one 10 to 12 to fill his 45 frames');
   assert.equal(raw.find((m) => m.id === '6H').specialCancel, 'hit', 'specials on hit only');
 });
@@ -210,4 +206,28 @@ test('Toyle: air dashes are his Dec 10 drawings, travelling the brief distances 
     assert.ok(Math.abs((p.x - started.x) / 100 - want * K) < 8, `${state}: ${(p.x - started.x) / 100} vs ${want * K}`);
     assert.ok(Math.abs(p.y - started.y) < 300, `${state}: holds its height`);
   }
+});
+
+test('Toyle: standing normals follow the brief holds and their hits land where the knife is drawn (owner, Dec 10)', () => {
+  const c = loadChar(PATH);
+  assert.equal(c.states['5L'].frames.length, 11, '5L: 2 / 3 / 3 / 3');
+  assert.equal(c.states['5L2'].frames.length, 9, 'the mash: forehand 3, backhand 3, chamber 3');
+  assert.equal(c.states['5M'].frames.length, 21, '5M: 5 / 2 / 4 / 3 / 4 / 3');
+  // Which of his moves touch a standing Avner, and on which of his frames, at a given gap (px).
+  const run = (gap, taps) => {
+    const world = loadWorld(PATH, AVNER), g = createGame(world);
+    g.players[0].x = -gap * 50; g.players[1].x = gap * 50;
+    const hits = [], raws = script(taps);
+    for (let f = 0; f < 70; f++) {
+      step(g, [raws[f] ?? 0, 0], world);
+      for (const q of g.cues) if ((q.type === 'hit' || q.type === 'block') && q.p === 0) hits.push(g.players[0].state + '@' + g.players[0].frame);
+    }
+    return hits;
+  };
+  assert.deepEqual(run(100, '5+L'), ['5L@2', '5L@5'], 'forehand and backhand both hit up close');
+  assert.deepEqual(run(100, '5+L 5*20 5+L'), ['5L@2', '5L@5', '5L2@0'], 'L again in the backhand: the third hit');
+  assert.deepEqual(run(250, '5+M'), ['5M@7', '5M@14'], '5M: the thrown knife hits at range, yanks them in, and the swipe follows');
+  assert.deepEqual(run(140, '5+M'), ['5M@14'], 'up close the knife flies past them: only the swipe');
+  assert.equal(run(320, '5+M').length, 0, 'out of reach past the knife');
+  assert.equal(run(200, '5+H').length, 1, '5H: the thrust reaches 200 px');
 });

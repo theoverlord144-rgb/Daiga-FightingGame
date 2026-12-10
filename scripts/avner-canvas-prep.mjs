@@ -99,6 +99,24 @@ const MOVES = {
       { out: 'airdash-back-v2.png', anchor: [1309, 2145], at: [0, 0], frames: ['airdash_back/1_KeyA_pullback', 'airdash_back/2_KeyB_drift'] },
     ],
   },
+  // toyle-normals (Dec 10, Toyle_Standing_Normals_Brief.md in data/characters/toyle/raw/standing-normals/): every
+  // canvas shares the idle's top-left corner and floor (wider ones only reach further right), so one anchor. The
+  // drawings carry a faint haze of specks: `speck` [alpha, px] clears pixels fainter than alpha that are more than px
+  // from solid ink. Effects (`canvasFx`) are whole canvases on black, lined up with the body: cut on the same anchor.
+  'toyle-normals': {
+    dir: 'data/characters/toyle/', src: 'raw/standing-normals/', flat: true, k: 185 / 1369,
+    bodies: [
+      { out: '5L-v2.png', anchor: [1309, 1465], at: [0, 0], speck: [64, 10], frames: ['5L/1_chamber', '5L/2_forehand', '5L/3_backhand'] },
+      { out: '5M-v2.png', anchor: [1309, 1465], at: [0, 0], speck: [64, 10], frames: ['5M/1_windup', '5M/2_release', '5M/3_full_reach', '5M/4_yank_up', '5M/5_swipe_down', '5M/6_snap_back'] },
+      { out: '5H-v2.png', anchor: [1309, 1465], at: [0, 0], speck: [64, 10], frames: ['5H/1_windup', '5H/2_thrust', '5H/3_pullback', '5H/4_recovery'] },
+    ],
+    canvasFx: [
+      { name: 'streak5M', out: 'fx-5M-streak.png', anchor: [1309, 1465], at: [0, 0], frames: [1, 2, 3, 4, 5, 6].map((i) => `fx/5M/streak_${i}`) },
+      { name: 'rope5M', out: 'fx-5M-rope.png', anchor: [1309, 1465], at: [0, 0], frames: [1, 2, 3, 4, 5, 6].map((i) => `fx/5M/rope_trail_${i}`) },
+      { name: 'impact5M', out: 'fx-5M-impact.png', anchor: [1309, 1465], at: [0, 0], frames: [1, 2, 3, 4, 5, 6].map((i) => `fx/5M/impact_${i}`) },
+      { name: 'streak5H', out: 'fx-5H-streak.png', anchor: [1309, 1465], at: [0, 0], frames: [1, 2, 3, 4, 5, 6].map((i) => `fx/5H/streak_${i}`) },
+    ],
+  },
   'toyle-dash': {
     dir: 'data/characters/toyle/', src: 'raw/dashes/', flat: true, k: 185 / 1369,
     bodies: [
@@ -159,6 +177,7 @@ for (const id of process.argv[2] ? [process.argv[2]] : Object.keys(MOVES)) {
     // One crop for every drawing of a sheet, so each keeps its place on the canvas.
     const cache = new Map(), load = (f) => { if (!cache.has(f)) cache.set(f, read(frameFile(f))); return cache.get(f); };
     let body = B.frames.map((f, n) => (B.lifts?.[n] ? moveTo(load(f), [0, 0], [0, -B.lifts[n]]) : load(f))); // lifts: canvas px raised off the floor
+    if (B.speck) body = body.map((im) => despeck(im, ...B.speck));
     if (B.more) body = body.concat(B.more.frames.map((f) => moveTo(load(f), B.more.anchor, B.anchor, B.more.mirror)));
     const bb = bounds(body, false);
     const pad = [bb[0] - 4, bb[1] - 4, bb[2] + 4, bb[3] + 4];
@@ -168,8 +187,17 @@ for (const id of process.argv[2] ? [process.argv[2]] : Object.keys(MOVES)) {
     console.log(B.out, JSON.stringify({ image: 'sheets/' + B.out, columns: n, rows: 1, count: n, frameW: bs.w, frameH: bs.h,
       originX: Math.round(-ox * 2), originY: Math.round(oy * 2), scale: 0.5 }));
   }
+  // Whole-canvas effects on black (Toyle's normals): one crop of everything lit, cut like a body, drawn additive.
+  for (const C of M.canvasFx ?? []) {
+    const fx = C.frames.map((f) => read(frameFile(f)));
+    const bb = bounds(fx, true), pad = [bb[0] - 2, bb[1] - 2, bb[2] + 2, bb[3] + 2];
+    const fs2 = sheet(fx.map((im) => shrink(crop(im, pad), null, MSTORE, true)), C.out, MDIR);
+    const [ox, oy] = gameOf(C.anchor, C.at)([pad[0], pad[1]]);
+    console.log(C.name, JSON.stringify({ image: 'sheets/' + C.out, columns: fx.length, rows: 1, count: fx.length, frameW: fs2.w, frameH: fs2.h,
+      originX: Math.round(-ox * 2), originY: Math.round(oy * 2), scale: 0.5, additive: true }));
+  }
   // Effects: stored at their drawn size, origin at the pivot; each cell is cropped about its own pivot.
-  const B0 = M.bodies[0], game = gameOf(B0.anchor, B0.at);
+  const B0 = M.bodies[0] ?? M.canvasFx[0], game = gameOf(B0.anchor, B0.at);
   for (const F of M.fx ?? []) {
     let fx = F.cells.map((f) => read(SRC + 'vfx/' + f + '.png'));
     let pv = F.pivots ?? fx.map(() => F.pivot);
@@ -206,5 +234,18 @@ function moveTo(im, from, to, mirror, w) {
     const k = (sy * W + sx) * im.ch, o = (y * W + x) * 4;
     data[o] = im.data[k]; data[o + 1] = im.data[k + 1]; data[o + 2] = im.data[k + 2]; data[o + 3] = im.ch === 4 ? im.data[k + 3] : 255;
   }
+  return { width: W, height: H, data, ch: 4 };
+}
+
+/** Faint specks cleared: a pixel under alpha `a` with no pixel of at least `a` within `r` px becomes see-through. */
+function despeck(im, a, r) {
+  const W = im.width, H = im.height, solid = new Uint8Array(W * H), near = new Uint8Array(W * H), tmp = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) solid[i] = im.data[i * im.ch + 3] >= a ? 1 : 0;
+  for (let y = 0; y < H; y++) { let last = -1e9; for (let x = 0; x < W; x++) { if (solid[y * W + x]) last = x; if (x - last <= r) tmp[y * W + x] = 1; }
+    last = 1e9; for (let x = W - 1; x >= 0; x--) { if (solid[y * W + x]) last = x; if (last - x <= r) tmp[y * W + x] = 1; } }
+  for (let x = 0; x < W; x++) { let last = -1e9; for (let y = 0; y < H; y++) { if (tmp[y * W + x]) last = y; if (y - last <= r) near[y * W + x] = 1; }
+    last = 1e9; for (let y = H - 1; y >= 0; y--) { if (tmp[y * W + x]) last = y; if (last - y <= r) near[y * W + x] = 1; } }
+  const data = new Uint8Array(W * H * 4);
+  for (let i = 0; i < W * H; i++) { const k = i * im.ch; if (!near[i]) continue; data.set([im.data[k], im.data[k + 1], im.data[k + 2], im.ch === 4 ? im.data[k + 3] : 255], i * 4); }
   return { width: W, height: H, data, ch: 4 };
 }

@@ -108,3 +108,19 @@ Film: `node scripts/shots.mjs <folder> ty-air`.
 
 **Later (owner):** both air dashes go 40% further (every sideways speed x1.4, same timing): about 129 px forward and
 98 px back.
+
+## Standing normals (Dec 10)
+
+`Toyle_Standing_Normals.zip`, unpacked into `raw/standing-normals/`, cut by `node scripts/avner-canvas-prep.mjs toyle-normals`.
+The drawings carried a faint haze of specks around him, which the cutter now clears (`speck`). The effects are whole canvases
+on black, cut on the same anchor (`canvasFx`).
+
+| Move | Drawings (holds) | Hits | Notes |
+|---|---|---|---|
+| 5L Knife Flurry | chamber 2, forehand 3, backhand 3, chamber 3 | forehand (frames 2-4), backhand (5-7) | Pressing L again late in the backhand (frames 6-8) plays the forehand and backhand again as one more hit (`5L2`). Pressing earlier would cut the backhand's own hit, so the window opens after it. |
+| 5M Cord Knife | 5 / 2 / 4 / 3 / 4 / 3 | thrown knife (7-10, reaches 277 px), swipe down (14-17, about 105-155 px) | The two hits can't both reach the same spot, so the knife yanks them in to 130 px on hit (as the yank drawing shows), and the swipe follows. On block, or up close, only one lands. |
+| 5H Lunging Thrust | 8 / 5 / 4 / 6 | thrust (8-12, reaches 224 px) | Replaces the High Side Kick. |
+
+The effects are the streak and the rope trail and impact for 5M, and the streak for 5H. They are additive, play their holds 1/1/2/2/3/3, follow him and freeze in hit-stop.
+The hit sparks are the game's own. Gatlings: 5L > 5M / 5H, 5M > 5H, 5H > 6H. Damage, stun, pushback and boxes are my
+first guesses. Film: `node scripts/shots.mjs <folder> ty-5` (ty-5L, ty-5M, ty-5H).

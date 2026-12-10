@@ -979,5 +979,121 @@
       ]
     },
     "from": "raw/air-dashes/ (node scripts/avner-canvas-prep.mjs toyle-air)"
+  },
+  "5L-v2": {
+    "sprite": {
+      "image": "sheets/5L-v2.png",
+      "columns": 3,
+      "rows": 1,
+      "count": 3,
+      "frameW": 404,
+      "frameH": 366,
+      "originX": 173,
+      "originY": 361,
+      "scale": 0.5
+    },
+    "from": "raw/standing-normals/ (node scripts/avner-canvas-prep.mjs toyle-normals)"
+  },
+  "5M-v2": {
+    "sprite": {
+      "image": "sheets/5M-v2.png",
+      "columns": 6,
+      "rows": 1,
+      "count": 6,
+      "frameW": 773,
+      "frameH": 400,
+      "originX": 221,
+      "originY": 396,
+      "scale": 0.5,
+      "holds": [
+        5,
+        2,
+        4,
+        3,
+        4,
+        3
+      ]
+    },
+    "from": "raw/standing-normals/ (node scripts/avner-canvas-prep.mjs toyle-normals)"
+  },
+  "5H-v2": {
+    "sprite": {
+      "image": "sheets/5H-v2.png",
+      "columns": 4,
+      "rows": 1,
+      "count": 4,
+      "frameW": 662,
+      "frameH": 369,
+      "originX": 214,
+      "originY": 366,
+      "scale": 0.5,
+      "holds": [
+        8,
+        5,
+        4,
+        6
+      ]
+    },
+    "from": "raw/standing-normals/ (node scripts/avner-canvas-prep.mjs toyle-normals)"
+  },
+  "fx-streak5M": {
+    "sprite": {
+      "image": "sheets/fx-5M-streak.png",
+      "columns": 6,
+      "rows": 1,
+      "count": 6,
+      "frameW": 447,
+      "frameH": 216,
+      "originX": -146,
+      "originY": 395,
+      "scale": 0.5,
+      "additive": true
+    },
+    "from": "raw/standing-normals/ (node scripts/avner-canvas-prep.mjs toyle-normals)"
+  },
+  "fx-rope5M": {
+    "sprite": {
+      "image": "sheets/fx-5M-rope.png",
+      "columns": 6,
+      "rows": 1,
+      "count": 6,
+      "frameW": 320,
+      "frameH": 189,
+      "originX": -68,
+      "originY": 173,
+      "scale": 0.5,
+      "additive": true
+    },
+    "from": "raw/standing-normals/ (node scripts/avner-canvas-prep.mjs toyle-normals)"
+  },
+  "fx-impact5M": {
+    "sprite": {
+      "image": "sheets/fx-5M-impact.png",
+      "columns": 6,
+      "rows": 1,
+      "count": 6,
+      "frameW": 350,
+      "frameH": 143,
+      "originX": -114,
+      "originY": 127,
+      "scale": 0.5,
+      "additive": true
+    },
+    "from": "raw/standing-normals/ (node scripts/avner-canvas-prep.mjs toyle-normals)"
+  },
+  "fx-streak5H": {
+    "sprite": {
+      "image": "sheets/fx-5H-streak.png",
+      "columns": 6,
+      "rows": 1,
+      "count": 6,
+      "frameW": 242,
+      "frameH": 117,
+      "originX": -261,
+      "originY": 292,
+      "scale": 0.5,
+      "additive": true
+    },
+    "from": "raw/standing-normals/ (node scripts/avner-canvas-prep.mjs toyle-normals)"
   }
 }

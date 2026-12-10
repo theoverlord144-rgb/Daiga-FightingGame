@@ -1,0 +1,129 @@
+{
+ "canvas": "Every frame's top-left corner goes where the standing idle's top-left goes. Soles sit on y = 1465. 5L frames are 2688x1520 like the idle; 5M frames are 3500 wide and 5H frames 3200 wide, extended to the right only, so the knife's reach fits.",
+ "5L": {
+  "frames": [
+   {
+    "file": "5L/1_chamber.png",
+    "hold": 2
+   },
+   {
+    "file": "5L/2_forehand.png",
+    "hold": 3,
+    "hit": true
+   },
+   {
+    "file": "5L/3_backhand.png",
+    "hold": 3,
+    "hit": true
+   },
+   {
+    "file": "5L/1_chamber.png",
+    "hold": 3
+   }
+  ],
+  "mash": "pressing L again during 3_backhand plays 2_forehand then 3_backhand again (a third hit), then the chamber and idle"
+ },
+ "5M": {
+  "frames": [
+   {
+    "file": "5M/1_windup.png",
+    "hold": 5
+   },
+   {
+    "file": "5M/2_release.png",
+    "hold": 2
+   },
+   {
+    "file": "5M/3_full_reach.png",
+    "hold": 4,
+    "hit": true
+   },
+   {
+    "file": "5M/4_yank_up.png",
+    "hold": 3
+   },
+   {
+    "file": "5M/5_swipe_down.png",
+    "hold": 4,
+    "hit": "optional second hit"
+   },
+   {
+    "file": "5M/6_snap_back.png",
+    "hold": 3
+   }
+  ],
+  "fx": [
+   {
+    "files": "fx/5M/streak_1..6.png",
+    "starts_on_frame": "2_release",
+    "holds": [
+     1,
+     1,
+     2,
+     2,
+     3,
+     3
+    ]
+   },
+   {
+    "files": "fx/5M/rope_trail_1..6.png",
+    "starts_on_frame": "5_swipe_down",
+    "holds": [
+     1,
+     1,
+     2,
+     2,
+     3,
+     3
+    ]
+   },
+   {
+    "files": "fx/5M/impact_1..6.png",
+    "starts_on_frame": "5_swipe_down",
+    "holds": [
+     1,
+     1,
+     2,
+     2,
+     3,
+     3
+    ]
+   }
+  ]
+ },
+ "5H": {
+  "frames": [
+   {
+    "file": "5H/1_windup.png",
+    "hold": 8
+   },
+   {
+    "file": "5H/2_thrust.png",
+    "hold": 5,
+    "hit": true
+   },
+   {
+    "file": "5H/3_pullback.png",
+    "hold": 4
+   },
+   {
+    "file": "5H/4_recovery.png",
+    "hold": 6
+   }
+  ],
+  "fx": [
+   {
+    "files": "fx/5H/streak_1..6.png",
+    "starts_on_frame": "2_thrust",
+    "holds": [
+     1,
+     1,
+     2,
+     2,
+     3,
+     3
+    ]
+   }
+  ]
+ }
+}
