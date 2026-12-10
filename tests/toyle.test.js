@@ -146,26 +146,25 @@ test('Toyle: 6H\'s spin hits first (owner, Nov 27), mid, and on hit the elbow dr
   assert.deepEqual(seen, ['block', 'hit']);
 });
 
-test('Toyle: the dashes move him by the brief offsets (scaled x3 / x2) on every frame and end on end_x_offset (owner, Dec 10)', () => {
-  const fwd = [[124, 2], [370, 2], [358, 1], [427, 1], [462, 1], [490, 1], [515, 1], [538, 1], [559, 1], [578, 1], [492, 4], [475, 4]];
-  const bck = [[70, 2], [-115, 1], [-177, 1], [-240, 1], [-303, 1], [-366, 1], [-429, 1], [-496, 2], [-400, 5]];
-  // owner, later Dec 10: forward dash x3, back dash x2 (every offset scaled together, as the brief allows)
-  for (const [taps, list0, end0, state, mul] of [['6 5 6', fwd, 520, 'dashF', 3], ['4 5 4', bck, -460, 'backdash', 2]]) {
-    const list = list0.map(([o, h]) => [o * mul, h]), end = end0 * mul;
+test('Toyle: the dashes glide smoothly (no backward steps, so the camera stays calm) to x3 / x2 the brief distance (owner, Dec 10)', () => {
+  for (const [taps, len, end, state] of [['6 5 6', 20, 520 * 3, 'dashF'], ['4 5 4', 15, -460 * 2, 'backdash']]) {
     const world = loadWorld(PATH, AVNER), game = createGame(world), p = game.players[0];
-    p.x = 0; game.players[1].x = 40000; world.battle.maxGapUnits = 0;
-    const x0 = p.x, raws = script(taps);
+    p.x = 0; game.players[1].x = 60000; world.battle.maxGapUnits = 0;
+    const x0 = p.x, raws = script(taps), sign = Math.sign(end);
     for (let i = 0; i < raws.length - 1; i++) step(game, [raws[i], 0], world);
-    const want = list.flatMap(([o, h]) => Array(h).fill(o));
-    for (let t = 0; t < want.length; t++) {
+    let last = 0, biggest = 0;
+    for (let t = 0; t < len; t++) {
       step(game, [t === 0 ? raws.at(-1) : 0, 0], world);
       assert.equal(p.state, state, `${state} frame ${t}`);
-      assert.ok(Math.abs((p.x - x0) / 100 - want[t] * K) < 0.05, `${state} frame ${t}: ${(p.x - x0) / 100} vs ${want[t] * K}`);
+      const moved = (p.x - x0) * sign;
+      assert.ok(moved >= last, `${state} frame ${t}: never steps back`);
+      biggest = Math.max(biggest, moved - last); last = moved;
     }
+    assert.ok(biggest <= 2800, `${state}: at most 28 px a frame (${biggest / 100})`);
     step(game, [0, 0], world);
     step(game, [0, 0], world);
     assert.equal(p.state, 'idle');
-    assert.ok(Math.abs((p.x - x0) / 100 - end * K) < 0.05, `${state} ends at end_x_offset`);
+    assert.ok(Math.abs((p.x - x0) / 100 - end * K) < 0.05, `${state} goes ${end * K} px`);
   }
   const c = loadChar(PATH);
   assert.ok(c.states.backdash.frames.slice(0, 6).every((f) => f.invStrike && f.invThrow), 'back dash invulnerable on its first 6 frames');

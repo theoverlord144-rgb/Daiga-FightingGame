@@ -60,3 +60,9 @@ as far (about 124 px), every offset scaled together as the brief allows. The dra
 distances, so the boots now slide a little, and the forward dash's launch covers about 100 px in one frame. The forward
 dash draws three warm afterimages behind him from its launch on (`art.afterimages.dashF`, the same system as Avner's
 j.S). Film: `node scripts/shots.mjs <folder> ty-dash`.
+
+**Later again (owner: one afterimage; the camera jerked when he dashed):** the camera follows the fighters, and the
+brief's per-frame steps (100 px in one frame at the launch, 35 px back at the pull-up) made it jump. Both dashes now
+glide on a smooth curve instead: fast out of the drop, easing to a stop, never stepping back, same totals (about 210 px
+forward, 124 back), at most 27 px a frame. The drawings showed no visible pops when filmed. One afterimage, 4 frames
+behind him.
