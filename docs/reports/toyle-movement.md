@@ -66,3 +66,21 @@ brief's per-frame steps (100 px in one frame at the launch, 35 px back at the pu
 glide on a smooth curve instead: fast out of the drop, easing to a stop, never stepping back, same totals (about 210 px
 forward, 124 back), at most 27 px a frame. The drawings showed no visible pops when filmed. One afterimage, 4 frames
 behind him.
+
+## Crouch and jump (Dec 10)
+
+From `Toyle_Crouch_Jump.zip` (unpacked into `raw/crouch-jump/`), cut by `node scripts/avner-canvas-prep.mjs toyle-cj`
+at his one size (the jump on its taller canvas, lined up on its own ground line).
+
+- **Crouch:** the going-down drawing for 3 frames, then the breathing loop 1 2 3 4 5 4 3 2 with your holds. Standing
+  up shows the going-down drawing for 3 frames over idle (drawing only: he can act at once, as before). Releasing down
+  during the going-down frames shows the same 3 standing-up frames (close to "straight back up from it").
+- **Jump:** the pre-jump drawing on the 3 pre-jump frames. In the air the drawing is picked by his vertical speed
+  (the brief's other option, so forward, back, super and air jumps all work): rising faster than 6 px a frame = rise,
+  down to -4 = top, else fall. On a plain jump that is the brief's 0.33 / 0.62 of the air time.
+- **Landing:** the landing drawing for the 3 landing frames plus 1 more over idle (your 4) without making his landing
+  a frame longer.
+- **In your drawings (not changed):** the rise drawing has dark specks around it and the fall drawing a red fringe at
+  the hair and the front hand. They didn't show at game size in my pictures; say if they should be cleaned.
+
+Film: `node scripts/shots.mjs <folder> ty-cj`.

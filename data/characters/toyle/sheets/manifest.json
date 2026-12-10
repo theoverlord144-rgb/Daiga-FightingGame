@@ -904,5 +904,44 @@
       ]
     },
     "from": "raw/dashes/ (node scripts/avner-canvas-prep.mjs toyle-dash)"
+  },
+  "crouch-v2": {
+    "sprite": {
+      "image": "sheets/crouch-v2.png",
+      "columns": 9,
+      "rows": 1,
+      "count": 9,
+      "frameW": 712,
+      "frameH": 407,
+      "originX": 346,
+      "originY": 394,
+      "scale": 0.5,
+      "holds": [
+        3,
+        8,
+        5,
+        5,
+        4,
+        8,
+        4,
+        5,
+        5
+      ]
+    },
+    "from": "raw/crouch-jump/ (node scripts/avner-canvas-prep.mjs toyle-cj)"
+  },
+  "jump-v2": {
+    "sprite": {
+      "image": "sheets/jump-v2.png",
+      "columns": 4,
+      "rows": 1,
+      "count": 4,
+      "frameW": 645,
+      "frameH": 470,
+      "originX": 271,
+      "originY": 455,
+      "scale": 0.5
+    },
+    "from": "raw/crouch-jump/ (node scripts/avner-canvas-prep.mjs toyle-cj)"
   }
 }

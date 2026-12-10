@@ -70,8 +70,8 @@ test('Toyle: every sprite block in his file matches the cut sheet', () => {
   const file = loadJSON(PATH), manifest = loadJSON('data/characters/toyle/sheets/manifest.json');
   for (const m of file.moves) {
     const name = /^sheets\/(.+)\.png$/.exec(m.sprite.image)[1];
-    // the dash ends show only the idle's first drawing: same sheet and placement, one drawing for one frame
-    if (/Stop$/.test(m.id)) { const { count, holds, ...rest } = m.sprite, { count: c2, holds: h2, ...want } = manifest[name].sprite; assert.deepEqual(rest, want, m.id); assert.deepEqual([count, holds], [1, [1]], m.id); continue; }
+    // states that show only a sheet's first drawing(s) (the dash ends, the pre-jump and landing): same sheet and placement
+    if (m.sprite.count < manifest[name].sprite.count) { const { count, holds, ...rest } = m.sprite, { count: c2, holds: h2, ...want } = manifest[name].sprite; assert.deepEqual(rest, want, m.id); assert.ok(count >= 1, m.id); continue; }
     assert.deepEqual(m.sprite, manifest[name].sprite, m.id);
   }
 });
@@ -170,4 +170,22 @@ test('Toyle: the dashes glide smoothly (no backward steps, so the camera stays c
   assert.ok(c.states.backdash.frames.slice(0, 6).every((f) => f.invStrike && f.invThrow), 'back dash invulnerable on its first 6 frames');
   assert.ok(c.states.backdash.frames.slice(6, 8).every((f) => !f.invStrike && f.invThrow), 'then throw invulnerable while airborne');
   assert.ok(c.states.dashF.cancels.some((w) => w.from === 12), 'forward dash cancels from the pull-up');
+});
+
+test('Toyle: crouch and jump are his Dec 10 drawings (owner)', () => {
+  const c = loadChar(PATH), raw = loadJSON(PATH);
+  const cr = c.states.crouch;
+  assert.equal(cr.duration, 47);
+  assert.deepEqual(cr.frames.slice(0, 3).map((f) => f.sprite.index), [0, 0, 0], 'going down: 3 frames');
+  assert.deepEqual([...new Set(cr.frames.slice(3).map((f) => f.sprite.index))], [1, 2, 3, 4, 5, 6, 7, 8], 'then the breathing loop');
+  assert.equal(cr.loopFrom, 3, 'the loop skips the going-down drawing');
+  for (const s of ['jumpSquat', 'superJumpSquat', 'land']) assert.equal(c.states[s].frames[0].sprite.sheet === undefined ? 0 : c.states[s].frames[0].sprite.index, 0, s);
+  // in the air: rise, top, fall by vertical speed
+  const pick = (vy) => raw.art.byVy.pick.find((r) => r.above === undefined || vy > r.above).index;
+  assert.deepEqual([pick(17), pick(0), pick(-15)], [1, 2, 3]);
+  const world = loadWorld(PATH, AVNER), game = createGame(world), p = game.players[0];
+  const seen = new Set();
+  step(game, [script('8')[0], 0], world);
+  for (let i = 0; i < 60 && (i < 5 || p.state !== 'idle'); i++) { step(game, [0, 0], world); if (p.state === 'jump') seen.add(pick(p.vy / 100)); }
+  assert.deepEqual([...seen], [1, 2, 3], 'a neutral jump shows rise, top, fall in order');
 });

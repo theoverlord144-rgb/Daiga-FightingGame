@@ -1,0 +1,21 @@
+{
+ "canvas": "2688x2200 (taller, so raised arms fit), lowest pixel on y=2145, same x as the standing idle",
+ "prejump": {
+  "file": "jump/jump_1_prejump_land.png",
+  "hold": 3
+ },
+ "air": {
+  "rise": "jump/jump_2_rise.png",
+  "top": "jump/jump_3_top.png",
+  "fall": "jump/jump_4_fall.png",
+  "rule": "t = time in the air / total air time. t < 0.33: rise. t < 0.62: top. otherwise: fall.",
+  "preview_values": {
+   "air_frames": 40,
+   "height_source_px": 620
+  }
+ },
+ "landing": {
+  "file": "jump/jump_1_prejump_land.png",
+  "hold": 4
+ }
+}

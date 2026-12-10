@@ -81,6 +81,16 @@ const MOVES = {
   // toyle-dash (Dec 10, Toyle_Dashes_Brief.md in data/characters/toyle/raw/dashes/): same canvas, scale and anchor. The
   // forward dash's repeated shoot drawing is one cell (his steps place it); the back hop's air drawing is one cell per
   // entry, each raised by the brief's `lift`, so the hop's arc is in the drawings (the rules keep him on the ground).
+  // toyle-cj (Dec 10, Toyle_Crouch_Jump_Brief.md in data/characters/toyle/raw/crouch-jump/): the crouch on the idle's
+  // canvas (soles on 1465); the jump on a taller canvas (2688 x 2200, soles on 2145), same x. Crouch: the going-down
+  // drawing, then the breathing loop as a ping-pong (1 2 3 4 5 4 3 2). Jump: pre-jump / landing, rise, top, fall.
+  'toyle-cj': {
+    dir: 'data/characters/toyle/', src: 'raw/crouch-jump/', flat: true, k: 185 / 1369,
+    bodies: [
+      { out: 'crouch-v2.png', anchor: [1309, 1465], at: [0, 0], frames: ['crouch/crouch_0_down', ...[1, 2, 3, 4, 5, 4, 3, 2].map((i) => `crouch/crouch_idle_${i}`)] },
+      { out: 'jump-v2.png', anchor: [1309, 2145], at: [0, 0], frames: ['jump/jump_1_prejump_land', 'jump/jump_2_rise', 'jump/jump_3_top', 'jump/jump_4_fall'] },
+    ],
+  },
   'toyle-dash': {
     dir: 'data/characters/toyle/', src: 'raw/dashes/', flat: true, k: 185 / 1369,
     bodies: [

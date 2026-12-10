@@ -1,0 +1,49 @@
+{
+ "canvas": "2688x1520, soles on y=1465, same x as the standing idle (x_offset 0 for every frame)",
+ "crouch_down": [
+  {
+   "file": "crouch/crouch_0_down.png",
+   "hold": 3
+  }
+ ],
+ "crouch_idle_loop": [
+  {
+   "file": "crouch/crouch_idle_1.png",
+   "hold": 8
+  },
+  {
+   "file": "crouch/crouch_idle_2.png",
+   "hold": 5
+  },
+  {
+   "file": "crouch/crouch_idle_3.png",
+   "hold": 5
+  },
+  {
+   "file": "crouch/crouch_idle_4.png",
+   "hold": 4
+  },
+  {
+   "file": "crouch/crouch_idle_5.png",
+   "hold": 8
+  },
+  {
+   "file": "crouch/crouch_idle_4.png",
+   "hold": 4
+  },
+  {
+   "file": "crouch/crouch_idle_3.png",
+   "hold": 5
+  },
+  {
+   "file": "crouch/crouch_idle_2.png",
+   "hold": 5
+  }
+ ],
+ "crouch_up": [
+  {
+   "file": "crouch/crouch_0_down.png",
+   "hold": 3
+  }
+ ]
+}
