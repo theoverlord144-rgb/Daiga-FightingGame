@@ -799,9 +799,9 @@
       "columns": 8,
       "rows": 1,
       "count": 8,
-      "frameW": 323,
+      "frameW": 324,
       "frameH": 414,
-      "originX": 187,
+      "originX": 188,
       "originY": 411,
       "scale": 0.5,
       "holds": [
@@ -815,7 +815,7 @@
         5
       ]
     },
-    "from": "raw/base-movement/ (node scripts/avner-canvas-prep.mjs toyle)"
+    "from": "raw/base-movement-restyled/ (node scripts/avner-canvas-prep.mjs toyle)"
   },
   "walk-v2": {
     "sprite": {
@@ -823,9 +823,9 @@
       "columns": 5,
       "rows": 1,
       "count": 5,
-      "frameW": 348,
+      "frameW": 346,
       "frameH": 414,
-      "originX": 191,
+      "originX": 188,
       "originY": 411,
       "scale": 0.5,
       "holds": [
@@ -836,7 +836,7 @@
         4
       ]
     },
-    "from": "raw/base-movement/ (node scripts/avner-canvas-prep.mjs toyle)"
+    "from": "raw/base-movement-restyled/ (node scripts/avner-canvas-prep.mjs toyle)"
   },
   "walk-back-v2": {
     "sprite": {
@@ -844,9 +844,9 @@
       "columns": 5,
       "rows": 1,
       "count": 5,
-      "frameW": 323,
+      "frameW": 325,
       "frameH": 414,
-      "originX": 187,
+      "originX": 189,
       "originY": 411,
       "scale": 0.5,
       "holds": [
@@ -857,6 +857,6 @@
         5
       ]
     },
-    "from": "raw/base-movement/ (node scripts/avner-canvas-prep.mjs toyle)"
+    "from": "raw/base-movement-restyled/ (node scripts/avner-canvas-prep.mjs toyle)"
   }
 }

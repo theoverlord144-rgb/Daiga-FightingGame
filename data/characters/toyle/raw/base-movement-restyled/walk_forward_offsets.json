@@ -1,0 +1,31 @@
+{
+ "units": "source px; multiply by your sprite scale",
+ "frames": [
+  {
+   "file": "1_F1_front_steps",
+   "hold": 4,
+   "x_offset": 0
+  },
+  {
+   "file": "2_FN_slide_start",
+   "hold": 4,
+   "x_offset": 86
+  },
+  {
+   "file": "3_F2_weight_forward",
+   "hold": 4,
+   "x_offset": 135
+  },
+  {
+   "file": "4_F3_back_foot_up",
+   "hold": 4,
+   "x_offset": 136
+  },
+  {
+   "file": "idle/toyle_idle_1",
+   "hold": 4,
+   "x_offset": 317
+  }
+ ],
+ "travel_per_loop": 309
+}

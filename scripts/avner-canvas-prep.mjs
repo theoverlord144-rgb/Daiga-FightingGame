@@ -64,14 +64,14 @@ const MOVES = {
       { name: 'adventBoom', out: 'advent-boom.png', cells: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `explosion/boom_${i}`), pivot: [338, 615], canvas: [1250, 958], scale: 1.5, angle: 0, mirror: true },
     ],
   },
-  // toyle (Dec 10, Toyle_Base_Movement_Brief.md, unpacked into data/characters/toyle/raw/base-movement/): idle and
+  // toyle (Dec 10, the restyled Toyle_Base_Movement_Brief.md, unpacked into data/characters/toyle/raw/base-movement-restyled/): idle and
   // the two shuffle walks, every canvas 2688 x 1520 with the boot soles on y 1465. One scale: the idle's top of the
   // breath (1369 canvas px) stands 205 game px, as he did before. All on one anchor, the idle's middle (x 1309, its
   // body's centre of mass) on the floor, so each walk drawing keeps its place on the canvas and the walk's steps
   // (the brief's x_offsets, a timeline of one-frame `vel` steps in his file) move him like the brief says.
   // Idle is a ping-pong (1 2 3 4 5 4 3 2), stored as eight cells. Each walk ends on idle 1.
   toyle: {
-    dir: 'data/characters/toyle/', src: 'raw/base-movement/', flat: true, k: 205 / 1369,
+    dir: 'data/characters/toyle/', src: 'raw/base-movement-restyled/', flat: true, k: 205 / 1369,
     bodies: [
       { out: 'idle-v2.png', anchor: [1309, 1465], at: [0, 0], frames: [1, 2, 3, 4, 5, 4, 3, 2].map((i) => `idle/toyle_idle_${i}`) },
       { out: 'walk-v2.png', anchor: [1309, 1465], at: [0, 0], frames: ['walk_forward/1_F1_front_steps', 'walk_forward/2_FN_slide_start', 'walk_forward/3_F2_weight_forward', 'walk_forward/4_F3_back_foot_up', 'idle/toyle_idle_1'] },

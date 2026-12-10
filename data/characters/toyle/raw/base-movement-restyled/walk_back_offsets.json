@@ -1,0 +1,31 @@
+{
+ "units": "source px; multiply by your sprite scale",
+ "frames": [
+  {
+   "file": "1_B1",
+   "hold": 6,
+   "x_offset": 0
+  },
+  {
+   "file": "2_BX",
+   "hold": 5,
+   "x_offset": -70
+  },
+  {
+   "file": "3_B2",
+   "hold": 6,
+   "x_offset": -71
+  },
+  {
+   "file": "4_B3",
+   "hold": 6,
+   "x_offset": -271
+  },
+  {
+   "file": "idle/toyle_idle_1",
+   "hold": 5,
+   "x_offset": -382
+  }
+ ],
+ "travel_per_loop": -407
+}

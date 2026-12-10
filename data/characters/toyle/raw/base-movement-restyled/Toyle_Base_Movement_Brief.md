@@ -1,4 +1,6 @@
-# Toyle: idle, walk forward, walk back
+# Toyle: idle, walk forward, walk back (restyled)
+
+These replace every earlier Toyle frame. The art is redrawn to match Avner and Largos, so throw the old idle and walk frames away.
 
 All frames are 2688×1520 PNGs with transparent backgrounds, facing right, at the size they were drawn. **Every frame's boot soles sit on y = 1465**, so the ground is already lined up. Pick one sprite scale for Toyle (so he stands at roster height next to Avner) and use it for every frame.
 
@@ -27,24 +29,24 @@ when the loop ends: loopStartX += travel_per_loop * spriteScale
 | Frame | File | Hold | x_offset |
 |---|---|---|---|
 | F1 | 1_F1_front_steps | 4 | 0 |
-| FN | 2_FN_slide_start | 4 | 114 |
-| F2 | 3_F2_weight_forward | 4 | 115 |
-| F3 | 4_F3_back_foot_up | 4 | 116 |
-| Idle | idle/1 (top of the breath) | 4 | 284 |
+| FN | 2_FN_slide_start | 4 | 86 |
+| F2 | 3_F2_weight_forward | 4 | 135 |
+| F3 | 4_F3_back_foot_up | 4 | 136 |
+| Idle | idle/toyle_idle_1 (top of the breath) | 4 | 317 |
 
-travel_per_loop = **296** source px.
+travel_per_loop = **309** source px.
 
 ### Walk back (`walk_back/`, 28 frames per loop; still facing right, moving left)
 
 | Frame | File | Hold | x_offset |
 |---|---|---|---|
 | B1 | 1_B1 | 6 | 0 |
-| BX | 2_BX | 5 | 29 |
-| B2 | 3_B2 | 6 | −21 |
-| B3 | 4_B3 | 6 | −101 |
-| Idle | idle/1 | 5 | −322 |
+| BX | 2_BX | 5 | −70 |
+| B2 | 3_B2 | 6 | −71 |
+| B3 | 4_B3 | 6 | −271 |
+| Idle | idle/toyle_idle_1 | 5 | −382 |
 
-travel_per_loop = **−398** source px.
+travel_per_loop = **−407** source px.
 
 ## Rules
 

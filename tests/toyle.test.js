@@ -36,7 +36,7 @@ const walkPlaces = (dirKey, n) => {
 };
 
 test('Toyle: the walks move in the brief steps, the planted foot never slides (owner, Dec 10)', () => {
-  for (const [key, holds, offs, travel] of [['6', [4, 4, 4, 4, 4], [0, 114, 115, 116, 284], 296], ['4', [6, 5, 6, 6, 5], [0, 29, -21, -101, -322], -398]]) {
+  for (const [key, holds, offs, travel] of [['6', [4, 4, 4, 4, 4], [0, 86, 135, 136, 317], 309], ['4', [6, 5, 6, 6, 5], [0, -70, -71, -271, -382], -407]]) {
     const len = holds.reduce((a, b) => a + b, 0);
     const { at } = walkPlaces(key, 1 + len * 2);
     const starts = holds.map((_, i) => holds.slice(0, i).reduce((a, b) => a + b, 0));

@@ -1,7 +1,7 @@
 {
   "engine": "Toska",
   "version": 2,
-  "notes": "Toyle. Only his idle and forward walk are drawn so far (owner, Nov 26), so that is all he has: he stands and walks in his own art, and has no attacks, specials, throws or Rite of his own (owner's word: just the two sheets). The back walk is the forward walk played the other way round. Every other state (crouch, jump, dashes, blocks, hit reactions) is the engine's shared one with no art yet. Default stats; 205 px tall (owner: a little taller than the first 195). Owner, Nov 27: 5H High Side Kick and 6H Spin Elbow Drop from his GIFs, with his frame data and holds (6H last hold 10 → 12 so the drawings fill his 45 frames); hitboxes, damage, pushback and the 6H forward step (about 44 px) are my placements. He has no specials or S launcher yet, so those cancels have nothing to go to. Dec 10 (owner's Toyle_Base_Movement brief, raw/base-movement/): new idle (5 drawings played 1 2 3 4 5 4 3 2, 44 frames) and shuffle walks (forward 20 frames, back 28, each ending on idle 1). The walks move in steps, not at a steady speed: one-frame vel steps on each drawing's first frame are the brief's x_offsets (205/1369 game px per drawn px), so the planted foot never slides; the step back to the loop's start only fires once the walk has come round (when looped). stopAt: letting go finishes the drawing on screen before he stands. Forward about 44 px a loop (2.2 px a frame), back about 60 (2.1).",
+  "notes": "Toyle. Only his idle and forward walk are drawn so far (owner, Nov 26), so that is all he has: he stands and walks in his own art, and has no attacks, specials, throws or Rite of his own (owner's word: just the two sheets). The back walk is the forward walk played the other way round. Every other state (crouch, jump, dashes, blocks, hit reactions) is the engine's shared one with no art yet. Default stats; 205 px tall (owner: a little taller than the first 195). Owner, Nov 27: 5H High Side Kick and 6H Spin Elbow Drop from his GIFs, with his frame data and holds (6H last hold 10 → 12 so the drawings fill his 45 frames); hitboxes, damage, pushback and the 6H forward step (about 44 px) are my placements. He has no specials or S launcher yet, so those cancels have nothing to go to. Dec 10 (owner's restyled Toyle_Base_Movement brief, raw/base-movement-restyled/; the first Dec 10 set is replaced): new idle (5 drawings played 1 2 3 4 5 4 3 2, 44 frames) and shuffle walks (forward 20 frames, back 28, each ending on idle 1). The walks move in steps, not at a steady speed: one-frame vel steps on each drawing's first frame are the brief's x_offsets (205/1369 game px per drawn px), so the planted foot never slides; the step back to the loop's start only fires once the walk has come round (when looped). stopAt: letting go finishes the drawing on screen before he stands. Forward about 46 px a loop (2.3 px a frame), back about 61 (2.2).",
   "character": {
     "id": "toyle",
     "name": "Toyle",
@@ -35,7 +35,7 @@
         {
           "at": 0,
           "vel": {
-            "x": 1.79
+            "x": -1.2
           },
           "when": {
             "looped": true
@@ -50,7 +50,7 @@
         {
           "at": 4,
           "vel": {
-            "x": 17.07
+            "x": 12.88
           }
         },
         {
@@ -62,7 +62,7 @@
         {
           "at": 8,
           "vel": {
-            "x": 0.15
+            "x": 7.34
           }
         },
         {
@@ -86,7 +86,7 @@
         {
           "at": 16,
           "vel": {
-            "x": 25.16
+            "x": 27.1
           }
         },
         {
@@ -116,7 +116,7 @@
         {
           "at": 0,
           "vel": {
-            "x": -11.38
+            "x": -3.75
           },
           "when": {
             "looped": true
@@ -131,7 +131,7 @@
         {
           "at": 6,
           "vel": {
-            "x": 4.34
+            "x": -10.48
           }
         },
         {
@@ -143,7 +143,7 @@
         {
           "at": 11,
           "vel": {
-            "x": -7.48
+            "x": -0.15
           }
         },
         {
@@ -155,7 +155,7 @@
         {
           "at": 17,
           "vel": {
-            "x": -11.98
+            "x": -29.95
           }
         },
         {
@@ -167,7 +167,7 @@
         {
           "at": 23,
           "vel": {
-            "x": -33.1
+            "x": -16.62
           }
         },
         {
@@ -188,9 +188,9 @@
         "columns": 8,
         "rows": 1,
         "count": 8,
-        "frameW": 323,
+        "frameW": 324,
         "frameH": 414,
-        "originX": 187,
+        "originX": 188,
         "originY": 411,
         "scale": 0.5,
         "holds": [
@@ -213,9 +213,9 @@
         "columns": 5,
         "rows": 1,
         "count": 5,
-        "frameW": 348,
+        "frameW": 346,
         "frameH": 414,
-        "originX": 191,
+        "originX": 188,
         "originY": 411,
         "scale": 0.5,
         "holds": [
@@ -235,9 +235,9 @@
         "columns": 5,
         "rows": 1,
         "count": 5,
-        "frameW": 323,
+        "frameW": 325,
         "frameH": 414,
-        "originX": 187,
+        "originX": 189,
         "originY": 411,
         "scale": 0.5,
         "holds": [
