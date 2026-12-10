@@ -283,7 +283,7 @@ function compileMoveData(m, ctx = {}) {
 
 /** A condition on a fighter's resources: { meter, gauge, vars: { name: min or [min, max] } }. */
 // held: a button ('L' | 'M' | 'H' | 'S' | 'R') that must still be held (a charged move's branch, Avner's Rites).
-const condition = (r) => ({ meter: r?.meter | 0, gauge: r?.gauge | 0, vars: { ...(r?.vars || {}) }, held: r?.held ?? null });
+const condition = (r) => ({ meter: r?.meter | 0, gauge: r?.gauge | 0, vars: { ...(r?.vars || {}) }, held: r?.held ?? null, looped: !!r?.looped });
 
 /**
  * Projectiles: objects a move spawns with a `spawn` timeline event. Each lives in the game state (position, age),
@@ -738,6 +738,8 @@ function compileState(name, src, stats, extra = {}) {
     loopFrom: src.loopFrom ?? 0,
     stun: !!src.stun,
     keepVel: !!src.keepVel,
+    // A free state that only lets go to idle on these frames (a drawn walk finishing its drawing before he stands).
+    stopAt: Array.isArray(src.stopAt) ? src.stopAt.map((f) => ref(f, stats, 'frames')) : null,
     ownVel: onEnter.some((shots) => shots.some((s) => s.type === 'vel' || s.type === 'addVel')), // moves itself (a step): no dash skid
     throwVictim: !!src.throwVictim,
     vow: !!src.vow, // Vow's guard: hits are absorbed into Debt

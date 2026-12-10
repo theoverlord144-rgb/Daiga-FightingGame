@@ -1,0 +1,35 @@
+# Toyle: new idle and walks (Dec 10)
+
+**What changed.** Toyle stands and walks in the drawings from `Toyle_Base_Movement.zip` (unpacked into
+`data/characters/toyle/raw/base-movement/`, zip beside it).
+
+- **Idle:** your five breath drawings played 1 2 3 4 5 4 3 2 with your holds (8 5 5 4 8 4 5 5 = 44 frames).
+- **Walk forward:** F1, FN, F2, F3, then idle 1, 4 frames each (20 a loop).
+- **Walk back:** B1, BX, B2, B3, then idle 1, holds 6 5 6 6 5 (28 a loop).
+
+**How the feet stay planted.** Your brief says he moves in steps, not at a steady speed. Each drawing keeps its
+place on your canvas, and on the first frame of each drawing he steps by exactly the brief's x_offset (one frame of
+movement, then still). His hurtbox and pushbox move with him, as the brief asks. One scale for everything: his top
+of the breath is 205 game px tall (same as before), so 1 drawn px = 0.15 game px. That makes his walk about 44 px a
+loop forward (2.2 px a frame) and about 60 px a loop back (2.1 px a frame).
+
+**Two small engine rules (general, any character can use them):**
+- `stopAt` on a state: letting go of the stick only drops to idle as a new drawing would start, so the drawing on
+  screen finishes first (your "let the current frame finish"). Anything else (crouch, jump, attacks, walking the
+  other way) still comes out at once.
+- `when: { looped: true }` on a timeline event: it only fires once a looping state has come round. The step from the
+  loop's last drawing back to its first uses it, so starting a walk from idle starts on F1 / B1 with no jump.
+
+**My calls.** The anchor is the idle's middle on the floor. Stopping mid-loop shows the idle where he stands, so
+stopping on F2 / F3 or B2 / B3 can shift the picture a few px (the brief only promises a seamless stop on the idle
+drawing). The old sheets (`idle.png`, `walk.png`, `walk-back.png`) stay on disk, unused.
+
+**Tests.** `tests/toyle.test.js`: every drawing shows, the idle holds, his position on every frame of two loops of
+each walk matches the brief's offsets, and stopping finishes the drawing without moving. All 775 tests pass;
+`npm run build` passes.
+
+**To play-test.** Walk forward and back and watch the planted boot: it should not slide. Tap forward briefly (he
+plays F1 for 4 frames and stands). Check the walk speeds feel right; they come straight from the drawings, so a
+faster walk means bigger steps in the drawings or shorter holds.
+
+Cut again with `node scripts/avner-canvas-prep.mjs toyle`.

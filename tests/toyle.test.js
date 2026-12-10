@@ -10,17 +10,60 @@ import { advantageFromData } from '../src/ui/training/frame-meter.js';
 const PATH = 'data/characters/toyle/toyle.toska.json';
 const AVNER = 'data/characters/avner/avner.toska.json';
 
-test('Toyle: loads, and stands and walks in his own art, every drawing shown', () => {
+test('Toyle: loads, and stands and walks in his Dec 10 drawings, every drawing shown', () => {
   const c = loadChar(PATH);
   assert.equal(c.id, 'toyle');
   assert.equal(c.name, 'Toyle');
-  for (const [state, sheet, length] of [['idle', 'idle', 60], ['walkF', 'walk', 48], ['walkB', 'walk-back', 48]]) {
+  for (const [state, sheet, length, n] of [['idle', 'idle-v2', 44, 8], ['walkF', 'walk-v2', 20, 5], ['walkB', 'walk-back-v2', 28, 5]]) {
     const st = c.states[state];
     assert.equal(st.duration, length, state);
     assert.ok(st.frames.every((f) => f.sprite), `${state}: every frame is drawn`);
-    assert.deepEqual([...new Set(st.frames.map((f) => f.sprite.index))], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], `${state}: all ten drawings`);
+    assert.deepEqual([...new Set(st.frames.map((f) => f.sprite.index))], [...Array(n).keys()], `${state}: every drawing`);
     assert.ok(fs.existsSync(`data/characters/toyle/sheets/${sheet}.png`), sheet);
   }
+  const raw = loadJSON(PATH).moves;
+  assert.deepEqual(raw.find((m) => m.id === 'idle').sprite.holds, [8, 5, 5, 4, 8, 4, 5, 5], 'the brief ping-pong holds');
+});
+
+// The brief's x_offsets (drawn px) at 205 / 1369 game px per drawn px: where he stands on each drawing of the loop.
+const K = 205 / 1369;
+const walkPlaces = (dirKey, n) => {
+  const world = loadWorld(PATH, AVNER), game = createGame(world), p = game.players[0];
+  p.x = -20000; game.players[1].x = 20000; world.battle.maxGapUnits = 0;
+  const x0 = p.x, at = [];
+  for (let i = 0; i < n; i++) { step(game, [script(dirKey)[0], 0], world); at.push({ x: (p.x - x0) * p.facing, frame: p.frame, state: p.state }); }
+  return { at, game, world };
+};
+
+test('Toyle: the walks move in the brief steps, the planted foot never slides (owner, Dec 10)', () => {
+  for (const [key, holds, offs, travel] of [['6', [4, 4, 4, 4, 4], [0, 114, 115, 116, 284], 296], ['4', [6, 5, 6, 6, 5], [0, 29, -21, -101, -322], -398]]) {
+    const len = holds.reduce((a, b) => a + b, 0);
+    const { at } = walkPlaces(key, 1 + len * 2);
+    const starts = holds.map((_, i) => holds.slice(0, i).reduce((a, b) => a + b, 0));
+    // frame 0 of the walk is the step that starts it (the first press); then two whole loops
+    for (let loop = 0; loop < 2; loop++) for (let i = 0; i < holds.length; i++) for (let h = 0; h < holds[i]; h++) {
+      const want = (loop * travel + offs[i]) * K;
+      const got = at[loop * len + starts[i] + h].x / 100;
+      assert.ok(Math.abs(got - want) < 0.05, `${key}: loop ${loop} drawing ${i + 1} frame ${h}: ${got} vs ${want}`);
+    }
+  }
+});
+
+test('Toyle: letting go of a walk finishes the drawing on screen, then he stands (owner, Dec 10)', () => {
+  const world = loadWorld(PATH, AVNER), game = createGame(world), p = game.players[0];
+  p.x = -20000; game.players[1].x = 20000;
+  for (let i = 0; i < 6; i++) step(game, [script('6')[0], 0], world); // into FN (frames 4-7)
+  const x = p.x;
+  const seen = [];
+  for (let i = 0; i < 4; i++) { step(game, [0, 0], world); seen.push(p.state); }
+  assert.deepEqual(seen, ['walkF', 'walkF', 'idle', 'idle'], 'FN plays to its end (frame 7), idle on frame 8');
+  assert.equal(p.x, x, 'and he does not move while it finishes');
+  // anything else still comes out at once
+  for (let i = 0; i < 30; i++) step(game, [0, 0], world);
+  for (let i = 0; i < 2; i++) step(game, [script('6')[0], 0], world);
+  assert.equal(p.state, 'walkF');
+  step(game, [script('2')[0], 0], world);
+  assert.equal(p.state, 'crouch');
 });
 
 test('Toyle: every sprite block in his file matches the cut sheet', () => {

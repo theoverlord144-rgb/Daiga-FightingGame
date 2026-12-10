@@ -64,9 +64,23 @@ const MOVES = {
       { name: 'adventBoom', out: 'advent-boom.png', cells: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `explosion/boom_${i}`), pivot: [338, 615], canvas: [1250, 958], scale: 1.5, angle: 0, mirror: true },
     ],
   },
+  // toyle (Dec 10, Toyle_Base_Movement_Brief.md, unpacked into data/characters/toyle/raw/base-movement/): idle and
+  // the two shuffle walks, every canvas 2688 x 1520 with the boot soles on y 1465. One scale: the idle's top of the
+  // breath (1369 canvas px) stands 205 game px, as he did before. All on one anchor, the idle's middle (x 1309, its
+  // body's centre of mass) on the floor, so each walk drawing keeps its place on the canvas and the walk's steps
+  // (the brief's x_offsets, a timeline of one-frame `vel` steps in his file) move him like the brief says.
+  // Idle is a ping-pong (1 2 3 4 5 4 3 2), stored as eight cells. Each walk ends on idle 1.
+  toyle: {
+    dir: 'data/characters/toyle/', src: 'raw/base-movement/', flat: true, k: 205 / 1369,
+    bodies: [
+      { out: 'idle-v2.png', anchor: [1309, 1465], at: [0, 0], frames: [1, 2, 3, 4, 5, 4, 3, 2].map((i) => `idle/toyle_idle_${i}`) },
+      { out: 'walk-v2.png', anchor: [1309, 1465], at: [0, 0], frames: ['walk_forward/1_F1_front_steps', 'walk_forward/2_FN_slide_start', 'walk_forward/3_F2_weight_forward', 'walk_forward/4_F3_back_foot_up', 'idle/toyle_idle_1'] },
+      { out: 'walk-back-v2.png', anchor: [1309, 1465], at: [0, 0], frames: ['walk_back/1_B1', 'walk_back/2_BX', 'walk_back/3_B2', 'walk_back/4_B3', 'idle/toyle_idle_1'] },
+    ],
+  },
 };
 
-const read = (f) => { const im = decodePng(fs.readFileSync(f)); const ch = im.data.length / (im.width * im.height); return { ...im, ch }; };
+const read =(f) => { const im = decodePng(fs.readFileSync(f)); const ch = im.data.length / (im.width * im.height); return { ...im, ch }; };
 
 /** Box of everything visible over a list of images (alpha, or brightness for black-ground art). */
 function bounds(ims, lit) {
@@ -99,25 +113,27 @@ function shrink(im, box, s, lit) {
   return { w, h, data: out };
 }
 
-function sheet(cells, name) {
+function sheet(cells, name, dir = DIR) {
   const w = Math.max(...cells.map((c) => c.w)), h = Math.max(...cells.map((c) => c.h)), W = w * cells.length;
   const data = new Uint8Array(W * h * 4);
   cells.forEach((c, n) => { for (let y = 0; y < c.h; y++) data.set(c.data.subarray(y * c.w * 4, (y + 1) * c.w * 4), (y * W + n * w) * 4); });
-  fs.writeFileSync(DIR + 'sheets/' + name, encodePng({ width: W, height: h, data }));
+  fs.writeFileSync(dir + 'sheets/' + name, encodePng({ width: W, height: h, data }));
   return { w, h };
 }
 
 for (const id of process.argv[2] ? [process.argv[2]] : Object.keys(MOVES)) {
-  const M = MOVES[id], SRC = DIR + M.src;
+  const M = MOVES[id], MDIR = M.dir ?? DIR, SRC = MDIR + M.src, MK = M.k ?? K, MSTORE = 2 * MK;
+  const frameFile = (f) => SRC + (M.flat ? '' : 'frames/') + f + '.png';
   // canvas point -> game px from his position (x forward, y up), on an anchor
-  const gameOf = (anchor, at) => ([x, y]) => [at[0] + (x - anchor[0]) * K, at[1] + (anchor[1] - y) * K];
+  const gameOf = (anchor, at) => ([x, y]) => [at[0] + (x - anchor[0]) * MK, at[1] + (anchor[1] - y) * MK];
   for (const B of M.bodies) {
     // One crop for every drawing of a sheet, so each keeps its place on the canvas.
-    let body = B.frames.map((f) => read(SRC + 'frames/' + f + '.png'));
-    if (B.more) body = body.concat(B.more.frames.map((f) => moveTo(read(SRC + 'frames/' + f + '.png'), B.more.anchor, B.anchor, B.more.mirror)));
+    const cache = new Map(), load = (f) => { if (!cache.has(f)) cache.set(f, read(frameFile(f))); return cache.get(f); };
+    let body = B.frames.map(load);
+    if (B.more) body = body.concat(B.more.frames.map((f) => moveTo(load(f), B.more.anchor, B.anchor, B.more.mirror)));
     const bb = bounds(body, false);
     const pad = [bb[0] - 4, bb[1] - 4, bb[2] + 4, bb[3] + 4];
-    const bs = sheet(body.map((im) => shrink(im, pad, STORE, false)), B.out);
+    const bs = sheet(body.map((im) => shrink(im, pad, MSTORE, false)), B.out, MDIR);
     const [ox, oy] = gameOf(B.anchor, B.at)([pad[0], pad[1]]); // the crop's top-left corner, game px from his position
     const n = body.length;
     console.log(B.out, JSON.stringify({ image: 'sheets/' + B.out, columns: n, rows: 1, count: n, frameW: bs.w, frameH: bs.h,
@@ -125,14 +141,14 @@ for (const id of process.argv[2] ? [process.argv[2]] : Object.keys(MOVES)) {
   }
   // Effects: stored at their drawn size, origin at the pivot; each cell is cropped about its own pivot.
   const B0 = M.bodies[0], game = gameOf(B0.anchor, B0.at);
-  for (const F of M.fx) {
+  for (const F of M.fx ?? []) {
     let fx = F.cells.map((f) => read(SRC + 'vfx/' + f + '.png'));
     let pv = F.pivots ?? fx.map(() => F.pivot);
     if (F.mirror) { fx = fx.map((im) => moveTo(im, [0, 0], [0, 0], true, im.width)); pv = pv.map(([x, y], n) => [fx[n].width - 1 - x, y]); }
     const rel = fx.map((im, n) => { const b = bounds([im], true); return [b[0] - pv[n][0], b[1] - pv[n][1], b[2] - pv[n][0], b[3] - pv[n][1]]; });
     const u = [Math.min(...rel.map((r) => r[0])), Math.min(...rel.map((r) => r[1])), Math.max(...rel.map((r) => r[2])), Math.max(...rel.map((r) => r[3]))];
-    const s = STORE * F.scale;
-    const fz = sheet(fx.map((im, n) => shrink(crop(im, [pv[n][0] + u[0], pv[n][1] + u[1], pv[n][0] + u[2], pv[n][1] + u[3]]), null, s, true)), F.out);
+    const s = MSTORE * F.scale;
+    const fz = sheet(fx.map((im, n) => shrink(crop(im, [pv[n][0] + u[0], pv[n][1] + u[1], pv[n][0] + u[2], pv[n][1] + u[3]]), null, s, true)), F.out, MDIR);
     console.log(F.name, JSON.stringify({ at: game(F.canvas).map(Math.round), sprite: { image: 'sheets/' + F.out, columns: F.cells.length, rows: 1, count: F.cells.length,
       frameW: fz.w, frameH: fz.h, originX: Math.round(-u[0] * s), originY: Math.round(-u[1] * s), scale: 0.5, angle: F.angle, additive: true } }));
   }

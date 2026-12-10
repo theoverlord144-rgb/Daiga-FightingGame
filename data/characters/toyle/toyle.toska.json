@@ -1,19 +1,182 @@
 {
   "engine": "Toska",
   "version": 2,
-  "notes": "Toyle. Only his idle and forward walk are drawn so far (owner, Nov 26), so that is all he has: he stands and walks in his own art, and has no attacks, specials, throws or Rite of his own (owner's word: just the two sheets). The back walk is the forward walk played the other way round. Every other state (crouch, jump, dashes, blocks, hit reactions) is the engine's shared one with no art yet. Default stats; 205 px tall (owner: a little taller than the first 195). Owner, Nov 27: 5H High Side Kick and 6H Spin Elbow Drop from his GIFs, with his frame data and holds (6H last hold 10 → 12 so the drawings fill his 45 frames); hitboxes, damage, pushback and the 6H forward step (about 44 px) are my placements. He has no specials or S launcher yet, so those cancels have nothing to go to.",
+  "notes": "Toyle. Only his idle and forward walk are drawn so far (owner, Nov 26), so that is all he has: he stands and walks in his own art, and has no attacks, specials, throws or Rite of his own (owner's word: just the two sheets). The back walk is the forward walk played the other way round. Every other state (crouch, jump, dashes, blocks, hit reactions) is the engine's shared one with no art yet. Default stats; 205 px tall (owner: a little taller than the first 195). Owner, Nov 27: 5H High Side Kick and 6H Spin Elbow Drop from his GIFs, with his frame data and holds (6H last hold 10 → 12 so the drawings fill his 45 frames); hitboxes, damage, pushback and the 6H forward step (about 44 px) are my placements. He has no specials or S launcher yet, so those cancels have nothing to go to. Dec 10 (owner's Toyle_Base_Movement brief, raw/base-movement/): new idle (5 drawings played 1 2 3 4 5 4 3 2, 44 frames) and shuffle walks (forward 20 frames, back 28, each ending on idle 1). The walks move in steps, not at a steady speed: one-frame vel steps on each drawing's first frame are the brief's x_offsets (205/1369 game px per drawn px), so the planted foot never slides; the step back to the loop's start only fires once the walk has come round (when looped). stopAt: letting go finishes the drawing on screen before he stands. Forward about 44 px a loop (2.2 px a frame), back about 60 (2.1).",
   "character": {
     "id": "toyle",
     "name": "Toyle",
     "stats": {}
   },
-  "gatlings": { "5H": ["6H"] },
+  "gatlings": {
+    "5H": [
+      "6H"
+    ]
+  },
   "states": {
+    "idle": {
+      "duration": 44
+    },
     "walkF": {
-      "duration": 48
+      "duration": 20,
+      "stopAt": [
+        0,
+        4,
+        8,
+        12,
+        16
+      ],
+      "timeline": [
+        {
+          "at": 0,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "at": 0,
+          "vel": {
+            "x": 1.79
+          },
+          "when": {
+            "looped": true
+          }
+        },
+        {
+          "at": 1,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "at": 4,
+          "vel": {
+            "x": 17.07
+          }
+        },
+        {
+          "at": 5,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "at": 8,
+          "vel": {
+            "x": 0.15
+          }
+        },
+        {
+          "at": 9,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "at": 12,
+          "vel": {
+            "x": 0.15
+          }
+        },
+        {
+          "at": 13,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "at": 16,
+          "vel": {
+            "x": 25.16
+          }
+        },
+        {
+          "at": 17,
+          "vel": {
+            "x": 0
+          }
+        }
+      ]
     },
     "walkB": {
-      "duration": 48
+      "duration": 28,
+      "stopAt": [
+        0,
+        6,
+        11,
+        17,
+        23
+      ],
+      "timeline": [
+        {
+          "at": 0,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "at": 0,
+          "vel": {
+            "x": -11.38
+          },
+          "when": {
+            "looped": true
+          }
+        },
+        {
+          "at": 1,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "at": 6,
+          "vel": {
+            "x": 4.34
+          }
+        },
+        {
+          "at": 7,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "at": 11,
+          "vel": {
+            "x": -7.48
+          }
+        },
+        {
+          "at": 12,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "at": 17,
+          "vel": {
+            "x": -11.98
+          }
+        },
+        {
+          "at": 18,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "at": 23,
+          "vel": {
+            "x": -33.1
+          }
+        },
+        {
+          "at": 24,
+          "vel": {
+            "x": 0
+          }
+        }
+      ]
     }
   },
   "moves": [
@@ -21,26 +184,24 @@
       "id": "idle",
       "name": "Idle (system state art)",
       "sprite": {
-        "image": "sheets/idle.png",
-        "columns": 10,
+        "image": "sheets/idle-v2.png",
+        "columns": 8,
         "rows": 1,
-        "count": 10,
-        "frameW": 145,
-        "frameH": 419,
-        "originX": 68,
-        "originY": 417,
+        "count": 8,
+        "frameW": 323,
+        "frameH": 414,
+        "originX": 187,
+        "originY": 411,
         "scale": 0.5,
         "holds": [
-          6,
-          6,
-          6,
-          6,
-          6,
-          6,
-          6,
-          6,
-          6,
-          6
+          8,
+          5,
+          5,
+          4,
+          8,
+          4,
+          5,
+          5
         ]
       }
     },
@@ -48,25 +209,20 @@
       "id": "walkF",
       "name": "Walk forward (system state art)",
       "sprite": {
-        "image": "sheets/walk.png",
-        "columns": 10,
+        "image": "sheets/walk-v2.png",
+        "columns": 5,
         "rows": 1,
-        "count": 10,
-        "frameW": 278,
-        "frameH": 419,
-        "originX": 125,
-        "originY": 417,
+        "count": 5,
+        "frameW": 348,
+        "frameH": 414,
+        "originX": 191,
+        "originY": 411,
         "scale": 0.5,
         "holds": [
-          5,
-          5,
-          5,
-          5,
           4,
-          5,
-          5,
-          5,
-          5,
+          4,
+          4,
+          4,
           4
         ]
       }
@@ -75,28 +231,196 @@
       "id": "walkB",
       "name": "Walk back (system state art)",
       "sprite": {
-        "image": "sheets/walk-back.png",
-        "columns": 10,
+        "image": "sheets/walk-back-v2.png",
+        "columns": 5,
         "rows": 1,
-        "count": 10,
-        "frameW": 278,
-        "frameH": 419,
-        "originX": 125,
-        "originY": 417,
+        "count": 5,
+        "frameW": 323,
+        "frameH": 414,
+        "originX": 187,
+        "originY": 411,
         "scale": 0.5,
         "holds": [
-          4,
+          6,
           5,
-          5,
-          5,
-          5,
-          4,
-          5,
-          5,
-          5,
+          6,
+          6,
           5
         ]
       }
-    }, { "id": "5H", "name": "High Side Kick", "input": "5H", "startup": 13, "active": 4, "recovery": 22, "damage": 800, "hitstun": 26, "blockstun": 19, "hitstop": 16, "pushbackHit": 40, "pushbackBlock": 34, "selfPushback": 22, "guard": "mid", "reach": 110, "hitboxes": [[25, 100, 82, 70]], "timeline": [{ "at": 8, "hurt": [[-50, 0, 66, 180]] }, { "at": 17, "hurt": [[-30, 0, 60, 160]] }], "sprite": { "image": "sheets/5H.png", "columns": 15, "rows": 1, "count": 15, "frameW": 432, "frameH": 414, "originX": 157, "originY": 412, "scale": 0.5, "holds": [2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4] } }, { "id": "6H", "name": "Spin Elbow Drop", "input": "6H", "startup": 22, "active": 4, "recovery": 20, "damage": 900, "hitstun": 30, "blockstun": 17, "hitstop": 16, "pushbackHit": 20, "pushbackBlock": 30, "selfPushback": 20, "guard": "high", "reach": 110, "knockdown": true, "specialCancel": "hit", "hitboxes": [[30, 40, 76, 140]], "timeline": [{ "at": 10, "vel": { "x": 4 } }, { "at": 21, "vel": { "x": 0 } }, { "at": 6, "hit": [[0, 55, 100, 60]], "hitProps": { "damage": 300, "hitstun": 16, "blockstun": 12, "hitstop": 8, "pushbackHit": 6, "pushbackBlock": 8, "selfPushback": 4, "guard": "mid", "knockdown": false } }, { "at": 10, "hit": [] }, { "at": 21, "hitProps": {} }], "sprite": { "image": "sheets/6H.png", "columns": 12, "rows": 1, "count": 12, "frameW": 421, "frameH": 422, "originX": 111, "originY": 420, "scale": 0.5, "holds": [2, 2, 2, 2, 2, 3, 4, 4, 2, 2, 8, 12] } }
+    },
+    {
+      "id": "5H",
+      "name": "High Side Kick",
+      "input": "5H",
+      "startup": 13,
+      "active": 4,
+      "recovery": 22,
+      "damage": 800,
+      "hitstun": 26,
+      "blockstun": 19,
+      "hitstop": 16,
+      "pushbackHit": 40,
+      "pushbackBlock": 34,
+      "selfPushback": 22,
+      "guard": "mid",
+      "reach": 110,
+      "hitboxes": [
+        [
+          25,
+          100,
+          82,
+          70
+        ]
+      ],
+      "timeline": [
+        {
+          "at": 8,
+          "hurt": [
+            [
+              -50,
+              0,
+              66,
+              180
+            ]
+          ]
+        },
+        {
+          "at": 17,
+          "hurt": [
+            [
+              -30,
+              0,
+              60,
+              160
+            ]
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "sheets/5H.png",
+        "columns": 15,
+        "rows": 1,
+        "count": 15,
+        "frameW": 432,
+        "frameH": 414,
+        "originX": 157,
+        "originY": 412,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "id": "6H",
+      "name": "Spin Elbow Drop",
+      "input": "6H",
+      "startup": 22,
+      "active": 4,
+      "recovery": 20,
+      "damage": 900,
+      "hitstun": 30,
+      "blockstun": 17,
+      "hitstop": 16,
+      "pushbackHit": 20,
+      "pushbackBlock": 30,
+      "selfPushback": 20,
+      "guard": "high",
+      "reach": 110,
+      "knockdown": true,
+      "specialCancel": "hit",
+      "hitboxes": [
+        [
+          30,
+          40,
+          76,
+          140
+        ]
+      ],
+      "timeline": [
+        {
+          "at": 10,
+          "vel": {
+            "x": 4
+          }
+        },
+        {
+          "at": 21,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "at": 6,
+          "hit": [
+            [
+              0,
+              55,
+              100,
+              60
+            ]
+          ],
+          "hitProps": {
+            "damage": 300,
+            "hitstun": 16,
+            "blockstun": 12,
+            "hitstop": 8,
+            "pushbackHit": 6,
+            "pushbackBlock": 8,
+            "selfPushback": 4,
+            "guard": "mid",
+            "knockdown": false
+          }
+        },
+        {
+          "at": 10,
+          "hit": []
+        },
+        {
+          "at": 21,
+          "hitProps": {}
+        }
+      ],
+      "sprite": {
+        "image": "sheets/6H.png",
+        "columns": 12,
+        "rows": 1,
+        "count": 12,
+        "frameW": 421,
+        "frameH": 422,
+        "originX": 111,
+        "originY": 420,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          4,
+          4,
+          2,
+          2,
+          8,
+          12
+        ]
+      }
+    }
   ]
 }

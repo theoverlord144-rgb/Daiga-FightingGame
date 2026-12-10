@@ -179,6 +179,7 @@ export function gainDevotion(game, p, def, amount, source, give = false) {
 export function meets(p, req) {
   if (!req) return true;
   if (req.held && !isHeld(p.input, BTN[req.held])) return false;
+  if (req.looped && p.stateTime <= p.frame) return false; // only once a looping state has come round (not on entry)
   if (p.meter < (req.meter | 0) || p.gauge < (req.gauge | 0)) return false;
   for (const [k, range] of Object.entries(req.vars || {})) {
     const [lo, hi] = Array.isArray(range) ? range : [range, Infinity];
@@ -859,6 +860,8 @@ function decide(game, p, opp, def, world) {
   }
   if (!st.free) return;
   const want = modeState(p, def, dir <= 3 ? 'crouch' : dir === 6 ? 'walkF' : dir === 4 ? 'walkB' : 'idle');
+  // stopAt: let go to idle only as a drawing starts, so the one on screen finishes (Toyle's shuffle walks).
+  if (dir === 5 && st.stopAt && !st.stopAt.includes(p.frame)) return;
   if (p.state !== want) enterState(p, def, want);
 }
 
