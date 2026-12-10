@@ -124,3 +124,5 @@ on black, cut on the same anchor (`canvasFx`).
 The effects are the streak and the rope trail and impact for 5M, and the streak for 5H. They are additive, play their holds 1/1/2/2/3/3, follow him and freeze in hit-stop.
 The hit sparks are the game's own. Gatlings: 5L > 5M / 5H, 5M > 5H, 5H > 6H. Damage, stun, pushback and boxes are my
 first guesses. Film: `node scripts/shots.mjs <folder> ty-5` (ty-5L, ty-5M, ty-5H).
+
+**Later (owner):** every knife hit shows the slash hit (cut directions by eye: forehand slightly down, backhand slightly up, throw and thrust level, the swipe straight down). Your editor change to 5M (the throw box reaching back along the rope) is kept, so both 5M hits now land at mid range too.

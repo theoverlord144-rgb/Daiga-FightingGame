@@ -227,7 +227,11 @@ test('Toyle: standing normals follow the brief holds and their hits land where t
   assert.deepEqual(run(100, '5+L'), ['5L@2', '5L@5'], 'forehand and backhand both hit up close');
   assert.deepEqual(run(100, '5+L 5*20 5+L'), ['5L@2', '5L@5', '5L2@0'], 'L again in the backhand: the third hit');
   assert.deepEqual(run(250, '5+M'), ['5M@7', '5M@14'], '5M: the thrown knife hits at range, yanks them in, and the swipe follows');
-  assert.deepEqual(run(140, '5+M'), ['5M@14'], 'up close the knife flies past them: only the swipe');
+  assert.deepEqual(run(140, '5+M'), ['5M@7', '5M@14'], 'the owner widened the throw box back along the rope (editor, Dec 10): both land at mid range too');
   assert.equal(run(320, '5+M').length, 0, 'out of reach past the knife');
   assert.equal(run(200, '5+H').length, 1, '5H: the thrust reaches 200 px');
+});
+
+test('Toyle: every knife hit shows the slash hit (owner, Dec 10)', () => {
+  for (const id of ['5L', '5L2', '5M', '5H']) assert.equal(loadChar(PATH).states[id].move.hitFx, 'slash', id);
 });

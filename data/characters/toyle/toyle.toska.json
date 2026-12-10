@@ -1,7 +1,7 @@
 {
   "engine": "Toska",
   "version": 2,
-  "notes": "Toyle. Only his idle and forward walk are drawn so far (owner, Nov 26), so that is all he has: he stands and walks in his own art, and has no attacks, specials, throws or Rite of his own (owner's word: just the two sheets). The back walk is the forward walk played the other way round. Every other state (crouch, jump, dashes, blocks, hit reactions) is the engine's shared one with no art yet. Default stats; 205 px tall (owner: a little taller than the first 195). Owner, Nov 27: 5H High Side Kick and 6H Spin Elbow Drop from his GIFs, with his frame data and holds (6H last hold 10 → 12 so the drawings fill his 45 frames); hitboxes, damage, pushback and the 6H forward step (about 44 px) are my placements. He has no specials or S launcher yet, so those cancels have nothing to go to. Dec 10 (owner's restyled Toyle_Base_Movement brief, raw/base-movement-restyled/; the first Dec 10 set is replaced): new idle (5 drawings played 1 2 3 4 5 4 3 2, 44 frames) and shuffle walks (forward 20 frames, back 28, each ending on idle 1). The walks move in steps, not at a steady speed: one-frame vel steps on each drawing's first frame are the brief's x_offsets (205/1369 game px per drawn px), so the planted foot never slides; the step back to the loop's start only fires once the walk has come round (when looped). stopAt: letting go finishes the drawing on screen before he stands. Owner, later Dec 10: he was too big, now 185 px standing (his 5H / 6H sheets, boxes, reach and 6H step shrunk with him, x185/205), and the forward walk's drawings hold 6 frames each (30 a loop). Forward about 42 px a loop (1.4 px a frame), back about 55 (2.0). Dec 10, dashes (owner's Toyle_Dashes brief, raw/dashes/): forward dash 20 frames + a 1-frame dashStop (idle 1) that steps to the brief's end_x_offset, back hop 15 + 1-frame backdashStop; the brief's per-frame x_offsets are one-frame vel steps, so his boxes follow the drawing (and jump back a little at the pull-up, as drawn); the hop's lift is in the drawings only. Brief's suggested defaults: forward dash cancels into attacks and jumps from the pull-up (frame 12); back dash strike and throw invulnerable on frames 0-5, throw invulnerable 6-7 (his 'airborne' frames; he stays a ground state). No dash skid (dashSkid 0): the drawings set the distance, about 70 px forward and 62 back. Owner, later Dec 10: forward dash x3 (every offset, about 210 px) and back dash x2 (about 124 px), then (owner: the camera jerked with the steps) both dashes move on a smooth curve instead of the brief's per-frame steps (fast out, easing to a stop, same totals); the forward dash draws one warm afterimage from its launch (art.afterimages). Dec 10, crouch and jump (owner's Toyle_Crouch_Jump brief, raw/crouch-jump/): crouch = the going-down drawing for 3 frames, then the breathing loop 1 2 3 4 5 4 3 2 (crouch state 47 frames, loops from 3); standing up shows the going-down drawing 3 frames (art.exit, drawing only). Jump: pre-jump drawing on the jump squats (3 frames, the shared rule); in the air rise / top / fall by vertical speed (above 6 / above -4 / else, px a frame: the brief's 0.33 / 0.62 of a jump's air time); landing shows the pre-jump drawing for the 3-frame landing plus 1 more frame over idle (art.exit), the brief's 4, without lengthening his landing. Dec 10, air dashes (owner's Toyle_AirDash brief, raw/air-dashes/): forward = burst 3 frames (15 forward, 3 up drawn px a frame) then travel 12 (650 drawn px, even, no gravity), 15 in all; back = pull-back 3 then drift 10 (520 back), 13 in all; then the shared airdashEnd (gravity back, 30% of the speed kept) showing the fall drawing, and the usual landing. The shared air dash rules (one per jump, cancels into attacks from frame 5) are unchanged. Owner, later Dec 10: both air dashes 40% further (every sideways speed x1.4: about 129 px forward, 98 back). Dec 10, standing normals (owner's Toyle_Standing_Normals brief, raw/standing-normals/, cut by avner-canvas-prep toyle-normals with the haze specks cleared): 5L Knife Flurry (holds 2/3/3/3: forehand hit 2-4, backhand hit 5-7; L again during the backhand (frames 6-8, after its hit) = 5L2, forehand + backhand as one more hit, then the chamber), 5M Cord Knife (5/2/4/3/4/3: the thrown knife hits 7-10 out to 277 px and on hit yanks them in to 130 px (pull), so the swipe down (14-17, close in) follows), 5H Lunging Thrust (8/5/4/6: hit 8-12 out to 224 px; replaces the High Side Kick, whose sheet stays on disk). Effects (additive, freeze in hit-stop): streak5M, rope5M, impact5M, streak5H. Damage, stun, pushback and boxes are my first guesses; gatlings L > M > H > 6H.",
+  "notes": "Toyle. Only his idle and forward walk are drawn so far (owner, Nov 26), so that is all he has: he stands and walks in his own art, and has no attacks, specials, throws or Rite of his own (owner's word: just the two sheets). The back walk is the forward walk played the other way round. Every other state (crouch, jump, dashes, blocks, hit reactions) is the engine's shared one with no art yet. Default stats; 205 px tall (owner: a little taller than the first 195). Owner, Nov 27: 5H High Side Kick and 6H Spin Elbow Drop from his GIFs, with his frame data and holds (6H last hold 10 → 12 so the drawings fill his 45 frames); hitboxes, damage, pushback and the 6H forward step (about 44 px) are my placements. He has no specials or S launcher yet, so those cancels have nothing to go to. Dec 10 (owner's restyled Toyle_Base_Movement brief, raw/base-movement-restyled/; the first Dec 10 set is replaced): new idle (5 drawings played 1 2 3 4 5 4 3 2, 44 frames) and shuffle walks (forward 20 frames, back 28, each ending on idle 1). The walks move in steps, not at a steady speed: one-frame vel steps on each drawing's first frame are the brief's x_offsets (205/1369 game px per drawn px), so the planted foot never slides; the step back to the loop's start only fires once the walk has come round (when looped). stopAt: letting go finishes the drawing on screen before he stands. Owner, later Dec 10: he was too big, now 185 px standing (his 5H / 6H sheets, boxes, reach and 6H step shrunk with him, x185/205), and the forward walk's drawings hold 6 frames each (30 a loop). Forward about 42 px a loop (1.4 px a frame), back about 55 (2.0). Dec 10, dashes (owner's Toyle_Dashes brief, raw/dashes/): forward dash 20 frames + a 1-frame dashStop (idle 1) that steps to the brief's end_x_offset, back hop 15 + 1-frame backdashStop; the brief's per-frame x_offsets are one-frame vel steps, so his boxes follow the drawing (and jump back a little at the pull-up, as drawn); the hop's lift is in the drawings only. Brief's suggested defaults: forward dash cancels into attacks and jumps from the pull-up (frame 12); back dash strike and throw invulnerable on frames 0-5, throw invulnerable 6-7 (his 'airborne' frames; he stays a ground state). No dash skid (dashSkid 0): the drawings set the distance, about 70 px forward and 62 back. Owner, later Dec 10: forward dash x3 (every offset, about 210 px) and back dash x2 (about 124 px), then (owner: the camera jerked with the steps) both dashes move on a smooth curve instead of the brief's per-frame steps (fast out, easing to a stop, same totals); the forward dash draws one warm afterimage from its launch (art.afterimages). Dec 10, crouch and jump (owner's Toyle_Crouch_Jump brief, raw/crouch-jump/): crouch = the going-down drawing for 3 frames, then the breathing loop 1 2 3 4 5 4 3 2 (crouch state 47 frames, loops from 3); standing up shows the going-down drawing 3 frames (art.exit, drawing only). Jump: pre-jump drawing on the jump squats (3 frames, the shared rule); in the air rise / top / fall by vertical speed (above 6 / above -4 / else, px a frame: the brief's 0.33 / 0.62 of a jump's air time); landing shows the pre-jump drawing for the 3-frame landing plus 1 more frame over idle (art.exit), the brief's 4, without lengthening his landing. Dec 10, air dashes (owner's Toyle_AirDash brief, raw/air-dashes/): forward = burst 3 frames (15 forward, 3 up drawn px a frame) then travel 12 (650 drawn px, even, no gravity), 15 in all; back = pull-back 3 then drift 10 (520 back), 13 in all; then the shared airdashEnd (gravity back, 30% of the speed kept) showing the fall drawing, and the usual landing. The shared air dash rules (one per jump, cancels into attacks from frame 5) are unchanged. Owner, later Dec 10: both air dashes 40% further (every sideways speed x1.4: about 129 px forward, 98 back). Dec 10, standing normals (owner's Toyle_Standing_Normals brief, raw/standing-normals/, cut by avner-canvas-prep toyle-normals with the haze specks cleared): 5L Knife Flurry (holds 2/3/3/3: forehand hit 2-4, backhand hit 5-7; L again during the backhand (frames 6-8, after its hit) = 5L2, forehand + backhand as one more hit, then the chamber), 5M Cord Knife (5/2/4/3/4/3: the thrown knife hits 7-10 out to 277 px and on hit yanks them in to 130 px (pull), so the swipe down (14-17, close in) follows), 5H Lunging Thrust (8/5/4/6: hit 8-12 out to 224 px; replaces the High Side Kick, whose sheet stays on disk). Effects (additive, freeze in hit-stop): streak5M, rope5M, impact5M, streak5H. Damage, stun, pushback and boxes are my first guesses; gatlings L > M > H > 6H. Owner, later Dec 10: every knife hit (5L, 5L2, 5M, 5H) shows the slash hit (hitFx slash); cuts by eye: forehand -15, backhand 20, the mash -15, the thrown knife and the thrust 0, the swipe down -80.",
   "character": {
     "id": "toyle",
     "name": "Toyle",
@@ -905,7 +905,8 @@
           "hitProps": {
             "pushbackHit": 2,
             "pushbackBlock": 4,
-            "selfPushback": 2
+            "selfPushback": 2,
+            "cutAngle": -15
           }
         },
         {
@@ -982,7 +983,9 @@
         "holds": [
           11
         ]
-      }
+      },
+      "hitFx": "slash",
+      "cutAngle": 20
     },
     {
       "id": "5L2",
@@ -1067,7 +1070,9 @@
         "holds": [
           9
         ]
-      }
+      },
+      "hitFx": "slash",
+      "cutAngle": -15
     },
     {
       "id": "5M",
@@ -1119,7 +1124,8 @@
             "pushbackHit": 14,
             "pushbackBlock": 16,
             "selfPushback": 8,
-            "pull": null
+            "pull": null,
+            "cutAngle": -80
           }
         },
         {
@@ -1193,7 +1199,9 @@
       "pull": {
         "to": 130,
         "frames": 6
-      }
+      },
+      "hitFx": "slash",
+      "cutAngle": 0
     },
     {
       "id": "5H",
@@ -1259,7 +1267,9 @@
           4,
           6
         ]
-      }
+      },
+      "hitFx": "slash",
+      "cutAngle": 0
     },
     {
       "id": "6H",
