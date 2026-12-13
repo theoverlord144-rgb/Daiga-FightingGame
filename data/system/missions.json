@@ -1,0 +1,132 @@
+{
+  "_about": "Mission mode lessons, in order. Each lesson: name, text (what to do), keys (the controls, shown on the card), dummy (training settings for the dummy, see training.json), res (resource locks, training.json resource rows: devotion1, rite1), goals. Goal types: frames (time spent in a state), enter (enter one of the states), jump (a jump that goes 'neutral' / 'forward' / 'back'), hit (your hits; filters: kind normal / special / super, buttons, minHits = the combo's hit count, air = you in the air, throw), cue (an event: by 'you' or 'dummy'; whiff false = only one that touched). need = how many. Checked by src/ui/missions.js.",
+  "clearFrames": 90,
+  "lessons": [
+    {
+      "name": "Walking",
+      "text": "Hold forward to walk in, hold back to walk away.",
+      "keys": "→ forward · ← back",
+      "dummy": { "stance": "stand", "block": "none" },
+      "goals": [
+        { "label": "Walk forward", "type": "frames", "states": ["walkF"], "need": 60 },
+        { "label": "Walk back", "type": "frames", "states": ["walkB"], "need": 60 }
+      ]
+    },
+    {
+      "name": "Jumping",
+      "text": "Up jumps straight up. Up-forward and up-back jump that way.",
+      "keys": "↑ · ↗ · ↖",
+      "dummy": { "stance": "stand", "block": "none" },
+      "goals": [
+        { "label": "Neutral jump", "type": "jump", "dir": "neutral", "need": 1 },
+        { "label": "Forward jump", "type": "jump", "dir": "forward", "need": 1 },
+        { "label": "Back jump", "type": "jump", "dir": "back", "need": 1 }
+      ]
+    },
+    {
+      "name": "Dashing",
+      "text": "Tap forward twice to dash in. Tap back twice to back dash, which is invincible for a moment.",
+      "keys": "→→ dash · ←← back dash",
+      "dummy": { "stance": "stand", "block": "none" },
+      "goals": [
+        { "label": "Dash", "type": "enter", "states": ["dashF"], "need": 1 },
+        { "label": "Back dash", "type": "enter", "states": ["backdash"], "need": 1 }
+      ]
+    },
+    {
+      "name": "Super jump and air dash",
+      "text": "Tap down, then up, to super jump higher. In the air, tap forward twice (or back twice) to air dash.",
+      "keys": "↓↑ super jump · →→ in the air",
+      "dummy": { "stance": "stand", "block": "none" },
+      "goals": [
+        { "label": "Super jump", "type": "enter", "states": ["superJump"], "need": 1 },
+        { "label": "Air dash", "type": "enter", "states": ["airdashF", "airdashB"], "need": 1 }
+      ]
+    },
+    {
+      "name": "Attacks",
+      "text": "Walk up to the dummy and hit it with each attack button.",
+      "keys": "L light · M medium · H heavy",
+      "dummy": { "stance": "stand", "block": "none" },
+      "goals": [
+        { "label": "Hit with L", "type": "hit", "kind": "normal", "buttons": "L", "need": 1 },
+        { "label": "Hit with M", "type": "hit", "kind": "normal", "buttons": "M", "need": 1 },
+        { "label": "Hit with H", "type": "hit", "kind": "normal", "buttons": "H", "need": 1 }
+      ]
+    },
+    {
+      "name": "Chain combo",
+      "text": "Attacks chain into stronger ones. Press the next button as the last one hits: L, then M, then H.",
+      "keys": "L > M > H",
+      "dummy": { "stance": "stand", "block": "none" },
+      "goals": [
+        { "label": "A 3-hit combo", "type": "hit", "minHits": 3, "need": 1 }
+      ]
+    },
+    {
+      "name": "Launch and air combo",
+      "text": "S launches the dummy. Hold up as it hits to jump after them, then hit them in the air.",
+      "keys": "S, hold ↑, then L / M / H",
+      "dummy": { "stance": "stand", "block": "none" },
+      "goals": [
+        { "label": "Hit them in the air after a launch", "type": "hit", "minHits": 2, "air": true, "need": 1 }
+      ]
+    },
+    {
+      "name": "Special moves",
+      "text": "Special moves use a motion and a button, like down, down-forward, forward + L. Open COMMAND LIST in the pause menu to see yours.",
+      "keys": "↓↘→ + L / M / H (and more)",
+      "dummy": { "stance": "stand", "block": "none" },
+      "goals": [
+        { "label": "Hit with a special move", "type": "hit", "kind": "special", "need": 1 }
+      ]
+    },
+    {
+      "name": "Blocking",
+      "text": "The dummy attacks now. Hold back to block high, hold down-back to block low.",
+      "keys": "← stand block · ↙ crouch block",
+      "dummy": { "stance": "CPU", "block": "none" },
+      "goals": [
+        { "label": "Block attacks", "type": "cue", "cue": "block", "by": "dummy", "need": 3 }
+      ]
+    },
+    {
+      "name": "Throws",
+      "text": "Up close, forward + H throws. Throws go through blocking.",
+      "keys": "→ + H up close",
+      "dummy": { "stance": "stand", "block": "all" },
+      "goals": [
+        { "label": "Throw the dummy", "type": "hit", "throw": true, "need": 1 }
+      ]
+    },
+    {
+      "name": "Rite Cancel",
+      "text": "When an attack hits, press R and S together to cancel it. It costs one Rite bar and makes your next special Riteful.",
+      "keys": "R+S as an attack hits",
+      "dummy": { "stance": "stand", "block": "none" },
+      "res": { "rite1": "full" },
+      "goals": [
+        { "label": "Rite Cancel a hit", "type": "cue", "cue": "ritecancel", "by": "you", "whiff": false, "need": 1 }
+      ]
+    },
+    {
+      "name": "Parry",
+      "text": "Press M and H together just as an attack reaches you to parry it. The attacker is frozen and you gain Devotion.",
+      "keys": "M+H as the attack lands",
+      "dummy": { "stance": "CPU", "block": "none" },
+      "goals": [
+        { "label": "Parry an attack", "type": "cue", "cue": "parry", "by": "you", "need": 1 }
+      ]
+    },
+    {
+      "name": "Supers",
+      "text": "Supers cost Devotion bars (bottom of the screen). Your meter is full for this lesson. Most use a double motion + S.",
+      "keys": "↓↘→↓↘→ + S (see COMMAND LIST)",
+      "dummy": { "stance": "stand", "block": "none" },
+      "res": { "devotion1": "full" },
+      "goals": [
+        { "label": "Do a super", "type": "cue", "cue": "superflash", "by": "you", "need": 1 }
+      ]
+    }
+  ]
+}

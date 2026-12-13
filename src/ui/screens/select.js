@@ -6,7 +6,7 @@
 import { drawPortrait, hintBar, FONT, DISPLAY, UI } from './common.js';
 import { uiData, uiFont, uiPicture } from './ui-art.js';
 
-const MODE_NAMES = { versus: 'VERSUS', cpu: 'VERSUS CPU', training: 'TRAINING' };
+const MODE_NAMES = { versus: 'VERSUS', cpu: 'VERSUS CPU', training: 'TRAINING', mission: 'MISSIONS' };
 const SIDE = [
   { color: UI.coral, glow: 'rgba(238,133,129,0.9)', tint: 'rgba(238,133,129,' },
   { color: UI.periwinkle, glow: 'rgba(167,180,244,0.9)', tint: 'rgba(167,180,244,' },
@@ -106,6 +106,9 @@ export function createSelectScreen(app, { mode = 'versus', last = null, stageId 
     if (other.done && cast[other.cursor].id === cast[s.cursor].id && other.pal === s.pal) s.pal = (s.pal + 1) % def.palettes.colors.length;
     s.done = true;
     s.doneAt = t;
+    let line = def.art?.voice?.select; // the character's voice on being picked (a list: one at random)
+    if (Array.isArray(line)) line = line[Math.floor(Math.random() * line.length)];
+    if (line) app.music?.voice?.(def.id, line, i);
   }
 
   const who = (i) => (oneController && i === 1 ? (mode === 'cpu' ? 'CPU' : 'DUMMY') : `P${i + 1}`);
@@ -396,7 +399,8 @@ export function createSelectScreen(app, { mode = 'versus', last = null, stageId 
       if (wait >= 0) {
         if (++wait >= 30) {
           const picks = sides.map((s) => ({ id: cast[s.cursor].id, pal: s.pal }));
-          app.go('stage', { mode, picks, stageId }); // then the stage (stage-select.js)
+          if (mode === 'mission') app.go('mission', { picks }); // missions use the default stage
+          else app.go('stage', { mode, picks, stageId }); // then the stage (stage-select.js)
         }
         return;
       }
@@ -407,7 +411,7 @@ export function createSelectScreen(app, { mode = 'versus', last = null, stageId 
         if (oneController) {
           if (sides[1].done) sides[1].done = false;
           else if (sides[0].done) sides[0].done = false;
-          else { app.go('title', { index: { versus: 0, cpu: 1, training: 2 }[mode] }); return; }
+          else { app.go('title', { index: { versus: 0, cpu: 1, training: 2, mission: 3 }[mode] }); return; }
           menu[0].back = false;
         } else if (sides[i].done) sides[i].done = false;
         else { app.go('sides', {}); return; }

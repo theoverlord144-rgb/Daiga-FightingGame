@@ -6,12 +6,14 @@ import { createStageSelectScreen } from './screens/stage-select.js';
 import { createSidesScreen } from './screens/sides.js';
 import { createFightScreen } from './screens/fight.js';
 import { createTrainingScreen } from './screens/training-screen.js';
+import { createMissionScreen } from './screens/mission-screen.js';
 import { createSettingsScreen } from './screens/settings-screen.js';
 import { createBoxEditorScreen } from './screens/box-editor.js';
 import { createMenuInput } from './menu-input.js';
 import { loadSettings } from './settings.js';
 import { createMusic } from './music.js';
 import { menuSound } from './music-plan.js';
+import { createVoiceWatch } from './voice-plan.js';
 
 const SCREENS = {
   title: createTitleScreen,
@@ -20,6 +22,7 @@ const SCREENS = {
   stage: createStageSelectScreen,
   versus: createFightScreen,
   training: createTrainingScreen,
+  mission: createMissionScreen,
   settings: createSettingsScreen,
   editor: createBoxEditorScreen,
 };
@@ -35,6 +38,7 @@ export function createApp(shared, start = ['title', {}]) {
     panel: null,
     music: createMusic(),
     song: null, // the battle song last picked on stage select
+    voices: createVoiceWatch(), // which character voice lines a fight calls for
     screen: null,
     screenName: '',
     menu: createMenuInput(shared.devices),
@@ -55,6 +59,10 @@ export function createApp(shared, start = ['title', {}]) {
       app.music.forScreen(name, params, app.song);
       app.time.paused = false;
       app.menu.sync();
+    },
+    /** After a fight step: play the voice lines it calls for (each side on its own channel). */
+    speak(game, world) {
+      for (const l of app.voices.update(game, world)) app.music.voice(l.id, l.file, l.p);
     },
     step() {
       const menu = app.menu.read();

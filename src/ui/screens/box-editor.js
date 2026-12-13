@@ -891,7 +891,7 @@ export function createBoxEditorScreen(app, { char, state, frame: startFrame = 0,
           say('Unsaved changes. Ctrl+S to save, or Esc again to leave without saving.', '#ffb86b', 180);
           return;
         }
-        app.go('title', { index: 4 });
+        app.go('title', { index: 5 });
       }
     },
     onKey(e) {

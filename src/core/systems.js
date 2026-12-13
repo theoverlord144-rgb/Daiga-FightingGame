@@ -5,6 +5,20 @@ import { px } from './fixed.js';
 
 const toPct = (n) => Math.round(n * 10000);
 
+/** The Forward Rite Cancel's numbers (systems.json rite.cancel.forward). Shares are of the canceller's body. */
+const forwardRule = (f) => ({
+  name: f.name ?? 'Forward Rite Cancel', // working name (Jay hasn't named it): the one place it is written
+  move: f.move ?? '5S', // the move it comes out of
+  after: f.after ?? 6, // frames after the hit's freeze ends that the input still counts
+  behindPct: toPct(f.behind ?? 0.5), // arrive this share of his body width past the opponent's centre
+  levelPct: toPct(f.level ?? 0.25), // level = within this share of his body height of the opponent
+  maxSpeedPct: toPct(f.maxSpeed ?? 1.5), // forward speed at most this times his normal forward jump speed
+  riseMinPct: toPct(f.rise?.[0] ?? 0.5), // the upward speed may be scaled between these times his normal jump's
+  riseMaxPct: toPct(f.rise?.[1] ?? 2),
+  minArrive: f.minArrive ?? 10, // the soonest frame he can count as arriving
+  followUp: f.followUp ?? 20, // hitstun the opponent must have left when he arrives (more is added if short)
+});
+
 /** Is M+H the parry (systems.json guardButton "parry" with a parry block) rather than Vow? */
 const parryOn = (r) => r?.guardButton === 'parry' && !!r.parry;
 
@@ -47,7 +61,10 @@ export function compileSystems(raw) {
       barFrames: Math.max(1, rt.barFrames ?? 180),
       cancel: { cost: rt.cancel?.cost ?? 1, freeze: rt.cancel?.freeze ?? 8, window: rt.cancel?.window ?? 60, momentum: rt.cancel?.momentum ?? 'stop',
         // On a whiff (Jay, Dec 5): null = not allowed.
-        whiff: rt.cancel?.whiff ? { cost: rt.cancel.whiff.cost ?? 2, riteful: !!rt.cancel.whiff.riteful, freezeOpponent: !!rt.cancel.whiff.freezeOpponent } : null },
+        whiff: rt.cancel?.whiff ? { cost: rt.cancel.whiff.cost ?? 2, riteful: !!rt.cancel.whiff.riteful, freezeOpponent: !!rt.cancel.whiff.freezeOpponent } : null,
+        // The Forward Rite Cancel (Jay's brief, Dec 13): forward + R+S out of a 5S that hit jumps through the launched
+        // opponent to their far side (fighter.js forwardRite / steerVault, combat.js separate). null = off.
+        forward: rt.cancel?.forward ? forwardRule(rt.cancel.forward) : null },
       cashout: { cost: rt.cashout?.cost ?? 3, maxLoss: rt.cashout?.maxLoss ?? 1 },
       parryCost: rt.parryCost ?? 1,
       parryRefundPct: toPct(rt.parryRefund ?? 0.5), // share of a bar a caught strike gives back

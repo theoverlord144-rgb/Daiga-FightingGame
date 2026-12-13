@@ -90,6 +90,13 @@ export function createFighter(def, side, x) {
     riteful: 0, // frames left of the Riteful state (after a Rite Cancel: the next special is its Riteful version)
     rcOk: 0, // 1 = the current move was cancelled into from a normal or special that had touched (a Rite Cancel can still take over in its first frames)
     cmdBtns: '', // the buttons of the command that started the current move ('' = not started by a command)
+    hitFrame: -1, // the state frame on which this fighter's current move last hit with its body (the Forward Rite Cancel's window)
+    vault: 0, // the Forward Rite Cancel's jump: 0 none, 1 going through the opponent (can't act), 2 past them, still steered to arrival
+    vaultT: 0, // frames into it
+    vaultEnd: 0, // the frame he arrives (steering ends)
+    vaultDir: 0, // the side he jumps toward (+1 right, -1 left)
+    vaultVy: 0, // its upward speed (units/frame)
+    vaultState: '', // the jump state it uses (anything else ends it)
     jumpDir: 8,
     airJumpsUsed: 0,
     airDashesUsed: 0,
@@ -227,12 +234,14 @@ export function enterState(p, def, name) {
   const old = def.states[p.state]?.move;
   if (old && p.contact === CONTACT.NONE && p.hitsDone === 0 && !st.stun && !st.throwVictim) applyResources(p, def, old.onWhiff);
   p.skid = skidInto(p, def, p.state, name, st);
+  if (p.vault && name !== p.vaultState) p.vault = 0; // hit, an air move, landing: the Forward Rite Cancel's jump is over
   p.state = name;
   p.frame = 0;
   p.stateTime = 0;
   p.rcOk = 0;
   p.cmdBtns = '';
   p.contact = CONTACT.NONE;
+  p.hitFrame = -1;
   p.hitsDone = 0;
   p.armorUsed = 0;
   if (!st.keepVel && st.stance !== 'air') { p.vx = 0; p.vy = 0; }
@@ -662,6 +671,8 @@ function riteCancel(game, p, opp, def, world, st) {
     p.rite = Math.min(p.riteMax, p.rite + back);
     undoSpecialGain(game, p);
   }
+  const F = direct && p.contact === CONTACT.HIT ? RS.cancel.forward : null;
+  const fwd = F && forwardRite(game, p, opp, world, F, presses);
   p.consumed[BTN_INDEX.R] = presses[0];
   p.consumed[BTN_INDEX.S] = presses[1];
   spendRite(p, def, cost);
@@ -678,8 +689,100 @@ function riteCancel(game, p, opp, def, world, st) {
   if (!whiff || RS.cancel.whiff.riteful) p.riteful = RS.cancel.window;
   p.hitstop = Math.max(p.hitstop, RS.cancel.freeze);
   if (!whiff || RS.cancel.whiff.freezeOpponent) opp.hitstop = Math.max(opp.hitstop, RS.cancel.freeze);
-  game.cues.push({ p: p.id, type: 'ritecancel', x: p.x, y: p.y, air, whiff });
+  const cue = { p: p.id, type: 'ritecancel', x: p.x, y: p.y, air, whiff };
+  if (fwd) Object.assign(cue, startVault(game, p, opp, def, world, F), { forward: F.name });
+  game.cues.push(cue);
   return true;
+}
+
+// ---------- The Forward Rite Cancel (Jay's brief, Dec 13; numbers in systems.json rite.cancel.forward) ----------
+
+/**
+ * Is this Rite Cancel the forward one? Decided from game state only: the move (5S), its hit (a body hit, not a
+ * block, parry or whiff), how long since the hit (until F.after frames after its freeze ended; the hit's own freeze
+ * is buffered by the press reading), forward held (now, or when the chord's later button was pressed) and an
+ * opponent in the air in hitstun (an armoured hit or one that didn't launch is a plain cancel).
+ */
+function forwardRite(game, p, opp, world, F, presses) {
+  if (p.state !== F.move || p.hitFrame < 0 || p.frame - p.hitFrame > F.after) return false;
+  const ost = world.chars[opp.id].states[opp.state];
+  if (!ost.stun || ost.stance !== 'air' || opp.heldBy >= 0) return false;
+  const fwd = (d) => d === 3 || d === 6 || d === 9;
+  return fwd(relDirAt(p.input, 0, p.facing)) || fwd(relDirAt(p.input, game.frame - Math.max(presses[0], presses[1]), p.facing));
+}
+
+/** His body's width and height (units): his standing hurtbox. */
+function bodySize(def) {
+  const b = def.stats.standHurt?.[0];
+  return b ? [b[2], b[3]] : [px(76), px(171)];
+}
+
+/**
+ * Start the jump (after the cancel's usual freeze): his own jump state, no pre-jump. The upward speed is set once
+ * here: the one nearest his normal jump's that brings him level with the opponent when he arrives (the first frame
+ * from minArrive on, still rising, that he is at or above them, else the top of his jump). The opponent's flight
+ * is foreseen from their speed and the gravity on them now. If they would have less than followUp hitstun left
+ * when he arrives, they get the rest (returned as `added`, with the plan, for the cue).
+ */
+function startVault(game, p, opp, def, world, F) {
+  const odef = world.chars[opp.id];
+  const g = def.stats.gravity, og = gravityOf(game, opp, odef, world);
+  const [, bh] = bodySize(def);
+  const tol = pct(bh, F.levelPct);
+  const up = def.stats.jumpUp;
+  const plan = (vy0) => {
+    let y = p.y, vy = vy0, oy = opp.y, ovy = opp.vy;
+    for (let t = 1; t < 240; t++) {
+      y += vy; vy -= g;
+      oy = Math.max(0, oy + ovy); ovy -= og;
+      if ((t >= F.minArrive && y >= oy) || vy <= 0) return { t, gap: Math.abs(y - oy) };
+    }
+    return { t: 240, gap: Infinity };
+  };
+  let best = null;
+  for (let d = 0; d <= 15000; d += 100) {
+    for (const k of d ? [10000 + d, 10000 - d] : [10000]) {
+      if (k < F.riseMinPct || k > F.riseMaxPct) continue;
+      const vy0 = pct(up, k), r = plan(vy0);
+      if (!best || r.gap < best.gap) best = { vy0, ...r };
+      if (r.gap <= tol) { best = { vy0, ...r }; d = Infinity; break; }
+    }
+  }
+  p.jumpDir = 9;
+  enterState(p, def, 'jump');
+  p.vault = 1;
+  p.vaultState = p.state;
+  p.vaultT = 0;
+  p.vaultEnd = best.t;
+  p.vaultVy = best.vy0;
+  p.vaultDir = opp.x !== p.x ? Math.sign(opp.x - p.x) : p.facing;
+  const added = Math.max(0, F.followUp - (opp.stun - best.t));
+  opp.stun += added;
+  return { arrive: best.t, rise: best.vy0, added };
+}
+
+/**
+ * Each frame of the jump (in move, after its one-shot events): on its first frame his upward speed; until he arrives,
+ * the forward speed that puts him `behind` past the opponent's centre on the arrival frame, worked out again every
+ * frame from where they are now, capped at maxSpeed times his normal forward jump speed. On the arrival frame he
+ * matches the opponent's sideways speed (staying behind them) and the steering ends; if he never got past them
+ * (out of reach), he is let go there. Passing them is noticed in separate() (combat.js).
+ */
+function steerVault(game, p, def, world) {
+  const F = world.sys.rite.cancel.forward;
+  const opp = game.players[1 - p.id];
+  if (p.vaultT === 0) p.vy = p.vaultVy;
+  const left = p.vaultEnd - p.vaultT;
+  if (left > 0) {
+    const target = opp.x + p.vaultDir * pct(bodySize(def)[0], F.behindPct);
+    const max = pct(def.stats.jumpForward, F.maxSpeedPct);
+    const v = Math.trunc((target - p.x) / left) * p.vaultDir;
+    p.vx = Math.max(0, Math.min(max, v)) * p.vaultDir;
+  } else {
+    if (p.vault === 2) p.vx = opp.vx;
+    p.vault = 0;
+  }
+  p.vaultT++;
 }
 
 /** Take back what the current move gave for being a special (it is being replaced before it did anything). */
@@ -704,6 +807,7 @@ function openCancels(st, p) {
 
 /** Decide what to do this frame: start a move, cancel, jump, crouch, walk, stand. */
 function decide(game, p, opp, def, world) {
+  if (p.vault === 1) return; // the Forward Rite Cancel's jump: nothing until he is past the opponent
   const st = def.states[p.state];
   const air = st.stance === 'air';
   // Rite Cancel: R+S out of a normal or special that has touched (before anything else the buttons could start).
@@ -713,8 +817,11 @@ function decide(game, p, opp, def, world) {
   const ups = def.upgrades[p.state];
   if (ups && p.frame <= (world.input.chordWindow ?? 3)) {
     const buffer = world.input.pressBuffer + p.freezeAge;
+    // The Rite bar the one-button version took (R before H: a Rite move, then the Cashout's chord) comes back too.
+    const was = def.commands.find((c) => c.move === p.state);
+    const riteBack = was && !riteUnlimited(p, def) ? Math.min(riteCost(world, was), p.riteMax - p.rite) : 0;
     for (const cmd of ups) {
-      if (!meets(p, cmd.requires) || !riteAffords(p, def, world, cmd)) continue;
+      if (!meets(p, cmd.requires) || !riteAffords({ ...p, rite: p.rite + riteBack }, def, world, cmd)) continue;
       const paid = def.states[p.state].move.cost;
       // What the fighter had before the one-button version started: its cost back, and without the Devotion it
       // gave for being a special (that must never be what pays for the EX).
@@ -726,6 +833,7 @@ function decide(game, p, opp, def, world) {
       if (presses) {
         // Refund the one-button version's cost (and take back its Devotion), then start the chord version.
         applyResources(p, def, paid);
+        p.rite += riteBack;
         undoSpecialGain(game, p);
         p.contact = CONTACT.HIT; // no on-whiff effects for the swap
         startCommand(game, p, def, world, { cmd, presses });
@@ -935,34 +1043,39 @@ export function advanceAndDecide(game, p, opp, def, world, hooks) {
   p.freezeAge = 0;
 }
 
+/** The gravity pulling on a fighter this frame (units/frame per frame), in its current state. */
+function gravityOf(game, p, def, world) {
+  const st = def.states[p.state];
+  let g = def.stats.gravity;
+  if (st.gravityPct !== 10000) g = pct(g, st.gravityPct);
+  // Air normal momentum: he hangs while he swings (startup and active frames), full gravity in recovery.
+  const mv = st.move;
+  if (mv?.airMomentum && def.airMomentum && p.frame < mv.startup - 1 + mv.active) g = pct(g, def.airMomentum.gravity);
+  const share = world.combo.hit.gravity[p.state]; // spin and tumble fall at their own share of gravity
+  if (share) g = pct(g, share);
+  // Juggle gravity: the longer the combo, the faster a juggled fighter falls.
+  if (p.combo && (st.stun || st.techable)) {
+    const C = world.combo;
+    g = pct(g, 10000 + Math.min(C.juggleGravityMax, p.combo.hits * C.juggleGravityPerHit));
+  }
+  // Inside an opponent's light (a projectile with a zone) a fighter floats: a share of their gravity.
+  for (const pr of game.projectiles) {
+    if (pr.owner === p.id) continue;
+    const z = world.chars[pr.owner].projectiles[pr.kind].zone;
+    if (z && z.gravityPct !== 10000 && inZone(pr, z, p)) g = pct(g, z.gravityPct);
+  }
+  return g;
+}
+
 /** Stage B: one-shot events, physics, pushback slide. */
 export function move(game, p, def, world) {
   fireOnEnter(game, p, def, world);
+  if (p.vault) steerVault(game, p, def, world);
   const st = def.states[p.state];
   const fr = st.frames[p.frame < st.frames.length ? p.frame : st.frames.length - 1];
   p.x += p.vx;
   p.y += p.vy;
-  if (fr.gravity) {
-    let g = def.stats.gravity;
-    if (st.gravityPct !== 10000) g = pct(g, st.gravityPct);
-    // Air normal momentum: he hangs while he swings (startup and active frames), full gravity in recovery.
-    const mv = st.move;
-    if (mv?.airMomentum && def.airMomentum && p.frame < mv.startup - 1 + mv.active) g = pct(g, def.airMomentum.gravity);
-    const share = world.combo.hit.gravity[p.state]; // spin and tumble fall at their own share of gravity
-    if (share) g = pct(g, share);
-    // Juggle gravity: the longer the combo, the faster a juggled fighter falls.
-    if (p.combo && (st.stun || st.techable)) {
-      const C = world.combo;
-      g = pct(g, 10000 + Math.min(C.juggleGravityMax, p.combo.hits * C.juggleGravityPerHit));
-    }
-    // Inside an opponent's light (a projectile with a zone) a fighter floats: a share of their gravity.
-    for (const pr of game.projectiles) {
-      if (pr.owner === p.id) continue;
-      const z = world.chars[pr.owner].projectiles[pr.kind].zone;
-      if (z && z.gravityPct !== 10000 && inZone(pr, z, p)) g = pct(g, z.gravityPct);
-    }
-    p.vy -= g;
-  }
+  if (fr.gravity) p.vy -= gravityOf(game, p, def, world);
   if (p.state === 'slide') p.vx = pct(p.vx, world.combo.hit.slide.frictionPct); // the skid slows down
   if (p.skid && !p.hitstop) {
     // The dash skid (skidInto): moves the fighter on top of their own speed, a little less each frame.

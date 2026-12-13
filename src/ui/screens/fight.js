@@ -98,6 +98,7 @@ export function createFightScreen(app, { mode = 'versus', picks, stage = app.sta
     const raws = [app.devices.read(0), cpu ? cpu.input(game) : app.devices.read(1)];
     step(game, raws, world);
     renderer.notice(game, world);
+    app.speak?.(game, world); // character voices
     rec.record(raws, game);
   }
 

@@ -35,7 +35,7 @@ function canvas(W, H) {
     rotate(a) { const c = Math.cos(a), s = Math.sin(a); m = [m[0] * c + m[2] * s, m[1] * c + m[3] * s, m[2] * c - m[0] * s, m[3] * c - m[1] * s, m[4], m[5]]; },
     put(i, r, g, b, a) {
       if (a <= 0) return;
-      if (this.globalCompositeOperation === 'lighter') { px[i] += r * a; px[i + 1] += g * a; px[i + 2] += b * a; } else { px[i] = r * a + px[i] * (1 - a); px[i + 1] = g * a + px[i + 1] * (1 - a); px[i + 2] = b * a + px[i + 2] * (1 - a); }
+      if (this.globalCompositeOperation === 'lighter') { px[i] += r * a; px[i + 1] += g * a; px[i + 2] += b * a; } else if (this.globalCompositeOperation === 'screen') { for (const [k, v] of [[0, r], [1, g], [2, b]]) px[i + k] += v * a * (1 - Math.min(255, px[i + k]) / 255); } else { px[i] = r * a + px[i] * (1 - a); px[i + 1] = g * a + px[i + 1] * (1 - a); px[i + 2] = b * a + px[i + 2] * (1 - a); }
       px[i + 3] = 255;
     },
     /** A radial glow (the Rite Cancel's flash and end dot): its first colour stop fading to nothing at radius r. */
@@ -373,6 +373,14 @@ try {
     let f = 0;
     while (!s.game.players[0].state.startsWith('lunarAdvent') && f++ < 6) s.go('', '', 1);
     for (f = 0; f < 165; f++) { if (f % 3 === 0) s.shot(`f${String(f).padStart(3, '0')}`); s.go('', '', 1); }
+  });
+  // Moon Cycle, Avner's Rite Cashout (R+H, Jay Dec 11): mc = the dummy 150 px away; mc-whiff = from 500 px. A still on
+  // every brief tick (t01 = the move's first frame, after the freeze), to lay beside the brief's slow preview.
+  for (const name of ['mc', 'mc-whiff']) scene(name, 'avner', 'largos', name === 'mc' ? 150 : 500, (s) => {
+    s.go('', '', 4); s.game.players[0].rite = s.game.players[0].riteMax; s.shot('before');
+    s.go('HR', '', 1);
+    for (let f = 0; f < 140 && !(s.game.players[0].state === 'moonCycle' && !s.game.flash); f++) s.go('', '', 1);
+    for (let t = 1; t <= 50; t++) { s.shot('t' + String(t).padStart(2, '0')); s.go('', '', 1); }
   });
   // The Rite meter (Jay, Dec 4): rite-cancel = 5M hits Largos, R+S Rite Cancels it: a still on each of the Rite Cancel
   // effect's 27 frames (f01 = the cancel; Jay's brief, the RITECANCEL block); rite-cancel-p2 = the same by Largos on

@@ -116,6 +116,7 @@ export function createTrainingScreen(app, { picks, stage = app.stage }) {
       step(game, training.inputs(game, dev), world);
       if (was !== 'record' && training.mode === 'record') say(`RECORDING SLOT ${training.playing + 1}`);
       app.renderer.notice(game, world);
+      app.speak?.(game, world); // character voices
       training.afterStep(game);
       meter.update(game, world);
       readout.update(game, world);
