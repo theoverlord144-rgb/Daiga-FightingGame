@@ -144,7 +144,7 @@ nothing at 0), and `"mark"` puts a mark on the opponent while the var is above 0
 each drawing held `hold` frames). It fades out over the last second.
 For an install (a timer on the fighter themself) a var takes two more drawing-only fields, both active while it is
 above 0: `"aura": [{ effect, behind }]` loops named `effects` on the fighter (each drawing held the effect's `hold`
-frames; an effect may add `alpha`, `bob: { px, period }` to float up and down, and `"additive": true` on its sprite
+frames; an effect may add `alpha`, `bob: { px, period }` to float up and down, and `"additive": true` on its sprite (or `"blend": "screen"`, any canvas blend: light on black that should read as a cloud, Riteful Waning's smoke)
 for light), and `"art": { "idle": "installIdle" }` draws one state with another state's drawings.
 Moves use them through `cost`, `requires`, `onHit`/`onBlock`/`onWhiff` and the `addVar`/`setVar`/`gauge`
 timeline events. **Modifiers** apply while their `when` holds; `damagePct` multiplies the damage dealt. A move or
@@ -193,6 +193,7 @@ fields (boxes, sprite, flags) hold until changed. One-shot fields fire once, on 
 | --- | --- | --- |
 | `sprite` | lasting | `{ sheet, index }` or a number (index on the move's own sheet). |
 | `hit` | lasting | Hitboxes `[[x,y,w,h]]`; `[]` removes them. Each new `hit` event is a new hit (multi-hit moves), unless it says `"sameHit": true`: then it only changes the shape of the hit already out (a longer reach on one drawing), and a fighter it already struck is not struck again. Optional `hitProps` overrides frame data for that hit (same fields and units as the move; only the ones named). |
+| `tip` | lasting | Guard-pierce boxes `[[x,y,w,h]]` (Riteful Waning, Dec 12), listed in `hit` too. A blocked hit that reaches the defender with these boxes alone (the frame's other hit boxes touching nothing) breaks the block: it lands as a hit with the move's `tipBreak` fields on top (`tipBreak`: hit fields like `hitProps`, e.g. `{ "hitstun": 30 }`). A parry still catches it. The hit cue carries `guardBreak: 1`. `[]` removes them. |
 | `hurt`, `push`, `throw`, `throwHurt` | lasting | Box sets. |
 | `invuln` | lasting | `{ "strike": true, "throw": false }` |
 | `armor` | lasting | Number of hits absorbed (0 = none). |

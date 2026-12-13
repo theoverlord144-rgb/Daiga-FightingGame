@@ -108,7 +108,7 @@ function ref(v, stats, kind) {
   return kind === 'frames' ? Math.round(v) : px(v);
 }
 
-const LASTING = ['sprite', 'hit', 'hitProps', 'hurt', 'push', 'throw', 'throwHurt', 'invuln', 'armor', 'counter', 'gravity', 'catch', 'hold'];
+const LASTING = ['sprite', 'hit', 'hitProps', 'hurt', 'push', 'throw', 'throwHurt', 'invuln', 'armor', 'counter', 'gravity', 'catch', 'hold', 'tip'];
 const ONE_SHOT = ['vel', 'addVel', 'velScale', 'sound', 'fx', 'jump', 'superFlash', 'meter', 'gauge', 'addVar', 'setVar', 'toOpponent', 'spawn', 'endProjectile', 'warp', 'detonate', 'relic', 'moon', 'wakeTraps', 'puppet'];
 
 const STANCE_BOX = { stand: ['standHurt', 'standPush'], crouch: ['crouchHurt', 'crouchPush'], air: ['airHurt', 'airPush'] };
@@ -234,6 +234,8 @@ function compileMoveData(m, ctx = {}) {
     // Conditions on the attacker's own resources (same shape as `requires`), read at the moment of the hit:
     hitRequires: m.hitRequires ? condition(m.hitRequires) : null, // unmet: the hitbox touches nothing at all
     stagger: m.stagger ? { when: condition(m.stagger.when), hitstun: m.stagger.hitstun | 0 } : null, // met: extra hitstun
+    // tipBreak: hit fields (like hitProps) for a hit whose `tip` boxes broke a block (Riteful Waning's guard pierce).
+    tipBreak: m.tipBreak ? propsOf(m.tipBreak) : null,
     onBlockState: m.onBlockState ?? null, // when it is blocked the attacker switches to this state (Absolve's bait)
     onHitState: m.onHitState ?? null, // on hit (not block) the attacker switches to this state (an animation branch)
     // carry: a state name. A hit on an airborne fighter sends the attacker there instead of onHitState, and the fighter
@@ -671,7 +673,7 @@ function compileState(name, src, stats, extra = {}) {
   sets.forEach((s, i) => (s.order = i));
   sets.sort((a, b) => a.at - b.at || a.order - b.order);
 
-  const cur = { sprite: null, hit: [], hitProps: null, hurt: [], push: [], throw: [], throwHurt: [], invuln: { strike: false, throw: false }, armor: 0, counter: 0, gravity: stance === 'air', catch: null, hold: null };
+  const cur = { sprite: null, hit: [], hitProps: null, hurt: [], push: [], throw: [], throwHurt: [], invuln: { strike: false, throw: false }, armor: 0, counter: 0, gravity: stance === 'air', catch: null, hold: null, tip: [] };
   const frames = [];
   const onEnter = [];
   const reverts = []; // { at, fields }
@@ -716,6 +718,7 @@ function compileState(name, src, stats, extra = {}) {
       gravity: !!cur.gravity,
       catch: cur.catch || null,
       hold: cur.hold || null,
+      tip: cur.tip, // guard-pierce boxes: a blocked hit whose tip touches the defender breaks the block (combat.js)
     });
     onEnter.push(shots);
   }
@@ -772,7 +775,7 @@ function normalizeEvent(e, stats, sheetName) {
   const out = {};
   for (const [k, v] of Object.entries(e)) {
     if (['at', 'from', 'to', 'for'].includes(k)) out[k] = ref(v, stats, 'frames');
-    else if (['hit', 'hurt', 'push', 'throw', 'throwHurt'].includes(k)) out[k] = boxes(v);
+    else if (['hit', 'hurt', 'push', 'throw', 'throwHurt', 'tip'].includes(k)) out[k] = boxes(v);
     else if (k === 'velScale') out[k] = { x: v.x === undefined ? undefined : ref(v.x, stats, 'frames'), y: v.y === undefined ? undefined : ref(v.y, stats, 'frames') };
     else if (k === 'vel' || k === 'addVel') {
       out[k] = {};
@@ -780,13 +783,7 @@ function normalizeEvent(e, stats, sheetName) {
       if (v.y !== undefined) out[k].y = ref(v.y, stats, 'px');
     } else if (k === 'sprite') out[k] = typeof v === 'number' ? { sheet: sheetName, index: v } : v;
     // A hit's own frame data: converted like the move's (distances to units), keeping only the fields it names.
-    else if (k === 'hitProps') {
-      const full = compileMoveData(v);
-      out[k] = Object.fromEntries(Object.keys(v).filter((f) => f in full).map((f) => [f, full[f]]));
-      if ('launch' in v) { out[k].launchType = full.launchType; out[k].launcher = full.launcher; }
-      if ('airReaction' in v) out[k].airReaction = full.airReaction;
-      if ('knockdown' in v || 'crumple' in v || 'hitReaction' in v) { out[k].hitReaction = full.hitReaction; out[k].knockdown = full.knockdown; out[k].crumple = full.crumple; }
-    }
+    else if (k === 'hitProps') out[k] = propsOf(v);
     // hold: where the fighter this one has grabbed is kept, from this fighter's feet: { x (forward), y (up) } px, and
     // rot (degrees, drawing only). null lets go. See holdVictims in combat.js.
     // still: true keeps them exactly where they are (x / y unused); pose: a state of theirs whose first drawing they
@@ -1121,4 +1118,14 @@ const dirRank = (d) => (d === null ? 0 : d === '5' || d === '2' ? 2 : 1);
 export function frameOf(def, stateName, frame) {
   const st = def.states[stateName];
   return st.frames[frame < st.frames.length ? frame : st.frames.length - 1];
+}
+
+/** A hit's own frame data (hitProps, tipBreak): converted like the move's (distances to units), keeping only the fields it names. */
+function propsOf(v) {
+  const full = compileMoveData(v);
+  const out = Object.fromEntries(Object.keys(v).filter((f) => f in full).map((f) => [f, full[f]]));
+  if ('launch' in v) { out.launchType = full.launchType; out.launcher = full.launcher; }
+  if ('airReaction' in v) out.airReaction = full.airReaction;
+  if ('knockdown' in v || 'crumple' in v || 'hitReaction' in v) { out.hitReaction = full.hitReaction; out.knockdown = full.knockdown; out.crumple = full.crumple; }
+  return out;
 }

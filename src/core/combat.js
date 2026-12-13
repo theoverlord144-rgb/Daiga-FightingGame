@@ -268,15 +268,23 @@ function resolveStrike(game, world, a, d, rect, snap) {
   const fa = snap[a.id].fr;
   const fd = snap[d.id].fr;
   const st = adef.states[snap[a.id].state];
-  const move = { ...st.move, ...(fa.hitProps || {}) };
+  let move = { ...st.move, ...(fa.hitProps || {}) };
   const battle = world.battle;
-  const block = blockKind(d, ddef, a, move, world);
+  let block = blockKind(d, ddef, a, move, world);
+  // Guard pierce (a frame's `tip` boxes, Riteful Waning): a block reached by the tip alone (the frame's other hit
+  // boxes, the near part of the blade, touching nothing) is broken; the hit lands with the move's `tipBreak` fields on
+  // top. A parry (a catch) still beats it, being checked first below.
+  let guardBreak = false;
+  if (block && fa.tip?.length && contact(a, fa.tip, d, fd.hurt)) {
+    const tips = new Set(fa.tip.map((t) => t.join()));
+    if (!contact(a, fa.hit.filter((h) => !tips.has(h.join())), d, fd.hurt)) { block = null; guardBreak = true; move = { ...move, ...(st.move?.tipBreak || {}) }; }
+  }
   const away = d.x > a.x ? 1 : d.x < a.x ? -1 : a.facing;
 
   const firstOfUse = a.hitsDone === 0; // later hits of a multi-hit move are the same use of it
   a.hitsDone |= 1 << fa.hitId;
   const stagger = move.stagger && meets(a, move.stagger.when) ? move.stagger.hitstun : 0; // read before the hit's own gains
-  const out = { a, d, move, block, away, rect, moveId: snap[a.id].state, firstOfUse, stagger };
+  const out = { a, d, move, block, away, rect, moveId: snap[a.id].state, firstOfUse, stagger, guardBreak };
 
   // Vow's strike is a Witness counter if the opponent was mid-string moments ago.
   if (move.vowStrike && game.frame - d.atkFrame <= world.sys.vow.witnessWindow) out.witness = true;
@@ -294,7 +302,7 @@ function resolveStrike(game, world, a, d, rect, snap) {
   } else if (block) {
     out.kind = 'block';
   } else {
-    out.kind = move.grab ? 'hit' : hitKind(world, d, fd);
+    out.kind = move.grab || guardBreak ? 'hit' : hitKind(world, d, fd);
   }
   // Held by the attacker (their frame has a `hold`): the hit hurts but does not knock the fighter out of the hold.
   out.held = !move.grab && !!fa.hold && d.state === 'grabbed' && d.heldBy === a.id;
@@ -643,6 +651,7 @@ function applyStrike(game, world, r) {
   const extra = { move: moveId, damage: dmg, hits: combo.hits, scale: combo.scale, stagger: r.stagger | 0, fellOut: out, react, otg: floored,
     raw: move.damage, hitScale, stun: d.stun, air: inAir, guard: move.guard };
   if (witness) extra.slow = world.sys.witness.slowFrames;
+  if (r.guardBreak) extra.guardBreak = 1; // the tip broke a block (drawing and training only)
   if (move.cutAngle != null) extra.cut = move.cutAngle; // drawing only (the slash hit's beam); hitProps can give each hit its own
   // Drawing only: a hit's own spark (hitProps can name one: "slash", "none") and slash size, and sparkAt (px above the
   // feet of the fighter hit, at their x) in place of the boxes' overlap.

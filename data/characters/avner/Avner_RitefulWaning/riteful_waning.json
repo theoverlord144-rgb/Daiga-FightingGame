@@ -1,0 +1,1586 @@
+{
+ "move": "Riteful Waning (Avner 214, Riteful version)",
+ "fps": 60,
+ "scale_note": "Game scale: Avner idle is 700 px tall. All offsets in game pixels, facing right. y is down; origin y is the ground line.",
+ "origin": "Ground point directly under the idle hip at the start of the move. In frames/idle_reference.png this is x=289 from its left edge, at its bottom edge.",
+ "draw_order": "Draw the entries of each tick in the listed order. fx listed before the body are behind him; fx listed after are in front.",
+ "total_move_ticks": 31,
+ "end_offset_x": 109,
+ "side_switch": false,
+ "first_active_tick": 15,
+ "blade_tip_from_origin": {
+  "lunge_ticks_15_16": [
+   [
+    570,
+    -471
+   ],
+   [
+    622,
+    -471
+   ]
+  ],
+  "deep_lunge_ticks_17_26": [
+   697,
+   -344
+  ]
+ },
+ "effect_point_from_origin": [
+  925,
+  -344
+ ],
+ "ticks": [
+  {
+   "tick": 1,
+   "draw": [
+    {
+     "type": "body",
+     "file": "frames/01_turn_blade_up.png",
+     "topleft_from_origin": [
+      -256,
+      -732
+     ]
+    }
+   ]
+  },
+  {
+   "tick": 2,
+   "draw": [
+    {
+     "type": "body",
+     "file": "frames/01_turn_blade_up.png",
+     "topleft_from_origin": [
+      -256,
+      -732
+     ]
+    }
+   ]
+  },
+  {
+   "tick": 3,
+   "draw": [
+    {
+     "type": "body",
+     "file": "frames/01_turn_blade_up.png",
+     "topleft_from_origin": [
+      -256,
+      -732
+     ]
+    }
+   ]
+  },
+  {
+   "tick": 4,
+   "draw": [
+    {
+     "type": "body",
+     "file": "frames/02_turn_blade_low.png",
+     "topleft_from_origin": [
+      -319,
+      -706
+     ]
+    }
+   ]
+  },
+  {
+   "tick": 5,
+   "draw": [
+    {
+     "type": "body",
+     "file": "frames/02_turn_blade_low.png",
+     "topleft_from_origin": [
+      -319,
+      -706
+     ]
+    }
+   ]
+  },
+  {
+   "tick": 6,
+   "draw": [
+    {
+     "type": "body",
+     "file": "frames/02_turn_blade_low.png",
+     "topleft_from_origin": [
+      -319,
+      -706
+     ]
+    }
+   ]
+  },
+  {
+   "tick": 7,
+   "draw": [
+    {
+     "type": "body",
+     "file": "frames/03_back_turned_coil.png",
+     "topleft_from_origin": [
+      -181,
+      -619
+     ]
+    }
+   ]
+  },
+  {
+   "tick": 8,
+   "draw": [
+    {
+     "type": "body",
+     "file": "frames/03_back_turned_coil.png",
+     "topleft_from_origin": [
+      -181,
+      -619
+     ]
+    }
+   ]
+  },
+  {
+   "tick": 9,
+   "draw": [
+    {
+     "type": "body",
+     "file": "frames/03_back_turned_coil.png",
+     "topleft_from_origin": [
+      -181,
+      -619
+     ]
+    }
+   ]
+  },
+  {
+   "tick": 10,
+   "draw": [
+    {
+     "type": "body",
+     "file": "frames/03_back_turned_coil.png",
+     "topleft_from_origin": [
+      -181,
+      -619
+     ]
+    }
+   ]
+  },
+  {
+   "tick": 11,
+   "draw": [
+    {
+     "type": "body",
+     "file": "frames/03_back_turned_coil.png",
+     "topleft_from_origin": [
+      -181,
+      -619
+     ]
+    }
+   ]
+  },
+  {
+   "tick": 12,
+   "draw": [
+    {
+     "type": "body",
+     "file": "frames/03_back_turned_coil.png",
+     "topleft_from_origin": [
+      -181,
+      -619
+     ]
+    }
+   ]
+  },
+  {
+   "tick": 13,
+   "draw": [
+    {
+     "type": "body",
+     "file": "frames/03_back_turned_coil.png",
+     "topleft_from_origin": [
+      -181,
+      -619
+     ]
+    }
+   ]
+  },
+  {
+   "tick": 14,
+   "draw": [
+    {
+     "type": "body",
+     "file": "frames/03_back_turned_coil.png",
+     "topleft_from_origin": [
+      -181,
+      -619
+     ]
+    }
+   ]
+  },
+  {
+   "tick": 15,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/cone/cone_1.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -198,
+      -1053
+     ],
+     "brightness": 0.8,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance/lance_1.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      65,
+      -1155
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_1.png",
+     "scale": 0.875,
+     "topleft_from_origin": [
+      -815,
+      -567
+     ],
+     "brightness": 1.0,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "frames/04_lunge.png",
+     "topleft_from_origin": [
+      -225,
+      -666
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/spiral/spiral_1.png",
+     "scale": 0.7,
+     "topleft_from_origin": [
+      -41,
+      -656
+     ],
+     "brightness": 0.9,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance_front/lance_front_1.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      65,
+      -1155
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/cone_front/cone_front_1.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -198,
+      -1053
+     ],
+     "brightness": 0.5,
+     "blend": "add"
+    }
+   ]
+  },
+  {
+   "tick": 16,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/cone/cone_1.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -146,
+      -1053
+     ],
+     "brightness": 0.8,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance/lance_1.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      117,
+      -1155
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_1.png",
+     "scale": 0.875,
+     "topleft_from_origin": [
+      -815,
+      -567
+     ],
+     "brightness": 1.0,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "frames/04_lunge.png",
+     "topleft_from_origin": [
+      -172,
+      -666
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/spiral/spiral_2.png",
+     "scale": 0.7,
+     "topleft_from_origin": [
+      12,
+      -656
+     ],
+     "brightness": 0.9,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance_front/lance_front_1.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      117,
+      -1155
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/cone_front/cone_front_1.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -146,
+      -1053
+     ],
+     "brightness": 0.5,
+     "blend": "add"
+    }
+   ]
+  },
+  {
+   "tick": 17,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/cone/cone_2.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -111,
+      -926
+     ],
+     "brightness": 0.8,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance/lance_2.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      -284,
+      -1027
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_2.png",
+     "scale": 0.875,
+     "topleft_from_origin": [
+      -815,
+      -572
+     ],
+     "brightness": 1.0,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "frames/05_deep_lunge.png",
+     "topleft_from_origin": [
+      -125,
+      -500
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/spiral/spiral_3.png",
+     "scale": 0.7,
+     "topleft_from_origin": [
+      87,
+      -523
+     ],
+     "brightness": 0.9,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance_front/lance_front_2.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      -284,
+      -1027
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/cone_front/cone_front_2.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -111,
+      -926
+     ],
+     "brightness": 0.5,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_1.png",
+     "scale": 0.6125,
+     "topleft_from_origin": [
+      -160,
+      -396
+     ],
+     "brightness": 0.9,
+     "blend": "screen"
+    }
+   ]
+  },
+  {
+   "tick": 18,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/cone/cone_2.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -111,
+      -926
+     ],
+     "brightness": 0.8,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance/lance_2.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      -284,
+      -1027
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_2.png",
+     "scale": 0.875,
+     "topleft_from_origin": [
+      -815,
+      -572
+     ],
+     "brightness": 1.0,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "frames/05_deep_lunge.png",
+     "topleft_from_origin": [
+      -125,
+      -500
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/spiral/spiral_3.png",
+     "scale": 0.7,
+     "topleft_from_origin": [
+      87,
+      -523
+     ],
+     "brightness": 0.9,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance_front/lance_front_2.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      -284,
+      -1027
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/cone_front/cone_front_2.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -111,
+      -926
+     ],
+     "brightness": 0.5,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_1.png",
+     "scale": 0.6125,
+     "topleft_from_origin": [
+      -160,
+      -396
+     ],
+     "brightness": 0.9,
+     "blend": "screen"
+    }
+   ]
+  },
+  {
+   "tick": 19,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/cone/cone_3.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -115,
+      -924
+     ],
+     "brightness": 0.8,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance/lance_3.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      -294,
+      -1030
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_3.png",
+     "scale": 0.875,
+     "topleft_from_origin": [
+      -815,
+      -571
+     ],
+     "brightness": 1.0,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "frames/05_deep_lunge.png",
+     "topleft_from_origin": [
+      -125,
+      -500
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/spiral/spiral_4.png",
+     "scale": 0.7,
+     "topleft_from_origin": [
+      87,
+      -523
+     ],
+     "brightness": 0.9,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance_front/lance_front_3.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      -294,
+      -1030
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/cone_front/cone_front_3.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -115,
+      -924
+     ],
+     "brightness": 0.5,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_2.png",
+     "scale": 0.6125,
+     "topleft_from_origin": [
+      -160,
+      -400
+     ],
+     "brightness": 0.9,
+     "blend": "screen"
+    }
+   ]
+  },
+  {
+   "tick": 20,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/cone/cone_3.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -115,
+      -924
+     ],
+     "brightness": 0.8,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance/lance_3.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      -294,
+      -1030
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_3.png",
+     "scale": 0.875,
+     "topleft_from_origin": [
+      -815,
+      -571
+     ],
+     "brightness": 1.0,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "frames/05_deep_lunge.png",
+     "topleft_from_origin": [
+      -125,
+      -500
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/spiral/spiral_4.png",
+     "scale": 0.7,
+     "topleft_from_origin": [
+      87,
+      -523
+     ],
+     "brightness": 0.9,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance_front/lance_front_3.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      -294,
+      -1030
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/cone_front/cone_front_3.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -115,
+      -924
+     ],
+     "brightness": 0.5,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_2.png",
+     "scale": 0.6125,
+     "topleft_from_origin": [
+      -160,
+      -400
+     ],
+     "brightness": 0.9,
+     "blend": "screen"
+    }
+   ]
+  },
+  {
+   "tick": 21,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/cone/cone_4.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -117,
+      -924
+     ],
+     "brightness": 0.8,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance/lance_4.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      -284,
+      -1030
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_3.png",
+     "scale": 0.875,
+     "topleft_from_origin": [
+      -815,
+      -571
+     ],
+     "brightness": 1.0,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "frames/05_deep_lunge.png",
+     "topleft_from_origin": [
+      -125,
+      -500
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/spiral/spiral_4.png",
+     "scale": 0.7,
+     "topleft_from_origin": [
+      87,
+      -523
+     ],
+     "brightness": 0.9,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance_front/lance_front_4.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      -284,
+      -1030
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/cone_front/cone_front_4.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -117,
+      -924
+     ],
+     "brightness": 0.5,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_3.png",
+     "scale": 0.6125,
+     "topleft_from_origin": [
+      -160,
+      -399
+     ],
+     "brightness": 0.9,
+     "blend": "screen"
+    }
+   ]
+  },
+  {
+   "tick": 22,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/cone/cone_4.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -117,
+      -924
+     ],
+     "brightness": 0.8,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance/lance_4.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      -284,
+      -1030
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_4.png",
+     "scale": 0.875,
+     "topleft_from_origin": [
+      -815,
+      -419
+     ],
+     "brightness": 1.0,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "frames/05_deep_lunge.png",
+     "topleft_from_origin": [
+      -125,
+      -500
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/spiral/spiral_5.png",
+     "scale": 0.7,
+     "topleft_from_origin": [
+      87,
+      -525
+     ],
+     "brightness": 0.9,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance_front/lance_front_4.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      -284,
+      -1030
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/cone_front/cone_front_4.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -117,
+      -924
+     ],
+     "brightness": 0.5,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_3.png",
+     "scale": 0.6125,
+     "topleft_from_origin": [
+      -160,
+      -399
+     ],
+     "brightness": 0.9,
+     "blend": "screen"
+    }
+   ]
+  },
+  {
+   "tick": 23,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/cone/cone_5.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -115,
+      -926
+     ],
+     "brightness": 0.8,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance/lance_5.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      -294,
+      -1033
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_4.png",
+     "scale": 0.875,
+     "topleft_from_origin": [
+      -815,
+      -419
+     ],
+     "brightness": 1.0,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "frames/05_deep_lunge.png",
+     "topleft_from_origin": [
+      -125,
+      -500
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/spiral/spiral_5.png",
+     "scale": 0.7,
+     "topleft_from_origin": [
+      87,
+      -525
+     ],
+     "brightness": 0.9,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance_front/lance_front_5.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      -294,
+      -1033
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/cone_front/cone_front_5.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -115,
+      -926
+     ],
+     "brightness": 0.5,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_3.png",
+     "scale": 0.6125,
+     "topleft_from_origin": [
+      -160,
+      -399
+     ],
+     "brightness": 0.9,
+     "blend": "screen"
+    }
+   ]
+  },
+  {
+   "tick": 24,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/cone/cone_5.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -115,
+      -926
+     ],
+     "brightness": 0.8,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance/lance_5.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      -294,
+      -1033
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_4.png",
+     "scale": 0.875,
+     "topleft_from_origin": [
+      -815,
+      -419
+     ],
+     "brightness": 1.0,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "frames/05_deep_lunge.png",
+     "topleft_from_origin": [
+      -125,
+      -500
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/spiral/spiral_5.png",
+     "scale": 0.7,
+     "topleft_from_origin": [
+      87,
+      -525
+     ],
+     "brightness": 0.9,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance_front/lance_front_5.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      -294,
+      -1033
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/cone_front/cone_front_5.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -115,
+      -926
+     ],
+     "brightness": 0.5,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_4.png",
+     "scale": 0.6125,
+     "topleft_from_origin": [
+      -160,
+      -292
+     ],
+     "brightness": 0.9,
+     "blend": "screen"
+    }
+   ]
+  },
+  {
+   "tick": 25,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/cone/cone_6.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -135,
+      -928
+     ],
+     "brightness": 0.8,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance/lance_6.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      -284,
+      -1033
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_4.png",
+     "scale": 0.875,
+     "topleft_from_origin": [
+      -815,
+      -419
+     ],
+     "brightness": 1.0,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "frames/05_deep_lunge.png",
+     "topleft_from_origin": [
+      -125,
+      -500
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/spiral/spiral_6.png",
+     "scale": 0.7,
+     "topleft_from_origin": [
+      87,
+      -525
+     ],
+     "brightness": 0.9,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance_front/lance_front_6.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      -284,
+      -1033
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/cone_front/cone_front_6.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -135,
+      -928
+     ],
+     "brightness": 0.5,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_4.png",
+     "scale": 0.6125,
+     "topleft_from_origin": [
+      -160,
+      -292
+     ],
+     "brightness": 0.9,
+     "blend": "screen"
+    }
+   ]
+  },
+  {
+   "tick": 26,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/cone/cone_6.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -135,
+      -928
+     ],
+     "brightness": 0.8,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance/lance_6.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      -284,
+      -1033
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_5.png",
+     "scale": 0.875,
+     "topleft_from_origin": [
+      -815,
+      -417
+     ],
+     "brightness": 1.0,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "frames/05_deep_lunge.png",
+     "topleft_from_origin": [
+      -125,
+      -500
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/spiral/spiral_6.png",
+     "scale": 0.7,
+     "topleft_from_origin": [
+      87,
+      -525
+     ],
+     "brightness": 0.9,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/lance_front/lance_front_6.png",
+     "scale": 1.19,
+     "topleft_from_origin": [
+      -284,
+      -1033
+     ],
+     "brightness": 1.0,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/cone_front/cone_front_6.png",
+     "scale": 1.0062,
+     "topleft_from_origin": [
+      -135,
+      -928
+     ],
+     "brightness": 0.5,
+     "blend": "add"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_4.png",
+     "scale": 0.6125,
+     "topleft_from_origin": [
+      -160,
+      -292
+     ],
+     "brightness": 0.9,
+     "blend": "screen"
+    }
+   ]
+  },
+  {
+   "tick": 27,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_5.png",
+     "scale": 0.875,
+     "topleft_from_origin": [
+      -815,
+      -417
+     ],
+     "brightness": 1.0,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "frames/06_return.png",
+     "topleft_from_origin": [
+      -42,
+      -645
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_4.png",
+     "scale": 0.6125,
+     "topleft_from_origin": [
+      -160,
+      -292
+     ],
+     "brightness": 0.9,
+     "blend": "screen"
+    }
+   ]
+  },
+  {
+   "tick": 28,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_5.png",
+     "scale": 0.875,
+     "topleft_from_origin": [
+      -815,
+      -417
+     ],
+     "brightness": 1.0,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "frames/06_return.png",
+     "topleft_from_origin": [
+      -42,
+      -645
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_5.png",
+     "scale": 0.6125,
+     "topleft_from_origin": [
+      -160,
+      -291
+     ],
+     "brightness": 0.9,
+     "blend": "screen"
+    }
+   ]
+  },
+  {
+   "tick": 29,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_5.png",
+     "scale": 0.875,
+     "topleft_from_origin": [
+      -815,
+      -417
+     ],
+     "brightness": 1.0,
+     "blend": "screen"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_5.png",
+     "scale": 0.6125,
+     "topleft_from_origin": [
+      -160,
+      -291
+     ],
+     "brightness": 0.9,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "frames/06_return.png",
+     "topleft_from_origin": [
+      -42,
+      -645
+     ]
+    }
+   ]
+  },
+  {
+   "tick": 30,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_6.png",
+     "scale": 0.875,
+     "topleft_from_origin": [
+      -815,
+      -390
+     ],
+     "brightness": 1.0,
+     "blend": "screen"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_5.png",
+     "scale": 0.6125,
+     "topleft_from_origin": [
+      -160,
+      -291
+     ],
+     "brightness": 0.9,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "frames/06_return.png",
+     "topleft_from_origin": [
+      -42,
+      -645
+     ]
+    }
+   ]
+  },
+  {
+   "tick": 31,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_6.png",
+     "scale": 0.875,
+     "topleft_from_origin": [
+      -815,
+      -390
+     ],
+     "brightness": 1.0,
+     "blend": "screen"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_5.png",
+     "scale": 0.6125,
+     "topleft_from_origin": [
+      -160,
+      -291
+     ],
+     "brightness": 0.9,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "frames/06_return.png",
+     "topleft_from_origin": [
+      -42,
+      -645
+     ]
+    }
+   ]
+  },
+  {
+   "tick": 32,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_6.png",
+     "scale": 0.875,
+     "topleft_from_origin": [
+      -815,
+      -390
+     ],
+     "brightness": 1.0,
+     "blend": "screen"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_6.png",
+     "scale": 0.6125,
+     "topleft_from_origin": [
+      -160,
+      -272
+     ],
+     "brightness": 0.9,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "ENGINE_IDLE",
+     "offset_x_from_origin": 109
+    }
+   ]
+  },
+  {
+   "tick": 33,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_6.png",
+     "scale": 0.875,
+     "topleft_from_origin": [
+      -815,
+      -390
+     ],
+     "brightness": 1.0,
+     "blend": "screen"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_6.png",
+     "scale": 0.6125,
+     "topleft_from_origin": [
+      -160,
+      -272
+     ],
+     "brightness": 0.9,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "ENGINE_IDLE",
+     "offset_x_from_origin": 109
+    }
+   ]
+  },
+  {
+   "tick": 34,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_6.png",
+     "scale": 0.875,
+     "topleft_from_origin": [
+      -815,
+      -390
+     ],
+     "brightness": 1.0,
+     "blend": "screen"
+    },
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_6.png",
+     "scale": 0.6125,
+     "topleft_from_origin": [
+      -160,
+      -272
+     ],
+     "brightness": 0.9,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "ENGINE_IDLE",
+     "offset_x_from_origin": 109
+    }
+   ]
+  },
+  {
+   "tick": 35,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_6.png",
+     "scale": 0.6125,
+     "topleft_from_origin": [
+      -160,
+      -272
+     ],
+     "brightness": 0.9,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "ENGINE_IDLE",
+     "offset_x_from_origin": 109
+    }
+   ]
+  },
+  {
+   "tick": 36,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/smoke/smoke_6.png",
+     "scale": 0.6125,
+     "topleft_from_origin": [
+      -160,
+      -272
+     ],
+     "brightness": 0.9,
+     "blend": "screen"
+    },
+    {
+     "type": "body",
+     "file": "ENGINE_IDLE",
+     "offset_x_from_origin": 109
+    }
+   ]
+  }
+ ]
+}

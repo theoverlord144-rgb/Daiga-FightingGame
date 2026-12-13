@@ -35,7 +35,8 @@ function canvas(W, H) {
     rotate(a) { const c = Math.cos(a), s = Math.sin(a); m = [m[0] * c + m[2] * s, m[1] * c + m[3] * s, m[2] * c - m[0] * s, m[3] * c - m[1] * s, m[4], m[5]]; },
     put(i, r, g, b, a) {
       if (a <= 0) return;
-      if (this.globalCompositeOperation === 'lighter') { px[i] += r * a; px[i + 1] += g * a; px[i + 2] += b * a; } else { px[i] = r * a + px[i] * (1 - a); px[i + 1] = g * a + px[i + 1] * (1 - a); px[i + 2] = b * a + px[i + 2] * (1 - a); }
+      if (this.globalCompositeOperation === 'lighter') { px[i] += r * a; px[i + 1] += g * a; px[i + 2] += b * a; }
+      else if (this.globalCompositeOperation === 'screen') { for (const [k, c] of [[0, r], [1, g], [2, b]]) px[i + k] = px[i + k] + (c * (255 - px[i + k]) / 255) * a; } else { px[i] = r * a + px[i] * (1 - a); px[i + 1] = g * a + px[i + 1] * (1 - a); px[i + 2] = b * a + px[i + 2] * (1 - a); }
       px[i + 3] = 255;
     },
     /** A radial glow (the Rite Cancel's flash and end dot): its first colour stop fading to nothing at radius r. */
@@ -108,9 +109,11 @@ globalThis.Image = class {
   set src(v) {
     this._src = v;
     try {
-      const im = decodePng(fs.readFileSync(path.join(process.cwd(), decodeURIComponent(String(v).split('?')[0]).replace(/^\/+/, ''))));
+      // Vite serves files outside its root as /@fs/<absolute path> (it does so when the folder's spelling differs in case)
+      const u = decodeURIComponent(String(v).split('?')[0]);
+      const im = decodePng(fs.readFileSync(u.startsWith('/@fs/') ? u.slice(5) : path.join(process.cwd(), u.replace(/^\/+/, ''))));
       this.data = im.data; this.width = this.naturalWidth = im.width; this.height = this.naturalHeight = im.height; this.complete = true;
-    } catch { this.complete = false; this.naturalWidth = 0; }
+    } catch (e) { if (process.env.SHOTS_DEBUG) console.error("image", v, e.message); this.complete = false; this.naturalWidth = 0; }
   }
   get src() { return this._src; }
 };
@@ -328,6 +331,15 @@ try {
   for (const [b, gap, name] of [['L', 140, 'wan-L'], ['M', 140, 'wan-M'], ['H', 140, 'wan-H'], ['L', 320, 'wan-whiff']]) scene(name, 'avner', 'largos', gap, (s) => {
     s.go('D', '', 1); s.go('DK', '', 1); s.go('K' + b, '', 1);
     for (let i = 0; i < 18; i++) { s.go('', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
+  });
+  // Riteful Waning (Jay's brief, Dec 12): Riteful 214L out of reach, a still on every tick (tick = state frame + 1; the
+  // brief's checks: ticks 16, 19, 24, 30, 34), facing right; rw-left faces left (the opponent behind him); rw-hit lands it.
+  for (const [name, gap, left] of [['rw-right', 420, false], ['rw-left', 420, true], ['rw-hit', 180, false]]) scene(name, 'avner', 'largos', gap, (s) => {
+    if (left) { s.game.players[1].x = s.game.players[0].x - (s.game.players[1].x - s.game.players[0].x); }
+    s.go('', '', 4); s.game.players[0].riteful = 180;
+    const back = left ? 'F' : 'K', down = left ? 'DF' : 'DK';
+    s.go('D', '', 1); s.go(down, '', 1); s.go(back + 'L', '', 1);
+    for (let t = 1; t <= 36; t++) { s.shot('t' + String(t).padStart(2, '0')); s.go('', '', 1); }
   });
   // Jay's Nov 30 brief (node scripts/shots.mjs <folder> n30): 5L's stab, 5H's slash arc, the 2L kick, a still every 2
   // frames; crouching down and standing up (every frame). j.M / j.H: the an-jM / an-jH scenes above.

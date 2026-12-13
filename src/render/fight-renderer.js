@@ -554,6 +554,7 @@ export function createFightRenderer(ctx, W, H) {
     if (op !== null) ctx.globalAlpha *= opFor(op, sheet, x, y, facing, k, fw, fh); // FXOPACITY
     if (sheet.opacity !== undefined) ctx.globalAlpha *= sheet.opacity; // the sheet's own (a burst projectile's sheet, which no effect rule touches)
     if (sheet.additive) ctx.globalCompositeOperation = 'lighter';
+    else if (sheet.blend) ctx.globalCompositeOperation = sheet.blend; // e.g. 'screen' (Riteful Waning's smoke: light on black that reads as a cloud)
     ctx.drawImage(img, (index % cols) * fw, Math.floor(index / cols) * fh, fw, fh, -(sheet.originX ?? fw / 2), -(sheet.originY ?? fh / 2), fw, fh);
     ctx.restore();
     return true;
