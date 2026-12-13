@@ -560,6 +560,29 @@ export function createFightRenderer(ctx, W, H) {
     return true;
   }
 
+  // SCRIPTED BEGIN (drawing only; Jay's Moon Cycle brief, Dec 11). A character's art.scripted: { <state>: { body,
+  // layers, frames } } draws that state from a per-frame list (scripts/moon-cycle-prep.mjs writes it): frames[f] =
+  // [layer, cell, forward, up, behind] per effect cell (its top-left, game px from the fighter's position; mirrored with
+  // facing), body[f] = [forward, up] the body drawing is moved off his position that frame.
+  function scriptedOf(p, def) {
+    const S = def.art?.scripted?.[p.state];
+    return S ? { S, f: Math.min(p.frame, S.frames.length - 1) } : null;
+  }
+  function scriptedFx(p, def, behind) {
+    const s = scriptedOf(p, def);
+    if (!s) return;
+    for (const [layer, cell, fx, fy, back] of s.S.frames[s.f]) {
+      if (!!back !== behind || !s.S.layers[layer]) continue;
+      const [x, y] = toScreen(p.x + p.facing * fx * UNIT, p.y + fy * UNIT);
+      drawSheetFrame(def, s.S.layers[layer], cell, x, y, p.facing, 0);
+    }
+  }
+  function scriptedBody(p, def) {
+    const s = scriptedOf(p, def), b = s?.S.body?.[s.f];
+    return b ? [p.facing * b[0], -b[1]] : [0, 0];
+  }
+  // SCRIPTED END
+
   /**
    * A move's chain (drawing only): from the hand to the tip of its hitbox while the hitbox is out, then reeling back
    * in over `retract` frames. Once the move has hit, it runs to the opponent instead, and stays attached while
@@ -2351,6 +2374,7 @@ export function createFightRenderer(ctx, W, H) {
         drawWhile(p, true);
         ritefulGlints(p, game, true); // RITEFUL AURA (behind him)
         drawLayers(p, def, fr, true);
+        scriptedFx(p, def, true); // SCRIPTED: behind him
         for (const e of effects) if (e.sheet?.behind && e.owner === p.id) drawNamed(e, game);
         let shown = ruleFrame(p, def, artFrame(p, def, timed(p, def, fr).fr), game, world);
         echoDraw(p, def, pal, game, world); // SUPERJUMP ECHO
@@ -2369,8 +2393,9 @@ export function createFightRenderer(ctx, W, H) {
           turn = (hold?.rot ?? 0) * (h?.facing ?? 1);
         }
         const [nx, ny] = polishOffset(p, T);
+        const [bx, by] = scriptedBody(p, def); // SCRIPTED: the body drawing off his position
         ctx.save();
-        ctx.translate(nx, ny);
+        ctx.translate(nx + bx, ny + by);
         if (turn) { const [cx, cy] = toScreen(p.x, p.y + 80 * UNIT); ctx.translate(cx, cy); ctx.rotate((turn * Math.PI) / 180); ctx.translate(-cx, -cy); }
         drawRelicHand(p, def, shown, game.frame, true); // RELIC: the held lantern's light, behind him
         if (!impact) ritefulGlow(p, def, shown, pal, game, true); // RITEFUL AURA: the glow behind him
@@ -2407,6 +2432,7 @@ export function createFightRenderer(ctx, W, H) {
         drawLayers(p, def, fr, false);
         stretch = [1, 1];
         ctx.restore();
+        scriptedFx(p, def, false); // SCRIPTED: in front of him
         riteLayer(p, def, 'threads'); // RITECANCEL: in front of him
         drawAuras(p, def, T.still, false);
         drawWhile(p, false);

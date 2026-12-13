@@ -21,6 +21,12 @@ test('title, character select and stage select play their song; the box editor i
   assert.equal(songFor(cfg, 'editor'), null);
 });
 
+test('mission mode plays its own song (Jay, Dec 11), whatever was picked for the last fight; it is not offered for fights', () => {
+  assert.equal(songFor(cfg, 'mission', {}, 'midnight-riffs'), 'mission-mode');
+  assert.ok(cfg.songs.some((s) => s.id === 'mission-mode' && s.file === 'MissionMode_Song.mp3'));
+  assert.ok(!cfg.battle.includes('mission-mode'));
+});
+
 test('a fight plays the picked song, else the last one picked, else the first battle song', () => {
   const two = { songs: [{ id: 'a' }, { id: 'b' }, { id: 'c' }], screens: { title: 'a' }, battle: ['b', 'c'] };
   assert.equal(songFor(two, 'versus', { song: 'c' }), 'c');

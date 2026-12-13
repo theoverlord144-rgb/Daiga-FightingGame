@@ -72,6 +72,14 @@ export function separate(game, world) {
 
   for (const [p, def, o, odef] of [[a, da, b, db], [b, db, a, da]]) {
     const d = clampToWalls(p, def, half);
+    if (p.vault === 1 && ((p.x - o.x) * p.vaultDir > 0 || (d !== 0 && sign(d) === -p.vaultDir))) {
+      // The Forward Rite Cancel's jump is past the opponent's centre (or has reached the wall behind them: the
+      // corner steal, they are put just in front of him and the pushboxes push them out once he arrives): he turns
+      // to face them and is free.
+      if ((p.x - o.x) * p.vaultDir <= 0) o.x = p.x - p.vaultDir;
+      p.vault = 2;
+      p.facing = -p.vaultDir;
+    }
     if (d !== 0 && p.wbY > 0 && p.combo && def.states[p.state].stance === 'air') {
       // Wall bounce: rebound off the wall and up, with fresh untechable time.
       p.vx = sign(d) * p.wbX;
@@ -94,6 +102,9 @@ export function separate(game, world) {
     }
   }
 
+  // The Forward Rite Cancel: no body collision until he arrives behind them (turned back on as he passed, the
+  // overlap would shove both apart in one frame), or until he does something else.
+  if (a.vault || b.vault) return;
   const [al, ar, ab] = pushExtent(a, da);
   const [bl, br, bb] = pushExtent(b, db);
   if (!ab || !bb) return;
@@ -473,7 +484,7 @@ function applyStrike(game, world, r) {
   const ch = witness ? world.sys.witness : world.sys.counter; // read only when one of the two is true
   const special = counter || witness;
   const C = world.combo;
-  if (body) a.contact = CONTACT.HIT;
+  if (body) { a.contact = CONTACT.HIT; a.hitFrame = a.frame; }
 
   // The combo this hit belongs to (a new one if the defender wasn't already being comboed).
   const starter = !d.combo;

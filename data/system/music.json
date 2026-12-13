@@ -7,14 +7,16 @@
   },
   "songs": [
     { "id": "omnes-viae-daigam", "name": "Omnes Viae Daigam", "file": "omnes-viae-daigam.mp3" },
-    { "id": "midnight-riffs", "name": "Midnight Riffs", "file": "midnight-riffs.mp3" }
+    { "id": "midnight-riffs", "name": "Midnight Riffs", "file": "midnight-riffs.mp3" },
+    { "id": "mission-mode", "name": "Mission Mode", "file": "MissionMode_Song.mp3" }
   ],
   "screens": {
     "title": "omnes-viae-daigam",
     "sides": "omnes-viae-daigam",
     "select": "omnes-viae-daigam",
     "stage": "omnes-viae-daigam",
-    "settings": "omnes-viae-daigam"
+    "settings": "omnes-viae-daigam",
+    "mission": "mission-mode"
   },
   "battle": ["omnes-viae-daigam", "midnight-riffs"]
 }

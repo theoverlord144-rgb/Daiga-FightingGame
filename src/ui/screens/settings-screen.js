@@ -31,10 +31,10 @@ export function createSettingsScreen(app) {
         if (m.down) sel = (sel + 1) % n;
         if (m.left) change(-1);
         if (m.right) change(1);
-        if (m.back) { app.go('title', { index: 3 }); return; }
+        if (m.back) { app.go('title', { index: 4 }); return; }
         if (m.confirm) {
           if (sel === keys.length) app.panel = openControlsPanel(app.ui, app.devices, () => { app.panel = null; app.menu.sync(); }); // Esc closing it isn't "back"
-          else if (sel === keys.length + 1) { app.go('title', { index: 3 }); return; }
+          else if (sel === keys.length + 1) { app.go('title', { index: 4 }); return; }
           else change(1);
         }
       }
