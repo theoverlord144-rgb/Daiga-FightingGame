@@ -26,6 +26,11 @@ import { K, STORE, load, litBox, runs, cut as cutIn, save as saveTo, sprite as s
 const DIR = 'data/characters/avner/';
 const SRC = DIR + 'Avner_RitefulAirCrescents/';
 const J = JSON.parse(fs.readFileSync(SRC + 'riteful_air_crescents.json', 'utf8'));
+// Speed (owner, Dec 12: "a bit too fast, slow it down about 30%"): brief tick t starts on game frame
+// FRAME(t) = round((t - 1) x SLOW); holds, effect start frames and the rise follow it. The crescents' flight is not slowed.
+const SLOW = 1.3;
+const FRAME = (t) => Math.round((t - 1) * SLOW);
+const held = (r) => FRAME(r.start + r.n) - FRAME(r.start);
 const ART = 1.6; // the brief's art and numbers x ART = the 700 px scale
 const HIP = [20 - 33 * ART * K, 99 - 95 * ART * K]; // game px from his position (forward, up)
 const FROM_HIP = [HIP[0] / K, -HIP[1] / K]; // the hip in canvas px from his position (y down)
@@ -57,7 +62,7 @@ const names = { flare: 'Flare', air_burst: 'Burst', swipe_up: 'SwipeUp', swipe_d
 {
   const rs = runs(body), c = cut(rs, false);
   save(c, 'rwc-body.png');
-  console.log('body', JSON.stringify({ sprite: sprite(c, 'rwc-body.png', { holds: rs.map((r) => r.n) }), cells: rs.map((r) => c.keys.indexOf(r.key)) }));
+  console.log('body', JSON.stringify({ sprite: sprite(c, 'rwc-body.png', { holds: rs.map(held) }), cells: rs.map((r) => c.keys.indexOf(r.key)) }));
   const hs = runs(hold.slice(0, 1)), ch = cut(hs, false);
   save(ch, 'rwc-hold.png');
   console.log('hold', JSON.stringify({ sprite: sprite(ch, 'rwc-hold.png') }));
@@ -70,8 +75,8 @@ for (const F of fx.values()) {
   const name = 'rwc' + names[F.folder] + (F.anchor === 'body' ? (F.folder === 'flare' ? '' : 'On') : F.anchor);
   const out = 'rwc-' + F.folder.replace('_', '-') + '-' + (F.anchor === 'body' ? 'on' : F.anchor) + '.png';
   save(c, out);
-  console.log(name, JSON.stringify({ playTick: rs[0].start, follow: F.anchor === 'body', behind: F.behind, cells: rs.map((r) => c.keys.indexOf(r.key)),
-    holds: rs.map((r) => r.n), sprite: sprite(c, out, { additive: true }) }));
+  console.log(name, JSON.stringify({ playTick: rs[0].start, playFrame: FRAME(rs[0].start), follow: F.anchor === 'body', behind: F.behind, cells: rs.map((r) => c.keys.indexOf(r.key)),
+    holds: rs.map(held), sprite: sprite(c, out, { additive: true }) }));
 }
 
 // The crescent: every cell centred on its own pivot, one shared size (the largest reach from a pivot).
@@ -108,4 +113,9 @@ for (const F of fx.values()) {
   let prev = 0; const v = [];
   for (const t of J.ticks) { v.push([t.tick, Math.round(-(t.hip_dy_preview - prev) * ART * K * 100) / 100]); prev = t.hip_dy_preview; }
   console.log('vy', JSON.stringify(v));
+  // per game frame: each tick's rise shared over its frames
+  const perFrame = [];
+  for (const [t, d] of v) { const n = FRAME(t + 1) - FRAME(t); for (let i = 0; i < n; i++) perFrame.push(Math.round((d / n) * 100) / 100); }
+  console.log('vyFrames', JSON.stringify(perFrame));
+  console.log('frames', JSON.stringify({ length: FRAME(17), spawns: J.crescents.spawn.map((q) => FRAME(q.tick)), holdMin: FRAME(17 + J.hold_min_ticks) - FRAME(17), hang: FRAME(21) - FRAME(17) }));
 }

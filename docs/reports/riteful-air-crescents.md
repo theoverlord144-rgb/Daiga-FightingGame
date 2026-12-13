@@ -29,6 +29,14 @@ is really drawn 1.6 times smaller (measured on his face, earring and moon clasp 
 reference, which is truly 700). Everything from the brief is now multiplied by 1.6: the drawings, effects, crescent,
 their placement, his rise and the crescents' speed and size. Numbers below are after the fix.
 
+## Slowed 30% (same day)
+
+Jay: "a bit too fast, slow it down about 30%". Each brief tick now lasts 1.3 game frames (tick t starts on frame
+round((t - 1) x 1.3)): the move is 21 frames (was 16), the crescents come out on frames 11 and 21, his drawings hold
+8 / 4 / 5 / 4, every effect starts and holds on the stretched ticks, and his rise is spread over the longer time (same
+height). The hold hangs 5 frames and takes a button after 8. The crescents' own flight, spin and speed are not slowed.
+The tool's `SLOW` sets it.
+
 ## Values I chose
 
 - **Pops:** his height follows the preview's `hip_dy_preview` exactly, as a fresh vertical speed each tick (gravity off

@@ -11,6 +11,9 @@ import { loadWorld, loadChar, script } from './helpers.js';
 
 const A = loadChar('data/characters/avner/avner.toska.json');
 const W = loadWorld('data/characters/avner/avner.toska.json', 'tests/fixtures/dummy/dummy.toska.json');
+// Slowed 30% (owner, Dec 12): brief tick t starts on game frame round((t - 1) x 1.3); in the log (counted from 1)
+// the end of brief tick t is entry FRAME(t + 1).
+const FRAME = (t) => Math.round((t - 1) * 1.3);
 const K = (190 / 700) * 1.6; // the brief's art is drawn 1.6x smaller than its stated 700 px scale (owner: "extremely small")
 
 /** Jump, wait, then j.236 + button; `after(tick)` gives Player 1's input from the move's first tick on. */
@@ -36,7 +39,7 @@ function run({ wait = 8, gap = 600, button = 'L', riteful = true, after = () => 
 
 test('Riteful j.236 L / M / H is the Riteful version; not Riteful it is the normal one', () => {
   for (const b of ['L', 'M', 'H']) {
-    assert.equal(A.states[`twin${b}_rf`].duration, 16);
+    assert.equal(A.states[`twin${b}_rf`].duration, 21);
     assert.equal(A.states[`twin${b}_rf`].next, 'twinRfHold');
     assert.equal(run({ button: b }).at(1).state, `twin${b}_rf`);
     const plain = run({ button: b, riteful: false });
@@ -51,21 +54,21 @@ test('two pops: he gains height from both, rising or falling when he started, as
     const r = run({ wait });
     assert.ok(r.before > 0 === wait < 15, `wait ${wait}: ${wait < 15 ? 'rising' : 'falling'} going in`);
     // the preview: 10 canvas px down by tick 6, 86 up by tick 11, 158 up by tick 17 (canvas px x 190/700 = game px)
-    assert.ok(Math.abs(r.at(6).dy - -10 * K) < 1, `coil sinks (${r.at(6).dy})`);
-    assert.ok(Math.abs(r.at(11).dy - 86 * K) < 1.5, `pop 1 (${r.at(11).dy})`);
-    assert.ok(Math.abs(r.at(17).dy - 158 * K) < 1.5, `pop 2 (${r.at(17).dy})`);
+    assert.ok(Math.abs(r.at(FRAME(7)).dy - -10 * K) < 1, `coil sinks (${r.at(FRAME(7)).dy})`);
+    assert.ok(Math.abs(r.at(FRAME(12)).dy - 86 * K) < 1.5, `pop 1 (${r.at(FRAME(12)).dy})`);
+    assert.ok(Math.abs(r.at(FRAME(18)).dy - 158 * K) < 1.5, `pop 2 (${r.at(FRAME(18)).dy})`);
   }
 });
 
-test('a crescent on ticks 9 and 16, flying forward and down; once per jump', () => {
+test('a crescent on brief ticks 9 and 16 (game frames 11 and 21), flying forward and down; once per jump', () => {
   const r = run();
-  assert.deepEqual(r.log.filter((l) => l.cues.some((c) => c.startsWith('spawn'))).map((l) => l.tick), [9, 16]);
+  assert.deepEqual(r.log.filter((l) => l.cues.some((c) => c.startsWith('spawn'))).map((l) => l.tick), [FRAME(9) + 1, FRAME(16) + 1]);
   const d = W.chars[0].projectiles.rfCrescentA;
   assert.ok(d.speed > 0 && d.speedY < 0, 'forward and down');
   assert.equal(A.states.twinL_rf.move.perJump, 'twin', 'once per jump (kept from the normal version)');
 });
 
-test('the hold: no button = the pose to the ground; an attack pressed on tick 18 comes out on tick 23', () => {
+test('the hold: no button = the pose to the ground; an attack pressed on the 2nd frame of the hold comes out on its 9th (8 frames of hold)', () => {
   const idle = run();
   const held = idle.log.filter((l) => l.state === 'twinRfHold');
   assert.ok(held.length > 6);
@@ -73,9 +76,9 @@ test('the hold: no button = the pose to the ground; an attack pressed on tick 18
   assert.equal(idle.log[idle.log.findIndex((l) => l.state === 'land') - 1].state, 'twinRfHold', 'held all the way down');
 
   const M = 32; // RAW.M
-  const r = run({ after: (t) => (t === 18 ? M : 0) });
-  const out = r.log.find((l) => l.tick > 17 && l.state !== 'twinRfHold');
-  assert.equal(out.tick, 23);
+  const r = run({ after: (t) => (t === 23 ? M : 0) });
+  const out = r.log.find((l) => l.tick > 22 && l.state !== 'twinRfHold');
+  assert.equal(out.tick, 30);
   assert.equal(out.state, 'j.M');
 });
 
