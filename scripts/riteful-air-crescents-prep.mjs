@@ -1,10 +1,13 @@
 // Riteful Air Crescents (Jay's brief, Dec 12: data/characters/avner/Avner_RitefulAirCrescents/
 // Riteful_Air_Crescents_Brief.md and riteful_air_crescents.json, the placement data).
 //
+// Size (owner, Dec 12: "he becomes extremely small"): the brief says its art is at the 700 px idle's scale, but it is
+// drawn ART = 1.6 times smaller (measured on his face against Riteful Waning's idle_reference, which is truly 700: the
+// earring, eye to earring and the moon clasp all 1.6x). So every image, offset, speed and the hip heights are scaled
+// by ART here.
 // The JSON places everything from his HIP. The game's hip point: the brief's air pose reference has its hip 33 canvas
-// px behind and 95 below his gold chest clasp (clasp found by its gold, as avner-prep does); the game's air attacks
-// hang the clasp 20 game px forward and 99 up from his position (avner-prep's clasp anchor), so the hip is
-// HIP = (11, 73.2) game px from his position. Every offset is turned into canvas px from his position and cut like
+// px behind and 95 below his gold chest clasp (x ART), and the game's air attacks hang the clasp 20 game px forward
+// and 99 up from his position (avner-prep's clasp anchor), so the hip is HIP = (5.7, 57.7) game px from his position. Every offset is turned into canvas px from his position and cut like
 // Riteful Waning's (scripts/place-cells.mjs).
 //
 // Out (data/characters/avner/sheets/):
@@ -23,24 +26,25 @@ import { K, STORE, load, litBox, runs, cut as cutIn, save as saveTo, sprite as s
 const DIR = 'data/characters/avner/';
 const SRC = DIR + 'Avner_RitefulAirCrescents/';
 const J = JSON.parse(fs.readFileSync(SRC + 'riteful_air_crescents.json', 'utf8'));
-const HIP = [11, 73.2]; // game px from his position (forward, up)
+const ART = 1.6; // the brief's art and numbers x ART = the 700 px scale
+const HIP = [20 - 33 * ART * K, 99 - 95 * ART * K]; // game px from his position (forward, up)
 const FROM_HIP = [HIP[0] / K, -HIP[1] / K]; // the hip in canvas px from his position (y down)
 const cut = (rs, lit) => cutIn(SRC, rs, lit);
 const save = (c, out) => saveTo(c, DIR + 'sheets/' + out);
 const sprite = (c, out, extra) => spriteOf(c, 'sheets/' + out, extra);
-const fromPos = ([x, y]) => [x + FROM_HIP[0], y + FROM_HIP[1]];
+const fromPos = ([x, y]) => [x * ART + FROM_HIP[0], y * ART + FROM_HIP[1]];
 
 // Sort every tick's entries: body; effects by folder, split where they change from following him to staying behind.
 const body = [], hold = [], fx = new Map(); // fx key: `${folder}:${anchor}` (anchor 'body' or the hip tick)
 for (const t of J.ticks) {
   for (const d of t.draw) {
     const at = fromPos(d.topleft_from_hip);
-    if (d.type === 'body') { (d.file === J.hold_frame ? hold : body).push({ tick: t.tick, file: d.file, at, scale: 1, bright: 1 }); continue; }
+    if (d.type === 'body') { (d.file === J.hold_frame ? hold : body).push({ tick: t.tick, file: d.file, at, scale: ART, bright: 1 }); continue; }
     const folder = d.file.split('/')[1];
     const anchor = d.attach === 'world' ? d.hip_of_tick : 'body';
     const key = `${folder}:${anchor}`;
     if (!fx.has(key)) fx.set(key, { folder, anchor, behind: false, list: [] });
-    fx.get(key).list.push({ tick: t.tick, file: d.file, at, scale: d.scale ?? 1, bright: d.brightness ?? 1 });
+    fx.get(key).list.push({ tick: t.tick, file: d.file, at, scale: (d.scale ?? 1) * ART, bright: d.brightness ?? 1 });
   }
   // behind = listed before the body on its ticks
   const bi = t.draw.findIndex((d) => d.type === 'body');
@@ -72,7 +76,7 @@ for (const F of fx.values()) {
 
 // The crescent: every cell centred on its own pivot, one shared size (the largest reach from a pivot).
 {
-  const C = J.crescents, files = [...C.cells, ...C.fade_cells], s = C.scale * STORE;
+  const C = J.crescents, files = [...C.cells, ...C.fade_cells], s = C.scale * STORE * ART;
   const ims = files.map((f) => load(SRC + f));
   const pv = files.map((f) => C.pivot_in_cell[f.replace(/^.*\//, '').replace('.png', '')]);
   const rel = ims.map((im, n) => { const b = litBox(im, true); return [b[0] - pv[n][0], b[1] - pv[n][1], b[2] - pv[n][0], b[3] - pv[n][1]]; });
@@ -92,16 +96,16 @@ for (const F of fx.values()) {
     return data;
   });
   save({ w, h: w, imgs: cells }, 'rwc-crescent.png');
-  const sp = (pt) => [Math.round((pt[0] * K + HIP[0]) * 10) / 10, Math.round((-pt[1] * K + HIP[1]) * 10) / 10];
+  const sp = (pt) => [Math.round((pt[0] * ART * K + HIP[0]) * 10) / 10, Math.round((-pt[1] * ART * K + HIP[1]) * 10) / 10];
   console.log('crescent', JSON.stringify({ sprite: { image: 'sheets/rwc-crescent.png', columns: files.length, rows: 1, count: files.length, frameW: w, frameH: w,
     originX: w / 2, originY: w / 2, scale: 0.5, additive: true }, spawnPx: C.spawn.map((q) => [q.tick, sp(q.pivot_from_hip)]),
-    speed: Math.round(C.speed_px_per_tick * K * Math.cos((C.angle_deg_below_level * Math.PI) / 180) * 100) / 100,
-    speedY: -Math.round(C.speed_px_per_tick * K * Math.sin((C.angle_deg_below_level * Math.PI) / 180) * 100) / 100,
-    radius: Math.round(105 * K) }));
+    speed: Math.round(C.speed_px_per_tick * ART * K * Math.cos((C.angle_deg_below_level * Math.PI) / 180) * 100) / 100,
+    speedY: -Math.round(C.speed_px_per_tick * ART * K * Math.sin((C.angle_deg_below_level * Math.PI) / 180) * 100) / 100,
+    radius: Math.round(105 * ART * K) }));
 }
 // His movement: the preview's hip heights as one-frame vertical speeds (game px a frame, up positive).
 {
   let prev = 0; const v = [];
-  for (const t of J.ticks) { v.push([t.tick, Math.round(-(t.hip_dy_preview - prev) * K * 100) / 100]); prev = t.hip_dy_preview; }
+  for (const t of J.ticks) { v.push([t.tick, Math.round(-(t.hip_dy_preview - prev) * ART * K * 100) / 100]); prev = t.hip_dy_preview; }
   console.log('vy', JSON.stringify(v));
 }

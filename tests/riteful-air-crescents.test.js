@@ -11,7 +11,7 @@ import { loadWorld, loadChar, script } from './helpers.js';
 
 const A = loadChar('data/characters/avner/avner.toska.json');
 const W = loadWorld('data/characters/avner/avner.toska.json', 'tests/fixtures/dummy/dummy.toska.json');
-const K = 190 / 700;
+const K = (190 / 700) * 1.6; // the brief's art is drawn 1.6x smaller than its stated 700 px scale (owner: "extremely small")
 
 /** Jump, wait, then j.236 + button; `after(tick)` gives Player 1's input from the move's first tick on. */
 function run({ wait = 8, gap = 600, button = 'L', riteful = true, after = () => 0, steps = 120 } = {}) {

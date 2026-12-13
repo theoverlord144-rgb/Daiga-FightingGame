@@ -11,7 +11,7 @@ Jay's brief and art: `data/characters/avner/Avner_RitefulAirCrescents/` (unpacke
   ground. Not Riteful, j.236 is the normal Twin Crescents, unchanged.
 - **Placement from the JSON.** `node scripts/riteful-air-crescents-prep.mjs` cuts the body (`sheets/rwc-body.png`,
   `rwc-hold.png`), seven effect sheets and the crescent. The brief measures from his hip; the game's hip point was
-  found from his gold chest clasp, which is where all his air attacks are lined up (11 px forward, 73 px up from his
+  found from his gold chest clasp, which is where all his air attacks are lined up (6 px forward, 58 px up from his
   position). The Waning and Air Crescents tools now share one cutter (`scripts/place-cells.mjs`); the Waning sheets
   came out byte for byte the same.
 - **Effects:** the flare and the swipe glints follow him; the air-burst rings and the swipe glints left behind stay
@@ -22,18 +22,25 @@ Jay's brief and art: `data/characters/avner/Avner_RitefulAirCrescents/` (unpacke
 - **New general rules:** a state can remember button presses for its whole length (`bufferAll`), and projectiles can
   `spin` and `grow` (drawing only).
 
+## Size fix (same day)
+
+Jay: "he becomes extremely small when he does it". The brief says its art is drawn at the 700 px idle's scale, but it
+is really drawn 1.6 times smaller (measured on his face, earring and moon clasp against Riteful Waning's idle
+reference, which is truly 700). Everything from the brief is now multiplied by 1.6: the drawings, effects, crescent,
+their placement, his rise and the crescents' speed and size. Numbers below are after the fix.
+
 ## Values I chose
 
 - **Pops:** his height follows the preview's `hip_dy_preview` exactly, as a fresh vertical speed each tick (gravity off
-  through the 16 ticks), so he sinks 3 px in the coil, rises 23 px by tick 11 and 43 px by tick 17, whether he was
+  through the 16 ticks), so he sinks 4 px in the coil, rises 37 px by tick 11 and 69 px by tick 17, whether he was
   rising or falling when he started. The brief suggested two single pops tuned by hand; following the preview tick
   by tick matches it exactly instead. Say if you want it as two plain kicks of speed.
 - **The hold:** he hangs at the top for 4 ticks (as in the preview), then falls with normal gravity. A button counts
   from 6 ticks in; pressed earlier, it is kept and comes out then (tick 18 press = tick 23, tested). Attack buttons
   give that air normal; jump and air dash work if he has them. Landing ends it in his normal landing.
 - **Crescents:** each 280 damage, 16 hitstun, 10 blockstun, hit pause 7 (the normal Twin Crescents' numbers), hitbox
-  about 28 game px round the centre (the brief's 105 canvas px).
-- **Range:** the normal one's (630 px of travel = 95 frames), though at its angle a crescent usually reaches the floor
+  about 46 game px round the centre (the brief's 105 px x 1.6).
+- **Range:** the normal one's (630 px of travel = 59 frames at the faster speed), though at its angle a crescent usually reaches the floor
   first.
 
 ## The three open design calls
