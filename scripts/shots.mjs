@@ -332,6 +332,16 @@ try {
     s.go('D', '', 1); s.go('DK', '', 1); s.go('K' + b, '', 1);
     for (let i = 0; i < 18; i++) { s.go('', '', 2); s.shot(`f${String(i * 2 + 2).padStart(2, '0')}`); }
   });
+  // Riteful Air Crescents (Jay's brief, Dec 12): Riteful j.236L from a jump, a still on every tick (the brief's checks:
+  // ticks 4, 8, 11, 15, 18, 22); rwc-left faces left; rwc-hit has Largos close enough for the crescents to land.
+  for (const [name, gap, left] of [['rwc-right', 600, false], ['rwc-left', 600, true], ['rwc-hit', 260, false]]) scene(name, 'avner', 'largos', gap, (s) => {
+    if (left) { s.game.players[1].x = s.game.players[0].x - (s.game.players[1].x - s.game.players[0].x); }
+    s.go('', '', 4);
+    const fwd = left ? 'K' : 'F';
+    s.go('U', '', 1); s.go('', '', 8); s.game.players[0].riteful = 180;
+    s.go('D', '', 1); s.go('D' + fwd, '', 1); s.go(fwd + 'L', '', 1);
+    for (let t = 1; t <= 36; t++) { s.shot('t' + String(t).padStart(2, '0')); s.go('', '', 1); }
+  });
   // Riteful Waning (Jay's brief, Dec 12): Riteful 214L out of reach, a still on every tick (tick = state frame + 1; the
   // brief's checks: ticks 16, 19, 24, 30, 34), facing right; rw-left faces left (the opponent behind him); rw-hit lands it.
   for (const [name, gap, left] of [['rw-right', 420, false], ['rw-left', 420, true], ['rw-hit', 180, false]]) scene(name, 'avner', 'largos', gap, (s) => {

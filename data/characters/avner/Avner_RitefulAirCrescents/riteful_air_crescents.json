@@ -1,0 +1,985 @@
+{
+ "move": "Riteful Air Crescents (Avner j.236, Riteful version)",
+ "fps": 60,
+ "scale_note": "Game scale: Avner standing idle is 700 px tall. All offsets in game pixels, facing right, y down.",
+ "anchor": "Every offset is from Avner's HIP, not from the ground. attach=body: from his hip on the current tick. attach=world: from where his hip was on tick hip_of_tick; the effect then stays there.",
+ "hip_in_air_pose_reference": [
+  179,
+  219
+ ],
+ "fixed_ticks": 16,
+ "hold_frame": "frames/05_hold.png",
+ "hold_min_ticks": 6,
+ "pops": {
+  "up_swipe": {
+   "tick": 7,
+   "preview_rise_px": 86
+  },
+  "down_slash": {
+   "tick": 14,
+   "preview_rise_px": 72
+  }
+ },
+ "crescents": {
+  "cells": [
+   "fx/crescent/crescent_1.png",
+   "fx/crescent/crescent_2.png",
+   "fx/crescent/crescent_3.png"
+  ],
+  "loop_ticks_per_cell": 2,
+  "fade_cells": [
+   "fx/crescent/crescent_4.png",
+   "fx/crescent/crescent_5.png"
+  ],
+  "fade_ticks_per_cell": 3,
+  "pivot_in_cell": {
+   "crescent_1": [
+    620,
+    264
+   ],
+   "crescent_2": [
+    634,
+    248
+   ],
+   "crescent_3": [
+    636,
+    248
+   ],
+   "crescent_4": [
+    634,
+    253
+   ],
+   "crescent_5": [
+    634,
+    253
+   ]
+  },
+  "scale": 0.7438,
+  "grow_in": "45% of scale on the spawn tick, 72% on the next, 100% after",
+  "spin_deg_per_tick": 22.5,
+  "spin": "clockwise on screen when facing right",
+  "angle_deg_below_level": 35,
+  "speed_px_per_tick": 24.5,
+  "blend": "add",
+  "spawn": [
+   {
+    "tick": 9,
+    "pivot_from_hip": [
+     219,
+     -35
+    ]
+   },
+   {
+    "tick": 16,
+    "pivot_from_hip": [
+     219,
+     -35
+    ]
+   }
+  ]
+ },
+ "ticks": [
+  {
+   "tick": 1,
+   "hip_dy_preview": 2,
+   "draw": [
+    {
+     "type": "body",
+     "file": "frames/01_coil.png",
+     "topleft_from_hip": [
+      -210,
+      -232
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/flare/flare_1.png",
+     "scale": 0.525,
+     "topleft_from_hip": [
+      -335,
+      -194
+     ],
+     "brightness": 0.6,
+     "blend": "add",
+     "attach": "body"
+    }
+   ]
+  },
+  {
+   "tick": 2,
+   "hip_dy_preview": 4,
+   "draw": [
+    {
+     "type": "body",
+     "file": "frames/01_coil.png",
+     "topleft_from_hip": [
+      -210,
+      -232
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/flare/flare_1.png",
+     "scale": 0.525,
+     "topleft_from_hip": [
+      -335,
+      -194
+     ],
+     "brightness": 0.6,
+     "blend": "add",
+     "attach": "body"
+    }
+   ]
+  },
+  {
+   "tick": 3,
+   "hip_dy_preview": 5,
+   "draw": [
+    {
+     "type": "body",
+     "file": "frames/01_coil.png",
+     "topleft_from_hip": [
+      -210,
+      -232
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/flare/flare_2.png",
+     "scale": 0.525,
+     "topleft_from_hip": [
+      -341,
+      -200
+     ],
+     "brightness": 0.6,
+     "blend": "add",
+     "attach": "body"
+    }
+   ]
+  },
+  {
+   "tick": 4,
+   "hip_dy_preview": 7,
+   "draw": [
+    {
+     "type": "body",
+     "file": "frames/01_coil.png",
+     "topleft_from_hip": [
+      -210,
+      -232
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/flare/flare_2.png",
+     "scale": 0.525,
+     "topleft_from_hip": [
+      -341,
+      -200
+     ],
+     "brightness": 0.6,
+     "blend": "add",
+     "attach": "body"
+    }
+   ]
+  },
+  {
+   "tick": 5,
+   "hip_dy_preview": 9,
+   "draw": [
+    {
+     "type": "body",
+     "file": "frames/01_coil.png",
+     "topleft_from_hip": [
+      -210,
+      -232
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/flare/flare_3.png",
+     "scale": 0.525,
+     "topleft_from_hip": [
+      -338,
+      -194
+     ],
+     "brightness": 0.6,
+     "blend": "add",
+     "attach": "body"
+    }
+   ]
+  },
+  {
+   "tick": 6,
+   "hip_dy_preview": 10,
+   "draw": [
+    {
+     "type": "body",
+     "file": "frames/01_coil.png",
+     "topleft_from_hip": [
+      -210,
+      -232
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/flare/flare_3.png",
+     "scale": 0.525,
+     "topleft_from_hip": [
+      -338,
+      -194
+     ],
+     "brightness": 0.6,
+     "blend": "add",
+     "attach": "body"
+    }
+   ]
+  },
+  {
+   "tick": 7,
+   "hip_dy_preview": -26,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/air_burst/air_burst_1.png",
+     "scale": 0.5425,
+     "topleft_from_hip": [
+      -362,
+      -2
+     ],
+     "brightness": 0.9,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 6
+    },
+    {
+     "type": "body",
+     "file": "frames/02_up_swipe.png",
+     "topleft_from_hip": [
+      -236,
+      -298
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/flare/flare_4.png",
+     "scale": 0.525,
+     "topleft_from_hip": [
+      -339,
+      -191
+     ],
+     "brightness": 0.85,
+     "blend": "add",
+     "attach": "body"
+    },
+    {
+     "type": "fx",
+     "file": "fx/swipe_up/swipe_up_1.png",
+     "scale": 1.0,
+     "topleft_from_hip": [
+      -218,
+      -462
+     ],
+     "brightness": 1.0,
+     "blend": "add",
+     "attach": "body"
+    }
+   ]
+  },
+  {
+   "tick": 8,
+   "hip_dy_preview": -54,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/air_burst/air_burst_2.png",
+     "scale": 0.5425,
+     "topleft_from_hip": [
+      -360,
+      14
+     ],
+     "brightness": 0.9,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 6
+    },
+    {
+     "type": "body",
+     "file": "frames/02_up_swipe.png",
+     "topleft_from_hip": [
+      -236,
+      -298
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/flare/flare_5.png",
+     "scale": 0.525,
+     "topleft_from_hip": [
+      -335,
+      -194
+     ],
+     "brightness": 0.85,
+     "blend": "add",
+     "attach": "body"
+    },
+    {
+     "type": "fx",
+     "file": "fx/swipe_up/swipe_up_2.png",
+     "scale": 1.0,
+     "topleft_from_hip": [
+      -274,
+      -579
+     ],
+     "brightness": 1.0,
+     "blend": "add",
+     "attach": "body"
+    }
+   ]
+  },
+  {
+   "tick": 9,
+   "hip_dy_preview": -74,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/air_burst/air_burst_3.png",
+     "scale": 0.5425,
+     "topleft_from_hip": [
+      -362,
+      14
+     ],
+     "brightness": 0.9,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 6
+    },
+    {
+     "type": "body",
+     "file": "frames/02_up_swipe.png",
+     "topleft_from_hip": [
+      -236,
+      -298
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/flare/flare_5.png",
+     "scale": 0.525,
+     "topleft_from_hip": [
+      -335,
+      -194
+     ],
+     "brightness": 0.85,
+     "blend": "add",
+     "attach": "body"
+    },
+    {
+     "type": "fx",
+     "file": "fx/swipe_up/swipe_up_2.png",
+     "scale": 1.0,
+     "topleft_from_hip": [
+      -274,
+      -579
+     ],
+     "brightness": 1.0,
+     "blend": "add",
+     "attach": "body"
+    }
+   ]
+  },
+  {
+   "tick": 10,
+   "hip_dy_preview": -82,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/air_burst/air_burst_4.png",
+     "scale": 0.5425,
+     "topleft_from_hip": [
+      -365,
+      14
+     ],
+     "brightness": 0.9,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 6
+    },
+    {
+     "type": "body",
+     "file": "frames/03_blade_high.png",
+     "topleft_from_hip": [
+      -203,
+      -294
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/flare/flare_6.png",
+     "scale": 0.525,
+     "topleft_from_hip": [
+      -341,
+      -208
+     ],
+     "brightness": 0.85,
+     "blend": "add",
+     "attach": "body"
+    },
+    {
+     "type": "fx",
+     "file": "fx/swipe_up/swipe_up_3.png",
+     "scale": 1.0,
+     "topleft_from_hip": [
+      -246,
+      -575
+     ],
+     "brightness": 1.0,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 9
+    }
+   ]
+  },
+  {
+   "tick": 11,
+   "hip_dy_preview": -86,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/air_burst/air_burst_4.png",
+     "scale": 0.5425,
+     "topleft_from_hip": [
+      -365,
+      14
+     ],
+     "brightness": 0.9,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 6
+    },
+    {
+     "type": "body",
+     "file": "frames/03_blade_high.png",
+     "topleft_from_hip": [
+      -203,
+      -294
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/flare/flare_6.png",
+     "scale": 0.525,
+     "topleft_from_hip": [
+      -341,
+      -208
+     ],
+     "brightness": 0.85,
+     "blend": "add",
+     "attach": "body"
+    },
+    {
+     "type": "fx",
+     "file": "fx/swipe_up/swipe_up_3.png",
+     "scale": 1.0,
+     "topleft_from_hip": [
+      -246,
+      -575
+     ],
+     "brightness": 1.0,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 9
+    }
+   ]
+  },
+  {
+   "tick": 12,
+   "hip_dy_preview": -86,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/air_burst/air_burst_5.png",
+     "scale": 0.5425,
+     "topleft_from_hip": [
+      -367,
+      -9
+     ],
+     "brightness": 0.9,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 6
+    },
+    {
+     "type": "body",
+     "file": "frames/03_blade_high.png",
+     "topleft_from_hip": [
+      -203,
+      -294
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/swipe_up/swipe_up_4.png",
+     "scale": 1.0,
+     "topleft_from_hip": [
+      -237,
+      -586
+     ],
+     "brightness": 1.0,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 9
+    }
+   ]
+  },
+  {
+   "tick": 13,
+   "hip_dy_preview": -82,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/air_burst/air_burst_5.png",
+     "scale": 0.5425,
+     "topleft_from_hip": [
+      -367,
+      -9
+     ],
+     "brightness": 0.9,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 6
+    },
+    {
+     "type": "body",
+     "file": "frames/03_blade_high.png",
+     "topleft_from_hip": [
+      -203,
+      -294
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/swipe_up/swipe_up_4.png",
+     "scale": 1.0,
+     "topleft_from_hip": [
+      -237,
+      -586
+     ],
+     "brightness": 1.0,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 9
+    }
+   ]
+  },
+  {
+   "tick": 14,
+   "hip_dy_preview": -108,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/air_burst/air_burst_6.png",
+     "scale": 0.5425,
+     "topleft_from_hip": [
+      -362,
+      -9
+     ],
+     "brightness": 0.9,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 6
+    },
+    {
+     "type": "fx",
+     "file": "fx/air_burst/air_burst_1.png",
+     "scale": 0.5425,
+     "topleft_from_hip": [
+      -362,
+      -2
+     ],
+     "brightness": 0.9,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 13
+    },
+    {
+     "type": "body",
+     "file": "frames/04_down_slash.png",
+     "topleft_from_hip": [
+      -160,
+      -242
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/swipe_up/swipe_up_5.png",
+     "scale": 1.0,
+     "topleft_from_hip": [
+      -576,
+      -496
+     ],
+     "brightness": 1.0,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 9
+    },
+    {
+     "type": "fx",
+     "file": "fx/swipe_down/swipe_down_1.png",
+     "scale": 1.0,
+     "topleft_from_hip": [
+      -46,
+      -242
+     ],
+     "brightness": 1.0,
+     "blend": "add",
+     "attach": "body"
+    }
+   ]
+  },
+  {
+   "tick": 15,
+   "hip_dy_preview": -133,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/air_burst/air_burst_6.png",
+     "scale": 0.5425,
+     "topleft_from_hip": [
+      -362,
+      -9
+     ],
+     "brightness": 0.9,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 6
+    },
+    {
+     "type": "fx",
+     "file": "fx/air_burst/air_burst_2.png",
+     "scale": 0.5425,
+     "topleft_from_hip": [
+      -360,
+      14
+     ],
+     "brightness": 0.9,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 13
+    },
+    {
+     "type": "body",
+     "file": "frames/04_down_slash.png",
+     "topleft_from_hip": [
+      -160,
+      -242
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/swipe_up/swipe_up_5.png",
+     "scale": 1.0,
+     "topleft_from_hip": [
+      -576,
+      -496
+     ],
+     "brightness": 1.0,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 9
+    },
+    {
+     "type": "fx",
+     "file": "fx/swipe_down/swipe_down_2.png",
+     "scale": 1.0,
+     "topleft_from_hip": [
+      -105,
+      -253
+     ],
+     "brightness": 1.0,
+     "blend": "add",
+     "attach": "body"
+    }
+   ]
+  },
+  {
+   "tick": 16,
+   "hip_dy_preview": -149,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/air_burst/air_burst_3.png",
+     "scale": 0.5425,
+     "topleft_from_hip": [
+      -362,
+      14
+     ],
+     "brightness": 0.9,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 13
+    },
+    {
+     "type": "body",
+     "file": "frames/04_down_slash.png",
+     "topleft_from_hip": [
+      -160,
+      -242
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/swipe_down/swipe_down_2.png",
+     "scale": 1.0,
+     "topleft_from_hip": [
+      -105,
+      -253
+     ],
+     "brightness": 1.0,
+     "blend": "add",
+     "attach": "body"
+    }
+   ]
+  },
+  {
+   "tick": 17,
+   "hip_dy_preview": -158,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/air_burst/air_burst_4.png",
+     "scale": 0.5425,
+     "topleft_from_hip": [
+      -365,
+      14
+     ],
+     "brightness": 0.9,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 13
+    },
+    {
+     "type": "body",
+     "file": "frames/05_hold.png",
+     "topleft_from_hip": [
+      -237,
+      -168
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/swipe_down/swipe_down_3.png",
+     "scale": 1.0,
+     "topleft_from_hip": [
+      -110,
+      -224
+     ],
+     "brightness": 1.0,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 16
+    }
+   ]
+  },
+  {
+   "tick": 18,
+   "hip_dy_preview": -158,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/air_burst/air_burst_4.png",
+     "scale": 0.5425,
+     "topleft_from_hip": [
+      -365,
+      14
+     ],
+     "brightness": 0.9,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 13
+    },
+    {
+     "type": "body",
+     "file": "frames/05_hold.png",
+     "topleft_from_hip": [
+      -237,
+      -168
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/swipe_down/swipe_down_3.png",
+     "scale": 1.0,
+     "topleft_from_hip": [
+      -110,
+      -224
+     ],
+     "brightness": 1.0,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 16
+    }
+   ]
+  },
+  {
+   "tick": 19,
+   "hip_dy_preview": -158,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/air_burst/air_burst_5.png",
+     "scale": 0.5425,
+     "topleft_from_hip": [
+      -367,
+      -9
+     ],
+     "brightness": 0.9,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 13
+    },
+    {
+     "type": "body",
+     "file": "frames/05_hold.png",
+     "topleft_from_hip": [
+      -237,
+      -168
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/swipe_down/swipe_down_4.png",
+     "scale": 1.0,
+     "topleft_from_hip": [
+      -76,
+      -194
+     ],
+     "brightness": 1.0,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 16
+    }
+   ]
+  },
+  {
+   "tick": 20,
+   "hip_dy_preview": -158,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/air_burst/air_burst_5.png",
+     "scale": 0.5425,
+     "topleft_from_hip": [
+      -367,
+      -9
+     ],
+     "brightness": 0.9,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 13
+    },
+    {
+     "type": "body",
+     "file": "frames/05_hold.png",
+     "topleft_from_hip": [
+      -237,
+      -168
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/swipe_down/swipe_down_4.png",
+     "scale": 1.0,
+     "topleft_from_hip": [
+      -76,
+      -194
+     ],
+     "brightness": 1.0,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 16
+    }
+   ]
+  },
+  {
+   "tick": 21,
+   "hip_dy_preview": -157,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/air_burst/air_burst_6.png",
+     "scale": 0.5425,
+     "topleft_from_hip": [
+      -362,
+      -9
+     ],
+     "brightness": 0.9,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 13
+    },
+    {
+     "type": "body",
+     "file": "frames/05_hold.png",
+     "topleft_from_hip": [
+      -237,
+      -168
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/swipe_down/swipe_down_5.png",
+     "scale": 1.0,
+     "topleft_from_hip": [
+      -256,
+      -136
+     ],
+     "brightness": 1.0,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 16
+    }
+   ]
+  },
+  {
+   "tick": 22,
+   "hip_dy_preview": -156,
+   "draw": [
+    {
+     "type": "fx",
+     "file": "fx/air_burst/air_burst_6.png",
+     "scale": 0.5425,
+     "topleft_from_hip": [
+      -362,
+      -9
+     ],
+     "brightness": 0.9,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 13
+    },
+    {
+     "type": "body",
+     "file": "frames/05_hold.png",
+     "topleft_from_hip": [
+      -237,
+      -168
+     ]
+    },
+    {
+     "type": "fx",
+     "file": "fx/swipe_down/swipe_down_5.png",
+     "scale": 1.0,
+     "topleft_from_hip": [
+      -256,
+      -136
+     ],
+     "brightness": 1.0,
+     "blend": "add",
+     "attach": "world",
+     "hip_of_tick": 16
+    }
+   ]
+  }
+ ]
+}

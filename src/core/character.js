@@ -382,6 +382,8 @@ function compileProjectiles(src, meter) {
       sprite: p.sprite ?? null, // drawing only
       anim: p.anim ?? null,
       echoes: p.echoes ?? null, // drawing only: copies trailing a curling projectile ({ lag, alpha, tint })
+      spin: p.spin ?? 0, // drawing only: degrees it turns a frame (clockwise facing right; mirrored facing left)
+      grow: p.grow ?? null, // drawing only: its size share on its first frames ([0.45, 0.72] = 45%, 72%, then full)
       burstArt: p.burstArt ?? null, // drawing only: which drawings a burst projectile shows in each phase
       riseArt: p.riseArt ?? null, // drawing only: a moon rising out of the ground (warning, rise, lift, break; renderer drawRise)
     };
@@ -746,6 +748,9 @@ function compileState(name, src, stats, extra = {}) {
     ownVel: onEnter.some((shots) => shots.some((s) => s.type === 'vel' || s.type === 'addVel')), // moves itself (a step): no dash skid
     throwVictim: !!src.throwVictim,
     vow: !!src.vow, // Vow's guard: hits are absorbed into Debt
+    // bufferAll: a press made any time in this state still counts when one of its cancel windows opens (a held
+    // pose that ignores buttons for a while, then takes the one pressed during it: Riteful Air Crescents' hold).
+    bufferAll: !!src.bufferAll,
     blocking: !!src.blocking, // counts as a block state: further hits can be blocked
     guardFrom: src.guardFrom ?? null, // from this frame on, holding back blocks here (a feint he can block out of)
     techable: !!src.techable,

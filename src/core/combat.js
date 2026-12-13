@@ -848,7 +848,7 @@ export function resolveProjectiles(game, world) {
       const o = game.players[pr.owner], odef = world.chars[pr.owner];
       for (const [k, n] of Object.entries(end)) { const v = odef.mechanic.vars[k]; if (v) o.vars[k] = Math.max(v.min, Math.min(v.max, n)); }
     }
-    if (gone[i]) game.cues.push({ type: 'projectileEnd', p: pr.owner, name: pr.kind, x: pr.x, y: pr.y, facing: pr.facing, why: gone[i] });
+    if (gone[i]) game.cues.push({ type: 'projectileEnd', p: pr.owner, name: pr.kind, x: pr.x, y: pr.y, facing: pr.facing, why: gone[i], age: pr.age }); // age: drawing only (a spinning projectile's fade goes on turning)
   });
   // A flask that bursts where it ends, or sets off one of its owner's spills there (burstInto).
   const born = [];

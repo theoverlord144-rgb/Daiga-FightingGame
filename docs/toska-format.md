@@ -194,6 +194,13 @@ fields (boxes, sprite, flags) hold until changed. One-shot fields fire once, on 
 | `sprite` | lasting | `{ sheet, index }` or a number (index on the move's own sheet). |
 | `hit` | lasting | Hitboxes `[[x,y,w,h]]`; `[]` removes them. Each new `hit` event is a new hit (multi-hit moves), unless it says `"sameHit": true`: then it only changes the shape of the hit already out (a longer reach on one drawing), and a fighter it already struck is not struck again. Optional `hitProps` overrides frame data for that hit (same fields and units as the move; only the ones named). |
 | `tip` | lasting | Guard-pierce boxes `[[x,y,w,h]]` (Riteful Waning, Dec 12), listed in `hit` too. A blocked hit that reaches the defender with these boxes alone (the frame's other hit boxes touching nothing) breaks the block: it lands as a hit with the move's `tipBreak` fields on top (`tipBreak`: hit fields like `hitProps`, e.g. `{ "hitstun": 30 }`). A parry still catches it. The hit cue carries `guardBreak: 1`. `[]` removes them. |
+
+**Riteful Air Crescents (Dec 12).** A state's `bufferAll: true`: a button pressed any time in the state still counts
+when one of its cancel windows opens (the press buffer reaches back to the state's first frame). Its hold,
+`twinRfHold`, opens a window into air normals, jump and dash from frame 6, so a press on frame 1 comes out on frame
+6. Projectile drawing fields (drawing only): `spin` (degrees it turns a frame of its age; clockwise facing right,
+mirrored facing left; its `anim.impact` cells keep turning from where it ended) and `grow` (its size share on its
+first frames, e.g. `[0.45, 0.72]`).
 | `hurt`, `push`, `throw`, `throwHurt` | lasting | Box sets. |
 | `invuln` | lasting | `{ "strike": true, "throw": false }` |
 | `armor` | lasting | Number of hits absorbed (0 = none). |

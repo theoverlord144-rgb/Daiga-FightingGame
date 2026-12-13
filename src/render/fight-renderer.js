@@ -1228,7 +1228,8 @@ export function createFightRenderer(ctx, W, H) {
       ctx.save();
       if (d.sprite.additive) ctx.globalCompositeOperation = 'lighter';
       fxOp = opOf(d, def, pr.kind, d.zone ? 'zone' : 'projectile'); // FXOPACITY
-      drawSheetFrame(def, d.sprite, index, x, y, pr.facing, tiltOf(d, pr.facing));
+      const grown = d.grow && pr.age < d.grow.length ? { ...d.sprite, scale: (d.sprite.scale ?? 1) * d.grow[pr.age] } : d.sprite; // grow: smaller on its first frames
+      drawSheetFrame(def, grown, index, x, y, pr.facing, tiltOf(d, pr.facing, pr.age));
       ctx.restore();
     }
   }
@@ -1923,7 +1924,8 @@ export function createFightRenderer(ctx, W, H) {
   /** Where a projectile's sheet is drawn: on the floor ('ground'), where its path began ('rooted': the hand it grows from), or on it. */
   const rootOf = (pr, d) => d.sprite.ground ? [groundX(pr, d), 0] : d.sprite.rooted ? [pr.x - pr.facing * d.speed * pr.age, pr.y - d.speedY * pr.age] : [pr.x, pr.y];
   /** A sheet drawn upright can be tilted forward by 'angle' degrees. */
-  const tiltOf = (d, facing) => (facing * (d.sprite.angle ?? 0) * Math.PI) / 180;
+  // spin (projectile field, Riteful Air Crescents): it turns `spin` degrees a frame of its age as well.
+  const tiltOf = (d, facing, age = 0) => (facing * ((d.sprite.angle ?? 0) + (d.spin ?? 0) * age) * Math.PI) / 180;
   const groundSeen = {}; // drawing only: where each ground-drawn or rooted projectile last stood, for its ending frames
   const lastVars = [{}, {}]; // drawing only: last seen mechanic vars, to notice a mark running out
   // Movement effects (dash dust, air dash burst and trail, landing dust): data/system/effects.json "motion".
@@ -2027,7 +2029,7 @@ export function createFightRenderer(ctx, W, H) {
         if (d?.sprite && d.anim?.impact) {
           const first = (d.anim.release?.length ?? 0) + (d.anim.loop?.length ?? 0) + (d.anim.wake?.length ?? 0);
           const [ex, ey] = groundSeen[`${c.p}:${c.name}`] ?? [c.x, c.y];
-          effects.push({ proj: d, def: world.chars[c.p], first, x: ex, y: ey, facing: c.facing, age: 0, life: d.anim.impact.reduce((a, b) => a + b, 0) - 1 });
+          effects.push({ proj: d, def: world.chars[c.p], first, x: ex, y: ey, facing: c.facing, age: 0, endAge: c.age ?? 0, life: d.anim.impact.reduce((a, b) => a + b, 0) - 1 });
         }
       }
       if (!SPARK[c.type] && c.type !== 'witness') continue; // (a Witness counter has art only, no code-drawn spark)
@@ -2444,7 +2446,7 @@ export function createFightRenderer(ctx, W, H) {
           ctx.save();
           if (e.proj.sprite.additive) ctx.globalCompositeOperation = 'lighter';
           fxOp = opOf(e.proj, e.def, nameOf(e.def, e.proj), 'projectile'); // FXOPACITY
-          drawSheetFrame(e.def, e.proj.sprite, e.first + heldFrame(e.proj.anim.impact, e.age - 1, false)[0], sx, sy, e.facing, tiltOf(e.proj, e.facing));
+          drawSheetFrame(e.def, e.proj.sprite, e.first + heldFrame(e.proj.anim.impact, e.age - 1, false)[0], sx, sy, e.facing, tiltOf(e.proj, e.facing, e.endAge + e.age));
           ctx.restore();
           continue;
         }
