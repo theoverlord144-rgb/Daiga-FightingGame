@@ -18,6 +18,8 @@ import CAMERA from '../../data/system/camera.json';
 import TRAINING_DATA from '../../data/system/training.json';
 const TRAINING_BOXES = TRAINING_DATA.boxes; // the box view's colours (drawing only)
 import { riteFrame, wordPlace } from './rite-cancel.js'; // RITECANCEL
+import { createStinger } from './riteful-stinger.js'; // RITEFUL STINGER
+import STINGER from '../../data/system/riteful-stinger.json'; // RITEFUL STINGER
 
 // Game-ready sheets only (data/characters/<id>/sheets/): raw art dropped elsewhere in a character's folder is not
 // shipped with the game.
@@ -1697,6 +1699,7 @@ export function createFightRenderer(ctx, W, H) {
   // fight (riteTop), the tint over the whole picture once the zoom ends (riteTint), and on top of that the RITE word
   // and end dot, a banner pinned to the screen that slides in from the canceller's side like a counter hit (riteBanner).
   const RC = FX.riteCancel;
+  const stinger = createStinger(ctx, STINGER); // RITEFUL STINGER (src/render/riteful-stinger.js)
   const riteFx = []; // { p, f, set }: set = the colour set (a whiff cancel uses whiffColour, Jay Dec 5)
   function riteTrack(game) {
     if (!RC) return;
@@ -1991,6 +1994,7 @@ export function createFightRenderer(ctx, W, H) {
     ritefulTrack(game); // RITEFUL AURA
     if (world) afterTrack(game, world); // AFTERIMAGES
     riteTrack(game); // RITECANCEL
+    stinger.track(game, world); // RITEFUL STINGER
     if (shake.left > 0) shake.left--;
     for (const i of [0, 1]) if (hitFlash[i] > 0) hitFlash[i]--;
     if (impactLeft > 0) impactLeft--;
@@ -2549,6 +2553,7 @@ export function createFightRenderer(ctx, W, H) {
       if (opts.shockwave !== false) shockDraw(); // SHOCKWAVE
       riteTint(W, H); // RITECANCEL
       riteBanner(W, H); // RITECANCEL: the RITE word and end dot, pinned to the screen
+      if (opts.stinger !== false) stinger.draw(W, H); // RITEFUL STINGER: the mover's portrait on their side
       // Combo counter, on the attacker's side: hits, damage, current scaling (opts.combo: false leaves it out).
       for (const v of opts.combo === false ? [] : [0, 1]) {
         const s = comboShow[v];

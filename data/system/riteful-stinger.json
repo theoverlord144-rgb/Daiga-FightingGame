@@ -1,0 +1,32 @@
+{
+  "notes": "Riteful stinger (Jay, Dec 17): when a Riteful move starts (the core's 'riteful' cue), the mover's close-up portrait (data/ui/portraits/, picked and cropped by data/ui/select.json's portrait and focus) pops up in a slanted panel on their own side of the screen (P1 left, P2 right, mirrored so it faces inward). Drawing only, timed in game frames. length = frames on screen; in / out = frames sliding in / out (eased); flash = frames of white over the panel as it lands. Panel sizes are shares of the screen: top and height of the screen height, width of the screen width; slant = how far the inner edge leans, as a share of the panel height. crop = how many portrait pixels tall the panel shows, focus at lift up from the panel's middle (share of the panel height); drift = px the portrait creeps inward while it holds. word = the label drawn on the panel (null = none). on: false turns it off. Numbers mine.",
+  "on": true,
+  "length": 46,
+  "in": 7,
+  "out": 8,
+  "flash": 4,
+  "panel": {
+    "top": 0.27,
+    "height": 0.32,
+    "width": 0.34,
+    "slant": 0.32
+  },
+  "crop": {
+    "height": 430,
+    "lift": 0.08,
+    "drift": 14
+  },
+  "colours": {
+    "back": "#1b142a",
+    "backAlpha": 0.88,
+    "glow": "#9a5cff",
+    "edge": [
+      "#ebb0f5",
+      "#b9acf4",
+      "#9a5cff"
+    ],
+    "word": "#f6f2ff"
+  },
+  "streaks": 4,
+  "word": "RITEFUL"
+}
