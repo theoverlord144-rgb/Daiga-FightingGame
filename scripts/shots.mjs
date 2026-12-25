@@ -643,6 +643,43 @@ try {
   // Toyle's standing normals (Dec 10): a still every 3 frames (5L mashed once).
   for (const [b, gap, n, mash] of [['L', 100, 14, true], ['M', 250, 16]]) scene(`ty-5${b}`, 'toyle', 'avner', gap, (s) => { s.go('', '', 10); s.go(b, '', 1); for (let k = 0; k < n; k++) { if (mash && k === 6) s.go(b, '', 1); s.shot(String(k + 1).padStart(2, '0')); s.go('', '', 3); } });
   scene('ty-air', 'toyle', 'avner', 500, (s) => { for (const [d, n] of [['F', 0], ['K', 1]]) { s.go('', '', 30); s.go('U', '', 1); s.go('', '', 9); s.go(d, '', 1); s.go('', '', 1); s.go(d, '', 1); for (let k = 0; k < 8; k++) { s.shot(`${n ? 'back' : 'fwd'}${String(k + 1).padStart(2, '0')}`); s.go('', '', 3); } } });
+  // Neta (Dec 24): each normal on a standing Avner with boxes, a still every 3 frames; then the stance, in and out.
+  for (const [n, keys, gap, len] of [['5L', 'L', 110, 9], ['5M', 'M', 140, 16], ['5H', 'H', 100, 16], ['4H', 'KH', 80, 16]]) scene('ne-' + n, 'neta', 'avner', gap, (s) => { s.opts = { boxes: true }; s.go('', '', 4); s.go(keys, '', 1); for (let k = 0; k < len; k++) { s.shot(String(k + 1).padStart(2, '0')); s.go('', '', 3); } });
+  // Neta's Daiga: a miss with boxes, then a hit without, every 2nd frame from just before it appears.
+  for (const [n, keys, gap, wait] of [['5L', 'L', 190, 1], ['5M', 'M', 230, 5], ['5H', 'H', 180, 13], ['4H', 'KH', 170, 8]]) for (const hit of [0, 1]) scene(`nefx-${n}-${hit ? 'hit' : 'miss'}`, 'neta', 'avner', hit ? gap : 500, (s) => { s.opts = { boxes: !hit }; s.go('', '', 4); s.go(keys, '', 1); s.go('', '', wait); for (let k = 0; k < 10; k++) { s.shot(String(k + 1).padStart(2, '0')); s.go('', '', 2); } });
+  // The stance's attacks, with boxes, every 4th frame; 214 with each button (ne-214L / M / H), boxes, every 4th frame.
+  for (const n of ['L', 'M', 'H', '214L', '214M', '214H']) scene('ne-' + (n.length > 1 ? n : 'st' + n), 'neta', 'avner', { '214L': 130, '214H': 300 }[n] ?? 230, (s) => {
+    s.opts = { boxes: true }; s.go('', '', 4);
+    if (n.length > 1) for (const k of ['D', 'DK', 'K' + n[3]]) s.go(k, '', 1); else { s.go('R', '', 1); s.go('', '', 34); s.go(n, '', 1); }
+    for (let k = 0; k < 16; k++) { s.shot(String(k + 1).padStart(2, '0')); s.go('', '', 4); }
+  });
+  // 236: the pool laid at medium range, then Avner walks into it (boxes, every 4th frame).
+  scene('ne-236', 'neta', 'avner', 260, (s) => { s.opts = { boxes: true }; s.go('', '', 4); for (const k of ['D', 'DF', 'FM']) s.go(k, '', 1); for (let k = 0; k < 11; k++) { s.shot('lay' + String(k + 1).padStart(2, '0')); s.go('', '', 4); } s.until('', 'K', (g) => g.projectiles[0]?.woke >= 0, 60); for (let k = 0; k < 14; k++) { s.shot('set' + String(k + 1).padStart(2, '0')); s.go('', '', 3); } });
+  // His walks; 2R (the ball rises, darts at a fighter behind and above, pops); stance M's shot and spike on an airborne Avner.
+  scene('ne-walk', 'neta', 'avner', 500, (s) => { s.go('', '', 4); for (let k = 0; k < 6; k++) { s.go('F', '', 10); s.shot('fwd' + (k + 1)); } s.go('', '', 6); for (let k = 0; k < 6; k++) { s.go('K', '', 15); s.shot('back' + (k + 1)); } });
+  scene('ne-2R', 'neta', 'avner', 300, (s) => { s.opts = { boxes: true }; s.go('', '', 4); s.go('DR', '', 1); s.go('', '', 27); for (let k = 0; k < 30; k++) { s.go('', '', 4); s.shot('f' + String(k + 1).padStart(2, '0')); } });
+  // The Daiga Storm super, a still every 12 frames.
+  scene('ne-super', 'neta', 'avner', 260, (s) => { s.game.players[0].meter = 20000; s.go('', '', 4); for (const k of ['D', 'DF', 'F', 'D', 'DF', 'F']) s.go(k, '', 2); s.go('FS', '', 1); s.go('', '', 32); for (let k = 0; k < 24; k++) { s.go('', '', 11); s.shot('f' + String(k + 1).padStart(2, '0')); } });
+  // Stance M's burst cancelled into 214: the spike must not play. (ne-stMair is the same without the cancel.)
+  scene('ne-stMcut', 'neta', 'avner', 130, (s) => { s.go('', '', 4); s.go('R', '', 1); s.go('', '', 34); s.go('M', '', 1); s.go('', '', 12); const o = s.game.players[1]; Object.assign(o, { state: 'jump', frame: 0, y: 16000, vy: 0 }); s.go('', '', 9); s.go('D', '', 2); s.go('DK', '', 2); s.go('K', '', 2); s.go('KL', '', 2); for (let k = 0; k < 14; k++) { s.go('', '', 3); s.shot('f' + String(k + 1).padStart(2, '0')); } });
+  scene('ne-stMair', 'neta', 'avner', 130, (s) => { s.opts = { boxes: true }; s.go('', '', 4); s.go('R', '', 1); s.go('', '', 34); s.go('M', '', 1); s.go('', '', 12); const o = s.game.players[1]; Object.assign(o, { state: 'jump', frame: 0, y: 16000, vy: 0 }); for (let k = 0; k < 24; k++) { s.go('', '', 3); s.shot('f' + String(k + 1).padStart(2, '0')); } });
+  // His crouch and crouching normals: down, up, then each one's hit frame and after (boxes).
+  scene('ne-crouch', 'neta', 'avner', 110, (s) => {
+    s.go('', '', 10); for (let k = 0; k < 4; k++) { s.go('D', '', 3); s.shot('down' + (k + 1)); }
+    s.opts = { boxes: true };
+    for (const [b, n] of [['L', 7], ['M', 14], ['H', 17]]) { s.game.players[1].x = s.game.players[0].x + 11000; s.go('D', '', 30); s.go('D' + b, '', 1); s.go('D', '', n - 4); s.shot(b + '-before'); s.go('D', '', 3); s.shot(b + '-hit'); s.go('D', '', 24); s.shot(b + '-after'); s.go('D', '', 130); }
+    s.opts = {}; for (let k = 0; k < 4; k++) { s.go('', '', 3); s.shot('up' + (k + 1)); } });
+  // Jump (forward) and both dashes, every 4th frame.
+  scene('ne-move', 'neta', 'avner', 400, (s) => {
+    const film = (n, name, k = 4) => { for (let i = 0; i < n; i++) { s.go('', '', k); s.shot(name + String(i + 1).padStart(2, '0')); } };
+    s.go('', '', 4); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); film(8, 'dash');
+    s.go('', '', 20); s.go('K', '', 1); s.go('', '', 1); s.go('K', '', 1); film(9, 'back');
+    s.go('', '', 20); s.go('U', '', 1); film(13, 'jump'); });
+  // Air normals, with boxes, every 3rd frame.
+  for (const [b, gap, wait] of [['L', 110, 24], ['M', 80, 20], ['H', 130, 14]]) scene('ne-j' + b, 'neta', 'avner', gap, (s) => { s.opts = { boxes: true }; s.go('', '', 4); s.go('U', '', 1); s.go('', '', wait); s.go(b, '', 1); for (let k = 0; k < (b === 'H' ? 14 : 8); k++) { s.go('', '', 3); s.shot('f' + String(k + 1).padStart(2, '0')); } });
+  // One stance move, then out: H's wave, back to idle, and a walk away while the bands hold.
+  scene('ne-out', 'neta', 'avner', 200, (s) => { s.go('', '', 4); s.go('R', '', 1); s.go('', '', 34); s.go('H', '', 1); s.go('', '', 62); for (let k = 0; k < 9; k++) { s.go(k > 4 ? 'K' : '', '', 3); s.shot('f' + String(k + 1).padStart(2, '0')); } });
+  scene('ne-stance', 'neta', 'avner', 260, (s) => { s.go('', '', 4); s.shot('idle'); s.go('R', '', 1); for (let k = 0; k < 14; k++) { s.shot('in' + String(k + 1).padStart(2, '0')); s.go('', '', 3); } s.go('K', '', 1); for (let k = 0; k < 5; k++) { s.go('', '', 2); s.shot('out' + (k + 1)); } });
   scene('kh-idle', 'khairo', 'largos', 260, (s) => { s.go('', '', 4); for (let k = 0; k < 10; k++) { s.shot('f' + String(k + 1).padStart(2, '0')); s.go('', '', 8); } });
   scene('kh-walk', 'khairo', 'largos', 700, (s) => { s.go('', '', 4); for (let k = 0; k < 20; k++) { s.go('F', '', 3); s.shot('f' + String(k + 1).padStart(2, '0')); } });
   scene('kh-dash', 'khairo', 'largos', 700, (s) => { s.go('', '', 4); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); for (let k = 0; k < 24; k++) { s.shot('f' + String(k + 1).padStart(2, '0')); s.go('', '', 1); } });

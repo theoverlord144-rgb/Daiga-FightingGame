@@ -1,0 +1,148 @@
+{
+ "name": "Neta stance aura",
+ "fps": 60,
+ "blend": "normal (alpha)",
+ "loop": true,
+ "note": "Offsets are from his origin (ground point under his hip). Fade all three in over the stance entry and out when he leaves the stance.",
+ "circle": {
+  "layer": "behind_body",
+  "cell_size": [
+   568,
+   233
+  ],
+  "anchor_in_cell": [
+   283,
+   189
+  ],
+  "anchor_offset_from_origin": [
+   0,
+   -6
+  ],
+  "hold_ticks": 5,
+  "total_ticks": 150,
+  "cells": [
+   "circle/01.png",
+   "circle/02.png",
+   "circle/03.png",
+   "circle/04.png",
+   "circle/05.png",
+   "circle/06.png",
+   "circle/07.png",
+   "circle/08.png",
+   "circle/09.png",
+   "circle/10.png",
+   "circle/11.png",
+   "circle/12.png",
+   "circle/13.png",
+   "circle/14.png",
+   "circle/15.png",
+   "circle/16.png",
+   "circle/17.png",
+   "circle/18.png",
+   "circle/19.png",
+   "circle/20.png",
+   "circle/21.png",
+   "circle/22.png",
+   "circle/23.png",
+   "circle/24.png",
+   "circle/25.png",
+   "circle/26.png",
+   "circle/27.png",
+   "circle/28.png",
+   "circle/29.png",
+   "circle/30.png"
+  ]
+ },
+ "circle_front": {
+  "layer": "in_front_of_body",
+  "what": "the near half of the ring only; same timing as circle",
+  "cell_size": [
+   568,
+   44
+  ],
+  "anchor_in_cell": [
+   283,
+   0
+  ],
+  "anchor_offset_from_origin": [
+   0,
+   -6
+  ],
+  "hold_ticks": 5,
+  "cells": [
+   "circle_front/01.png",
+   "circle_front/02.png",
+   "circle_front/03.png",
+   "circle_front/04.png",
+   "circle_front/05.png",
+   "circle_front/06.png",
+   "circle_front/07.png",
+   "circle_front/08.png",
+   "circle_front/09.png",
+   "circle_front/10.png",
+   "circle_front/11.png",
+   "circle_front/12.png",
+   "circle_front/13.png",
+   "circle_front/14.png",
+   "circle_front/15.png",
+   "circle_front/16.png",
+   "circle_front/17.png",
+   "circle_front/18.png",
+   "circle_front/19.png",
+   "circle_front/20.png",
+   "circle_front/21.png",
+   "circle_front/22.png",
+   "circle_front/23.png",
+   "circle_front/24.png",
+   "circle_front/25.png",
+   "circle_front/26.png",
+   "circle_front/27.png",
+   "circle_front/28.png",
+   "circle_front/29.png",
+   "circle_front/30.png"
+  ]
+ },
+ "balls": {
+  "layer": "in_front_of_body",
+  "cell_size": [
+   642,
+   290
+  ],
+  "anchor_in_cell": [
+   321,
+   290
+  ],
+  "anchor_offset_from_origin": [
+   0,
+   -60
+  ],
+  "hold_ticks": 5,
+  "total_ticks": 120,
+  "cells": [
+   "balls/01.png",
+   "balls/02.png",
+   "balls/03.png",
+   "balls/04.png",
+   "balls/05.png",
+   "balls/06.png",
+   "balls/07.png",
+   "balls/08.png",
+   "balls/09.png",
+   "balls/10.png",
+   "balls/11.png",
+   "balls/12.png",
+   "balls/13.png",
+   "balls/14.png",
+   "balls/15.png",
+   "balls/16.png",
+   "balls/17.png",
+   "balls/18.png",
+   "balls/19.png",
+   "balls/20.png",
+   "balls/21.png",
+   "balls/22.png",
+   "balls/23.png",
+   "balls/24.png"
+  ]
+ }
+}

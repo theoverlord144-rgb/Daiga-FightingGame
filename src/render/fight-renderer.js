@@ -10,6 +10,7 @@ import { createStageRenderer } from './stage-renderer.js';
 import { paletteSheet, placeholderColors } from './palette.js';
 import FX from '../../data/system/effects.json';
 import { POLISH } from './polish.js';
+import { overSheet } from './over-sheet.js';
 import { FXO } from './fx-opacity.js'; // FXOPACITY
 import { markLive, markFrame } from './mark-live.js'; // MARK
 import { lobRise, lobAges } from '../core/lob.js'; // LOB (a pure path function, read here to draw the trail)
@@ -1087,7 +1088,12 @@ export function createFightRenderer(ctx, W, H) {
     // r = from - (from - to) * p^pow and p runs 0 to 1 over `over` frames (slow at first, snapping in at the end);
     // it fades in over its first 4 frames, then brightens from 75% as it tightens.
     const S = e.sheet.shrink;
-    if (!S) { drawSheetFrame(e.def, e.sheet.sprite, idx, sx, sy, e.facing ?? 1); return; }
+    if (!S) {
+      drawSheetFrame(e.def, e.sheet.sprite, idx, sx, sy, e.facing ?? 1);
+      const over = overSheet(e.sheet); // a second sheet on top, in step with the first
+      if (over) { fxOp = opNamed(e); drawSheetFrame(e.def, over, idx, sx, sy, e.facing ?? 1); }
+      return;
+    }
     const p = Math.min(1, e.age / Math.max(1, S.over)), r = S.from - (S.from - S.to) * Math.pow(p, S.pow ?? 1.6);
     ctx.save();
     ctx.globalAlpha *= Math.min(1, (e.age + 1) / 4) * Math.min(1, 0.75 + 0.5 * p);
@@ -1222,11 +1228,12 @@ export function createFightRenderer(ctx, W, H) {
   }
 
   /** Live projectiles (game state) and the ones that just ended (their impact frames, where they vanished). */
-  function drawProjectiles(game, world) {
-    drawLobs(game, world, false); // LOB
+  function drawProjectiles(game, world, behind = false) { // behind: the ones drawn under both fighters (projectile field `behind`: Neta's pool)
+    if (!behind) drawLobs(game, world, false); // LOB
     for (const pr of game.projectiles) {
       const def = world.chars[pr.owner];
       const d = def.projectiles[pr.kind];
+      if (!!d?.behind !== behind) continue;
       if (pr.sleep > 0) continue; // a projectile waiting its turn is not drawn yet
       if (d?.layered && def.art?.moon) { drawLayeredProjectile(pr, d, def); continue; } // MOON
       if (d?.riseArt) { drawRise(pr, d, def); continue; } // MOONRISE
@@ -1254,7 +1261,9 @@ export function createFightRenderer(ctx, W, H) {
       if (d.sprite.additive) ctx.globalCompositeOperation = 'lighter';
       fxOp = opOf(d, def, pr.kind, d.zone ? 'zone' : 'projectile'); // FXOPACITY
       const grown = d.grow && pr.age < d.grow.length ? { ...d.sprite, scale: (d.sprite.scale ?? 1) * d.grow[pr.age] } : d.sprite; // grow: smaller on its first frames
-      drawSheetFrame(def, grown, index, x, y, pr.facing, tiltOf(d, pr.facing, pr.age));
+      drawSheetFrame(def, grown, index, x, y, pr.facing, tiltOf(d, pr.facing, pr.age, pr));
+      const over = overSheet(d.over && { sprite: grown, over: d.over }); // a second sheet on top, in step with the first (Neta's 214)
+      if (over) { fxOp = opOf(d, def, pr.kind, d.zone ? 'zone' : 'projectile'); drawSheetFrame(def, over, index, x, y, pr.facing, tiltOf(d, pr.facing, pr.age, pr)); }
       ctx.restore();
     }
   }
@@ -1950,6 +1959,33 @@ export function createFightRenderer(ctx, W, H) {
     ctx.restore();
   }
   // RITEFUL AURA END
+  // STANCE AURA BEGIN (drawing only; a character's art.aura: { states, layers, fadeIn, fadeOut }; Neta's stance, Dec 24).
+  // While they are in one of `states` their named effects `layers` loop on them (each at its own `at`, behind the body
+  // when it says `behind`), all on one clock, fading in over fadeIn game frames and out over fadeOut once they leave.
+  const aura = [{ lv: 0, t: 0 }, { lv: 0, t: 0 }];
+  let auraFrame = 0;
+  function auraTrack(game, world) {
+    if (game.frame < auraFrame) for (const a of aura) a.lv = 0; // a new game or a rewind
+    auraFrame = game.frame;
+    for (const p of game.players) {
+      const A = world.chars[p.id].art?.aura, a = aura[p.id];
+      if (!A) { a.lv = 0; continue; }
+      a.t = a.lv > 0 ? a.t + 1 : 0;
+      a.lv = A.states.includes(p.state) ? Math.min(1, a.lv + 1 / Math.max(1, A.fadeIn ?? 1)) : Math.max(0, a.lv - 1 / Math.max(1, A.fadeOut ?? 1));
+    }
+  }
+  function auraDraw(p, def, game, behind) {
+    const A = def.art?.aura, a = aura[p.id];
+    if (!A || a.lv <= 0) return;
+    ctx.save();
+    ctx.globalAlpha *= a.lv;
+    for (const name of A.layers) {
+      const e = def.effects?.[name], at = e?.at ?? [0, 0];
+      if (e && !!e.behind === behind) drawNamed({ sheet: e, def, x: p.x + p.facing * at[0] * UNIT, y: p.y + at[1] * UNIT, facing: p.facing, age: a.t }, game);
+    }
+    ctx.restore();
+  }
+  // STANCE AURA END
   /** The effect looping on a fighter for as long as they are in a state (the Vow guard, the crumple stars...). */
   function drawWhile(p, behind) {
     const rule = SLOTS.while?.[p.state];
@@ -1978,7 +2014,8 @@ export function createFightRenderer(ctx, W, H) {
   const rootOf = (pr, d) => d.sprite.ground ? [groundX(pr, d), 0] : d.sprite.rooted ? [pr.x - pr.facing * d.speed * pr.age, pr.y - d.speedY * pr.age] : [pr.x, pr.y];
   /** A sheet drawn upright can be tilted forward by 'angle' degrees. */
   // spin (projectile field, Riteful Air Crescents): it turns `spin` degrees a frame of its age as well.
-  const tiltOf = (d, facing, age = 0) => (facing * ((d.sprite.angle ?? 0) + (d.spin ?? 0) * age) * Math.PI) / 180;
+  const tiltOf = (d, facing, age = 0, pr = null) => (facing * ((d.sprite.angle ?? 0) + (d.spin ?? 0) * age) * Math.PI) / 180
+    + (pr && d.faceFlight && (pr.vx || pr.vy) ? facing * Math.atan2(-(pr.vy ?? 0), Math.abs(pr.vx ?? 0)) : 0); // faceFlight: turned the way it flies
   const groundSeen = {}; // drawing only: where each ground-drawn or rooted projectile last stood, for its ending frames
   const lastVars = [{}, {}]; // drawing only: last seen mechanic vars, to notice a mark running out
   // Movement effects (dash dust, air dash burst and trail, landing dust): data/system/effects.json "motion".
@@ -2019,6 +2056,7 @@ export function createFightRenderer(ctx, W, H) {
     if (world) echoTrack(game, world); // SUPERJUMP ECHO
     momentsTrack(game, world); // MOMENTS
     ritefulTrack(game); // RITEFUL AURA
+    if (world) auraTrack(game, world); // STANCE AURA
     if (world) afterTrack(game, world); // AFTERIMAGES
     riteTrack(game); // RITECANCEL
     stinger.track(game, world); // RITEFUL STINGER
@@ -2093,6 +2131,17 @@ export function createFightRenderer(ctx, W, H) {
       // (hitFx as a name, "slash", picks one of the universal strips instead: see below.)
       const ownFx = (c.type === 'hit' || c.type === 'counter' || c.type === 'witness') && (c.fx ?? (src?.states[c.move]?.move ?? src?.projectiles[c.move]?.move)?.hitFx
         ?? (String(c.move).startsWith('relic:') ? src?.art?.relic?.hitFx?.[String(c.move).slice(6)] : null)); // a set object's own hit art, per action (art.relic.hitFx)
+      // art.hitPulse: { moves: { <move or projectile>: effect name }, other: effect name, only } (Neta, Dec 24): a named effect of the
+      // attacker's at the hit point of every hit, pushed first so the spark is drawn over it.
+      const HP = ['hit', 'counter', 'witness'].includes(c.type) ? src?.art?.hitPulse : null;
+      const pulse = HP && src.effects?.[HP.moves?.[c.move] ?? HP.other];
+      if (pulse) effects.push({ sheet: pulse, def: src, x: c.x, y: c.y, age: -1, life: lifeOf(pulse) - 1 }); // -1: its first drawing may last a single frame
+      const second = pulse && src.effects[HP.over?.[HP.moves?.[c.move] ?? HP.other]]; // over: { <pulse effect>: effect }, a second layer on top, from the same frame on its own holds
+      if (second) effects.push({ sheet: second, def: src, x: c.x, y: c.y, age: -1, life: lifeOf(second) - 1 });
+      if (pulse && HP.only) { // only: no spark of any kind with it (the COUNTER label stays)
+        if (c.type === 'counter') effects.push({ ...SPARK.counter, labelOnly: true, x: c.x, y: c.y, age: 0 });
+        continue;
+      }
       if (ownFx === 'none') continue; // a hit with no spark of its own (its effect is drawn by the move)
       const fx = ownFx && typeof ownFx === 'object' ? ownFx : null;
       if (fx) effects.push({ sheet: fx, def: world.chars[c.p], x: c.x, y: c.y, age: 0, life: lifeOf(fx), facing: fx.faces ? game.players[c.p].facing * fx.faces : undefined }); // faces: 1 / -1 = the art points forward / back, so it turns with the attacker
@@ -2192,6 +2241,13 @@ export function createFightRenderer(ctx, W, H) {
     // keep: [states] (a charge ring): it goes as soon as its fighter is in neither the state it was played in nor one of these.
     for (let i = effects.length - 1; i >= 0; i--) { const e = effects[i], K = e.sheet?.keep; if (K && e.by !== undefined && game.players[e.by].state !== e.state && !K.includes(game.players[e.by].state)) effects.splice(i, 1); }
     for (let i = fxOnHit.length - 1; i >= 0; i--) if (game.players[fxOnHit[i].p].state !== fxOnHit[i].state) fxOnHit.splice(i, 1); // the move ended without a hit
+    // cutBefore: <frame> (Neta's stance M): its fighter left the move before that frame (cancelled it), so the part still to come never plays.
+    for (let i = effects.length - 1; i >= 0; i--) {
+      const e = effects[i], cut = e.sheet?.cutBefore, o = cut && e.by !== undefined && !e.past ? game.players[e.by] : null;
+      if (!o) continue;
+      if (o.state !== e.state) effects.splice(i, 1);
+      else if (o.frame >= cut) e.past = true;
+    }
     for (let i = lobEnds.length - 1; i >= 0; i--) if (++lobEnds[i].age > 40) lobEnds.splice(i, 1); // LOB
     for (let i = effects.length - 1; i >= 0; i--) if (effects[i].age > effects[i].life) effects.splice(i, 1);
   }
@@ -2363,6 +2419,7 @@ export function createFightRenderer(ctx, W, H) {
         ctx.restore();
       }
       drawLobs(game, world, true); // LOB: the marker and the dust lie on the floor, under the fighters
+      drawProjectiles(game, world, true); // pools on the ground, under the fighters
       // Draw the attacker last so the whole move (wind-up, hit, follow-through) sits in front of the other fighter:
       // 2 = hitbox out, 1 = anywhere in an attack, 0 = anything else. A tie keeps whoever was in front, so nothing flickers.
       const rank = (p) => {
@@ -2406,6 +2463,7 @@ export function createFightRenderer(ctx, W, H) {
         drawWhile(p, true);
         ritefulGlints(p, game, true); // RITEFUL AURA (behind him)
         drawLayers(p, def, fr, true);
+        auraDraw(p, def, game, true); // STANCE AURA (behind him)
         scriptedFx(p, def, true); // SCRIPTED: behind him
         for (const e of effects) if (e.sheet?.behind && e.owner === p.id) drawNamed(e, game);
         let shown = ruleFrame(p, def, artFrame(p, def, timed(p, def, fr).fr), game, world);
@@ -2470,6 +2528,7 @@ export function createFightRenderer(ctx, W, H) {
         drawWhile(p, false);
         ritefulGlints(p, game, false); // RITEFUL AURA
         blockDraw(p); // BLOCKFX
+        auraDraw(p, def, game, false); // STANCE AURA (in front)
         drawChain(p, def, game.players[1 - p.id]);
         ctx.globalAlpha = 1;
         drawOpponentMarks(p, game.players[1 - p.id], world.chars[1 - p.id], game.frame, def);

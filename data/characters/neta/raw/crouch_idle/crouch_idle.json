@@ -1,0 +1,156 @@
+{
+ "move": "Neta crouch_idle",
+ "fps": 60,
+ "canvas": [
+  511,
+  706
+ ],
+ "origin_in_canvas": [
+  287,
+  706
+ ],
+ "total_ticks": 196,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 7,
+   "source_video_frame": 25
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 7,
+   "source_video_frame": 30
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 7,
+   "source_video_frame": 35
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 7,
+   "source_video_frame": 40
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 7,
+   "source_video_frame": 45
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 7,
+   "source_video_frame": 50
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 7,
+   "source_video_frame": 55
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 7,
+   "source_video_frame": 60
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 7,
+   "source_video_frame": 65
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 7,
+   "source_video_frame": 70
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 7,
+   "source_video_frame": 75
+  },
+  {
+   "file": "frames/12.png",
+   "hold_ticks": 7,
+   "source_video_frame": 80
+  },
+  {
+   "file": "frames/13.png",
+   "hold_ticks": 7,
+   "source_video_frame": 85
+  },
+  {
+   "file": "frames/14.png",
+   "hold_ticks": 7,
+   "source_video_frame": 90
+  },
+  {
+   "file": "frames/15.png",
+   "hold_ticks": 7,
+   "source_video_frame": 95
+  },
+  {
+   "file": "frames/16.png",
+   "hold_ticks": 7,
+   "source_video_frame": 90
+  },
+  {
+   "file": "frames/17.png",
+   "hold_ticks": 7,
+   "source_video_frame": 85
+  },
+  {
+   "file": "frames/18.png",
+   "hold_ticks": 7,
+   "source_video_frame": 80
+  },
+  {
+   "file": "frames/19.png",
+   "hold_ticks": 7,
+   "source_video_frame": 75
+  },
+  {
+   "file": "frames/20.png",
+   "hold_ticks": 7,
+   "source_video_frame": 70
+  },
+  {
+   "file": "frames/21.png",
+   "hold_ticks": 7,
+   "source_video_frame": 65
+  },
+  {
+   "file": "frames/22.png",
+   "hold_ticks": 7,
+   "source_video_frame": 60
+  },
+  {
+   "file": "frames/23.png",
+   "hold_ticks": 7,
+   "source_video_frame": 55
+  },
+  {
+   "file": "frames/24.png",
+   "hold_ticks": 7,
+   "source_video_frame": 50
+  },
+  {
+   "file": "frames/25.png",
+   "hold_ticks": 7,
+   "source_video_frame": 45
+  },
+  {
+   "file": "frames/26.png",
+   "hold_ticks": 7,
+   "source_video_frame": 40
+  },
+  {
+   "file": "frames/27.png",
+   "hold_ticks": 7,
+   "source_video_frame": 35
+  },
+  {
+   "file": "frames/28.png",
+   "hold_ticks": 7,
+   "source_video_frame": 30
+  }
+ ],
+ "loop": true
+}

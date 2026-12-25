@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadJSON, SYSTEM } from './helpers.js';
 import { compileCharacter } from '../src/core/character.js';
-import { fxEntries, fxEntry, spriteOf, FX_FIELDS, SWATCHES, readFx, writeFx, resetFx, nudgeFx, showFx, fxPlayback, fxFrameAt } from '../src/editor/fx-model.js';
+import { fxEntries, fxEntry, spriteOf, FX_FIELDS, SWATCHES, readFx, writeFx, resetFx, nudgeFx, showFx, fxPlayback, fxFrameAt, holdsOf } from '../src/editor/fx-model.js';
 import { diffOps } from '../src/editor/box-model.js';
 import { editJSON } from '../scripts/json-edit.mjs';
 
@@ -158,3 +158,34 @@ test('Move X / Move Y: the drawing moves, written as sprite.offset; the rules do
   assert.match(fs.readFileSync('src/render/fight-renderer.js', 'utf8'), /sheet\.offset\[0\]/, 'the renderer applies it');
 });
 
+test('Each drawing\'s frames can be changed, on a named effect and on a move\'s own hit effect, without touching the rules', () => {
+  const start = loadJSON(PATH('neta')), raw = clone(start);
+  const e = fxEntry(raw, 'fx:daigaUpSwipe'), fx = () => raw.effects.daigaUpSwipe;
+  fx().holds = [2, 2, 4, 3, 4, 4];
+  const was = JSON.stringify(compileCharacter(clone(raw), SYSTEM).states);
+  writeFx(raw, e, 'hold.2', 7);
+  nudgeFx(raw, e, 'hold.5', -1, false, CLASSES);
+  assert.deepEqual(fx().holds, [2, 2, 7, 3, 4, 3]);
+  writeFx(raw, e, 'hold.0', 0);
+  assert.equal(fx().holds[0], 1, 'never less than a frame');
+  assert.throws(() => writeFx(raw, e, 'hold.6', 3), /no such drawing/);
+  assert.throws(() => resetFx(raw, e, 'hold.0'), /no default/);
+  assert.equal(fxPlayback(raw, e).seq[2][1], 7);
+  const def = compileCharacter(clone(raw), SYSTEM);
+  assert.deepEqual(def.effects.daigaUpSwipe.holds, [1, 2, 7, 3, 4, 3], 'the game reads it');
+  assert.equal(JSON.stringify(def.states), was);
+  assert.deepEqual(JSON.parse(editJSON(fs.readFileSync(PATH('neta'), 'utf8'), diffOps(start, raw))), raw, 'it saves the way the editor saves');
+  // One `hold` for every drawing becomes a list the first time one is changed.
+  delete fx().holds; fx().hold = 3;
+  writeFx(raw, e, 'hold.1', 5);
+  assert.deepEqual([fx().holds, fx().hold], [[3, 5, 3, 3, 3, 3], undefined]);
+  // A move's own hit effect: listed by its move, everything written in its hitFx.
+  const own = clone(start), m = own.moves.find((x) => x.id === '5M');
+  m.hitFx = { sprite: clone(start.effects.daigaUpSwipe.sprite), hold: 3 };
+  const h = fxEntry(own, 'hit:5M');
+  writeFx(own, h, 'hold.0', 4);
+  writeFx(own, h, 'opacity', 0.5);
+  assert.deepEqual([m.hitFx.holds, m.hitFx.opacity], [[4, 3, 3, 3, 3, 3], 0.5]);
+  const w = loadJSON(PATH('warteun'));
+  assert.equal(holdsOf(w, fxEntry(w, 'proj:ripple')), null, 'a projectile keeps its own timing');
+});

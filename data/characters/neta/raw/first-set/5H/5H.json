@@ -1,0 +1,137 @@
+{
+ "move": "Neta 5H",
+ "fps": 60,
+ "canvas": [
+  620,
+  740
+ ],
+ "origin_in_canvas": [
+  329,
+  740
+ ],
+ "total_ticks": 44,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 2,
+   "source_video_frame": 9
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 12
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 15
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 1,
+   "source_video_frame": 25
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 1,
+   "source_video_frame": 27
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 1,
+   "source_video_frame": 29
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 31
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 1,
+   "source_video_frame": 33
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 1,
+   "source_video_frame": 35
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 1,
+   "source_video_frame": 37
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 2,
+   "source_video_frame": 39
+  },
+  {
+   "file": "frames/12.png",
+   "hold_ticks": 1,
+   "source_video_frame": 41
+  },
+  {
+   "file": "frames/13.png",
+   "hold_ticks": 2,
+   "source_video_frame": 43
+  },
+  {
+   "file": "frames/14.png",
+   "hold_ticks": 2,
+   "source_video_frame": 52
+  },
+  {
+   "file": "frames/15.png",
+   "hold_ticks": 3,
+   "source_video_frame": 55
+  },
+  {
+   "file": "frames/16.png",
+   "hold_ticks": 3,
+   "source_video_frame": 58
+  },
+  {
+   "file": "frames/17.png",
+   "hold_ticks": 3,
+   "source_video_frame": 61
+  },
+  {
+   "file": "frames/18.png",
+   "hold_ticks": 2,
+   "source_video_frame": 64
+  },
+  {
+   "file": "frames/19.png",
+   "hold_ticks": 2,
+   "source_video_frame": 67
+  },
+  {
+   "file": "frames/20.png",
+   "hold_ticks": 2,
+   "source_video_frame": 70
+  },
+  {
+   "file": "frames/21.png",
+   "hold_ticks": 2,
+   "source_video_frame": 73
+  },
+  {
+   "file": "frames/22.png",
+   "hold_ticks": 2,
+   "source_video_frame": 76
+  },
+  {
+   "file": "frames/23.png",
+   "hold_ticks": 2,
+   "source_video_frame": 79
+  },
+  {
+   "file": "frames/24.png",
+   "hold_ticks": 2,
+   "source_video_frame": 82
+  }
+ ],
+ "hit_frame": 14,
+ "startup_ticks": 19
+}

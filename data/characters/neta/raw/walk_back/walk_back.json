@@ -1,0 +1,106 @@
+{
+ "move": "Neta walk_back",
+ "fps": 60,
+ "canvas": [
+  473,
+  706
+ ],
+ "origin_in_canvas": [
+  241,
+  706
+ ],
+ "total_ticks": 90,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 5,
+   "source_video_frame": 28
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 5,
+   "source_video_frame": 30
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 5,
+   "source_video_frame": 32
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 5,
+   "source_video_frame": 34
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 5,
+   "source_video_frame": 36
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 5,
+   "source_video_frame": 38
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 5,
+   "source_video_frame": 40
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 5,
+   "source_video_frame": 42
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 5,
+   "source_video_frame": 44
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 5,
+   "source_video_frame": 46
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 5,
+   "source_video_frame": 48
+  },
+  {
+   "file": "frames/12.png",
+   "hold_ticks": 5,
+   "source_video_frame": 50
+  },
+  {
+   "file": "frames/13.png",
+   "hold_ticks": 5,
+   "source_video_frame": 52
+  },
+  {
+   "file": "frames/14.png",
+   "hold_ticks": 5,
+   "source_video_frame": 54
+  },
+  {
+   "file": "frames/15.png",
+   "hold_ticks": 5,
+   "source_video_frame": 56
+  },
+  {
+   "file": "frames/16.png",
+   "hold_ticks": 5,
+   "source_video_frame": 58
+  },
+  {
+   "file": "frames/17.png",
+   "hold_ticks": 5,
+   "source_video_frame": 60
+  },
+  {
+   "file": "frames/18.png",
+   "hold_ticks": 5,
+   "source_video_frame": 62
+  }
+ ],
+ "loop": true
+}

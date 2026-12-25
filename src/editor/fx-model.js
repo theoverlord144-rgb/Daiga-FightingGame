@@ -10,6 +10,8 @@
 //   opacity   an effect or a projectile: art.opacity[<name>] (or the entry's own "opacity" when it has one), else
 //             the system's class default; a burst projectile's own sheet: sprite.opacity; a burst layer (fire,
 //             smoke): the layer's "opacity".
+//   timing    the entry's holds: game frames each drawing is shown (one-shot effects, hit effects and burst layers)
+// A move's own hit effect (its `hitFx` object) is listed too; everything of it is written there.
 // In the game an effect's opacity is further lowered while it covers a fighter, and multiplied by the player's
 // effects setting; what is edited here is the effect's own number.
 
@@ -17,10 +19,11 @@ const LAYERS = ['fire', 'smoke'];
 
 /**
  * Every effect in the file that has a sheet: [{ id, label, kind, name, layer }].
- *   kind: 'effect' (a named one-shot or aura) | 'projectile' | 'burst' (a burst projectile's own sheet) | 'layer'
+ *   kind: 'hit' (a move's own hit effect; name = the move's id) | 'effect' (a named one-shot or aura) | 'projectile' | 'burst' (a burst projectile's own sheet) | 'layer'
  */
 export function fxEntries(raw) {
   const out = [];
+  for (const m of raw.moves ?? []) if (m.hitFx?.sprite) out.push({ id: `hit:${m.id}`, label: `${m.id} hit`, kind: 'hit', name: m.id });
   for (const [name, e] of Object.entries(raw.effects ?? {})) if (e?.sprite) out.push({ id: `fx:${name}`, label: name, kind: 'effect', name });
   for (const [name, p] of Object.entries(raw.projectiles ?? {})) {
     if (!p?.sprite) continue;
@@ -36,6 +39,7 @@ export const fxEntry = (raw, id) => fxEntries(raw).find((e) => e.id === id) ?? n
 /** The object in the file that holds an entry (the effect, the projectile, or the burst layer). */
 function holder(raw, entry) {
   if (entry.kind === 'effect') return raw.effects[entry.name];
+  if (entry.kind === 'hit') return raw.moves.find((m) => m.id === entry.name).hitFx;
   const p = raw.projectiles[entry.name];
   return entry.kind === 'layer' ? p.burstArt[entry.layer] : p;
 }
@@ -52,7 +56,17 @@ export const FX_FIELDS = [
   { key: 'tint.g', label: 'Green', min: 0, max: 255, step: 5, big: 25, digits: 0, colour: 1, help: 'The green part of the colour.' },
   { key: 'tint.b', label: 'Blue', min: 0, max: 255, step: 5, big: 25, digits: 0, colour: 2, help: 'The blue part of the colour.' },
 ];
-export const fxField = (key) => FX_FIELDS.find((f) => f.key === key);
+/** Timing settings are `hold.0`, `hold.1` ...: one per drawing, so they are not in the fixed list above. */
+const holdField = (i) => ({ key: `hold.${i}`, label: `Drawing ${i + 1}`, min: 1, max: 60, step: 1, big: 5, digits: 0, hold: i, help: `How many game frames drawing ${i + 1} is shown (60 = one second). Drawing only: the hit itself does not change.` });
+export const fxField = (key) => (key.startsWith('hold.') ? holdField(Number(key.slice(5))) : FX_FIELDS.find((f) => f.key === key));
+
+const countOf = (s) => s.count ?? (s.columns ?? 1) * (s.rows ?? 1);
+/** Frames each drawing is held, or null for a projectile's sheets (their timing follows the projectile's life). */
+export function holdsOf(raw, entry) {
+  if (entry.kind === 'projectile' || entry.kind === 'burst') return null;
+  const h = holder(raw, entry);
+  return h.holds ?? Array(countOf(h.sprite)).fill(h.hold ?? 3);
+}
 
 export const SWATCHES = [null, '#ffffff', '#ff4040', '#ff9a30', '#ffd36b', '#6be06b', '#40e0d0', '#5aa0ff', '#a070ff', '#ff70c0'];
 
@@ -61,7 +75,7 @@ export const rgbOf = (colour) => (/^#[0-9a-f]{6}$/i.test(colour ?? '') ? [1, 3, 
 export const hexOf = ([r, g, b]) => `#${hex2(r)}${hex2(g)}${hex2(b)}`;
 
 /** The class an entry's opacity falls back to (data/system/effects.json "opacity.classes"). */
-const classOf = (raw, entry) => (entry.kind === 'effect' ? 'burst' : raw.projectiles[entry.name].zone ? 'zone' : 'projectile');
+const classOf = (raw, entry) => (entry.kind === 'hit' ? 'hitSpark' : entry.kind === 'effect' ? 'burst' : raw.projectiles[entry.name].zone ? 'zone' : 'projectile');
 
 /**
  * A setting as it stands: { value, own } (own = written in the file, not a default).
@@ -69,6 +83,7 @@ const classOf = (raw, entry) => (entry.kind === 'effect' ? 'burst' : raw.project
  */
 export function readFx(raw, entry, key, classes = {}) {
   const h = holder(raw, entry), s = h.sprite;
+  if (key.startsWith('hold.')) return { value: holdsOf(raw, entry)?.[fxField(key).hold], own: h.holds !== undefined };
   if (key === 'scale') return { value: s.scale ?? 1, own: s.scale !== undefined };
   if (key === 'angle') return { value: s.angle ?? 0, own: s.angle !== undefined };
   if (key.startsWith('offset.')) return { value: s.offset?.[fxField(key).axis] ?? 0, own: s.offset !== undefined };
@@ -77,7 +92,7 @@ export function readFx(raw, entry, key, classes = {}) {
   if (key === 'opacity') {
     if (entry.kind === 'layer') return { value: h.opacity ?? 1, own: h.opacity !== undefined };
     if (entry.kind === 'burst') return { value: s.opacity ?? 1, own: s.opacity !== undefined };
-    const named = raw.art?.opacity?.[entry.name];
+    const named = entry.kind === 'hit' ? undefined : raw.art?.opacity?.[entry.name];
     if (h.opacity !== undefined) return { value: h.opacity, own: true };
     if (named !== undefined) return { value: named, own: true };
     return { value: classes[classOf(raw, entry)] ?? 1, own: false };
@@ -100,6 +115,13 @@ export function writeFx(raw, entry, key, value) {
   }
   if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error(`${f.label} needs a number`);
   const v = round(Math.max(f.min, Math.min(f.max, value)), f.digits);
+  if (f.hold !== undefined) {
+    const holds = holdsOf(raw, entry);
+    if (!holds || f.hold >= holds.length) throw new Error('This effect has no such drawing to time');
+    h.holds = holds.map((n, i) => (i === f.hold ? v : n));
+    delete h.hold;
+    return;
+  }
   if (key.startsWith('tint.')) {
     const rgb = rgbOf(s.tint);
     rgb[f.colour] = v;
@@ -115,7 +137,7 @@ export function writeFx(raw, entry, key, value) {
     return;
   }
   // opacity
-  if (entry.kind === 'layer') h.opacity = v;
+  if (entry.kind === 'layer' || entry.kind === 'hit') h.opacity = v;
   else if (entry.kind === 'burst') { if (v === 1) delete s.opacity; else s.opacity = v; }
   else if (h.opacity !== undefined) h.opacity = v;
   else {
@@ -128,12 +150,13 @@ export function writeFx(raw, entry, key, value) {
 /** Back to the default: the setting is taken out of the file. Size has no default (the cutter writes it). */
 export function resetFx(raw, entry, key) {
   const h = holder(raw, entry), s = h.sprite;
+  if (key.startsWith('hold.')) throw new Error('Timing has no default: type the frames you want, or UNDO.');
   if (key === 'scale') throw new Error('Size has no default: every sheet says how big it is drawn.');
   if (key === 'angle') { delete s.angle; return; }
   if (key.startsWith('offset.')) { writeFx(raw, entry, key, 0); return; }
   if (key === 'tint' || key.startsWith('tint.')) { delete s.tint; return; }
   if (key === 'opacity') {
-    if (entry.kind === 'layer') delete h.opacity;
+    if (entry.kind === 'layer' || entry.kind === 'hit') delete h.opacity;
     else if (entry.kind === 'burst') delete s.opacity;
     else { delete h.opacity; if (raw.art?.opacity) delete raw.art.opacity[entry.name]; }
     return;
@@ -169,6 +192,10 @@ export function fxPlayback(raw, entry) {
   const run = (holds, size = 1) => (holds ?? []).map((hold) => [next++, hold, size]);
   const done = (seq, at) => ({ seq: seq.filter(([index]) => index < count), at });
   if (entry.kind === 'effect') return done(run(h.holds ?? Array(count).fill(h.hold ?? 3)), h.at ?? [0, 0]);
+  if (entry.kind === 'hit') { // shown in the middle of the move's first box; in the game it plays where the hit lands
+    const b = raw.moves.find((m) => m.id === entry.name).hitboxes?.[0] ?? [40, 80, 40, 20];
+    return done(run(holdsOf(raw, entry)), [b[0] + b[2] / 2, b[1] + b[3] / 2]);
+  }
   const p = raw.projectiles[entry.name];
   const at = p.spawn ?? [0, 0];
   if (entry.kind === 'layer') return done(run(h.holds ?? Array(count).fill(3), p.burstArt.scale ?? 1), at);

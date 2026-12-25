@@ -1,0 +1,89 @@
+{
+ "move": "Neta jump_air",
+ "fps": 60,
+ "canvas": [
+  583,
+  918
+ ],
+ "origin_in_canvas": [
+  343,
+  918
+ ],
+ "total_ticks": 36,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 3,
+   "source_video_frame": 29,
+   "shifted_down_px": 190
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 3,
+   "source_video_frame": 31,
+   "shifted_down_px": 196
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 3,
+   "source_video_frame": 33,
+   "shifted_down_px": 311
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 3,
+   "source_video_frame": 35,
+   "shifted_down_px": 430
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 3,
+   "source_video_frame": 37,
+   "shifted_down_px": 480
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 3,
+   "source_video_frame": 41,
+   "shifted_down_px": 493
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 3,
+   "source_video_frame": 45,
+   "shifted_down_px": 468
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 3,
+   "source_video_frame": 49,
+   "shifted_down_px": 268
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 3,
+   "source_video_frame": 51,
+   "shifted_down_px": 172
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 3,
+   "source_video_frame": 53,
+   "shifted_down_px": 196
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 3,
+   "source_video_frame": 57,
+   "shifted_down_px": 172
+  },
+  {
+   "file": "frames/12.png",
+   "hold_ticks": 3,
+   "source_video_frame": 59,
+   "shifted_down_px": 22
+  }
+ ],
+ "airborne": true,
+ "note": "Every frame has been moved down so his lowest point sits on the canvas bottom (the origin). The game moves the origin along the jump arc. Frames 1-3 rising, 4-7 the tuck at the top, 8-12 falling. Spread them over the time he is in the air."
+}

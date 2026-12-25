@@ -39,7 +39,7 @@ test('Avner: L / M / H versions share a row, groups are in order, costs are tagg
 });
 
 test('every row of every character has a name and an input, and no name shows a bracket or an id suffix', () => {
-  for (const id of ['avner', 'largos', 'warteun', 'khairo', 'toyle']) {
+  for (const id of ['avner', 'largos', 'warteun', 'khairo', 'toyle', 'neta']) {
     const list = listOf(id);
     assert.ok(list.length > 0, id);
     for (const g of list) {
@@ -82,7 +82,7 @@ test('rows carry their input for icons: directions in order (a charge held), the
 });
 
 test('the demonstration: every row of every character plays its move against the other fighter, each version in turn', () => {
-  for (const id of ['avner', 'largos', 'warteun', 'khairo', 'toyle']) {
+  for (const id of ['avner', 'largos', 'warteun', 'khairo', 'toyle', 'neta']) {
     const f = `data/characters/${id}/${id}.toska.json`;
     const file = loadJSON(f), def = loadChar(f);
     const world = loadWorld(f, 'data/characters/avner/avner.toska.json');

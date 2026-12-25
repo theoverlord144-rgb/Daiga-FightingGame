@@ -1,0 +1,382 @@
+{
+ "move": "Neta 2R",
+ "fps": 60,
+ "canvas": [
+  619,
+  707
+ ],
+ "origin_in_canvas": [
+  321,
+  707
+ ],
+ "total_ticks": 53,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 2,
+   "source_video_frame": 3
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 7
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 10
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 2,
+   "source_video_frame": 13
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 3,
+   "source_video_frame": 17
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 3,
+   "source_video_frame": 21
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 3,
+   "source_video_frame": 25
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 3,
+   "source_video_frame": 29
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 3,
+   "source_video_frame": 33
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 2,
+   "source_video_frame": 49
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 2,
+   "source_video_frame": 51
+  },
+  {
+   "file": "frames/12.png",
+   "hold_ticks": 2,
+   "source_video_frame": 55
+  },
+  {
+   "file": "frames/13.png",
+   "hold_ticks": 2,
+   "source_video_frame": 57
+  },
+  {
+   "file": "frames/14.png",
+   "hold_ticks": 3,
+   "source_video_frame": 61
+  },
+  {
+   "file": "frames/15.png",
+   "hold_ticks": 3,
+   "source_video_frame": 65
+  },
+  {
+   "file": "frames/16.png",
+   "hold_ticks": 3,
+   "source_video_frame": 69
+  },
+  {
+   "file": "frames/17.png",
+   "hold_ticks": 3,
+   "source_video_frame": 73
+  },
+  {
+   "file": "frames/18.png",
+   "hold_ticks": 2,
+   "source_video_frame": 77
+  },
+  {
+   "file": "frames/19.png",
+   "hold_ticks": 2,
+   "source_video_frame": 81
+  },
+  {
+   "file": "frames/20.png",
+   "hold_ticks": 2,
+   "source_video_frame": 85
+  },
+  {
+   "file": "frames/21.png",
+   "hold_ticks": 2,
+   "source_video_frame": 89
+  },
+  {
+   "file": "frames/22.png",
+   "hold_ticks": 2,
+   "source_video_frame": 93
+  }
+ ],
+ "hit_frame": 12,
+ "startup_ticks": 27,
+ "fx": {
+  "name": "Daiga ball",
+  "blend": "normal (alpha)",
+  "layer": "in_front_of_body",
+  "anchor": "centre of every cell is the ball centre",
+  "spawn": {
+   "start_tick": 27,
+   "offset_from_origin": [
+    120,
+    -540
+   ]
+  },
+  "form": {
+   "cell_size": [
+    322,
+    322
+   ],
+   "cells": [
+    {
+     "file": "fx/form/01.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/form/02.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/form/03.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/form/04.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/form/05.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/form/06.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/form/07.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/form/08.png",
+     "hold_ticks": 2
+    }
+   ]
+  },
+  "float": {
+   "loop": true,
+   "cell_size": [
+    162,
+    162
+   ],
+   "cells": [
+    {
+     "file": "fx/float/01.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/float/02.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/float/03.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/float/04.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/float/05.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/float/06.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/float/07.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/float/08.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/float/09.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/float/10.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/float/11.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/float/12.png",
+     "hold_ticks": 5
+    }
+   ]
+  },
+  "warning": {
+   "cell_size": [
+    322,
+    322
+   ],
+   "cells": [
+    {
+     "file": "fx/warning/01.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/warning/02.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/warning/03.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/warning/04.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/warning/05.png",
+     "hold_ticks": 2
+    }
+   ]
+  },
+  "dart": {
+   "loop": true,
+   "points": "right; rotate it to its direction of travel",
+   "cell_size": [
+    284,
+    284
+   ],
+   "cells": [
+    {
+     "file": "fx/dart/01.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/dart/02.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/dart/03.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/dart/04.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/dart/05.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/dart/06.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/dart/07.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/dart/08.png",
+     "hold_ticks": 2
+    }
+   ]
+  },
+  "pop": {
+   "cell_size": [
+    322,
+    322
+   ],
+   "cells": [
+    {
+     "file": "fx/pop/01.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/pop/02.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/pop/03.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/pop/04.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/pop/05.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/pop/06.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/pop/07.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/pop/08.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/pop/09.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/pop/10.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/pop/11.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/pop/12.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/pop/13.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/pop/14.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/pop/15.png",
+     "hold_ticks": 2
+    }
+   ]
+  },
+  "behaviour": {
+   "rise_px_per_tick": 2.5,
+   "float_ticks": 76,
+   "warning_ticks": 10,
+   "dart_px_per_tick": 30,
+   "note": "rises slowly while forming and floating (86 ticks in all including the warning), then flies as the dart straight at where the opponent is at that moment; pops on contact, on the ground, or after 60 ticks"
+  }
+ }
+}

@@ -217,7 +217,7 @@ function compileMoveData(m, ctx = {}) {
     // pickUp: { range px, into: { projectile kind: { state, fx } } }: see pickUps in combat.js
     pickUp: m.pickUp ? { range: px(m.pickUp.range ?? 90), into: m.pickUp.into } : null,
     // Pull-in: on hit the defender slides toward the attacker, ending `to` px in front of them, over `frames`.
-    pull: m.pull ? { to: px(m.pull.to ?? 70), frames: Math.max(1, m.pull.frames ?? 8) } : null,
+    pull: m.pull ? { to: px(m.pull.to ?? 70), frames: Math.max(1, m.pull.frames ?? 8), push: !!m.pull.push } : null,
     perCombo: m.perCombo ?? 0, // > 0: the move can hit at most this many times in one combo (no loops)
     // Used again in the same combo, a move's own share of damage, hitstun and launch height (out of 10000 each; null
     // = combo.json's repeat rules; repeatLaunch applies once per earlier use, so each one goes lower).
@@ -308,11 +308,11 @@ function compileProjectiles(src, meter) {
       hitbox: boxes(Array.isArray(p.hitbox?.[0]) ? p.hitbox : [p.hitbox ?? [0, 0, 0, 0]]),
       // wakesTraps: { names, range }: every waiting trap of those kinds its owner has within range px (along x) wakes as it passes
       wakesTraps: p.wakesTraps ? { names: p.wakesTraps.names ?? [], range: px(p.wakesTraps.range ?? 40) } : null,
-      // phases: [[fromAge, toAge, [x, y, w, h]]]: the hitbox is only out during these ages, with that box (none
+      // phases: [[fromAge, toAge, [x, y, w, h]]]: the hitbox is only out during these ages, with that box or list of boxes (none
       // given = its `hitbox`). Without phases the hitbox is out all its life.
       // A fourth entry { ...hit fields } makes that phase its own hit (Jay's Dec 1 Moonrise: the rise, then the
       // explosion): those fields laid over the projectile's, and each such phase hits once, however the others went.
-      phases: p.phases ? p.phases.map(([from, to, box, hit]) => ({ from, to, box: boxes([box ?? p.hitbox ?? [0, 0, 0, 0]]), move: hit ? compileMoveData({ ...p, ...hit }, { kind: 'special', meter }) : null })) : null,
+      phases: p.phases ? p.phases.map(([from, to, box, hit]) => ({ from, to, box: boxes(((b) => (Array.isArray(b[0]) ? b : [b]))(box ?? p.hitbox ?? [0, 0, 0, 0])), move: hit ? compileMoveData({ ...p, ...hit }, { kind: 'special', meter }) : null })) : null,
       noHit: !!p.noHit, // true: it never hits anything (a marker in the world, like a light or a beam that is only seen)
       persist: !!p.persist, // it stays after its hit (it still hits only once) and never clashes with other projectiles
       // zone: { box: [x, y, w, h] from its position, gravityPct, markVar }: an opponent inside falls at gravityPct of
@@ -362,9 +362,14 @@ function compileProjectiles(src, meter) {
       // wake: a trap. It waits with no hitbox until the opponent comes within range (x) / reachY of it; then it pulls them
       // toward its centre at `pull` px a frame and its box is out from `delay` frames after waking, for `active` frames,
       // then it is gone. limit = at most that many out at once (a new one ends the oldest); endVar = when the owner's var
-      // runs out, every waiting one wakes at once.
+      // runs out, every waiting one wakes at once. arm = its first frames, when it can't wake yet; grounded = only an
+      // opponent on the ground wakes it; linger = frames it stays after its box is gone, for its drawing;
+      // juggle = an opponent being juggled wakes it at once, arm or no arm (Neta's pool).
       wake: p.wake ? { range: px(p.wake.range ?? 0), reachY: px(p.wake.reachY ?? 9999), pull: px(p.wake.pull ?? 0), delay: Math.max(0, p.wake.delay | 0),
-        active: Math.max(1, p.wake.active ?? 1), limit: p.wake.limit | 0, endVar: p.wake.endVar ?? null } : null,
+        active: Math.max(1, p.wake.active ?? 1), linger: Math.max(0, p.wake.linger | 0), arm: Math.max(0, p.wake.arm | 0), grounded: !!p.wake.grounded, juggle: !!p.wake.juggle, limit: p.wake.limit | 0, endVar: p.wake.endVar ?? null } : null,
+      endsWhenHit: !!p.endsWhenHit, // it vanishes when its owner is hit or thrown (a trap only while it still waits)
+      behind: !!p.behind, // drawing only: drawn behind both fighters
+      over: p.over ?? null, // drawing only: a second sheet on top of its own, drawing for drawing (over-sheet.js)
       lobArt: p.lobArt ?? null, // drawing only: a lobbed projectile's layers
       // fall: px per frame per frame taken off its upward speed each frame (a thrown flask's arc; starts at speedY).
       fall: px(p.fall ?? 0),
@@ -377,6 +382,13 @@ function compileProjectiles(src, meter) {
       // react.with lies within react.range px (along x), that one is used up and becomes the listed projectile in its
       // place (a flask thrown onto a spill sets it off).
       burstInto: p.burstInto ? { name: p.burstInto.name, air: p.burstInto.air ?? null, ground: !!p.burstInto.ground, react: p.burstInto.react ? { range: px(p.burstInto.react.range ?? 60), with: p.burstInto.react.with ?? {} } : null } : null,
+      // pops: it does not hit by itself: touching the opponent, the floor or the wall, or at the end of its life, it ends
+      // and becomes its burstInto, whose own box is the hit (Neta's dart).
+      pops: !!p.pops,
+      // turnsInto: { at, name, aim }: at that age it ends and becomes the projectile `name` where it is, flying straight at
+      // the opponent's body as they stand now (aim = px above their feet). Neta's floating ball.
+      turnsInto: p.turnsInto ? { at: Math.max(1, p.turnsInto.at | 0), name: p.turnsInto.name, aim: px(p.turnsInto.aim ?? 80) } : null,
+      faceFlight: !!p.faceFlight, // drawing only: its drawing (pointing right) is turned the way it flies
       endFx: p.endFx ?? null, // drawing only: { why: effect name } played where it ended (why = hit, block, ground, edge...)
       lifetime: p.lifetime ?? (p.lob ? Math.max(1, p.lob.rise | 0) + Math.max(0, p.lob.hang | 0) + Math.max(1, p.lob.drop | 0) + Math.max(0, p.lob.impact | 0) + Math.max(0, p.lob.back | 0) : 600),
       move: compileMoveData(p, { kind: 'special', meter }),

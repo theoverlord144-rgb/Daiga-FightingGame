@@ -13,8 +13,8 @@ import { dbToGain, sliderDb, tableOf, duckDepth, duckDone, makeDuck, vary, creat
 
 const URLS = import.meta.glob('../../data/sound/**/*.{mp3,wav,ogg}', { eager: true, query: '?url', import: 'default' });
 const urlOf = (file) => Object.entries(URLS).find(([k]) => k.endsWith(`/${file}`))?.[1] ?? null;
-// Character voices (src/ui/voice-plan.js): any sound file under a character's VoiceLines folder, by '<id>/<path>'.
-const VOICES = import.meta.glob('../../data/characters/*/VoiceLines/*.{mp3,wav,ogg}', { eager: true, query: '?url', import: 'default' });
+// Character voices (src/ui/voice-plan.js): any sound file under a character's VoiceLines (or Voices) folder, by '<id>/<path>'.
+const VOICES = import.meta.glob('../../data/characters/*/{VoiceLines,Voices}/*.{mp3,wav,ogg}', { eager: true, query: '?url', import: 'default' });
 const voiceUrl = (id, file) => VOICES[`../../data/characters/${id}/${file}`] ?? null;
 
 const isMusic = (group) => group.startsWith('music_');
@@ -32,7 +32,7 @@ export function createMusic({ random = Math.random } = {}) {
   const stub = {
     config: cfg, mix, battle: battleSongs(cfg),
     get current() { return current; }, get playing() { return false; },
-    play(id) { current = id; }, sound() {}, voice() {}, duck() { return null; }, tick() {}, setVolumes() {}, test() {},
+    play(id) { current = id; }, sound() {}, voice() {}, speakingRank() { return 0; }, hush() {}, duck() { return null; }, tick() {}, setVolumes() {}, test() {},
     limiterStats() { return { frames: 0, busy: 0 }; }, debug() { return { context: 'none' }; },
     forScreen(screen, params, lastPicked) { current = songFor(cfg, screen, params, lastPicked); },
   };
@@ -118,7 +118,7 @@ export function createMusic({ random = Math.random } = {}) {
   };
 
   /** Start one buffer in a group: { buf, group, db, rate, pan, duckName } → pool id (or null). */
-  const start = (r, { buf, group, db, rate = 1, pan = 0, duckName = null }) => {
+  const start = (r, { buf, group, db, rate = 1, pan = 0, duckName = null, from = 0, len = null }) => {
     for (const id of r.cut ?? []) stopPlay(id, mix.limits.cutFade);
     if (r.merge) {
       const p = plays.get(r.merge);
@@ -140,7 +140,7 @@ export function createMusic({ random = Math.random } = {}) {
       if (plays.get(r.id)?.src === src) { plays.delete(r.id); pool.end(r.id); }
       if (duck && duck.released === null) duck.released = ctx.currentTime;
     };
-    src.start();
+    if (len === null) src.start(); else src.start(0, from, len);
     plays.set(r.id, { src, gain, duck });
     return r.id;
   };
@@ -154,7 +154,7 @@ export function createMusic({ random = Math.random } = {}) {
   };
 
   // ---- Voices ----
-  const speaking = [null, null]; // per side: { id, group, start }
+  const speaking = [null, null]; // per side: { id, group, start, rank }
   let limiterFrames = 0, limiterBusy = 0;
   let pauseDuck = null;
 
@@ -227,9 +227,11 @@ export function createMusic({ random = Math.random } = {}) {
       const r = pool.request({ key, group: t.group, kind: t.kind ?? null, frame: o.frame, now: ctx.currentTime, dur: buf.duration / v.rate, db });
       start(r, { buf, group: t.group, db, rate: v.rate, pan: o.pan ?? 0, duckName: t.group === 'vo_announcer' ? 'announcer' : null });
     },
-    /** A character's voice line (file inside data/characters/<id>/) on one of two channels (one per side). o: { group, kind, pan, trim (dB) }. */
+    /** A character's voice line (file inside data/characters/<id>/) on one of two channels (one per side). o: { group, kind, pan, trim (dB),
+     *  rank (voice-plan.js) }. '#t=1.2,1.8' after the file's name plays only those seconds of it. */
     voice(id, file, channel = 0, o = {}) {
-      const url = voiceUrl(id, file);
+      const [path, part] = file.split('#t=');
+      const url = voiceUrl(id, path);
       if (!url) { warnOnce(`voice line missing: ${id}/${file}`); return; }
       const group = o.group ?? 'vo_fight';
       const now = ctx.currentTime;
@@ -240,13 +242,25 @@ export function createMusic({ random = Math.random } = {}) {
         const w = speaking[channel];
         if (w) stopPlay(w.id, mix.limits.voiceFade);
         const db = o.trim ?? 0;
-        const r = pool.request({ key: `voice:${url}`, group, now: ctx.currentTime, dur: buf.duration, db });
-        const pid = start(r, { buf, group, db, pan: o.pan ?? 0, duckName: group === 'vo_moment' ? 'moment' : null });
-        speaking[channel] = pid ? { id: pid, group, start: ctx.currentTime } : null;
+        const [from, to] = part ? part.split(',').map(Number) : [0, buf.duration];
+        const len = part ? Math.min(to, buf.duration) - from : null;
+        const r = pool.request({ key: `voice:${url}`, group, now: ctx.currentTime, dur: len ?? buf.duration, db });
+        const pid = start(r, { buf, group, db, pan: o.pan ?? 0, duckName: group === 'vo_moment' ? 'moment' : null, from, len });
+        speaking[channel] = pid ? { id: pid, group, start: ctx.currentTime, rank: o.rank ?? 0 } : null;
       };
       const buf = decoded.get(url);
       if (buf) go(buf);
       else load(url).then((b) => { if (ctx.currentTime - now < 0.25) go(b); }); // not ready: only if it comes quickly
+    },
+    /** The rank (voice-plan.js) of the line a side is saying now; 0 = none, or one without a rank. */
+    speakingRank(channel) {
+      const s = speaking[channel];
+      return s && plays.has(s.id) ? s.rank : 0;
+    },
+    /** Silence a side's line. */
+    hush(channel) {
+      if (speaking[channel]) stopPlay(speaking[channel].id, mix.limits.voiceFade);
+      speaking[channel] = null;
     },
     /** Start a music duck by its mix.json name; returns it (a held duck ends when its `released` is set). */
     duck(name) {

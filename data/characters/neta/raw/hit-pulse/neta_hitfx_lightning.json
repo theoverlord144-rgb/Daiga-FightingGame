@@ -1,0 +1,175 @@
+{
+ "name": "Neta hit lightning and fire",
+ "fps": 60,
+ "blend": "normal (alpha)",
+ "anchor": "centre of the cell on the hit point",
+ "effects": {
+  "light": {
+   "cell_size": [
+    304,
+    304
+   ],
+   "anchor_in_cell": [
+    152,
+    152
+   ],
+   "total_ticks": 14,
+   "cells": [
+    {
+     "file": "lightning_light/01.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "lightning_light/02.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "lightning_light/03.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_light/04.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_light/05.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_light/06.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_light/07.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_light/08.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "lightning_light/09.png",
+     "hold_ticks": 1
+    }
+   ]
+  },
+  "medium": {
+   "cell_size": [
+    510,
+    510
+   ],
+   "anchor_in_cell": [
+    255,
+    255
+   ],
+   "total_ticks": 18,
+   "cells": [
+    {
+     "file": "lightning_medium/01.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "lightning_medium/02.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "lightning_medium/03.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_medium/04.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_medium/05.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_medium/06.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_medium/07.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_medium/08.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_medium/09.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_medium/10.png",
+     "hold_ticks": 2
+    }
+   ]
+  },
+  "heavy": {
+   "cell_size": [
+    534,
+    534
+   ],
+   "anchor_in_cell": [
+    267,
+    267
+   ],
+   "total_ticks": 24,
+   "cells": [
+    {
+     "file": "lightning_heavy/01.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "lightning_heavy/02.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "lightning_heavy/03.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_heavy/04.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_heavy/05.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_heavy/06.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_heavy/07.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_heavy/08.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_heavy/09.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_heavy/10.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_heavy/11.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_heavy/12.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "lightning_heavy/13.png",
+     "hold_ticks": 2
+    }
+   ]
+  }
+ }
+}

@@ -69,7 +69,7 @@ test('the rules file holds Jay\'s numbers, and every character has bars: Avner 5
   assert.deepEqual(RULES, { bars: 3, barFrames: 180, cancel: { cost: 1, freeze: 8, window: 180, momentum: 'stop', whiff: { cost: 2, riteful: false, freezeOpponent: false },
     forward: { name: 'Forward Rite Cancel', move: '5S', after: 6, behind: 0.5, level: 0.25, maxSpeed: 1.5, rise: [0.5, 2], minArrive: 10, followUp: 20 } }, cashout: { cost: 3, maxLoss: 1 }, parryCost: 1, parryRefund: 0.5 });
   assert.equal(R.parryRefundPct, 5000);
-  for (const [id, bars] of [['avner', 5], ['largos', 3], ['warteun', 3], ['khairo', 3], ['toyle', 3]]) {
+  for (const [id, bars] of [['avner', 5], ['largos', 3], ['warteun', 3], ['khairo', 3], ['toyle', 3], ['neta', 3]]) {
     const c = loadChar(`data/characters/${id}/${id}.toska.json`);
     assert.equal(c.rite.gauge.charges, bars, id);
     assert.equal(c.rite.gauge.rechargeFrames, 180, `${id}: the shared rate`);

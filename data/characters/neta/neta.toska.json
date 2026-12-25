@@ -1,0 +1,5717 @@
+{
+  "engine": "Toska",
+  "version": 2,
+  "notes": "Neta (owner, Dec 24; Neta_Brief.md in raw/first-set/). His first drawings: idle, 5L, 5M, 5H, 4H and a stance on 5R, cut by `node scripts/avner-canvas-prep.mjs neta` at Avner's scale (190 px standing). The drawings, holds and hit frames are the brief's: a move's first active frame is its hit drawing. Everything else about the attacks (damage, stun, pushback, active frames, boxes, chains) is a first guess by the AI, to be tuned. His Daiga is his reach (owner, Dec 24): each attack plays its own effect from his hand on every swing, hit or miss (`effects` daigaPoint / daigaUpSwipe / daigaDownSwipe / daigaSpike, full-size one frame before the first active frame, so the hit pause freezes on the full drawing), and the boxes run along it; his hurtbox stops at the hand. Stance: 5R (one Rite bar, the rule for every R move) -> `stanceEnter` -> state `stance`, which loops until he is hit or holds back (`stanceExit`, 10 frames, my addition: the brief gives no way out). No moving, jumping or blocking in it. Its L / M / H whips are not drawn yet: when they come, give `stance` a `cancels` window naming them. Walks and dashes show his idle drawing for now; crouch, jump, blocks and hit reactions have no art (the engine's plain figure). The effects are cut by `node scripts/neta-fx-prep.mjs` (brief in raw/hit-effects/), never drawn as light; places, sizes and holds are first guesses, tuned on the editor's FX page.",
+  "character": {
+    "id": "neta",
+    "name": "Neta",
+    "stats": {
+      "standHurt": [
+        [
+          -38,
+          0,
+          76,
+          171
+        ]
+      ],
+      "walkForward": 2.7,
+      "walkBack": 2,
+      "crouchHurt": [
+        [
+          -38,
+          0,
+          76,
+          104
+        ]
+      ],
+      "airHurt": [
+        [
+          -32,
+          8,
+          64,
+          146
+        ]
+      ],
+      "prejump": 4
+    }
+  },
+  "rite": {
+    "moves": [
+      "stanceEnter",
+      "daigaBall2R"
+    ]
+  },
+  "gatlings": {
+    "5L": [
+      "5M",
+      "2M",
+      "5H",
+      "2H",
+      "backHeavy"
+    ],
+    "2L": [
+      "5M",
+      "2M",
+      "5H",
+      "2H",
+      "backHeavy"
+    ],
+    "5M": [
+      "5H",
+      "2H",
+      "backHeavy"
+    ],
+    "2M": [
+      "5H",
+      "2H",
+      "backHeavy"
+    ],
+    "5H": [
+      "backHeavy"
+    ],
+    "j.L": [
+      "j.M",
+      "j.H"
+    ],
+    "j.M": [
+      "j.H"
+    ]
+  },
+  "states": {
+    "idle": {
+      "duration": 240
+    },
+    "walkF": {
+      "duration": 60
+    },
+    "walkB": {
+      "duration": 90
+    },
+    "stance": {
+      "duration": 238,
+      "loop": true,
+      "onBack": "stanceExit",
+      "sprite": {
+        "image": "sheets/stance.png",
+        "columns": 34,
+        "rows": 1,
+        "count": 34,
+        "frameW": 227,
+        "frameH": 386,
+        "originX": 119,
+        "originY": 383,
+        "scale": 0.5,
+        "holds": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ]
+      },
+      "cancels": [
+        {
+          "from": 0,
+          "to": 237,
+          "into": [
+            "stanceL",
+            "stanceM",
+            "stanceH"
+          ],
+          "on": [
+            "whiff",
+            "hit",
+            "block"
+          ]
+        }
+      ]
+    },
+    "stanceExit": {
+      "duration": 10,
+      "sprite": {
+        "image": "sheets/stance-exit.png",
+        "columns": 3,
+        "rows": 1,
+        "count": 3,
+        "frameW": 224,
+        "frameH": 384,
+        "originX": 107,
+        "originY": 382,
+        "scale": 0.5,
+        "holds": [
+          2,
+          4,
+          4
+        ]
+      }
+    },
+    "crouch": {
+      "duration": 196
+    },
+    "dashF": {
+      "duration": 18,
+      "next": "dashStop",
+      "timeline": [
+        {
+          "at": 0,
+          "vel": {
+            "x": 3
+          }
+        },
+        {
+          "at": 1,
+          "vel": {
+            "x": 5
+          }
+        },
+        {
+          "at": 2,
+          "vel": {
+            "x": 8
+          }
+        },
+        {
+          "at": 3,
+          "vel": {
+            "x": 8
+          }
+        },
+        {
+          "at": 4,
+          "vel": {
+            "x": 11
+          }
+        },
+        {
+          "at": 5,
+          "vel": {
+            "x": 11
+          }
+        },
+        {
+          "at": 6,
+          "vel": {
+            "x": 11
+          }
+        },
+        {
+          "at": 7,
+          "vel": {
+            "x": 11
+          }
+        },
+        {
+          "at": 8,
+          "vel": {
+            "x": 11
+          }
+        },
+        {
+          "at": 9,
+          "vel": {
+            "x": 11
+          }
+        },
+        {
+          "at": 10,
+          "vel": {
+            "x": 11
+          }
+        },
+        {
+          "at": 11,
+          "vel": {
+            "x": 11
+          }
+        },
+        {
+          "at": 12,
+          "vel": {
+            "x": 11
+          }
+        },
+        {
+          "at": 13,
+          "vel": {
+            "x": 11
+          }
+        },
+        {
+          "at": 14,
+          "vel": {
+            "x": 11
+          }
+        },
+        {
+          "at": 15,
+          "vel": {
+            "x": 11
+          }
+        },
+        {
+          "at": 16,
+          "vel": {
+            "x": 11
+          }
+        },
+        {
+          "at": 17,
+          "vel": {
+            "x": 11
+          }
+        }
+      ],
+      "cancels": [
+        {
+          "from": 6,
+          "into": [
+            "#normal",
+            "#special",
+            "#super",
+            "#jump"
+          ],
+          "on": [
+            "whiff",
+            "hit",
+            "block"
+          ]
+        }
+      ]
+    },
+    "dashStop": {
+      "duration": 6,
+      "timeline": [
+        {
+          "at": 0,
+          "vel": {
+            "x": 9
+          }
+        },
+        {
+          "at": 1,
+          "vel": {
+            "x": 7
+          }
+        },
+        {
+          "at": 2,
+          "vel": {
+            "x": 5
+          }
+        },
+        {
+          "at": 3,
+          "vel": {
+            "x": 4
+          }
+        },
+        {
+          "at": 4,
+          "vel": {
+            "x": 3
+          }
+        },
+        {
+          "at": 5,
+          "vel": {
+            "x": 2
+          }
+        },
+        {
+          "at": 0,
+          "sprite": 10
+        },
+        {
+          "at": 2,
+          "sprite": 11
+        },
+        {
+          "at": 4,
+          "sprite": 12
+        }
+      ],
+      "cancels": [
+        {
+          "from": 0,
+          "into": [
+            "#normal",
+            "#special",
+            "#super",
+            "#jump"
+          ],
+          "on": [
+            "whiff",
+            "hit",
+            "block"
+          ]
+        }
+      ]
+    },
+    "backdash": {
+      "duration": 17,
+      "next": "backdashStop",
+      "timeline": [
+        {
+          "at": 0,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "at": 1,
+          "vel": {
+            "x": -2
+          }
+        },
+        {
+          "at": 2,
+          "vel": {
+            "x": -5
+          }
+        },
+        {
+          "at": 3,
+          "vel": {
+            "x": -10
+          }
+        },
+        {
+          "at": 4,
+          "vel": {
+            "x": -14
+          }
+        },
+        {
+          "at": 5,
+          "vel": {
+            "x": -14
+          }
+        },
+        {
+          "at": 6,
+          "vel": {
+            "x": -14
+          }
+        },
+        {
+          "at": 7,
+          "vel": {
+            "x": -14
+          }
+        },
+        {
+          "at": 8,
+          "vel": {
+            "x": -14
+          }
+        },
+        {
+          "at": 9,
+          "vel": {
+            "x": -14
+          }
+        },
+        {
+          "at": 10,
+          "vel": {
+            "x": -14
+          }
+        },
+        {
+          "at": 11,
+          "vel": {
+            "x": -14
+          }
+        },
+        {
+          "at": 12,
+          "vel": {
+            "x": -13
+          }
+        },
+        {
+          "at": 13,
+          "vel": {
+            "x": -12
+          }
+        },
+        {
+          "at": 14,
+          "vel": {
+            "x": -11
+          }
+        },
+        {
+          "at": 15,
+          "vel": {
+            "x": -10
+          }
+        },
+        {
+          "at": 16,
+          "vel": {
+            "x": -9
+          }
+        }
+      ]
+    },
+    "backdashStop": {
+      "duration": 6,
+      "timeline": [
+        {
+          "at": 0,
+          "vel": {
+            "x": -5
+          }
+        },
+        {
+          "at": 1,
+          "vel": {
+            "x": -3
+          }
+        },
+        {
+          "at": 2,
+          "vel": {
+            "x": -2
+          }
+        },
+        {
+          "at": 3,
+          "vel": {
+            "x": -1
+          }
+        },
+        {
+          "at": 4,
+          "vel": {
+            "x": -0.5
+          }
+        },
+        {
+          "at": 5,
+          "vel": {
+            "x": 0
+          }
+        },
+        {
+          "at": 0,
+          "sprite": 11
+        },
+        {
+          "at": 2,
+          "sprite": 12
+        },
+        {
+          "at": 4,
+          "sprite": 13
+        }
+      ]
+    },
+    "airdashF": {
+      "timeline": [
+        {
+          "at": 0,
+          "sprite": 5
+        }
+      ]
+    },
+    "airdashB": {
+      "timeline": [
+        {
+          "at": 0,
+          "sprite": 5
+        }
+      ]
+    }
+  },
+  "moves": [
+    {
+      "id": "idle",
+      "name": "Idle (system state art)",
+      "sprite": {
+        "image": "sheets/idle.png",
+        "columns": 32,
+        "rows": 1,
+        "count": 32,
+        "frameW": 255,
+        "frameH": 396,
+        "originX": 138,
+        "originY": 394,
+        "scale": 0.5,
+        "holds": [
+          7,
+          8,
+          7,
+          8,
+          7,
+          8,
+          7,
+          8,
+          7,
+          8,
+          7,
+          8,
+          7,
+          8,
+          7,
+          8,
+          7,
+          8,
+          7,
+          8,
+          7,
+          8,
+          7,
+          8,
+          7,
+          8,
+          7,
+          8,
+          7,
+          8,
+          7,
+          8
+        ]
+      }
+    },
+    {
+      "id": "walkF",
+      "name": "Walk forward (system state art)",
+      "sprite": {
+        "image": "sheets/walk-forward.png",
+        "columns": 12,
+        "rows": 1,
+        "count": 12,
+        "frameW": 244,
+        "frameH": 388,
+        "originX": 126,
+        "originY": 385,
+        "scale": 0.5,
+        "holds": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "walkB",
+      "name": "Walk back (system state art)",
+      "sprite": {
+        "image": "sheets/walk-back.png",
+        "columns": 18,
+        "rows": 1,
+        "count": 18,
+        "frameW": 256,
+        "frameH": 385,
+        "originX": 130,
+        "originY": 383,
+        "scale": 0.5,
+        "holds": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "5L",
+      "name": "Standing Light",
+      "input": "5L",
+      "startup": 6,
+      "active": 3,
+      "recovery": 17,
+      "damage": 350,
+      "hitstun": 18,
+      "blockstun": 14,
+      "hitstop": 9,
+      "pushbackHit": 12,
+      "pushbackBlock": 18,
+      "selfPushback": 10,
+      "guard": "mid",
+      "reach": 200,
+      "starterProration": 8000,
+      "hitboxes": [
+        [
+          40,
+          95,
+          75,
+          65
+        ],
+        [
+          105,
+          122,
+          95,
+          50
+        ]
+      ],
+      "timeline": [
+        {
+          "at": 2,
+          "fx": "daigaPoint"
+        },
+        {
+          "from": 5,
+          "to": 15,
+          "hurt": [
+            [
+              -38,
+              0,
+              76,
+              171
+            ],
+            [
+              38,
+              128,
+              55,
+              32
+            ]
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "sheets/5L.png",
+        "columns": 13,
+        "rows": 1,
+        "count": 13,
+        "frameW": 357,
+        "frameH": 382,
+        "originX": 144,
+        "originY": 379,
+        "scale": 0.5,
+        "holds": [
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "5M",
+      "name": "Standing Medium",
+      "input": "5M",
+      "startup": 12,
+      "active": 4,
+      "recovery": 30,
+      "damage": 600,
+      "hitstun": 26,
+      "blockstun": 20,
+      "hitstop": 11,
+      "pushbackHit": 16,
+      "pushbackBlock": 24,
+      "selfPushback": 14,
+      "guard": "mid",
+      "reach": 253,
+      "hitboxes": [
+        [
+          40,
+          92,
+          80,
+          58
+        ],
+        [
+          100,
+          100,
+          70,
+          55
+        ],
+        [
+          160,
+          125,
+          50,
+          55
+        ],
+        [
+          205,
+          155,
+          48,
+          55
+        ]
+      ],
+      "timeline": [
+        {
+          "at": 6,
+          "fx": "daigaUpSwipe"
+        },
+        {
+          "from": 11,
+          "to": 26,
+          "hurt": [
+            [
+              -45,
+              0,
+              100,
+              160
+            ],
+            [
+              55,
+              112,
+              65,
+              30
+            ]
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "sheets/5M.png",
+        "columns": 22,
+        "rows": 1,
+        "count": 22,
+        "frameW": 413,
+        "frameH": 384,
+        "originX": 155,
+        "originY": 381,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "5H",
+      "name": "Standing Heavy",
+      "input": "5H",
+      "startup": 20,
+      "active": 4,
+      "recovery": 21,
+      "damage": 850,
+      "hitstun": 28,
+      "blockstun": 18,
+      "hitstop": 13,
+      "pushbackHit": 22,
+      "pushbackBlock": 30,
+      "selfPushback": 18,
+      "guard": "mid",
+      "reach": 190,
+      "hitboxes": [
+        [
+          35,
+          25,
+          80,
+          65
+        ],
+        [
+          60,
+          150,
+          75,
+          60
+        ],
+        [
+          105,
+          85,
+          80,
+          80
+        ],
+        [
+          115,
+          0,
+          75,
+          90
+        ]
+      ],
+      "timeline": [
+        {
+          "at": 14,
+          "fx": "daigaDownSwipe"
+        },
+        {
+          "from": 19,
+          "to": 31,
+          "hurt": [
+            [
+              -45,
+              0,
+              105,
+              140
+            ]
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "sheets/5H.png",
+        "columns": 24,
+        "rows": 1,
+        "count": 24,
+        "frameW": 336,
+        "frameH": 407,
+        "originX": 178,
+        "originY": 404,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          2,
+          1,
+          1,
+          1,
+          2,
+          1,
+          2,
+          2,
+          3,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "backHeavy",
+      "name": "Back Heavy",
+      "input": "4H",
+      "startup": 15,
+      "active": 4,
+      "recovery": 28,
+      "damage": 800,
+      "hitstun": 24,
+      "blockstun": 18,
+      "hitstop": 13,
+      "pushbackHit": 12,
+      "pushbackBlock": 28,
+      "selfPushback": 14,
+      "guard": "mid",
+      "reach": 175,
+      "launch": {
+        "type": "soft",
+        "x": 2,
+        "y": 13
+      },
+      "hitboxes": [
+        [
+          45,
+          0,
+          129,
+          70
+        ],
+        [
+          80,
+          60,
+          87,
+          75
+        ],
+        [
+          110,
+          120,
+          75,
+          55
+        ]
+      ],
+      "timeline": [
+        {
+          "at": 9,
+          "fx": "daigaSpike"
+        },
+        {
+          "from": 4,
+          "to": 13,
+          "hurt": [
+            [
+              -40,
+              0,
+              85,
+              112
+            ]
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "sheets/4H.png",
+        "columns": 23,
+        "rows": 1,
+        "count": 23,
+        "frameW": 362,
+        "frameH": 377,
+        "originX": 194,
+        "originY": 374,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2,
+          2,
+          1,
+          1,
+          2,
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "2L",
+      "name": "Crouching Light",
+      "input": "2L",
+      "startup": 7,
+      "active": 3,
+      "recovery": 15,
+      "damage": 300,
+      "hitstun": 18,
+      "blockstun": 14,
+      "hitstop": 8,
+      "pushbackHit": 10,
+      "pushbackBlock": 16,
+      "selfPushback": 8,
+      "guard": "mid",
+      "reach": 118,
+      "starterProration": 8000,
+      "hitboxes": [
+        [
+          40,
+          64,
+          78,
+          24
+        ]
+      ],
+      "timeline": [
+        {
+          "from": 6,
+          "to": 15,
+          "hurt": [
+            [
+              -38,
+              0,
+              76,
+              104
+            ],
+            [
+              38,
+              64,
+              55,
+              22
+            ]
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "sheets/2L.png",
+        "columns": 13,
+        "rows": 1,
+        "count": 13,
+        "frameW": 416,
+        "frameH": 233,
+        "originX": 176,
+        "originY": 230,
+        "scale": 0.5,
+        "holds": [
+          1,
+          2,
+          2,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "2M",
+      "name": "Crouching Medium",
+      "input": "2M",
+      "startup": 14,
+      "active": 4,
+      "recovery": 25,
+      "damage": 550,
+      "hitstun": 26,
+      "blockstun": 20,
+      "hitstop": 11,
+      "pushbackHit": 14,
+      "pushbackBlock": 24,
+      "selfPushback": 12,
+      "guard": "low",
+      "reach": 122,
+      "hitboxes": [
+        [
+          30,
+          12,
+          45,
+          50
+        ],
+        [
+          70,
+          26,
+          52,
+          36
+        ]
+      ],
+      "timeline": [
+        {
+          "from": 13,
+          "to": 29,
+          "hurt": [
+            [
+              -38,
+              0,
+              76,
+              100
+            ],
+            [
+              38,
+              20,
+              60,
+              40
+            ]
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "sheets/2M.png",
+        "columns": 20,
+        "rows": 1,
+        "count": 20,
+        "frameW": 488,
+        "frameH": 251,
+        "originX": 239,
+        "originY": 248,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1,
+          2,
+          2,
+          3,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "launch": "soft"
+    },
+    {
+      "id": "2H",
+      "name": "Crouching Heavy",
+      "input": "2H",
+      "startup": 17,
+      "active": 4,
+      "recovery": 28,
+      "damage": 800,
+      "hitstun": 26,
+      "blockstun": 18,
+      "hitstop": 13,
+      "pushbackHit": 12,
+      "pushbackBlock": 30,
+      "selfPushback": 14,
+      "guard": "low",
+      "reach": 125,
+      "knockdown": true,
+      "hitboxes": [
+        [
+          35,
+          8,
+          50,
+          60
+        ],
+        [
+          80,
+          5,
+          45,
+          50
+        ]
+      ],
+      "timeline": [
+        {
+          "from": 16,
+          "to": 33,
+          "hurt": [
+            [
+              -55,
+              0,
+              110,
+              95
+            ],
+            [
+              55,
+              8,
+              50,
+              55
+            ]
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "sheets/2H.png",
+        "columns": 23,
+        "rows": 1,
+        "count": 23,
+        "frameW": 469,
+        "frameH": 253,
+        "originX": 215,
+        "originY": 251,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          2,
+          3,
+          3,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "airReaction": "hardKD",
+      "untech": 60,
+      "airHit": {
+        "x": 1,
+        "y": -14
+      },
+      "noFallOut": true
+    },
+    {
+      "id": "stanceEnter",
+      "name": "Abide",
+      "input": "5R",
+      "startup": 27,
+      "active": 0,
+      "recovery": 0,
+      "next": "stance",
+      "sprite": {
+        "image": "sheets/stance-enter.png",
+        "columns": 14,
+        "rows": 1,
+        "count": 14,
+        "frameW": 355,
+        "frameH": 388,
+        "originX": 200,
+        "originY": 385,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "cancels": [
+        {
+          "from": 16,
+          "to": 26,
+          "into": [
+            "stanceL",
+            "stanceM",
+            "stanceH"
+          ],
+          "on": [
+            "whiff",
+            "hit",
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "daigaBall2R",
+      "name": "Black Sun",
+      "input": "2R",
+      "startup": 28,
+      "active": 0,
+      "recovery": 26,
+      "timeline": [
+        {
+          "at": 27,
+          "spawn": "daigaOrb"
+        }
+      ],
+      "cancels": [
+        {
+          "from": 28,
+          "to": 52,
+          "into": [
+            "stanceEnter"
+          ],
+          "on": [
+            "whiff",
+            "hit",
+            "block"
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "sheets/2R.png",
+        "columns": 22,
+        "rows": 1,
+        "count": 22,
+        "frameW": 335,
+        "frameH": 386,
+        "originX": 174,
+        "originY": 383,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "stanceL",
+      "name": "Reclaim",
+      "listIn": "From Abide",
+      "input": "L",
+      "neutral": false,
+      "anyDir": true,
+      "startup": 27,
+      "active": 8,
+      "recovery": 22,
+      "damage": 500,
+      "hitstun": 46,
+      "blockstun": 20,
+      "hitstop": 12,
+      "pushbackHit": 0,
+      "pushbackBlock": 22,
+      "guard": "mid",
+      "reach": 298,
+      "hitboxes": [
+        [
+          74,
+          75,
+          224,
+          92
+        ]
+      ],
+      "timeline": [
+        {
+          "at": 18,
+          "fx": "pullShot"
+        },
+        {
+          "from": 18,
+          "to": 39,
+          "hurt": [
+            [
+              -60,
+              0,
+              115,
+              145
+            ],
+            [
+              55,
+              108,
+              60,
+              28
+            ]
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "sheets/stance-L.png",
+        "columns": 28,
+        "rows": 1,
+        "count": 28,
+        "frameW": 408,
+        "frameH": 389,
+        "originX": 158,
+        "originY": 387,
+        "scale": 0.5,
+        "holds": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "pull": {
+        "to": 120,
+        "frames": 10,
+        "push": true
+      },
+      "untech": 40,
+      "airHit": {
+        "x": 0,
+        "y": 7
+      }
+    },
+    {
+      "id": "stanceM",
+      "name": "Verdict",
+      "listIn": "From Abide",
+      "input": "M",
+      "neutral": false,
+      "anyDir": true,
+      "startup": 20,
+      "active": 4,
+      "recovery": 25,
+      "damage": 400,
+      "hitstun": 30,
+      "blockstun": 20,
+      "hitstop": 12,
+      "pushbackHit": 0,
+      "pushbackBlock": 22,
+      "guard": "mid",
+      "reach": 144,
+      "hitboxes": [
+        [
+          101,
+          223,
+          48,
+          36
+        ],
+        [
+          107,
+          217,
+          36,
+          48
+        ]
+      ],
+      "timeline": [
+        {
+          "from": 2,
+          "to": 11,
+          "hurt": [
+            [
+              -45,
+              0,
+              90,
+              105
+            ]
+          ]
+        },
+        {
+          "from": 12,
+          "to": 33,
+          "hurt": [
+            [
+              -45,
+              0,
+              95,
+              165
+            ]
+          ]
+        },
+        {
+          "at": 12,
+          "fx": "risingShot"
+        },
+        {
+          "from": 30,
+          "to": 45,
+          "hit": [
+            [
+              106,
+              0,
+              38,
+              241
+            ]
+          ],
+          "hitProps": {
+            "damage": 500,
+            "launch": {
+              "type": "soft",
+              "x": 0,
+              "y": -18
+            },
+            "airHit": {
+              "x": 0,
+              "y": -18
+            },
+            "groundBounce": {
+              "y": 20
+            },
+            "pull": null,
+            "untech": 55,
+            "hitstop": 13
+          }
+        }
+      ],
+      "sprite": {
+        "image": "sheets/stance-M.png",
+        "columns": 22,
+        "rows": 1,
+        "count": 22,
+        "frameW": 302,
+        "frameH": 387,
+        "originX": 160,
+        "originY": 384,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2,
+          2,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "untech": 45,
+      "launch": {
+        "type": "soft",
+        "x": 0,
+        "y": 5
+      },
+      "airHit": {
+        "x": 0,
+        "y": 5
+      },
+      "pull": {
+        "to": 125,
+        "frames": 8,
+        "push": true
+      }
+    },
+    {
+      "id": "stanceH",
+      "name": "Burial",
+      "listIn": "From Abide",
+      "input": "H",
+      "neutral": false,
+      "anyDir": true,
+      "startup": 34,
+      "active": 8,
+      "recovery": 16,
+      "damage": 900,
+      "hitstun": 28,
+      "blockstun": 14,
+      "hitstop": 13,
+      "pushbackHit": 0,
+      "pushbackBlock": 22,
+      "guard": "low",
+      "reach": 375,
+      "hitboxes": [
+        [
+          50,
+          0,
+          325,
+          139
+        ]
+      ],
+      "timeline": [
+        {
+          "at": 18,
+          "fx": "floorWave"
+        },
+        {
+          "from": 18,
+          "to": 44,
+          "hurt": [
+            [
+              -60,
+              0,
+              125,
+              115
+            ]
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "sheets/stance-H.png",
+        "columns": 27,
+        "rows": 1,
+        "count": 27,
+        "frameW": 369,
+        "frameH": 408,
+        "originX": 172,
+        "originY": 405,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "hitReaction": "hardKD",
+      "airReaction": "hardKD",
+      "pull": {
+        "to": 120,
+        "frames": 12
+      },
+      "airHit": {
+        "x": 0,
+        "y": -14
+      },
+      "untech": 60,
+      "noFallOut": true
+    },
+    {
+      "id": "laughingPoolL",
+      "name": "Gehenna (L)",
+      "input": "236L",
+      "kind": "special",
+      "startup": 15,
+      "active": 0,
+      "recovery": 40,
+      "timeline": [
+        {
+          "at": 14,
+          "spawn": {
+            "name": "daigaPool",
+            "x": 81
+          }
+        }
+      ],
+      "cancels": [
+        {
+          "from": 15,
+          "to": 53,
+          "into": [
+            "stanceEnter"
+          ],
+          "on": [
+            "whiff",
+            "hit",
+            "block"
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "sheets/236.png",
+        "columns": 24,
+        "rows": 1,
+        "count": 24,
+        "frameW": 297,
+        "frameH": 407,
+        "originX": 178,
+        "originY": 404,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "laughingPoolM",
+      "name": "Gehenna (M)",
+      "input": "236M",
+      "kind": "special",
+      "startup": 15,
+      "active": 0,
+      "recovery": 40,
+      "timeline": [
+        {
+          "at": 14,
+          "spawn": {
+            "name": "daigaPool",
+            "x": 170
+          }
+        }
+      ],
+      "cancels": [
+        {
+          "from": 15,
+          "to": 53,
+          "into": [
+            "stanceEnter"
+          ],
+          "on": [
+            "whiff",
+            "hit",
+            "block"
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "sheets/236.png",
+        "columns": 24,
+        "rows": 1,
+        "count": 24,
+        "frameW": 297,
+        "frameH": 407,
+        "originX": 178,
+        "originY": 404,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "laughingPoolH",
+      "name": "Gehenna (H)",
+      "input": "236H",
+      "kind": "special",
+      "startup": 15,
+      "active": 0,
+      "recovery": 40,
+      "timeline": [
+        {
+          "at": 14,
+          "spawn": {
+            "name": "daigaPool",
+            "x": 250
+          }
+        }
+      ],
+      "cancels": [
+        {
+          "from": 15,
+          "to": 53,
+          "into": [
+            "stanceEnter"
+          ],
+          "on": [
+            "whiff",
+            "hit",
+            "block"
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "sheets/236.png",
+        "columns": 24,
+        "rows": 1,
+        "count": 24,
+        "frameW": 297,
+        "frameH": 407,
+        "originX": 178,
+        "originY": 404,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "turningSwipeL",
+      "name": "Catalyst (L)",
+      "input": "214L",
+      "kind": "special",
+      "startup": 17,
+      "active": 0,
+      "recovery": 22,
+      "timeline": [
+        {
+          "at": 8,
+          "fx": "daigaBall"
+        },
+        {
+          "at": 16,
+          "spawn": "daigaBoltL"
+        },
+        {
+          "at": 19,
+          "spawn": "daigaGroundL"
+        },
+        {
+          "from": 16,
+          "to": 30,
+          "hurt": [
+            [
+              -60,
+              0,
+              115,
+              160
+            ],
+            [
+              50,
+              122,
+              24,
+              32
+            ]
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "sheets/214.png",
+        "columns": 21,
+        "rows": 1,
+        "count": 21,
+        "frameW": 382,
+        "frameH": 384,
+        "originX": 217,
+        "originY": 381,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "cancels": [
+        {
+          "from": 20,
+          "to": 37,
+          "into": [
+            "stanceEnter"
+          ],
+          "on": [
+            "whiff",
+            "hit",
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "turningSwipeM",
+      "name": "Catalyst (M)",
+      "input": "214M",
+      "kind": "special",
+      "startup": 17,
+      "active": 0,
+      "recovery": 22,
+      "timeline": [
+        {
+          "at": 8,
+          "fx": "daigaBall"
+        },
+        {
+          "at": 16,
+          "spawn": "daigaBoltM"
+        },
+        {
+          "at": 19,
+          "spawn": "daigaGroundM"
+        },
+        {
+          "from": 16,
+          "to": 30,
+          "hurt": [
+            [
+              -60,
+              0,
+              115,
+              160
+            ],
+            [
+              50,
+              122,
+              24,
+              32
+            ]
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "sheets/214.png",
+        "columns": 21,
+        "rows": 1,
+        "count": 21,
+        "frameW": 382,
+        "frameH": 384,
+        "originX": 217,
+        "originY": 381,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "cancels": [
+        {
+          "from": 20,
+          "to": 37,
+          "into": [
+            "stanceEnter"
+          ],
+          "on": [
+            "whiff",
+            "hit",
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "turningSwipeH",
+      "name": "Catalyst (H)",
+      "input": "214H",
+      "kind": "special",
+      "startup": 17,
+      "active": 0,
+      "recovery": 22,
+      "timeline": [
+        {
+          "at": 8,
+          "fx": "daigaBall"
+        },
+        {
+          "at": 16,
+          "spawn": "daigaBoltH"
+        },
+        {
+          "at": 19,
+          "spawn": "daigaGroundH"
+        },
+        {
+          "from": 16,
+          "to": 30,
+          "hurt": [
+            [
+              -60,
+              0,
+              115,
+              160
+            ],
+            [
+              50,
+              122,
+              24,
+              32
+            ]
+          ]
+        }
+      ],
+      "sprite": {
+        "image": "sheets/214.png",
+        "columns": 21,
+        "rows": 1,
+        "count": 21,
+        "frameW": 382,
+        "frameH": 384,
+        "originX": 217,
+        "originY": 381,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "cancels": [
+        {
+          "from": 20,
+          "to": 37,
+          "into": [
+            "stanceEnter"
+          ],
+          "on": [
+            "whiff",
+            "hit",
+            "block"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crouch",
+      "name": "Crouch (system state art; going down and standing up are art.exit)",
+      "sprite": {
+        "image": "sheets/crouch-idle.png",
+        "columns": 28,
+        "rows": 1,
+        "count": 28,
+        "frameW": 277,
+        "frameH": 236,
+        "originX": 155,
+        "originY": 234,
+        "scale": 0.5,
+        "holds": [
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "id": "dashF",
+      "name": "Forward dash (system state art)",
+      "sprite": {
+        "image": "sheets/dash-forward.png",
+        "columns": 16,
+        "rows": 1,
+        "count": 16,
+        "frameW": 386,
+        "frameH": 385,
+        "originX": 216,
+        "originY": 383,
+        "scale": 0.5,
+        "holds": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "dashStop",
+      "name": "Dash end (system state art)",
+      "sprite": {
+        "image": "sheets/dash-forward.png",
+        "columns": 16,
+        "rows": 1,
+        "count": 16,
+        "frameW": 386,
+        "frameH": 385,
+        "originX": 216,
+        "originY": 383,
+        "scale": 0.5,
+        "holds": [
+          6
+        ]
+      }
+    },
+    {
+      "id": "backdash",
+      "name": "Back dash (system state art)",
+      "sprite": {
+        "image": "sheets/backdash.png",
+        "columns": 19,
+        "rows": 1,
+        "count": 19,
+        "frameW": 318,
+        "frameH": 382,
+        "originX": 166,
+        "originY": 379,
+        "scale": 0.5,
+        "holds": [
+          1,
+          1,
+          2,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "backdashStop",
+      "name": "Back dash end (system state art)",
+      "sprite": {
+        "image": "sheets/backdash.png",
+        "columns": 19,
+        "rows": 1,
+        "count": 19,
+        "frameW": 318,
+        "frameH": 382,
+        "originX": 166,
+        "originY": 379,
+        "scale": 0.5,
+        "holds": [
+          6
+        ]
+      }
+    },
+    {
+      "id": "jumpSquat",
+      "name": "Pre-jump (system state art)",
+      "sprite": {
+        "image": "sheets/jump-start.png",
+        "columns": 2,
+        "rows": 1,
+        "count": 2,
+        "frameW": 243,
+        "frameH": 236,
+        "originX": 145,
+        "originY": 237,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "superJumpSquat",
+      "name": "Super jump pre-jump (system state art)",
+      "sprite": {
+        "image": "sheets/jump-start.png",
+        "columns": 2,
+        "rows": 1,
+        "count": 2,
+        "frameW": 243,
+        "frameH": 236,
+        "originX": 145,
+        "originY": 237,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "jump",
+      "name": "jump, by vertical speed (system state art)",
+      "sprite": {
+        "image": "sheets/jump-air.png",
+        "columns": 12,
+        "rows": 1,
+        "count": 12,
+        "frameW": 319,
+        "frameH": 500,
+        "originX": 187,
+        "originY": 498,
+        "scale": 0.5
+      }
+    },
+    {
+      "id": "superJump",
+      "name": "superJump, by vertical speed (system state art)",
+      "sprite": {
+        "image": "sheets/jump-air.png",
+        "columns": 12,
+        "rows": 1,
+        "count": 12,
+        "frameW": 319,
+        "frameH": 500,
+        "originX": 187,
+        "originY": 498,
+        "scale": 0.5
+      }
+    },
+    {
+      "id": "airJump",
+      "name": "airJump, by vertical speed (system state art)",
+      "sprite": {
+        "image": "sheets/jump-air.png",
+        "columns": 12,
+        "rows": 1,
+        "count": 12,
+        "frameW": 319,
+        "frameH": 500,
+        "originX": 187,
+        "originY": 498,
+        "scale": 0.5
+      }
+    },
+    {
+      "id": "fall",
+      "name": "fall, by vertical speed (system state art)",
+      "sprite": {
+        "image": "sheets/jump-air.png",
+        "columns": 12,
+        "rows": 1,
+        "count": 12,
+        "frameW": 319,
+        "frameH": 500,
+        "originX": 187,
+        "originY": 498,
+        "scale": 0.5
+      }
+    },
+    {
+      "id": "airdashEnd",
+      "name": "airdashEnd, by vertical speed (system state art)",
+      "sprite": {
+        "image": "sheets/jump-air.png",
+        "columns": 12,
+        "rows": 1,
+        "count": 12,
+        "frameW": 319,
+        "frameH": 500,
+        "originX": 187,
+        "originY": 498,
+        "scale": 0.5
+      }
+    },
+    {
+      "id": "airdashF",
+      "name": "Forward air dash: the jump tuck, until it is drawn (system state art)",
+      "sprite": {
+        "image": "sheets/jump-air.png",
+        "columns": 12,
+        "rows": 1,
+        "count": 12,
+        "frameW": 319,
+        "frameH": 500,
+        "originX": 187,
+        "originY": 498,
+        "scale": 0.5,
+        "holds": [
+          14
+        ]
+      }
+    },
+    {
+      "id": "airdashB",
+      "name": "Back air dash: the jump tuck, until it is drawn (system state art)",
+      "sprite": {
+        "image": "sheets/jump-air.png",
+        "columns": 12,
+        "rows": 1,
+        "count": 12,
+        "frameW": 319,
+        "frameH": 500,
+        "originX": 187,
+        "originY": 498,
+        "scale": 0.5,
+        "holds": [
+          12
+        ]
+      }
+    },
+    {
+      "id": "land",
+      "name": "Landing (system state art)",
+      "sprite": {
+        "image": "sheets/jump-land.png",
+        "columns": 6,
+        "rows": 1,
+        "count": 6,
+        "frameW": 295,
+        "frameH": 385,
+        "originX": 165,
+        "originY": 382,
+        "scale": 0.5,
+        "holds": [
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "j.L",
+      "name": "Air Light",
+      "input": "j.L",
+      "startup": 5,
+      "active": 3,
+      "recovery": 15,
+      "damage": 350,
+      "hitstun": 16,
+      "untech": 22,
+      "blockstun": 11,
+      "hitstop": 8,
+      "pushbackHit": 8,
+      "pushbackBlock": 12,
+      "selfPushback": 0,
+      "reach": 120,
+      "airHit": {
+        "x": 2,
+        "y": 5
+      },
+      "hitboxes": [
+        [
+          40,
+          80,
+          80,
+          28
+        ]
+      ],
+      "timeline": [
+        {
+          "from": 4,
+          "to": 15,
+          "hurt": [
+            [
+              -32,
+              8,
+              64,
+              125
+            ],
+            [
+              32,
+              86,
+              60,
+              20
+            ]
+          ]
+        }
+      ],
+      "guard": "high",
+      "sprite": {
+        "image": "sheets/jL.png",
+        "columns": 12,
+        "rows": 1,
+        "count": 12,
+        "frameW": 409,
+        "frameH": 261,
+        "originX": 168,
+        "originY": 259,
+        "scale": 0.5,
+        "holds": [
+          1,
+          2,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "j.M",
+      "name": "Air Medium",
+      "input": "j.M",
+      "startup": 11,
+      "active": 4,
+      "recovery": 25,
+      "damage": 600,
+      "hitstun": 22,
+      "untech": 28,
+      "blockstun": 14,
+      "hitstop": 11,
+      "pushbackHit": 10,
+      "pushbackBlock": 14,
+      "selfPushback": 0,
+      "reach": 75,
+      "airHit": {
+        "x": 2,
+        "y": 7
+      },
+      "hitboxes": [
+        [
+          5,
+          100,
+          62,
+          78
+        ],
+        [
+          25,
+          45,
+          50,
+          60
+        ]
+      ],
+      "timeline": [
+        {
+          "from": 10,
+          "to": 25,
+          "hurt": [
+            [
+              -32,
+              -20,
+              64,
+              155
+            ]
+          ]
+        }
+      ],
+      "guard": "high",
+      "sprite": {
+        "image": "sheets/jM.png",
+        "columns": 18,
+        "rows": 1,
+        "count": 18,
+        "frameW": 338,
+        "frameH": 407,
+        "originX": 170,
+        "originY": 334,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "j.H",
+      "name": "Air Heavy",
+      "input": "j.H",
+      "startup": 11,
+      "active": 0,
+      "recovery": 36,
+      "timeline": [
+        {
+          "at": 10,
+          "spawn": "daigaBlast"
+        },
+        {
+          "at": 13,
+          "vel": {
+            "x": -2.5,
+            "y": 6.5
+          }
+        },
+        {
+          "at": 28,
+          "vel": {
+            "x": -1
+          }
+        }
+      ],
+      "sprite": {
+        "image": "sheets/jH.png",
+        "columns": 21,
+        "rows": 1,
+        "count": 21,
+        "frameW": 355,
+        "frameH": 360,
+        "originX": 150,
+        "originY": 306,
+        "scale": 0.5,
+        "holds": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "id": "daigaStorm",
+      "name": "Forty Days",
+      "input": "236236S",
+      "kind": "super",
+      "level": 1,
+      "startup": 60,
+      "active": 0,
+      "recovery": 170,
+      "reach": 455,
+      "sprite": {
+        "image": "sheets/super.png",
+        "columns": 12,
+        "rows": 3,
+        "count": 36,
+        "frameW": 363,
+        "frameH": 407,
+        "originX": 211,
+        "originY": 404,
+        "scale": 0.5,
+        "holds": [
+          229
+        ]
+      },
+      "timeline": [
+        {
+          "at": 2,
+          "superFlash": 30
+        },
+        {
+          "from": 0,
+          "to": 22,
+          "invuln": {
+            "strike": true,
+            "throw": true
+          }
+        },
+        {
+          "at": 23,
+          "fx": "stormForm"
+        },
+        {
+          "at": 53,
+          "fx": "stormStart"
+        },
+        {
+          "at": 58,
+          "spawn": "daigaRain"
+        },
+        {
+          "at": 77,
+          "fx": "stormRain"
+        },
+        {
+          "at": 221,
+          "fx": "stormEnd"
+        },
+        {
+          "at": 0,
+          "sprite": 0
+        },
+        {
+          "at": 2,
+          "sprite": 1
+        },
+        {
+          "at": 4,
+          "sprite": 2
+        },
+        {
+          "at": 6,
+          "sprite": 3
+        },
+        {
+          "at": 8,
+          "sprite": 4
+        },
+        {
+          "at": 10,
+          "sprite": 5
+        },
+        {
+          "at": 13,
+          "sprite": 6
+        },
+        {
+          "at": 16,
+          "sprite": 7
+        },
+        {
+          "at": 19,
+          "sprite": 8
+        },
+        {
+          "at": 21,
+          "sprite": 9
+        },
+        {
+          "at": 23,
+          "sprite": 10
+        },
+        {
+          "at": 24,
+          "sprite": 11
+        },
+        {
+          "at": 26,
+          "sprite": 12
+        },
+        {
+          "at": 28,
+          "sprite": 13
+        },
+        {
+          "at": 31,
+          "sprite": 14
+        },
+        {
+          "at": 34,
+          "sprite": 15
+        },
+        {
+          "at": 37,
+          "sprite": 16
+        },
+        {
+          "at": 40,
+          "sprite": 17
+        },
+        {
+          "at": 43,
+          "sprite": 18
+        },
+        {
+          "at": 46,
+          "sprite": 19
+        },
+        {
+          "at": 48,
+          "sprite": 20
+        },
+        {
+          "at": 50,
+          "sprite": 21
+        },
+        {
+          "at": 51,
+          "sprite": 22
+        },
+        {
+          "at": 53,
+          "sprite": 23
+        },
+        {
+          "at": 55,
+          "sprite": 24
+        },
+        {
+          "at": 58,
+          "sprite": 25
+        },
+        {
+          "at": 61,
+          "sprite": 26
+        },
+        {
+          "at": 64,
+          "sprite": 27
+        },
+        {
+          "at": 67,
+          "sprite": 28
+        },
+        {
+          "at": 70,
+          "sprite": 29
+        },
+        {
+          "at": 73,
+          "sprite": 24
+        },
+        {
+          "at": 76,
+          "sprite": 25
+        },
+        {
+          "at": 79,
+          "sprite": 26
+        },
+        {
+          "at": 82,
+          "sprite": 27
+        },
+        {
+          "at": 85,
+          "sprite": 28
+        },
+        {
+          "at": 88,
+          "sprite": 29
+        },
+        {
+          "at": 91,
+          "sprite": 24
+        },
+        {
+          "at": 94,
+          "sprite": 25
+        },
+        {
+          "at": 97,
+          "sprite": 26
+        },
+        {
+          "at": 100,
+          "sprite": 27
+        },
+        {
+          "at": 103,
+          "sprite": 28
+        },
+        {
+          "at": 106,
+          "sprite": 29
+        },
+        {
+          "at": 109,
+          "sprite": 24
+        },
+        {
+          "at": 112,
+          "sprite": 25
+        },
+        {
+          "at": 115,
+          "sprite": 26
+        },
+        {
+          "at": 118,
+          "sprite": 27
+        },
+        {
+          "at": 121,
+          "sprite": 28
+        },
+        {
+          "at": 124,
+          "sprite": 29
+        },
+        {
+          "at": 127,
+          "sprite": 24
+        },
+        {
+          "at": 130,
+          "sprite": 25
+        },
+        {
+          "at": 133,
+          "sprite": 26
+        },
+        {
+          "at": 136,
+          "sprite": 27
+        },
+        {
+          "at": 139,
+          "sprite": 28
+        },
+        {
+          "at": 142,
+          "sprite": 29
+        },
+        {
+          "at": 145,
+          "sprite": 24
+        },
+        {
+          "at": 148,
+          "sprite": 25
+        },
+        {
+          "at": 151,
+          "sprite": 26
+        },
+        {
+          "at": 154,
+          "sprite": 27
+        },
+        {
+          "at": 157,
+          "sprite": 28
+        },
+        {
+          "at": 160,
+          "sprite": 29
+        },
+        {
+          "at": 163,
+          "sprite": 24
+        },
+        {
+          "at": 166,
+          "sprite": 25
+        },
+        {
+          "at": 169,
+          "sprite": 26
+        },
+        {
+          "at": 172,
+          "sprite": 27
+        },
+        {
+          "at": 175,
+          "sprite": 28
+        },
+        {
+          "at": 178,
+          "sprite": 29
+        },
+        {
+          "at": 181,
+          "sprite": 24
+        },
+        {
+          "at": 184,
+          "sprite": 25
+        },
+        {
+          "at": 187,
+          "sprite": 26
+        },
+        {
+          "at": 190,
+          "sprite": 27
+        },
+        {
+          "at": 193,
+          "sprite": 28
+        },
+        {
+          "at": 196,
+          "sprite": 29
+        },
+        {
+          "at": 199,
+          "sprite": 24
+        },
+        {
+          "at": 202,
+          "sprite": 25
+        },
+        {
+          "at": 205,
+          "sprite": 26
+        },
+        {
+          "at": 208,
+          "sprite": 27
+        },
+        {
+          "at": 211,
+          "sprite": 28
+        },
+        {
+          "at": 214,
+          "sprite": 29
+        },
+        {
+          "at": 217,
+          "sprite": 30
+        },
+        {
+          "at": 219,
+          "sprite": 31
+        },
+        {
+          "at": 221,
+          "sprite": 32
+        },
+        {
+          "at": 223,
+          "sprite": 33
+        },
+        {
+          "at": 225,
+          "sprite": 34
+        },
+        {
+          "at": 227,
+          "sprite": 35
+        }
+      ]
+    }
+  ],
+  "effects": {
+    "daigaPoint": {
+      "sprite": {
+        "image": "sheets/fx-5L.png",
+        "columns": 6,
+        "rows": 1,
+        "count": 6,
+        "frameW": 282,
+        "frameH": 109,
+        "originX": 80,
+        "originY": 53,
+        "scale": 0.5
+      },
+      "holds": [
+        2,
+        1,
+        3,
+        3,
+        3,
+        3
+      ],
+      "at": [
+        108,
+        147
+      ],
+      "opacity": 1,
+      "follow": true,
+      "freeze": true,
+      "keep": [
+        "5L",
+        "5M",
+        "5H",
+        "backHeavy",
+        "idle",
+        "walkF",
+        "walkB",
+        "crouch"
+      ],
+      "over": {
+        "image": "sheets/fx-5L-accent.png",
+        "columns": 6,
+        "rows": 1,
+        "count": 6,
+        "frameW": 251,
+        "frameH": 101,
+        "originX": 55,
+        "originY": 50,
+        "scale": 0.5,
+        "additive": true
+      }
+    },
+    "daigaUpSwipe": {
+      "sprite": {
+        "image": "sheets/fx-5M.png",
+        "columns": 6,
+        "rows": 1,
+        "count": 6,
+        "frameW": 381,
+        "frameH": 224,
+        "originX": 100,
+        "originY": 181,
+        "scale": 0.5
+      },
+      "holds": [
+        3,
+        2,
+        3,
+        3,
+        3,
+        4
+      ],
+      "at": [
+        125,
+        122
+      ],
+      "opacity": 1,
+      "follow": true,
+      "freeze": true,
+      "keep": [
+        "5L",
+        "5M",
+        "5H",
+        "backHeavy",
+        "idle",
+        "walkF",
+        "walkB",
+        "crouch"
+      ],
+      "over": {
+        "image": "sheets/fx-5M-accent.png",
+        "columns": 6,
+        "rows": 1,
+        "count": 6,
+        "frameW": 362,
+        "frameH": 224,
+        "originX": 86,
+        "originY": 185,
+        "scale": 0.5,
+        "additive": true
+      }
+    },
+    "daigaDownSwipe": {
+      "sprite": {
+        "image": "sheets/fx-5H.png",
+        "columns": 6,
+        "rows": 1,
+        "count": 6,
+        "frameW": 279,
+        "frameH": 455,
+        "originX": 8,
+        "originY": 5,
+        "scale": 0.5
+      },
+      "holds": [
+        3,
+        2,
+        3,
+        3,
+        4,
+        4
+      ],
+      "at": [
+        60,
+        222
+      ],
+      "opacity": 1,
+      "follow": true,
+      "freeze": true,
+      "keep": [
+        "5L",
+        "5M",
+        "5H",
+        "backHeavy",
+        "idle",
+        "walkF",
+        "walkB",
+        "crouch"
+      ],
+      "over": {
+        "image": "sheets/fx-5H-accent.png",
+        "columns": 6,
+        "rows": 1,
+        "count": 6,
+        "frameW": 269,
+        "frameH": 451,
+        "originX": 7,
+        "originY": 1,
+        "scale": 0.5,
+        "additive": true
+      }
+    },
+    "daigaSpike": {
+      "sprite": {
+        "image": "sheets/fx-4H.png",
+        "columns": 6,
+        "rows": 1,
+        "count": 6,
+        "frameW": 304,
+        "frameH": 413,
+        "originX": 146,
+        "originY": 408,
+        "scale": 0.5
+      },
+      "holds": [
+        3,
+        2,
+        4,
+        3,
+        4,
+        5
+      ],
+      "at": [
+        105,
+        0
+      ],
+      "opacity": 1,
+      "follow": true,
+      "freeze": true,
+      "keep": [
+        "5L",
+        "5M",
+        "5H",
+        "backHeavy",
+        "idle",
+        "walkF",
+        "walkB",
+        "crouch"
+      ],
+      "over": {
+        "image": "sheets/fx-4H-accent.png",
+        "columns": 6,
+        "rows": 1,
+        "count": 6,
+        "frameW": 278,
+        "frameH": 394,
+        "originX": 118,
+        "originY": 401,
+        "scale": 0.5,
+        "additive": true
+      }
+    },
+    "daigaBall": {
+      "sprite": {
+        "image": "sheets/214-ball.png",
+        "columns": 2,
+        "rows": 1,
+        "count": 2,
+        "frameW": 100,
+        "frameH": 108,
+        "originX": 47,
+        "originY": 50,
+        "scale": 0.5
+      },
+      "holds": [
+        5,
+        3
+      ],
+      "at": [
+        0,
+        223
+      ],
+      "opacity": 1,
+      "follow": true,
+      "keep": [],
+      "over": {
+        "image": "sheets/214-ball-glow.png",
+        "columns": 2,
+        "rows": 1,
+        "count": 2,
+        "frameW": 99,
+        "frameH": 107,
+        "originX": 46,
+        "originY": 52,
+        "scale": 0.5,
+        "additive": true
+      }
+    },
+    "hitPulseLight": {
+      "sprite": {
+        "image": "sheets/pulse-light.png",
+        "columns": 8,
+        "rows": 1,
+        "count": 8,
+        "frameW": 179,
+        "frameH": 180,
+        "originX": 88,
+        "originY": 90,
+        "scale": 0.5
+      },
+      "holds": [
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "opacity": 1
+    },
+    "hitPulseMedium": {
+      "sprite": {
+        "image": "sheets/pulse-medium.png",
+        "columns": 9,
+        "rows": 1,
+        "count": 9,
+        "frameW": 293,
+        "frameH": 268,
+        "originX": 147,
+        "originY": 128,
+        "scale": 0.5
+      },
+      "holds": [
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "opacity": 1
+    },
+    "hitPulseHeavy": {
+      "sprite": {
+        "image": "sheets/pulse-heavy.png",
+        "columns": 12,
+        "rows": 1,
+        "count": 12,
+        "frameW": 296,
+        "frameH": 296,
+        "originX": 148,
+        "originY": 148,
+        "scale": 0.5
+      },
+      "holds": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "opacity": 1
+    },
+    "auraCircle": {
+      "sprite": {
+        "image": "sheets/aura-circle.png",
+        "columns": 30,
+        "rows": 1,
+        "count": 30,
+        "frameW": 313,
+        "frameH": 130,
+        "originX": 156,
+        "originY": 105,
+        "scale": 0.5
+      },
+      "holds": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "loop": true,
+      "at": [
+        0,
+        2
+      ],
+      "opacity": 1,
+      "behind": true
+    },
+    "auraCircleFront": {
+      "sprite": {
+        "image": "sheets/aura-circle-front.png",
+        "columns": 30,
+        "rows": 1,
+        "count": 30,
+        "frameW": 310,
+        "frameH": 27,
+        "originX": 156,
+        "originY": 2,
+        "scale": 0.5
+      },
+      "holds": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "loop": true,
+      "at": [
+        0,
+        2
+      ],
+      "opacity": 1
+    },
+    "auraBalls": {
+      "sprite": {
+        "image": "sheets/aura-balls.png",
+        "columns": 24,
+        "rows": 1,
+        "count": 24,
+        "frameW": 351,
+        "frameH": 161,
+        "originX": 175,
+        "originY": 160,
+        "scale": 0.5
+      },
+      "holds": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "loop": true,
+      "at": [
+        0,
+        16
+      ],
+      "opacity": 1
+    },
+    "risingShot": {
+      "sprite": {
+        "image": "sheets/stance-M-shot.png",
+        "columns": 6,
+        "rows": 6,
+        "count": 33,
+        "frameW": 638,
+        "frameH": 596,
+        "originX": 169,
+        "originY": 573,
+        "scale": 0.5
+      },
+      "holds": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "at": [
+        0,
+        0
+      ],
+      "opacity": 1,
+      "freeze": true,
+      "keep": [
+        "idle",
+        "walkF",
+        "walkB",
+        "crouch",
+        "jumpSquat",
+        "superJumpSquat",
+        "jump",
+        "superJump",
+        "fall",
+        "land",
+        "dashF",
+        "dashStop",
+        "backdash",
+        "backdashStop",
+        "blockStand",
+        "blockCrouch",
+        "5L",
+        "5M",
+        "5H",
+        "backHeavy",
+        "2L",
+        "2M",
+        "2H",
+        "stanceEnter",
+        "daigaBall2R",
+        "stanceL",
+        "stanceM",
+        "stanceH",
+        "laughingPoolL",
+        "laughingPoolM",
+        "laughingPoolH",
+        "turningSwipeL",
+        "turningSwipeM",
+        "turningSwipeH",
+        "j.L",
+        "j.M",
+        "j.H",
+        "daigaStorm"
+      ],
+      "cutBefore": 30
+    },
+    "hitLightningLight": {
+      "sprite": {
+        "image": "sheets/lightning-light.png",
+        "columns": 9,
+        "rows": 1,
+        "count": 9,
+        "frameW": 151,
+        "frameH": 130,
+        "originX": 82,
+        "originY": 77,
+        "scale": 0.5
+      },
+      "holds": [
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1
+      ],
+      "opacity": 1
+    },
+    "hitLightningMedium": {
+      "sprite": {
+        "image": "sheets/lightning-medium.png",
+        "columns": 10,
+        "rows": 1,
+        "count": 10,
+        "frameW": 251,
+        "frameH": 205,
+        "originX": 112,
+        "originY": 106,
+        "scale": 0.5
+      },
+      "holds": [
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "opacity": 1
+    },
+    "hitLightningHeavy": {
+      "sprite": {
+        "image": "sheets/lightning-heavy.png",
+        "columns": 13,
+        "rows": 1,
+        "count": 13,
+        "frameW": 294,
+        "frameH": 268,
+        "originX": 147,
+        "originY": 131,
+        "scale": 0.5
+      },
+      "holds": [
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "opacity": 1
+    },
+    "pullShot": {
+      "sprite": {
+        "image": "sheets/stance-L-shot.png",
+        "columns": 5,
+        "rows": 5,
+        "count": 25,
+        "frameW": 557,
+        "frameH": 428,
+        "originX": -117,
+        "originY": 464,
+        "scale": 0.5
+      },
+      "holds": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "at": [
+        0,
+        0
+      ],
+      "opacity": 1,
+      "freeze": true,
+      "keep": [
+        "idle",
+        "walkF",
+        "walkB",
+        "crouch",
+        "jumpSquat",
+        "superJumpSquat",
+        "jump",
+        "superJump",
+        "fall",
+        "land",
+        "dashF",
+        "dashStop",
+        "backdash",
+        "backdashStop",
+        "blockStand",
+        "blockCrouch",
+        "5L",
+        "5M",
+        "5H",
+        "backHeavy",
+        "2L",
+        "2M",
+        "2H",
+        "stanceEnter",
+        "daigaBall2R",
+        "stanceL",
+        "stanceM",
+        "stanceH",
+        "laughingPoolL",
+        "laughingPoolM",
+        "laughingPoolH",
+        "turningSwipeL",
+        "turningSwipeM",
+        "turningSwipeH",
+        "j.L",
+        "j.M",
+        "j.H",
+        "daigaStorm"
+      ]
+    },
+    "floorWave": {
+      "sprite": {
+        "image": "sheets/stance-H-shot.png",
+        "columns": 5,
+        "rows": 6,
+        "count": 30,
+        "frameW": 695,
+        "frameH": 278,
+        "originX": -122,
+        "originY": 271,
+        "scale": 0.5
+      },
+      "holds": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "at": [
+        0,
+        0
+      ],
+      "opacity": 1,
+      "freeze": true,
+      "keep": [
+        "idle",
+        "walkF",
+        "walkB",
+        "crouch",
+        "jumpSquat",
+        "superJumpSquat",
+        "jump",
+        "superJump",
+        "fall",
+        "land",
+        "dashF",
+        "dashStop",
+        "backdash",
+        "backdashStop",
+        "blockStand",
+        "blockCrouch",
+        "5L",
+        "5M",
+        "5H",
+        "backHeavy",
+        "2L",
+        "2M",
+        "2H",
+        "stanceEnter",
+        "daigaBall2R",
+        "stanceL",
+        "stanceM",
+        "stanceH",
+        "laughingPoolL",
+        "laughingPoolM",
+        "laughingPoolH",
+        "turningSwipeL",
+        "turningSwipeM",
+        "turningSwipeH",
+        "j.L",
+        "j.M",
+        "j.H",
+        "daigaStorm"
+      ]
+    },
+    "stormForm": {
+      "sprite": {
+        "image": "sheets/storm-form.png",
+        "columns": 4,
+        "rows": 3,
+        "count": 10,
+        "frameW": 460,
+        "frameH": 239,
+        "originX": 9,
+        "originY": 393,
+        "scale": 0.69956
+      },
+      "at": [
+        0,
+        0
+      ],
+      "opacity": 1,
+      "holds": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "keep": []
+    },
+    "stormStart": {
+      "sprite": {
+        "image": "sheets/storm-rain-start.png",
+        "columns": 4,
+        "rows": 2,
+        "count": 8,
+        "frameW": 722,
+        "frameH": 430,
+        "originX": 12,
+        "originY": 388,
+        "scale": 0.69956
+      },
+      "at": [
+        0,
+        0
+      ],
+      "opacity": 1,
+      "holds": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "keep": []
+    },
+    "stormRain": {
+      "sprite": {
+        "image": "sheets/storm-rain-loop.png",
+        "columns": 4,
+        "rows": 6,
+        "count": 24,
+        "frameW": 734,
+        "frameH": 450,
+        "originX": 16,
+        "originY": 392,
+        "scale": 0.69956
+      },
+      "at": [
+        0,
+        0
+      ],
+      "opacity": 1,
+      "holds": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "loop": true,
+      "life": 143,
+      "keep": []
+    },
+    "stormEnd": {
+      "sprite": {
+        "image": "sheets/storm-end.png",
+        "columns": 4,
+        "rows": 3,
+        "count": 12,
+        "frameW": 670,
+        "frameH": 416,
+        "originX": 11,
+        "originY": 394,
+        "scale": 0.69956
+      },
+      "at": [
+        0,
+        0
+      ],
+      "opacity": 1,
+      "holds": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ]
+    }
+  },
+  "projectiles": {
+    "daigaGroundL": {
+      "moveName": "Catalyst",
+      "guard": "mid",
+      "fromGround": true,
+      "spawn": [
+        103,
+        0
+      ],
+      "speed": 0,
+      "lifetime": 38,
+      "persist": true,
+      "hitbox": [
+        [
+          -67,
+          0,
+          137,
+          60
+        ],
+        [
+          -10,
+          60,
+          65,
+          60
+        ],
+        [
+          25,
+          120,
+          50,
+          50
+        ]
+      ],
+      "phases": [
+        [
+          21,
+          32,
+          null
+        ]
+      ],
+      "damage": 700,
+      "hitstun": 30,
+      "untech": 40,
+      "blockstun": 18,
+      "hitstop": 12,
+      "pushbackHit": 6,
+      "pushbackBlock": 16,
+      "launch": {
+        "type": "soft",
+        "x": 1,
+        "y": 9
+      },
+      "airHit": {
+        "x": 1,
+        "y": 9
+      },
+      "sprite": {
+        "image": "sheets/214-ground.png",
+        "columns": 5,
+        "rows": 1,
+        "count": 5,
+        "frameW": 356,
+        "frameH": 390,
+        "originX": 174,
+        "originY": 381,
+        "scale": 0.5
+      },
+      "anim": {
+        "release": [
+          4,
+          17,
+          2,
+          10,
+          5
+        ]
+      },
+      "over": {
+        "image": "sheets/214-ground-glow.png",
+        "columns": 5,
+        "rows": 1,
+        "count": 5,
+        "frameW": 334,
+        "frameH": 385,
+        "originX": 158,
+        "originY": 377,
+        "scale": 0.5,
+        "additive": true
+      }
+    },
+    "daigaGroundM": {
+      "moveName": "Catalyst",
+      "guard": "mid",
+      "fromGround": true,
+      "spawn": [
+        201,
+        0
+      ],
+      "speed": 0,
+      "lifetime": 38,
+      "persist": true,
+      "hitbox": [
+        [
+          -63,
+          0,
+          137,
+          60
+        ],
+        [
+          -10,
+          60,
+          65,
+          60
+        ],
+        [
+          25,
+          120,
+          50,
+          50
+        ]
+      ],
+      "phases": [
+        [
+          21,
+          32,
+          null
+        ]
+      ],
+      "damage": 700,
+      "hitstun": 30,
+      "untech": 40,
+      "blockstun": 18,
+      "hitstop": 12,
+      "pushbackHit": 6,
+      "pushbackBlock": 16,
+      "launch": {
+        "type": "soft",
+        "x": 1,
+        "y": 9
+      },
+      "airHit": {
+        "x": 1,
+        "y": 9
+      },
+      "sprite": {
+        "image": "sheets/214-ground.png",
+        "columns": 5,
+        "rows": 1,
+        "count": 5,
+        "frameW": 356,
+        "frameH": 390,
+        "originX": 174,
+        "originY": 381,
+        "scale": 0.5
+      },
+      "anim": {
+        "release": [
+          4,
+          17,
+          2,
+          10,
+          5
+        ]
+      },
+      "over": {
+        "image": "sheets/214-ground-glow.png",
+        "columns": 5,
+        "rows": 1,
+        "count": 5,
+        "frameW": 334,
+        "frameH": 385,
+        "originX": 158,
+        "originY": 377,
+        "scale": 0.5,
+        "additive": true
+      }
+    },
+    "daigaGroundH": {
+      "moveName": "Catalyst",
+      "guard": "mid",
+      "fromGround": true,
+      "spawn": [
+        285,
+        0
+      ],
+      "speed": 0,
+      "lifetime": 38,
+      "persist": true,
+      "hitbox": [
+        [
+          -55,
+          0,
+          120,
+          60
+        ],
+        [
+          -10,
+          60,
+          65,
+          60
+        ],
+        [
+          25,
+          120,
+          50,
+          50
+        ]
+      ],
+      "phases": [
+        [
+          21,
+          32,
+          null
+        ]
+      ],
+      "damage": 700,
+      "hitstun": 30,
+      "untech": 40,
+      "blockstun": 18,
+      "hitstop": 12,
+      "pushbackHit": 6,
+      "pushbackBlock": 16,
+      "launch": {
+        "type": "soft",
+        "x": 1,
+        "y": 11
+      },
+      "airHit": {
+        "x": 1,
+        "y": 9
+      },
+      "sprite": {
+        "image": "sheets/214-ground.png",
+        "columns": 5,
+        "rows": 1,
+        "count": 5,
+        "frameW": 356,
+        "frameH": 390,
+        "originX": 174,
+        "originY": 381,
+        "scale": 0.5
+      },
+      "anim": {
+        "release": [
+          4,
+          17,
+          2,
+          10,
+          5
+        ]
+      },
+      "over": {
+        "image": "sheets/214-ground-glow.png",
+        "columns": 5,
+        "rows": 1,
+        "count": 5,
+        "frameW": 334,
+        "frameH": 385,
+        "originX": 158,
+        "originY": 377,
+        "scale": 0.5,
+        "additive": true
+      }
+    },
+    "daigaBoltL": {
+      "moveName": "Catalyst",
+      "guard": "mid",
+      "fromGround": true,
+      "spawn": [
+        0,
+        223
+      ],
+      "speed": 0,
+      "lifetime": 3,
+      "persist": true,
+      "hitbox": [
+        [
+          5,
+          -56,
+          29,
+          28
+        ],
+        [
+          18,
+          -84,
+          29,
+          28
+        ],
+        [
+          31,
+          -112,
+          29,
+          28
+        ],
+        [
+          44,
+          -139,
+          29,
+          27
+        ],
+        [
+          56,
+          -167,
+          29,
+          28
+        ],
+        [
+          69,
+          -195,
+          29,
+          28
+        ],
+        [
+          82,
+          -223,
+          29,
+          28
+        ]
+      ],
+      "damage": 300,
+      "hitstun": 28,
+      "untech": 40,
+      "blockstun": 18,
+      "hitstop": 8,
+      "pushbackHit": 0,
+      "pushbackBlock": 0,
+      "airHit": {
+        "x": 0,
+        "y": 7
+      },
+      "pull": {
+        "to": 113,
+        "frames": 12,
+        "push": true
+      },
+      "sprite": {
+        "image": "sheets/214-bolt-L.png",
+        "columns": 1,
+        "rows": 1,
+        "count": 1,
+        "frameW": 345,
+        "frameH": 542,
+        "originX": 52,
+        "originY": 62,
+        "scale": 0.5
+      },
+      "anim": {
+        "release": [
+          3
+        ]
+      },
+      "over": {
+        "image": "sheets/214-bolt-L-glow.png",
+        "columns": 1,
+        "rows": 1,
+        "count": 1,
+        "frameW": 338,
+        "frameH": 530,
+        "originX": 48,
+        "originY": 57,
+        "scale": 0.5,
+        "additive": true
+      }
+    },
+    "daigaBoltM": {
+      "moveName": "Catalyst",
+      "guard": "mid",
+      "fromGround": true,
+      "spawn": [
+        0,
+        223
+      ],
+      "speed": 0,
+      "lifetime": 3,
+      "persist": true,
+      "hitbox": [
+        [
+          17,
+          -56,
+          41,
+          28
+        ],
+        [
+          42,
+          -84,
+          41,
+          28
+        ],
+        [
+          67,
+          -112,
+          41,
+          28
+        ],
+        [
+          93,
+          -139,
+          41,
+          27
+        ],
+        [
+          118,
+          -167,
+          41,
+          28
+        ],
+        [
+          143,
+          -195,
+          41,
+          28
+        ],
+        [
+          168,
+          -223,
+          41,
+          28
+        ]
+      ],
+      "damage": 300,
+      "hitstun": 28,
+      "untech": 40,
+      "blockstun": 18,
+      "hitstop": 8,
+      "pushbackHit": 0,
+      "pushbackBlock": 0,
+      "airHit": {
+        "x": 0,
+        "y": 7
+      },
+      "pull": {
+        "to": 211,
+        "frames": 12,
+        "push": true
+      },
+      "sprite": {
+        "image": "sheets/214-bolt-H.png",
+        "columns": 1,
+        "rows": 1,
+        "count": 1,
+        "frameW": 563,
+        "frameH": 533,
+        "originX": 60,
+        "originY": 68,
+        "scale": 0.5
+      },
+      "anim": {
+        "release": [
+          3
+        ]
+      },
+      "over": {
+        "image": "sheets/214-bolt-H-glow.png",
+        "columns": 1,
+        "rows": 1,
+        "count": 1,
+        "frameW": 556,
+        "frameH": 533,
+        "originX": 59,
+        "originY": 68,
+        "scale": 0.5,
+        "additive": true
+      }
+    },
+    "daigaBoltH": {
+      "moveName": "Catalyst",
+      "guard": "mid",
+      "fromGround": true,
+      "spawn": [
+        0,
+        223
+      ],
+      "speed": 0,
+      "lifetime": 3,
+      "persist": true,
+      "hitbox": [
+        [
+          28,
+          -56,
+          52,
+          28
+        ],
+        [
+          63,
+          -84,
+          52,
+          28
+        ],
+        [
+          99,
+          -112,
+          52,
+          28
+        ],
+        [
+          135,
+          -139,
+          52,
+          27
+        ],
+        [
+          170,
+          -167,
+          52,
+          28
+        ],
+        [
+          206,
+          -195,
+          52,
+          28
+        ],
+        [
+          241,
+          -223,
+          52,
+          28
+        ]
+      ],
+      "damage": 300,
+      "hitstun": 28,
+      "untech": 40,
+      "blockstun": 18,
+      "hitstop": 8,
+      "pushbackHit": 0,
+      "pushbackBlock": 0,
+      "airHit": {
+        "x": 0,
+        "y": 10
+      },
+      "pull": {
+        "to": 295,
+        "frames": 12,
+        "push": true
+      },
+      "sprite": {
+        "image": "sheets/214-bolt-H.png",
+        "columns": 1,
+        "rows": 1,
+        "count": 1,
+        "frameW": 563,
+        "frameH": 533,
+        "originX": 60,
+        "originY": 68,
+        "scale": 0.603,
+        "angle": -9.9
+      },
+      "anim": {
+        "release": [
+          3
+        ]
+      },
+      "over": {
+        "image": "sheets/214-bolt-H-glow.png",
+        "columns": 1,
+        "rows": 1,
+        "count": 1,
+        "frameW": 556,
+        "frameH": 533,
+        "originX": 59,
+        "originY": 68,
+        "scale": 0.5,
+        "additive": true
+      }
+    },
+    "daigaPool": {
+      "moveName": "Gehenna",
+      "guard": "mid",
+      "fromGround": true,
+      "spawn": [
+        81,
+        0
+      ],
+      "speed": 0,
+      "lifetime": 300,
+      "persist": true,
+      "behind": true,
+      "endsWhenHit": true,
+      "wake": {
+        "range": 60,
+        "arm": 16,
+        "delay": 3,
+        "active": 14,
+        "linger": 18,
+        "limit": 1,
+        "reachY": 190,
+        "juggle": true
+      },
+      "hitbox": [
+        [
+          -58,
+          0,
+          114,
+          45
+        ],
+        [
+          -68,
+          45,
+          85,
+          45
+        ],
+        [
+          -80,
+          90,
+          60,
+          40
+        ]
+      ],
+      "damage": 800,
+      "hitstun": 30,
+      "untech": 60,
+      "blockstun": 20,
+      "hitstop": 12,
+      "pushbackHit": 0,
+      "pushbackBlock": 10,
+      "launch": {
+        "type": "soft",
+        "x": -2,
+        "y": 18
+      },
+      "airHit": {
+        "x": -2,
+        "y": 18
+      },
+      "sprite": {
+        "image": "sheets/236-pool.png",
+        "columns": 8,
+        "rows": 7,
+        "count": 52,
+        "frameW": 459,
+        "frameH": 353,
+        "originX": 265,
+        "originY": 333,
+        "scale": 0.5
+      },
+      "anim": {
+        "release": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "loop": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "wake": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    "daigaOrb": {
+      "moveName": "Black Sun",
+      "spawn": [
+        33,
+        147
+      ],
+      "speed": 0,
+      "speedY": 0.68,
+      "lifetime": 200,
+      "noHit": true,
+      "hitbox": [
+        -18,
+        -18,
+        36,
+        36
+      ],
+      "turnsInto": {
+        "at": 86,
+        "name": "daigaDart",
+        "aim": 80
+      },
+      "sprite": {
+        "image": "sheets/2R-ball.png",
+        "columns": 25,
+        "rows": 1,
+        "count": 25,
+        "frameW": 174,
+        "frameH": 138,
+        "originX": 90,
+        "originY": 73,
+        "scale": 0.75
+      },
+      "anim": {
+        "release": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    "daigaDart": {
+      "moveName": "Black Sun",
+      "speed": 8.14,
+      "lifetime": 60,
+      "pops": true,
+      "faceFlight": true,
+      "burstInto": {
+        "name": "daigaPop"
+      },
+      "hitbox": [
+        -18,
+        -18,
+        36,
+        36
+      ],
+      "sprite": {
+        "image": "sheets/2R-dart.png",
+        "columns": 8,
+        "rows": 1,
+        "count": 8,
+        "frameW": 124,
+        "frameH": 85,
+        "originX": 78,
+        "originY": 39,
+        "scale": 0.75
+      },
+      "anim": {
+        "loop": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    "daigaPop": {
+      "moveName": "Black Sun",
+      "guard": "mid",
+      "speed": 0,
+      "lifetime": 27,
+      "persist": true,
+      "phases": [
+        [
+          1,
+          6,
+          null
+        ]
+      ],
+      "hitbox": [
+        [
+          -52,
+          -21,
+          105,
+          42
+        ],
+        [
+          -37,
+          -37,
+          75,
+          75
+        ],
+        [
+          -21,
+          -52,
+          42,
+          105
+        ]
+      ],
+      "damage": 700,
+      "hitstun": 34,
+      "untech": 50,
+      "blockstun": 22,
+      "hitstop": 10,
+      "pushbackHit": 6,
+      "pushbackBlock": 12,
+      "airHit": {
+        "x": 0,
+        "y": 10
+      },
+      "sprite": {
+        "image": "sheets/2R-pop.png",
+        "columns": 15,
+        "rows": 1,
+        "count": 15,
+        "frameW": 180,
+        "frameH": 180,
+        "originX": 90,
+        "originY": 90,
+        "scale": 0.75
+      },
+      "anim": {
+        "release": [
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    "daigaBlast": {
+      "moveName": "Air Heavy",
+      "guard": "high",
+      "spawn": [
+        109,
+        29
+      ],
+      "speed": 0,
+      "lifetime": 33,
+      "persist": true,
+      "endsWhenHit": true,
+      "phases": [
+        [
+          3,
+          7,
+          null
+        ]
+      ],
+      "hitbox": [
+        [
+          -57,
+          -28,
+          114,
+          56
+        ],
+        [
+          -42,
+          -44,
+          84,
+          88
+        ],
+        [
+          -24,
+          -56,
+          48,
+          112
+        ]
+      ],
+      "damage": 850,
+      "hitstun": 28,
+      "untech": 36,
+      "blockstun": 18,
+      "hitstop": 13,
+      "pushbackHit": 14,
+      "pushbackBlock": 20,
+      "airHit": {
+        "x": 3,
+        "y": 8
+      },
+      "sprite": {
+        "image": "sheets/fx-jH-blast.png",
+        "columns": 20,
+        "rows": 1,
+        "count": 20,
+        "frameW": 354,
+        "frameH": 354,
+        "originX": 176,
+        "originY": 176,
+        "scale": 0.5
+      },
+      "anim": {
+        "release": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    },
+    "daigaRain": {
+      "moveName": "Forty Days",
+      "guard": "mid",
+      "fromGround": true,
+      "spawn": [
+        0,
+        0
+      ],
+      "speed": 0,
+      "lifetime": 162,
+      "persist": true,
+      "endsWhenHit": true,
+      "pierce": true,
+      "hits": 41,
+      "rehit": 4,
+      "hitbox": [
+        [
+          97,
+          0,
+          359,
+          35
+        ],
+        [
+          100,
+          35,
+          320,
+          40
+        ],
+        [
+          82,
+          75,
+          303,
+          45
+        ],
+        [
+          60,
+          120,
+          280,
+          50
+        ]
+      ],
+      "damage": 100,
+      "comboProration": 9800,
+      "hitstun": 20,
+      "untech": 30,
+      "blockstun": 14,
+      "hitstop": 1,
+      "pushbackHit": 0,
+      "pushbackBlock": 0,
+      "noFallOut": true,
+      "juggleCost": 0,
+      "airHit": {
+        "x": 0,
+        "y": 2
+      },
+      "launch": null
+    }
+  },
+  "art": {
+    "opacity": {
+      "daigaGroundL": 1,
+      "daigaGroundM": 1,
+      "daigaGroundH": 1,
+      "daigaBoltL": 1,
+      "daigaBoltM": 1,
+      "daigaBoltH": 1,
+      "daigaPool": 1,
+      "daigaOrb": 1,
+      "daigaDart": 1,
+      "daigaPop": 1
+    },
+    "hitPulse": {
+      "moves": {
+        "5L": "hitPulseLight",
+        "stanceL": "hitPulseLight",
+        "5M": "hitPulseMedium",
+        "stanceM": "hitPulseMedium",
+        "2L": "hitPulseLight",
+        "2M": "hitPulseMedium",
+        "j.L": "hitPulseLight",
+        "j.M": "hitPulseMedium",
+        "daigaRain": "hitPulseLight"
+      },
+      "other": "hitPulseHeavy",
+      "only": true,
+      "over": {
+        "hitPulseLight": "hitLightningLight",
+        "hitPulseMedium": "hitLightningMedium",
+        "hitPulseHeavy": "hitLightningHeavy"
+      }
+    },
+    "aura": {
+      "states": [
+        "stanceEnter",
+        "stance",
+        "stanceL",
+        "stanceM",
+        "stanceH"
+      ],
+      "layers": [
+        "auraCircle",
+        "auraCircleFront",
+        "auraBalls"
+      ],
+      "fadeIn": 26,
+      "fadeOut": 10
+    },
+    "exit": [
+      {
+        "from": "idle",
+        "into": [
+          "crouch"
+        ],
+        "sprite": {
+          "image": "sheets/crouch-enter.png",
+          "columns": 7,
+          "rows": 1,
+          "count": 7,
+          "frameW": 309,
+          "frameH": 356,
+          "originX": 180,
+          "originY": 353,
+          "scale": 0.5
+        },
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "holds": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "from": "walkF",
+        "into": [
+          "crouch"
+        ],
+        "sprite": {
+          "image": "sheets/crouch-enter.png",
+          "columns": 7,
+          "rows": 1,
+          "count": 7,
+          "frameW": 309,
+          "frameH": 356,
+          "originX": 180,
+          "originY": 353,
+          "scale": 0.5
+        },
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "holds": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "from": "walkB",
+        "into": [
+          "crouch"
+        ],
+        "sprite": {
+          "image": "sheets/crouch-enter.png",
+          "columns": 7,
+          "rows": 1,
+          "count": 7,
+          "frameW": 309,
+          "frameH": 356,
+          "originX": 180,
+          "originY": 353,
+          "scale": 0.5
+        },
+        "frames": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "holds": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "from": "crouch",
+        "into": [
+          "idle",
+          "walkF",
+          "walkB"
+        ],
+        "sprite": {
+          "image": "sheets/crouch-enter.png",
+          "columns": 7,
+          "rows": 1,
+          "count": 7,
+          "frameW": 309,
+          "frameH": 356,
+          "originX": 180,
+          "originY": 353,
+          "scale": 0.5
+        },
+        "frames": [
+          6,
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "holds": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1
+        ]
+      },
+      {
+        "from": "dashStop",
+        "into": [
+          "idle",
+          "walkF",
+          "walkB"
+        ],
+        "sprite": {
+          "image": "sheets/dash-forward.png",
+          "columns": 16,
+          "rows": 1,
+          "count": 16,
+          "frameW": 386,
+          "frameH": 385,
+          "originX": 216,
+          "originY": 383,
+          "scale": 0.5
+        },
+        "frames": [
+          13,
+          14,
+          15
+        ],
+        "holds": [
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "from": "backdashStop",
+        "into": [
+          "idle",
+          "walkF",
+          "walkB"
+        ],
+        "sprite": {
+          "image": "sheets/backdash.png",
+          "columns": 19,
+          "rows": 1,
+          "count": 19,
+          "frameW": 318,
+          "frameH": 382,
+          "originX": 166,
+          "originY": 379,
+          "scale": 0.5
+        },
+        "frames": [
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "holds": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "from": "land",
+        "into": [
+          "idle",
+          "walkF",
+          "walkB"
+        ],
+        "sprite": {
+          "image": "sheets/jump-land.png",
+          "columns": 6,
+          "rows": 1,
+          "count": 6,
+          "frameW": 295,
+          "frameH": 385,
+          "originX": 165,
+          "originY": 382,
+          "scale": 0.5
+        },
+        "frames": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "holds": [
+          1,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "from": "stanceL",
+        "into": [
+          "idle",
+          "walkF",
+          "walkB"
+        ],
+        "sprite": {
+          "image": "sheets/stance-exit.png",
+          "columns": 3,
+          "rows": 1,
+          "count": 3,
+          "frameW": 224,
+          "frameH": 384,
+          "originX": 107,
+          "originY": 382,
+          "scale": 0.5
+        },
+        "frames": [
+          0,
+          1,
+          2
+        ],
+        "holds": [
+          2,
+          4,
+          4
+        ]
+      },
+      {
+        "from": "stanceM",
+        "into": [
+          "idle",
+          "walkF",
+          "walkB"
+        ],
+        "sprite": {
+          "image": "sheets/stance-exit.png",
+          "columns": 3,
+          "rows": 1,
+          "count": 3,
+          "frameW": 224,
+          "frameH": 384,
+          "originX": 107,
+          "originY": 382,
+          "scale": 0.5
+        },
+        "frames": [
+          0,
+          1,
+          2
+        ],
+        "holds": [
+          2,
+          4,
+          4
+        ]
+      },
+      {
+        "from": "stanceH",
+        "into": [
+          "idle",
+          "walkF",
+          "walkB"
+        ],
+        "sprite": {
+          "image": "sheets/stance-exit.png",
+          "columns": 3,
+          "rows": 1,
+          "count": 3,
+          "frameW": 224,
+          "frameH": 384,
+          "originX": 107,
+          "originY": 382,
+          "scale": 0.5
+        },
+        "frames": [
+          0,
+          1,
+          2
+        ],
+        "holds": [
+          2,
+          4,
+          4
+        ]
+      }
+    ],
+    "byVy": {
+      "states": [
+        "jump",
+        "superJump",
+        "airJump",
+        "fall",
+        "airdashEnd"
+      ],
+      "pick": [
+        {
+          "above": 14.2,
+          "index": 0
+        },
+        {
+          "above": 11.3,
+          "index": 1
+        },
+        {
+          "above": 8.5,
+          "index": 2
+        },
+        {
+          "above": 5.7,
+          "index": 3
+        },
+        {
+          "above": 2.8,
+          "index": 4
+        },
+        {
+          "above": 0,
+          "index": 5
+        },
+        {
+          "above": -2.8,
+          "index": 6
+        },
+        {
+          "above": -5.7,
+          "index": 7
+        },
+        {
+          "above": -8.5,
+          "index": 8
+        },
+        {
+          "above": -11.3,
+          "index": 9
+        },
+        {
+          "above": -14.2,
+          "index": 10
+        },
+        {
+          "index": 11
+        }
+      ]
+    },
+    "voice": {
+      "noRepeat": true,
+      "round": {
+        "start": [
+          "Voices/RoundStart_1.mp3"
+        ],
+        "win": [
+          "Voices/WinningRound.mp3"
+        ],
+        "lose": [
+          "Voices/LosingRound.mp3"
+        ],
+        "timeLoss": [
+          "Voices/LosingRound2.mp3"
+        ],
+        "matchWin": [
+          "Voices/WinningMatdh.mp3"
+        ]
+      },
+      "say": [
+        {
+          "in": [
+            "5L",
+            "2L",
+            "j.L"
+          ],
+          "play": [
+            [
+              "Voices/Light_1.mp3#t=0,0.71",
+              "Voices/Light_1.mp3#t=0.72,1.36"
+            ]
+          ],
+          "rank": "normal",
+          "chance": 0.33
+        },
+        {
+          "in": [
+            "5H",
+            "2H",
+            "j.H",
+            "backHeavy"
+          ],
+          "play": [
+            [
+              "Voices/Heavy_1.mp3#t=0.05,0.9",
+              "Voices/Heavy_1.mp3#t=1.15,2",
+              "Voices/Heavy_1.mp3#t=2.14,2.96"
+            ],
+            [
+              "Voices/Heavy_2.mp3#t=0.05,1.35",
+              "Voices/Heavy_2.mp3#t=1.45,2.72"
+            ]
+          ],
+          "rank": "normal",
+          "chance": 0.33
+        },
+        {
+          "in": [
+            "stanceEnter"
+          ],
+          "play": [
+            "Voices/Abide_1.mp3"
+          ],
+          "rank": "stance"
+        },
+        {
+          "in": [
+            "stanceL"
+          ],
+          "play": [
+            "Voices/Reclaim_1.mp3",
+            "Voices/Reclaim_2.mp3",
+            "Voices/Reclaim_3.mp3"
+          ],
+          "rank": "special"
+        },
+        {
+          "in": [
+            "stanceM"
+          ],
+          "play": [
+            "Voices/Verdict_1.mp3",
+            "Voices/Verdict_2.mp3"
+          ],
+          "rank": "special"
+        },
+        {
+          "in": [
+            "stanceH"
+          ],
+          "play": [
+            "Voices/Burial_1.mp3",
+            "Voices/Burial_2.mp3",
+            "Voices/Burial_3.mp3"
+          ],
+          "rank": "special"
+        },
+        {
+          "in": [
+            "daigaBall2R"
+          ],
+          "play": [
+            "Voices/BlackSun_1.mp3",
+            "Voices/BlackSun_2.mp3",
+            "Voices/BlackSun_3.mp3"
+          ],
+          "rank": "special"
+        },
+        {
+          "in": [
+            "turningSwipeL",
+            "turningSwipeM",
+            "turningSwipeH"
+          ],
+          "play": [
+            "Voices/Catalyst_1.mp3",
+            "Voices/Catalyst_2.mp3"
+          ],
+          "rank": "special"
+        },
+        {
+          "in": [
+            "laughingPoolL",
+            "laughingPoolM",
+            "laughingPoolH"
+          ],
+          "at": 14,
+          "play": [
+            "Voices/Gehenna_1.mp3",
+            "Voices/Gehenna_2.mp3"
+          ],
+          "rank": "special"
+        },
+        {
+          "in": [
+            "daigaStorm"
+          ],
+          "at": 23,
+          "play": [
+            "Voices/FortyDays_1.mp3"
+          ],
+          "rank": "super",
+          "endsWhenHit": true
+        },
+        {
+          "in": [
+            "daigaStorm"
+          ],
+          "at": 110,
+          "play": [
+            "Voices/FortyDays_2.mp3"
+          ],
+          "rank": "super",
+          "cuts": true,
+          "endsWhenHit": true
+        },
+        {
+          "in": [
+            "wakeup"
+          ],
+          "play": [
+            "Voices/GettingHit_3.mp3"
+          ],
+          "rank": "hurt"
+        }
+      ]
+    }
+  }
+}

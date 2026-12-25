@@ -9,7 +9,8 @@
 // `def` (the compiled character) says what can be done: its commands are the moves with an input, the universal ones
 // included, parked ones left out. `file` (the character file as written) gives each move its name; anything in
 // brackets is a working note and is not shown. Versions of one move (L / M / H, or the same input chosen by a gauge)
-// share a row. Moves that need a form (a mechanic var with a `mode`, e.g. Largos's Feral) get a group of their own.
+// share a row. Moves that need a form (a mechanic var with a `mode`, e.g. Largos's Feral) get a group of their own, and
+// so do moves whose file entry has `listIn: "<group title>"` (Neta's stance attacks, which only come out of Abide).
 
 const UNIVERSAL = { parry_start: 'Parry', vow_start: 'Vow', absolve: 'Absolve', absolve_air: 'Absolve' };
 const BUTTON_ORDER = 'LMHSR';
@@ -65,11 +66,12 @@ function tagOf(cmd, def) {
 
 export function commandList(file, def) {
   const names = Object.fromEntries((file?.moves ?? []).map((m) => [m.id, m.name]));
+  const listIn = Object.fromEntries((file?.moves ?? []).map((m) => [m.id, m.listIn]));
   const groups = new Map(); // title → Map(row key → row in the making)
   const seen = new Map();
   for (const cmd of def.commands) {
     const form = formOf(cmd, def);
-    const title = form ? `${form} Form` : groupOf(cmd);
+    const title = listIn[cmd.move] ?? (form ? `${form} Form` : groupOf(cmd));
     const name = shownName(names[cmd.move]) || UNIVERSAL[cmd.move] || cmd.move;
     const dir = cmd.motion ?? (cmd.anyDir || cmd.dir === '5' ? '' : cmd.dir ?? '');
     const stem = (cmd.air ? 'j.' : '') + dir;

@@ -1,0 +1,381 @@
+{
+ "move": "Neta 236",
+ "fps": 60,
+ "canvas": [
+  548,
+  740
+ ],
+ "origin_in_canvas": [
+  329,
+  740
+ ],
+ "total_ticks": 54,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 2,
+   "source_video_frame": 3
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 7
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 11
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 2,
+   "source_video_frame": 17
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 2,
+   "source_video_frame": 23
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 2,
+   "source_video_frame": 27
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 29
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 2,
+   "source_video_frame": 33
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 2,
+   "source_video_frame": 35
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 2,
+   "source_video_frame": 37
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 3,
+   "source_video_frame": 41
+  },
+  {
+   "file": "frames/12.png",
+   "hold_ticks": 3,
+   "source_video_frame": 47
+  },
+  {
+   "file": "frames/13.png",
+   "hold_ticks": 3,
+   "source_video_frame": 53
+  },
+  {
+   "file": "frames/14.png",
+   "hold_ticks": 3,
+   "source_video_frame": 59
+  },
+  {
+   "file": "frames/15.png",
+   "hold_ticks": 3,
+   "source_video_frame": 65
+  },
+  {
+   "file": "frames/16.png",
+   "hold_ticks": 3,
+   "source_video_frame": 71
+  },
+  {
+   "file": "frames/17.png",
+   "hold_ticks": 2,
+   "source_video_frame": 75
+  },
+  {
+   "file": "frames/18.png",
+   "hold_ticks": 2,
+   "source_video_frame": 77
+  },
+  {
+   "file": "frames/19.png",
+   "hold_ticks": 2,
+   "source_video_frame": 79
+  },
+  {
+   "file": "frames/20.png",
+   "hold_ticks": 2,
+   "source_video_frame": 81
+  },
+  {
+   "file": "frames/21.png",
+   "hold_ticks": 2,
+   "source_video_frame": 83
+  },
+  {
+   "file": "frames/22.png",
+   "hold_ticks": 2,
+   "source_video_frame": 85
+  },
+  {
+   "file": "frames/23.png",
+   "hold_ticks": 2,
+   "source_video_frame": 88
+  },
+  {
+   "file": "frames/24.png",
+   "hold_ticks": 2,
+   "source_video_frame": 91
+  }
+ ],
+ "hit_frame": 8,
+ "startup_ticks": 14,
+ "fx": {
+  "name": "Daiga pool",
+  "blend": "normal (alpha)",
+  "layer": "on the ground, behind characters",
+  "cell_size": [
+   848,
+   646
+  ],
+  "anchor_in_cell": [
+   489,
+   628
+  ],
+  "anchor_is": "front-bottom edge of the pool; place it 18 px below the ground line",
+  "pool_distance_from_origin": {
+   "L": 300,
+   "M": 520,
+   "H": 740
+  },
+  "form": {
+   "start_tick": 14,
+   "cells": [
+    {
+     "file": "fx/form/01.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/form/02.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/form/03.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/form/04.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/form/05.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/form/06.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/form/07.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/form/08.png",
+     "hold_ticks": 2
+    }
+   ]
+  },
+  "rest": {
+   "loop": true,
+   "cells": [
+    {
+     "file": "fx/rest/01.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/02.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/03.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/04.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/05.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/06.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/07.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/08.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/09.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/10.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/11.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/12.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/13.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/14.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/15.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/16.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/17.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/18.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/19.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/20.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/21.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/22.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/23.png",
+     "hold_ticks": 5
+    },
+    {
+     "file": "fx/rest/24.png",
+     "hold_ticks": 5
+    }
+   ]
+  },
+  "triggered": {
+   "cells": [
+    {
+     "file": "fx/trigger/01.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/trigger/02.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/trigger/03.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/trigger/04.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/trigger/05.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/trigger/06.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/trigger/07.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/trigger/08.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/trigger/09.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/trigger/10.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/trigger/11.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/trigger/12.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/trigger/13.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/trigger/14.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/trigger/15.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/trigger/16.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/trigger/17.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/trigger/18.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/trigger/19.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/trigger/20.png",
+     "hold_ticks": 2
+    }
+   ],
+   "spike_active_from_tick_after_trigger": 3,
+   "spike_active_ticks": 14
+  },
+  "note": "The spike leans toward Neta when he faces right; flip the effect with him."
+ }
+}

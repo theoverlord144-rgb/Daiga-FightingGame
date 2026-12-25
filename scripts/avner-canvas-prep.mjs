@@ -24,6 +24,7 @@ const STORE = 2 * K; // sheets are stored at twice game size, drawn at scale 0.5
 // A move: body sheets (each its own anchor: the canvas point, and the game point it goes to, px from his position)
 // and effects (cells on black: the cell pivot, one for all or one per cell, goes on the canvas point `canvas`, read on
 // the first body sheet's anchor).
+const numbered = (n) => Array.from({ length: n }, (_, i) => String(i + 1).padStart(2, '0')); // 01, 02, ...
 const MOVES = {
   '5S': {
     src: 'Avner_5S/',
@@ -142,6 +143,112 @@ function bounds(ims, lit) {
 
 /** Downscale a crop by s with 4 x 4 supersampling, premultiplied alpha. Returns RGBA. */
 function shrink(im, box, s, lit) {
+  // neta (Dec 24, Neta_Brief.md in data/characters/neta/raw/first-set/): each animation on its own canvas, floor = its bottom
+  // edge, the brief's origin (the ground under his idle hip) on his position. Same scale as Avner: the idle stands
+  // 700 canvas px = 190 game px. stance-exit is mine: the stance's own opening drawings, played back to the idle.
+  neta: {
+    dir: 'data/characters/neta/', src: 'raw/first-set/', flat: true,
+    bodies: [
+      { out: 'idle.png', anchor: [253, 724], at: [0, 0], frames: numbered(32).map((n) => `idle/frames/${n}`) },
+      { out: '5L.png', anchor: [267, 706], at: [0, 0], frames: numbered(13).map((n) => `5L/frames/${n}`) },
+      { out: '5M.png', anchor: [286, 706], at: [0, 0], frames: numbered(22).map((n) => `5M/frames/${n}`) },
+      { out: '5H.png', anchor: [329, 740], at: [0, 0], frames: numbered(24).map((n) => `5H/frames/${n}`) },
+      { out: '4H.png', anchor: [358, 706], at: [0, 0], frames: numbered(23).map((n) => `4H/frames/${n}`) },
+      { out: 'stance-enter.png', anchor: [370, 710], at: [0, 0], frames: numbered(14).map((n) => `stance_enter/frames/${n}`) },
+      { out: 'stance.png', anchor: [221, 707], at: [0, 0], frames: numbered(34).map((n) => `stance_idle/frames/${n}`) },
+      { out: 'stance-exit.png', anchor: [370, 710], at: [0, 0], frames: ['06', '02', '01'].map((n) => `stance_enter/frames/${n}`) },
+    ],
+  },
+  // neta-stance (Dec 24, raw/stance-attacks/Neta_Brief.md): the stance's L / M / H (second version, no whips), 214
+  // with its Daiga (ball, one bolt per button, the ground spike; each on the brief's anchor), and the dark pulse of his hits.
+  'neta-stance': {
+    dir: 'data/characters/neta/', src: 'raw/', flat: true,
+    bodies: [
+      { out: 'stance-L.png', anchor: [292, 713], at: [0, 0], frames: numbered(28).map((n) => `stance-attacks/stance_L/frames/${n}`) },
+      { out: 'stance-M.png', anchor: [296, 709], at: [0, 0], frames: numbered(22).map((n) => `stance-attacks/stance_M/frames/${n}`) },
+      { out: 'stance-H.png', anchor: [318, 743], at: [0, 0], frames: numbered(27).map((n) => `stance-attacks/stance_H/frames/${n}`) },
+      { out: '214.png', anchor: [401, 706], at: [0, 0], frames: numbered(21).map((n) => `214/frames/${n}`) },
+      { out: '214-ball.png', anchor: [87, 95], at: [0, 0], speck: [90, 6], frames: ['214/fx/ball_01', '214/fx/ball_02'] },
+      ...[['L', [96, 112]], ['M', [96, 117]], ['H', [109, 125]]].map(([k, anchor]) => ({ out: `214-bolt-${k}.png`, anchor, at: [0, 0], speck: [90, 6], frames: [`214/fx/bolt_${k}`] })),
+      { out: '214-ground.png', anchor: [329, 701], at: [0, 0], speck: [90, 6], frames: ['01_splash', '02_puddle', '03_spike_rise', '04_spike_full', '05_spike_break'].map((n) => `214/fx/ground_${n}`) },
+      ...[['light', 8, 163], ['medium', 9, 269], ['heavy', 12, 269]].map(([k, n, c]) => ({ out: `pulse-${k}.png`, anchor: [c, c], at: [0, 0], frames: numbered(n).map((f) => `hit-pulse/${k}/${f}`) })),
+    ],
+  },
+  // neta-236 (Dec 24, raw/236/236.json): the throw of the hand, and the pool: forming 8, burning 24, set off 20, its anchor
+  // 18 canvas px below the ground line.
+  'neta-236': {
+    dir: 'data/characters/neta/', src: 'raw/236/', flat: true,
+    bodies: [
+      { out: '236.png', anchor: [329, 740], at: [0, 0], frames: numbered(24).map((n) => `frames/${n}`) },
+      { out: '236-pool.png', anchor: [489, 628], at: [0, -18 * K], columns: 8, frames: [['form', 8], ['rest', 24], ['trigger', 20]].flatMap(([d, n]) => numbered(n).map((f) => `fx/${d}/${f}`)) },
+    ],
+  },
+  // neta-2R (Dec 24): 2R and its Daiga ball (every cell's middle is the ball), the two walks, and stance M's shot and spike
+  // (cells already placed on his origin). Briefs: raw/2R/2R.json, raw/walk_*/, raw/stance-attacks/stance_M/stance_M.json.
+  'neta-2R': {
+    dir: 'data/characters/neta/', src: 'raw/', flat: true,
+    bodies: [
+      { out: '2R.png', anchor: [321, 707], at: [0, 0], frames: numbered(22).map((n) => `2R/frames/${n}`) },
+      { out: 'walk-forward.png', anchor: [234, 710], at: [0, 0], frames: numbered(12).map((n) => `walk_forward/frames/${n}`) },
+      { out: 'walk-back.png', anchor: [241, 706], at: [0, 0], frames: numbered(18).map((n) => `walk_back/frames/${n}`) },
+      { out: '2R-ball.png', anchor: [161, 161], at: [0, 0], centre: [322, 322], frames: [['form', 8], ['float', 12], ['warning', 5]].flatMap(([d, n]) => numbered(n).map((f) => `2R/fx/${d}/${f}`)) },
+      { out: '2R-dart.png', anchor: [142, 142], at: [0, 0], frames: numbered(8).map((f) => `2R/fx/dart/${f}`) },
+      { out: '2R-pop.png', anchor: [161, 161], at: [0, 0], frames: numbered(15).map((f) => `2R/fx/pop/${f}`) },
+      { out: 'stance-M-shot.png', anchor: [314, 1057], at: [0, 0], columns: 6, frames: numbered(33).map((f) => `stance-attacks/stance_M/fx/shot/${f}`) },
+    ],
+  },
+  // neta-crouch (Dec 24): his crouch (going down, the loop) and 2L / 2M / 2H (raw/<name>/<name>.json).
+  'neta-crouch': {
+    dir: 'data/characters/neta/', src: 'raw/', flat: true,
+    bodies: [['crouch_enter', 7, [332, 706]], ['crouch_idle', 28, [287, 706]], ['2L', 13, [325, 428]], ['2M', 20, [442, 458]], ['2H', 23, [397, 463]]].map(([n, count, anchor]) => ({
+      out: `${n.replace('_', '-')}.png`, anchor, at: [0, 0], frames: numbered(count).map((f) => `${n}/frames/${f}`) })),
+  },
+  // neta-stance-fx (Dec 25): stance L's pull and stance H's wave, every cell on his origin (raw/stance-attacks/stance_L|H/).
+  'neta-stance-fx': {
+    dir: 'data/characters/neta/', src: 'raw/stance-attacks/', flat: true,
+    bodies: [['L', 25, [-213, 856]], ['H', 30, [-222, 502]]].map(([k, n, anchor]) => ({ out: `stance-${k}-shot.png`, anchor, at: [0, 0], columns: 5, frames: numbered(n).map((f) => `stance_${k}/fx/${f}`) })),
+  },
+  // neta-super / neta-storm (Dec 25): the Daiga storm (raw/super/super.json). The storm is stored at half the canvas size and is cut
+  // smaller still (1.43 sheet px per game px, drawn at scale 0.69956): 54 cells of a 510 x 313 px picture.
+  'neta-super': {
+    dir: 'data/characters/neta/', src: 'raw/super/', flat: true,
+    bodies: [{ out: 'super.png', anchor: [389, 740], at: [0, 0], columns: 12, frames: numbered(36).map((f) => 'frames/' + f) }],
+  },
+  'neta-storm': {
+    dir: 'data/characters/neta/', src: 'raw/super/fx/', flat: true, k: 0.388,
+    bodies: [['form', 10], ['rain_start', 8], ['rain_loop', 24], ['end', 12]].map(([n, count]) => ({ out: `storm-${n.replace('_', '-')}.png`, anchor: [16, 506.5], at: [0, 0], columns: 4, frames: numbered(count).map((f) => `${n}/${f}`) })),
+  },
+  // neta-air (Dec 25): j.L, j.M, j.H (his feet in the first drawing are his position) and j.H's blast (raw/<name>/<name>.json).
+  'neta-air': {
+    dir: 'data/characters/neta/', src: 'raw/', flat: true,
+    bodies: [
+      ...[['jL', 12, [311, 480]], ['jM', 18, [314, 616]], ['jH', 21, [279, 565]]].map(([n, count, anchor]) => ({ out: `${n}.png`, anchor, at: [0, 0], frames: numbered(count).map((f) => `${n}/frames/${f}`) })),
+      { out: 'fx-jH-blast.png', anchor: [322, 322], at: [0, 0], frames: numbered(20).map((f) => `jH/fx/${f}`) },
+    ],
+  },
+  // neta-lightning (Dec 25): the second layer of his hit effect, over the pulse (raw/hit-pulse/neta_hitfx_lightning.json).
+  'neta-lightning': {
+    dir: 'data/characters/neta/', src: 'raw/hit-pulse/', flat: true,
+    bodies: [['light', 9, 152], ['medium', 10, 255], ['heavy', 13, 267]].map(([k, n, c]) => ({ out: `lightning-${k}.png`, anchor: [c, c], at: [0, 0], frames: numbered(n).map((f) => `lightning_${k}/${f}`) })),
+  },
+  // neta-move (Dec 25): jump (squat, air: feet on his position, landing) and both dashes (raw/<name>/<name>.json).
+  'neta-move': {
+    dir: 'data/characters/neta/', src: 'raw/', flat: true,
+    bodies: [['dash_forward', 16, [399, 706]], ['backdash', 19, [306, 706]], ['jump_start', 2, [266, 703]], ['jump_air', 12, [343, 918]], ['jump_land', 6, [302, 703]]].map(([n, count, anchor]) => ({
+      out: `${n.replace('_', '-')}.png`, anchor, at: [0, 0], frames: numbered(count).map((f) => `${n}/frames/${f}`) })),
+  },
+  // neta-glow (Dec 24): the lightning of 214's ball, bolts and ground (whole cells on black, the same anchors as the black
+  // sheets above; light, each the `over` of its sheet), and the stance's aura (raw/stance-aura/stance_fx.json).
+  'neta-glow': {
+    dir: 'data/characters/neta/', src: 'raw/', flat: true,
+    bodies: [['circle', 30, [283, 189]], ['circle_front', 30, [283, 0]], ['balls', 24, [321, 290]]].map(([n, count, anchor]) => ({
+      out: `aura-${n.replace('_', '-')}.png`, anchor, at: [0, 0], frames: numbered(count).map((f) => `stance-aura/${n}/${f}`) })),
+    canvasFx: [
+      { name: 'ball', out: '214-ball-glow.png', anchor: [87, 95], at: [0, 0], frames: ['214/fx/ball_01_glow', '214/fx/ball_02_glow'] },
+      ...[['L', [96, 112]], ['M', [96, 117]], ['H', [109, 125]]].map(([k, anchor]) => ({ name: 'bolt' + k, out: `214-bolt-${k}-glow.png`, anchor, at: [0, 0], frames: [`214/fx/bolt_${k}_glow`] })),
+      { name: 'ground', out: '214-ground-glow.png', anchor: [329, 701], at: [0, 0], frames: ['01_splash', '02_puddle', '03_spike_rise', '04_spike_full', '05_spike_break'].map((n) => `214/fx/ground_${n}_glow`) },
+    ],
+  },
   const [x0, y0, x1, y1] = box ?? [0, 0, im.width, im.height];
   const w = Math.ceil((x1 - x0) * s), h = Math.ceil((y1 - y0) * s), out = new Uint8Array(w * h * 4), N = 4;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -160,11 +267,11 @@ function shrink(im, box, s, lit) {
   return { w, h, data: out };
 }
 
-function sheet(cells, name, dir = DIR) {
-  const w = Math.max(...cells.map((c) => c.w)), h = Math.max(...cells.map((c) => c.h)), W = w * cells.length;
-  const data = new Uint8Array(W * h * 4);
-  cells.forEach((c, n) => { for (let y = 0; y < c.h; y++) data.set(c.data.subarray(y * c.w * 4, (y + 1) * c.w * 4), (y * W + n * w) * 4); });
-  fs.writeFileSync(dir + 'sheets/' + name, encodePng({ width: W, height: h, data }));
+function sheet(cells, name, dir = DIR, columns = cells.length) { // columns: fewer than the cells = several rows (a long sheet would be wider than a graphics card takes)
+  const w = Math.max(...cells.map((c) => c.w)), h = Math.max(...cells.map((c) => c.h)), W = w * columns, rows = Math.ceil(cells.length / columns);
+  const data = new Uint8Array(W * h * rows * 4);
+  cells.forEach((c, n) => { for (let y = 0; y < c.h; y++) data.set(c.data.subarray(y * c.w * 4, (y + 1) * c.w * 4), ((y + Math.floor(n / columns) * h) * W + (n % columns) * w) * 4); });
+  fs.writeFileSync(dir + 'sheets/' + name, encodePng({ width: W, height: h * rows, data }));
   return { w, h };
 }
 
@@ -181,10 +288,10 @@ for (const id of process.argv[2] ? [process.argv[2]] : Object.keys(MOVES)) {
     if (B.more) body = body.concat(B.more.frames.map((f) => moveTo(load(f), B.more.anchor, B.anchor, B.more.mirror)));
     const bb = bounds(body, false);
     const pad = [bb[0] - 4, bb[1] - 4, bb[2] + 4, bb[3] + 4];
-    const bs = sheet(body.map((im) => shrink(im, pad, MSTORE, false)), B.out, MDIR);
+    const bs = sheet(body.map((im) => shrink(im, pad, MSTORE, false)), B.out, MDIR, B.columns);
     const [ox, oy] = gameOf(B.anchor, B.at)([pad[0], pad[1]]); // the crop's top-left corner, game px from his position
-    const n = body.length;
-    console.log(B.out, JSON.stringify({ image: 'sheets/' + B.out, columns: n, rows: 1, count: n, frameW: bs.w, frameH: bs.h,
+    const n = body.length, nc = B.columns ?? n;
+    console.log(B.out, JSON.stringify({ image: 'sheets/' + B.out, columns: nc, rows: Math.ceil(n / nc), count: n, frameW: bs.w, frameH: bs.h,
       originX: Math.round(-ox * 2), originY: Math.round(oy * 2), scale: 0.5 }));
   }
   // Whole-canvas effects on black (Toyle's normals): one crop of everything lit, cut like a body, drawn additive.
@@ -202,6 +309,11 @@ for (const id of process.argv[2] ? [process.argv[2]] : Object.keys(MOVES)) {
     let fx = F.cells.map((f) => read(SRC + 'vfx/' + f + '.png'));
     let pv = F.pivots ?? fx.map(() => F.pivot);
     if (F.mirror) { fx = fx.map((im) => moveTo(im, [0, 0], [0, 0], true, im.width)); pv = pv.map(([x, y], n) => [fx[n].width - 1 - x, y]); }
+    if (B.centre) body = body.map((im) => { // centre: cells of different sizes, each one's middle on the anchor
+      const [w, h] = B.centre, data = new Uint8Array(w * h * 4), x0 = (w - im.width) >> 1, y0 = (h - im.height) >> 1;
+      for (let y = 0; y < im.height; y++) data.set(im.data.subarray(y * im.width * 4, (y + 1) * im.width * 4), ((y + y0) * w + x0) * 4);
+      return { ...im, width: w, height: h, data };
+    });
     const rel = fx.map((im, n) => { const b = bounds([im], true); return [b[0] - pv[n][0], b[1] - pv[n][1], b[2] - pv[n][0], b[3] - pv[n][1]]; });
     const u = [Math.min(...rel.map((r) => r[0])), Math.min(...rel.map((r) => r[1])), Math.max(...rel.map((r) => r[2])), Math.max(...rel.map((r) => r[3]))];
     const s = MSTORE * F.scale;

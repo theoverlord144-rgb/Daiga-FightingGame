@@ -2,7 +2,7 @@
 // throws and throw techs, hitstop, hitstun/blockstun, pushback (and corner pushback), damage with guts.
 
 import { frameOf } from './character.js';
-import { CONTACT, enterState, isAirborne, inZone, startSlide, applyResources, meets, gainDevotion, fallState, modeOf, refundRite } from './fighter.js';
+import { CONTACT, enterState, isAirborne, inZone, startSlide, applyResources, meets, gainDevotion, fallState, modeOf, refundRite, spawnProjectile } from './fighter.js';
 import { perPercent } from './devotion.js';
 import { soften } from './systems.js';
 import { BTN, dirOf, frameAt, pressedAt, mirrorDir } from './input.js';
@@ -636,10 +636,11 @@ function applyStrike(game, world, r) {
   if (move.grab || move.lock || r.held) {
     // no pushback: the hold places them
   } else if (move.pull) {
-    // Pull-in: the defender slides toward the attacker (instead of pushback), ending pull.to in front of them.
+    // Pull-in: the defender slides toward the attacker (instead of pushback), ending pull.to in front of them
+    // (push: a nearer one is pushed out to that spot too).
     if (inAir) d.vx = 0;
     const gap = Math.abs(d.x - a.x) - move.pull.to;
-    startSlide(d, gap > 0 ? -away * gap : 0, move.pull.frames);
+    startSlide(d, gap > 0 || move.pull.push ? -away * gap : 0, move.pull.frames);
   } else if (!airborne && !launches && !skid && !floored) {
     const hp = pct(move.pushbackHit, dmode?.pushbackPct ?? 10000);
     if (body) pushback(world, a, d, away, hp, move.selfPushback);
@@ -692,7 +693,7 @@ export function moveProjectiles(game, world) {
       if (pd.fall) pr.vy = (pr.vy ?? pd.speedY) - pd.fall;
       // An arcing or diving projectile (a lob, a flask) stops at the wall and drops there instead of flying off the stage
       // (owner, Nov 30: in the corner it lands in the corner).
-      if (pd.fall || pd.endsOnGround) {
+      if (pd.fall || pd.endsOnGround || pd.pops) {
         const lim = world.battle.halfWidthUnits - px(30);
         if (pr.x > lim) { pr.x = lim; if (pr.vx) pr.vx = 0; pr.wall = 1; }
         else if (pr.x < -lim) { pr.x = -lim; if (pr.vx) pr.vx = 0; pr.wall = 1; }
@@ -717,7 +718,13 @@ export function moveProjectiles(game, world) {
     }
     // A trap: it wakes when the opponent comes near (or when the owner's var runs out), then pulls them in.
     const Wk = pd.wake;
-    if (Wk && !pr.end) {
+    if (pd.endsWhenHit && !(Wk && pr.woke >= 0)) { // its owner was hit or thrown: it goes
+      const o = game.players[pr.owner];
+      if (o.combo || world.chars[o.id].states[o.state].throwVictim) pr.end = 1;
+    }
+    // juggle: an opponent in the air in hitstun wakes it before it is armed (the combo goes on).
+    const juggled = Wk && ((v) => v.combo && v.stun > 0 && isAirborne(world.chars[v.id], v))(game.players[1 - pr.owner]);
+    if (Wk && !pr.end && (pr.age >= Wk.arm || (Wk.juggle && juggled))) {
       const d = game.players[1 - pr.owner];
       if (pr.woke < 0) {
         const dx = d.x - pr.x, dy = d.y + px(90) - pr.y;
@@ -725,8 +732,9 @@ export function moveProjectiles(game, world) {
         // An opponent lying down or getting up (on the floor, or strike-invincible this frame) does not set it off: it
         // would go off on a body it cannot touch (owner, Nov 30).
         const dst = world.chars[d.id].states[d.state];
-        const untouchable = dst.floor || d.state === 'wakeup' || d.state === 'knockdown' || frameOf(world.chars[d.id], d.state, d.frame).invStrike;
-        if (ended || (!untouchable && (dx < 0 ? -dx : dx) <= Wk.range && (dy < 0 ? -dy : dy) <= Wk.reachY)) pr.woke = pr.age;
+        const untouchable = dst.floor || d.state === 'wakeup' || d.state === 'knockdown' || frameOf(world.chars[d.id], d.state, d.frame).invStrike
+          || (Wk.juggle && juggled && d.vy < 0 && d.hitstop === 0 && d.y + d.vy * (Wk.delay + 1) <= 0); // they land before it could hit
+        if (ended || (!untouchable && !(Wk.grounded && isAirborne(world.chars[d.id], d)) && (dx < 0 ? -dx : dx) <= Wk.range && (dy < 0 ? -dy : dy) <= Wk.reachY)) pr.woke = pr.age;
       } else if (Wk.pull > 0 && pr.age < pr.woke + Wk.delay) {
         const dst = world.chars[d.id].states[d.state];
         if (!dst.throwVictim && d.state !== 'throwHold' && !dst.floor) { const dx = pr.x - d.x; d.x += dx > 0 ? Math.min(Wk.pull, dx) : Math.max(-Wk.pull, dx); }
@@ -796,7 +804,7 @@ export function resolveProjectiles(game, world) {
   }
   // A phase with its own hit (phase.move) is out until that phase has hit once (bit i of pr.done).
   const phaseOf = (pr, def) => { const i = def.phases.findIndex((ph) => pr.age >= ph.from && pr.age <= ph.to); return i < 0 || (def.phases[i].move && ((pr.done | 0) >> i) & 1) ? -1 : i; };
-  const boxOf = (pr, def) => pr.sleep > 0 ? null : (def.wake ? (pr.woke < 0 || pr.age < pr.woke + def.wake.delay || pr.age >= pr.woke + def.wake.delay + def.wake.active ? null : def.hitbox) : def.burst ? (pr.hit || pr.age < pr.boom + def.burst.delay || pr.age >= pr.boom + def.burst.delay + def.burst.active ? null : scaledBox(def.hitbox, pr.size)) : def.noHit || pr.hit || pr.cool > 0 ? null : def.phases ? def.phases[phaseOf(pr, def)]?.box ?? null : def.hitbox);
+  const boxOf = (pr, def) => pr.sleep > 0 ? null : (def.wake ? (pr.woke < 0 || pr.hit || pr.age < pr.woke + def.wake.delay || pr.age >= pr.woke + def.wake.delay + def.wake.active ? null : def.hitbox) : def.burst ? (pr.hit || pr.age < pr.boom + def.burst.delay || pr.age >= pr.boom + def.burst.delay + def.burst.active ? null : scaledBox(def.hitbox, pr.size)) : def.noHit || pr.hit || pr.cool > 0 ? null : def.phases ? def.phases[phaseOf(pr, def)]?.box ?? null : def.hitbox);
   list.forEach((pr, i) => { if (pr.end) gone[i] = 'recall'; });
   for (let i = 0; i < list.length; i++) {
     for (let j = i + 1; j < list.length; j++) {
@@ -816,6 +824,8 @@ export function resolveProjectiles(game, world) {
     const fd = frameOf(ddef, d.state, d.frame);
     const box = boxOf(pr, def);
     const rect = !box || fd.invStrike || floorBlocks(world, def.move, d) || (!def.move.hitsAirborne && isAirborne(ddef, d)) ? null : contact(pr, box, d, fd.hurt);
+    if (def.pops) { if (rect || pr.wall || pr.y <= 0 || pr.age >= def.lifetime) { pr.y = Math.max(0, pr.y); gone[i] = 'pop'; } return; }
+    if (def.turnsInto && pr.age >= def.turnsInto.at) { gone[i] = 'turn'; return; }
     if (rect) {
       const ph = def.phases ? phaseOf(pr, def) : -1, own = ph >= 0 ? def.phases[ph].move : null; // a phase with its own hit
       const move = own ?? (def.burst && pr.dmg !== 10000 ? { ...def.move, damage: pct(def.move.damage, pr.dmg) } : def.move);
@@ -850,7 +860,7 @@ export function resolveProjectiles(game, world) {
       if (def.persist && pr.age >= def.lifetime) gone[i] = 'edge';
     } else if (def.endsOnGround && pr.y <= 0) { pr.y = 0; gone[i] = 'ground'; }
     else if (def.burst) { if (pr.age >= pr.boom + def.burst.delay + def.burst.active + def.burst.linger) gone[i] = 'edge'; }
-    else if (def.wake && pr.woke >= 0) { if (pr.age >= pr.woke + def.wake.delay + def.wake.active) gone[i] = 'burst'; }
+    else if (def.wake && pr.woke >= 0) { if (pr.age >= pr.woke + def.wake.delay + def.wake.active + def.wake.linger) gone[i] = 'burst'; }
     else if (pr.x < -half || pr.x > half || pr.age >= def.lifetime) gone[i] = 'edge';
   });
   list.forEach((pr, i) => {
@@ -865,7 +875,7 @@ export function resolveProjectiles(game, world) {
   const born = [];
   list.forEach((pr, i) => {
     const B = pdef(pr).burstInto;
-    if (!B || !['ground', 'hit', 'block'].includes(gone[i])) return;
+    if (!B || !['ground', 'hit', 'block', 'pop'].includes(gone[i])) return;
     let spot = -1;
     if (B.react) spot = list.findIndex((q, j) => !gone[j] && q.owner === pr.owner && B.react.with[q.kind] && Math.abs(q.x - pr.x) <= B.react.range);
     const name = spot >= 0 ? B.react.with[list[spot].kind] : B.air && pr.y > px(40) ? B.air : B.name; // air: what it becomes when it ends up in the air (a hit or block)
@@ -883,6 +893,11 @@ export function resolveProjectiles(game, world) {
     born.push(q);
   });
   game.projectiles = list.filter((_, i) => !gone[i]).concat(born);
+  list.forEach((pr, i) => { // a ball that fires itself at the opponent (turnsInto)
+    if (gone[i] !== 'turn') return;
+    const T = pdef(pr).turnsInto, o = game.players[pr.owner];
+    spawnProjectile(game, world, o, world.chars[pr.owner], { name: T.name, x: 0, y: 0, aim: T.aim }, pr);
+  });
 }
 
 /**

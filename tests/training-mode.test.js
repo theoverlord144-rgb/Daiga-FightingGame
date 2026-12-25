@@ -16,7 +16,7 @@ import { loadWorld, loadChar, loadJSON, fightInputs } from './helpers.js';
 const FX = 'tests/fixtures/fighter.toska.json';
 const A = loadChar(FX);
 const W = loadWorld(FX, FX);
-const CAST = ['avner', 'largos', 'warteun', 'khairo', 'toyle'];
+const CAST = ['avner', 'largos', 'warteun', 'khairo', 'toyle', 'neta'];
 const BTN = { L: RAW.L, M: RAW.M, H: RAW.H, S: RAW.S };
 
 /** P1 presses `presses` ({ frame: raw }) against the dummy for `frames` frames; returns everything measured. */

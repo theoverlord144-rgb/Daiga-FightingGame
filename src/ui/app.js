@@ -69,9 +69,10 @@ export function createApp(shared, start = ['title', {}]) {
     speak(game, world) {
       // Pan by where the source is on screen (the renderer's camera); nothing to pan by = centre.
       const pan = (x, y) => (x === undefined || !shared.renderer?.toScreen ? 0 : panFor(shared.renderer.toScreen(x, y ?? 0)[0], shared.W, mix.pan.max));
-      for (const l of app.voices.update(game, world)) {
+      for (const l of app.voices.update(game, world, app.music.speakingRank)) {
+        if (l.stop) { app.music.hush(l.p); continue; }
         const p = game.players[l.p];
-        app.music.voice(l.id, l.file, l.p, { group: l.group, kind: l.kind, pan: pan(p.x, p.y), trim: world.chars[l.p].art?.voice?.trims?.[l.file] ?? 0 });
+        app.music.voice(l.id, l.file, l.p, { group: l.group, kind: l.kind, pan: pan(p.x, p.y), trim: world.chars[l.p].art?.voice?.trims?.[l.file.split('#')[0]] ?? 0, rank: l.rank });
       }
       const heard = app.listener.update(game, world);
       for (const s of heard.sounds) app.music.sound(s.key, { frame: s.frame, hits: s.hits, named: s.named, pan: pan(s.x, s.y) });

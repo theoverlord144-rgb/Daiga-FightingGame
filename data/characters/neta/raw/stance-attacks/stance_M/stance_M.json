@@ -1,0 +1,296 @@
+{
+ "move": "Neta stance_M",
+ "fps": 60,
+ "canvas": [
+  557,
+  709
+ ],
+ "origin_in_canvas": [
+  296,
+  709
+ ],
+ "total_ticks": 48,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 2,
+   "source_video_frame": 5
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 10
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 11
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 3,
+   "source_video_frame": 13
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 3,
+   "source_video_frame": 15
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 2,
+   "source_video_frame": 29
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 31
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 2,
+   "source_video_frame": 33
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 2,
+   "source_video_frame": 35
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 2,
+   "source_video_frame": 37
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 2,
+   "source_video_frame": 39
+  },
+  {
+   "file": "frames/12.png",
+   "hold_ticks": 2,
+   "source_video_frame": 41
+  },
+  {
+   "file": "frames/13.png",
+   "hold_ticks": 3,
+   "source_video_frame": 45
+  },
+  {
+   "file": "frames/14.png",
+   "hold_ticks": 3,
+   "source_video_frame": 51
+  },
+  {
+   "file": "frames/15.png",
+   "hold_ticks": 2,
+   "source_video_frame": 57
+  },
+  {
+   "file": "frames/16.png",
+   "hold_ticks": 2,
+   "source_video_frame": 70
+  },
+  {
+   "file": "frames/17.png",
+   "hold_ticks": 2,
+   "source_video_frame": 72
+  },
+  {
+   "file": "frames/18.png",
+   "hold_ticks": 2,
+   "source_video_frame": 74
+  },
+  {
+   "file": "frames/19.png",
+   "hold_ticks": 2,
+   "source_video_frame": 76
+  },
+  {
+   "file": "frames/20.png",
+   "hold_ticks": 2,
+   "source_video_frame": 78
+  },
+  {
+   "file": "frames/21.png",
+   "hold_ticks": 2,
+   "source_video_frame": 80
+  },
+  {
+   "file": "frames/22.png",
+   "hold_ticks": 2,
+   "source_video_frame": 83
+  }
+ ],
+ "hit_frame": 6,
+ "startup_ticks": 12,
+ "fx": {
+  "name": "Daiga shot and spike",
+  "blend": "normal (alpha)",
+  "layer": "in_front_of_body",
+  "start_tick": 12,
+  "cell_size": [
+   1179,
+   1101
+  ],
+  "anchor_in_cell": [
+   314,
+   1057
+  ],
+  "anchor_is": "his origin (ground point under his hip); place it there with no offset",
+  "cells": [
+   {
+    "file": "fx/shot/01.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "fx/shot/02.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "fx/shot/03.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "fx/shot/04.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "fx/shot/05.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "fx/shot/06.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "fx/shot/07.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "fx/shot/08.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "fx/shot/09.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/shot/10.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "fx/shot/11.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/shot/12.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/shot/13.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/shot/14.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "fx/shot/15.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "fx/shot/16.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "fx/shot/17.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "fx/shot/18.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "fx/shot/19.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/shot/20.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/shot/21.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/shot/22.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/shot/23.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/shot/24.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/shot/25.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/shot/26.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/shot/27.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/shot/28.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/shot/29.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/shot/30.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/shot/31.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/shot/32.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/shot/33.png",
+    "hold_ticks": 2
+   }
+  ],
+  "hit_1": {
+   "tick_after_start": 7,
+   "ticks": 4,
+   "centre_offset_from_origin": [
+    461,
+    -889
+   ],
+   "radius": 90
+  },
+  "hit_2": {
+   "tick_after_start": 18,
+   "ticks": 16,
+   "what": "the spike from the first hit point straight down to the ground",
+   "box_offset_from_origin": [
+    391,
+    -889,
+    140,
+    889
+   ]
+  }
+ }
+}

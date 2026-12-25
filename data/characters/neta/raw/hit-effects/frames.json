@@ -1,0 +1,736 @@
+{
+ "neta_5L_light.png": {
+  "move": "5L",
+  "sheet_size": [
+   2720,
+   1536
+  ],
+  "grid": [
+   3,
+   2
+  ],
+  "frames": [
+   {
+    "frame": 1,
+    "cell": [
+     0,
+     0,
+     907,
+     768
+    ],
+    "stray_pieces_removed": 0,
+    "content_bbox_in_cell": [
+     353,
+     285,
+     198,
+     197
+    ],
+    "min_margin_px": 285,
+    "anchor_in_cell_estimate": [
+     455,
+     380
+    ],
+    "accent_bbox_in_cell": [
+     379,
+     309,
+     152,
+     160
+    ]
+   },
+   {
+    "frame": 2,
+    "cell": [
+     907,
+     0,
+     906,
+     768
+    ],
+    "stray_pieces_removed": 0,
+    "content_bbox_in_cell": [
+     288,
+     273,
+     330,
+     216
+    ],
+    "min_margin_px": 273,
+    "anchor_in_cell_estimate": [
+     416,
+     380
+    ],
+    "accent_bbox_in_cell": [
+     329,
+     293,
+     287,
+     181
+    ]
+   },
+   {
+    "frame": 3,
+    "cell": [
+     1813,
+     0,
+     907,
+     768
+    ],
+    "stray_pieces_removed": 0,
+    "content_bbox_in_cell": [
+     192,
+     264,
+     604,
+     235
+    ],
+    "min_margin_px": 111,
+    "anchor_in_cell_estimate": [
+     353,
+     379
+    ],
+    "accent_bbox_in_cell": [
+     231,
+     279,
+     546,
+     211
+    ]
+   },
+   {
+    "frame": 4,
+    "cell": [
+     0,
+     768,
+     907,
+     768
+    ],
+    "stray_pieces_removed": 0,
+    "content_bbox_in_cell": [
+     182,
+     262,
+     608,
+     236
+    ],
+    "min_margin_px": 117,
+    "anchor_in_cell_estimate": [
+     345,
+     378
+    ],
+    "accent_bbox_in_cell": [
+     226,
+     269,
+     559,
+     218
+    ]
+   },
+   {
+    "frame": 5,
+    "cell": [
+     907,
+     768,
+     906,
+     768
+    ],
+    "stray_pieces_removed": 0,
+    "content_bbox_in_cell": [
+     168,
+     263,
+     632,
+     238
+    ],
+    "min_margin_px": 106,
+    "anchor_in_cell_estimate": null,
+    "accent_bbox_in_cell": [
+     288,
+     269,
+     471,
+     219
+    ]
+   },
+   {
+    "frame": 6,
+    "cell": [
+     1813,
+     768,
+     907,
+     768
+    ],
+    "stray_pieces_removed": 2,
+    "content_bbox_in_cell": [
+     273,
+     317,
+     403,
+     136
+    ],
+    "min_margin_px": 231,
+    "anchor_in_cell_estimate": null,
+    "accent_bbox_in_cell": [
+     337,
+     331,
+     46,
+     102
+    ]
+   }
+  ],
+  "anchor_meaning": "centre of the ball",
+  "accent_sheet": "neta_5L_light_accent.png",
+  "accent_share_on_body_per_frame": [
+   1.0,
+   1.0,
+   0.96,
+   0.92,
+   0.68,
+   0.07
+  ]
+ },
+ "neta_5M_medium_upward_swipe.png": {
+  "move": "5M",
+  "sheet_size": [
+   2720,
+   1536
+  ],
+  "grid": [
+   3,
+   2
+  ],
+  "frames": [
+   {
+    "frame": 1,
+    "cell": [
+     0,
+     0,
+     907,
+     768
+    ],
+    "stray_pieces_removed": 0,
+    "content_bbox_in_cell": [
+     262,
+     301,
+     368,
+     231
+    ],
+    "min_margin_px": 236,
+    "anchor_in_cell_estimate": [
+     264,
+     530
+    ],
+    "accent_bbox_in_cell": [
+     332,
+     377,
+     215,
+     113
+    ]
+   },
+   {
+    "frame": 2,
+    "cell": [
+     907,
+     0,
+     906,
+     768
+    ],
+    "stray_pieces_removed": 0,
+    "content_bbox_in_cell": [
+     189,
+     243,
+     497,
+     306
+    ],
+    "min_margin_px": 189,
+    "anchor_in_cell_estimate": [
+     193,
+     546
+    ],
+    "accent_bbox_in_cell": [
+     282,
+     254,
+     393,
+     254
+    ]
+   },
+   {
+    "frame": 3,
+    "cell": [
+     1813,
+     0,
+     907,
+     768
+    ],
+    "stray_pieces_removed": 0,
+    "content_bbox_in_cell": [
+     107,
+     168,
+     668,
+     397
+    ],
+    "min_margin_px": 107,
+    "anchor_in_cell_estimate": [
+     121,
+     556
+    ],
+    "accent_bbox_in_cell": [
+     135,
+     151,
+     634,
+     406
+    ]
+   },
+   {
+    "frame": 4,
+    "cell": [
+     0,
+     768,
+     907,
+     768
+    ],
+    "stray_pieces_removed": 0,
+    "content_bbox_in_cell": [
+     88,
+     158,
+     698,
+     404
+    ],
+    "min_margin_px": 88,
+    "anchor_in_cell_estimate": [
+     96,
+     555
+    ],
+    "accent_bbox_in_cell": [
+     117,
+     160,
+     659,
+     390
+    ]
+   },
+   {
+    "frame": 5,
+    "cell": [
+     907,
+     768,
+     906,
+     768
+    ],
+    "stray_pieces_removed": 4,
+    "content_bbox_in_cell": [
+     105,
+     158,
+     680,
+     400
+    ],
+    "min_margin_px": 105,
+    "anchor_in_cell_estimate": [
+     134,
+     545
+    ],
+    "accent_bbox_in_cell": [
+     233,
+     191,
+     510,
+     291
+    ]
+   },
+   {
+    "frame": 6,
+    "cell": [
+     1813,
+     768,
+     907,
+     768
+    ],
+    "stray_pieces_removed": 5,
+    "content_bbox_in_cell": [
+     286,
+     231,
+     416,
+     254
+    ],
+    "min_margin_px": 205,
+    "anchor_in_cell_estimate": [
+     332,
+     455
+    ],
+    "accent_bbox_in_cell": [
+     338,
+     305,
+     282,
+     153
+    ]
+   }
+  ],
+  "anchor_meaning": "lower-left start of the streak",
+  "accent_sheet": "neta_5M_medium_upward_swipe_accent.png",
+  "accent_share_on_body_per_frame": [
+   0.97,
+   0.98,
+   0.95,
+   0.97,
+   0.93,
+   0.77
+  ]
+ },
+ "neta_5H_heavy_downward_swipe.png": {
+  "move": "5H",
+  "sheet_size": [
+   2720,
+   1536
+  ],
+  "grid": [
+   3,
+   2
+  ],
+  "frames": [
+   {
+    "frame": 1,
+    "cell": [
+     0,
+     0,
+     907,
+     768
+    ],
+    "stray_pieces_removed": 0,
+    "content_bbox_in_cell": [
+     355,
+     115,
+     233,
+     222
+    ],
+    "min_margin_px": 115,
+    "anchor_in_cell_estimate": [
+     361,
+     118
+    ],
+    "accent_bbox_in_cell": [
+     361,
+     123,
+     208,
+     197
+    ]
+   },
+   {
+    "frame": 2,
+    "cell": [
+     907,
+     0,
+     906,
+     768
+    ],
+    "stray_pieces_removed": 0,
+    "content_bbox_in_cell": [
+     360,
+     111,
+     263,
+     365
+    ],
+    "min_margin_px": 111,
+    "anchor_in_cell_estimate": [
+     365,
+     114
+    ],
+    "accent_bbox_in_cell": [
+     370,
+     118,
+     230,
+     351
+    ]
+   },
+   {
+    "frame": 3,
+    "cell": [
+     1813,
+     0,
+     907,
+     768
+    ],
+    "stray_pieces_removed": 0,
+    "content_bbox_in_cell": [
+     283,
+     93,
+     355,
+     586
+    ],
+    "min_margin_px": 89,
+    "anchor_in_cell_estimate": [
+     289,
+     95
+    ],
+    "accent_bbox_in_cell": [
+     292,
+     99,
+     333,
+     584
+    ]
+   },
+   {
+    "frame": 4,
+    "cell": [
+     0,
+     768,
+     907,
+     768
+    ],
+    "stray_pieces_removed": 0,
+    "content_bbox_in_cell": [
+     273,
+     90,
+     360,
+     582
+    ],
+    "min_margin_px": 90,
+    "anchor_in_cell_estimate": [
+     280,
+     92
+    ],
+    "accent_bbox_in_cell": [
+     275,
+     96,
+     345,
+     572
+    ]
+   },
+   {
+    "frame": 5,
+    "cell": [
+     907,
+     768,
+     906,
+     768
+    ],
+    "stray_pieces_removed": 7,
+    "content_bbox_in_cell": [
+     273,
+     90,
+     343,
+     591
+    ],
+    "min_margin_px": 87,
+    "anchor_in_cell_estimate": [
+     279,
+     93
+    ],
+    "accent_bbox_in_cell": [
+     282,
+     98,
+     323,
+     551
+    ]
+   },
+   {
+    "frame": 6,
+    "cell": [
+     1813,
+     768,
+     907,
+     768
+    ],
+    "stray_pieces_removed": 9,
+    "content_bbox_in_cell": [
+     284,
+     92,
+     310,
+     357
+    ],
+    "min_margin_px": 92,
+    "anchor_in_cell_estimate": [
+     286,
+     93
+    ],
+    "accent_bbox_in_cell": [
+     290,
+     97,
+     301,
+     346
+    ]
+   }
+  ],
+  "anchor_meaning": "top tip where the streak starts",
+  "accent_sheet": "neta_5H_heavy_downward_swipe_accent.png",
+  "accent_share_on_body_per_frame": [
+   1.0,
+   0.97,
+   0.96,
+   0.95,
+   0.88,
+   0.39
+  ]
+ },
+ "neta_4H_back_heavy_ground_spike.png": {
+  "move": "4H",
+  "sheet_size": [
+   2720,
+   1536
+  ],
+  "grid": [
+   3,
+   2
+  ],
+  "frames": [
+   {
+    "frame": 1,
+    "cell": [
+     0,
+     0,
+     907,
+     768
+    ],
+    "stray_pieces_removed": 0,
+    "content_bbox_in_cell": [
+     232,
+     457,
+     380,
+     106
+    ],
+    "min_margin_px": 205,
+    "anchor_in_cell_estimate": [
+     417,
+     560
+    ],
+    "accent_bbox_in_cell": [
+     283,
+     468,
+     249,
+     76
+    ]
+   },
+   {
+    "frame": 2,
+    "cell": [
+     907,
+     0,
+     906,
+     768
+    ],
+    "stray_pieces_removed": 0,
+    "content_bbox_in_cell": [
+     223,
+     279,
+     379,
+     288
+    ],
+    "min_margin_px": 201,
+    "anchor_in_cell_estimate": [
+     407,
+     563
+    ],
+    "accent_bbox_in_cell": [
+     317,
+     319,
+     197,
+     227
+    ]
+   },
+   {
+    "frame": 3,
+    "cell": [
+     1813,
+     0,
+     907,
+     768
+    ],
+    "stray_pieces_removed": 0,
+    "content_bbox_in_cell": [
+     172,
+     99,
+     469,
+     565
+    ],
+    "min_margin_px": 99,
+    "anchor_in_cell_estimate": [
+     396,
+     660
+    ],
+    "accent_bbox_in_cell": [
+     249,
+     101,
+     392,
+     541
+    ]
+   },
+   {
+    "frame": 4,
+    "cell": [
+     0,
+     768,
+     907,
+     768
+    ],
+    "stray_pieces_removed": 0,
+    "content_bbox_in_cell": [
+     168,
+     27,
+     463,
+     637
+    ],
+    "min_margin_px": 27,
+    "anchor_in_cell_estimate": [
+     391,
+     660
+    ],
+    "accent_bbox_in_cell": [
+     210,
+     38,
+     426,
+     604
+    ]
+   },
+   {
+    "frame": 5,
+    "cell": [
+     907,
+     768,
+     906,
+     768
+    ],
+    "stray_pieces_removed": 6,
+    "content_bbox_in_cell": [
+     168,
+     32,
+     461,
+     632
+    ],
+    "min_margin_px": 32,
+    "anchor_in_cell_estimate": [
+     391,
+     660
+    ],
+    "accent_bbox_in_cell": [
+     266,
+     313,
+     304,
+     323
+    ]
+   },
+   {
+    "frame": 6,
+    "cell": [
+     1813,
+     768,
+     907,
+     768
+    ],
+    "stray_pieces_removed": 6,
+    "content_bbox_in_cell": [
+     169,
+     442,
+     424,
+     220
+    ],
+    "min_margin_px": 106,
+    "anchor_in_cell_estimate": [
+     385,
+     660
+    ],
+    "accent_bbox_in_cell": [
+     292,
+     369,
+     272,
+     268
+    ]
+   }
+  ],
+  "anchor_meaning": "bottom centre of the ground patch",
+  "accent_sheet": "neta_4H_back_heavy_ground_spike_accent.png",
+  "accent_share_on_body_per_frame": [
+   0.97,
+   1.0,
+   0.89,
+   0.9,
+   0.99,
+   0.34
+  ]
+ }
+}

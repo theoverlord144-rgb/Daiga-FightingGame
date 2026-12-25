@@ -4,7 +4,8 @@
 // box editor (box-editor.js) owns the file, undo and saving, and hands them in as `env`. Drawing only: nothing here
 // changes how the game plays.
 import FX from '../../../data/system/effects.json';
-import { fxEntries, spriteOf, FX_FIELDS, fxField, SWATCHES, readFx, writeFx, resetFx, nudgeFx, showFx, fxPlayback, fxFrameAt } from '../../editor/fx-model.js';
+import { fxEntries, spriteOf, FX_FIELDS, fxField, SWATCHES, readFx, writeFx, resetFx, nudgeFx, showFx, fxPlayback, fxFrameAt, holdsOf } from '../../editor/fx-model.js';
+import { overSheet } from '../../render/over-sheet.js';
 import { INK, DIM, GOLD } from './common.js';
 import { sheetFilter, keepSome } from '../../editor/editor-filter.js';
 
@@ -13,7 +14,7 @@ const ROW_H = 14;
 const TOP = 386;
 const LIST_ROW = 15;
 const LIST_TOP = 56;
-const KIND = { effect: 'effect', projectile: 'projectile', burst: 'burst', layer: 'layer' };
+const KIND = { hit: 'hit', effect: 'effect', projectile: 'projectile', burst: 'burst', layer: 'layer' };
 const BACKDROPS = [['DARK', '#0d0b12', '#231e2e'], ['GREY', '#5b6472', '#48505c'], ['LIGHT', '#d9d2c4', '#b9b1a2']];
 
 export function createFxPage(env) {
@@ -47,6 +48,7 @@ export function createFxPage(env) {
     if (!list.length) return;
     const n = ((i % list.length) + list.length) % list.length;
     picks[env.charId()] = list[n].id;
+    if (picked?.startsWith('hold.')) picked = null; // each effect has its own drawings
     typing = '';
     t = 0;
     const rows = Math.floor((H - 24 - LIST_TOP) / LIST_ROW);
@@ -118,6 +120,8 @@ export function createFxPage(env) {
         // The sheet's own opacity (a burst's sheet) is applied by the renderer; every other kind is applied here.
         ctx.globalAlpha = c.kind === 'burst' ? 1 : op;
         renderer.poseSheet(def, now[1] === 1 ? sprite : { ...sprite, scale: (sprite.scale ?? 1) * now[1] }, now[0], x, y, zoom);
+        const over = (c.kind === 'effect' || c.kind === 'projectile') && overSheet((c.kind === 'effect' ? raw.effects : raw.projectiles)?.[c.name]); // its second sheet, in step with it
+        if (over) renderer.poseSheet(def, over, now[0], x, y, zoom);
         ctx.restore();
         // A small cross where the effect is placed.
         ctx.fillStyle = backdrop === 2 ? '#00000066' : '#ffffff66';
@@ -194,9 +198,32 @@ export function createFxPage(env) {
       ctx.fillRect(sx, sy + 40, 26, 14);
       text(`your own mix: ${cur}`, sx + 32, sy + 51, { color: INK, size: 11 });
     }
-    ['Click a swatch, or mix your own with Red / Green / Blue. Colour multiplies the drawing:', 'light effects take it cleanly, painted ones get darker; nothing gets brighter than painted.',
-      'Bold with a gold mark: written in the file. Grey: the default. Shift-click − / + for bigger steps.']
-      .forEach((line, i) => text(line, sx, sy + 74 + i * 13, { color: '#5a516b', size: 10 }));
+    drawHolds(raw, c, sx, sy + 72);
+    ['Colour multiplies the drawing: light effects take it cleanly, painted ones get darker.']
+      .forEach((line, i) => text(line, sx, sy + 116 + i * 12, { color: '#5a516b', size: 10 }));
+  }
+
+  /** Frames per drawing, one cell each (two rows when there are many); the drawing on screen now is lit. */
+  function drawHolds(raw, c, x, y) {
+    const holds = holdsOf(raw, c);
+    if (!holds) { text('TIMING: follows the projectile', x, y, { color: DIM, size: 10 }); return; }
+    const title = `FRAMES PER DRAWING (${holds.reduce((a, b) => a + b, 0)} in all)`;
+    text(title, x, y, { color: GOLD, size: 10, weight: 800 });
+    if (picked?.startsWith('hold.')) {
+      button('−', x + 200, y - 10, { on: () => nudge(picked, -1, mouse.shift), small: true });
+      button('+', x + 219, y - 10, { on: () => nudge(picked, 1, mouse.shift), small: true });
+    }
+    const per = Math.max(16, Math.ceil(holds.length / 2)), w = Math.floor(480 / per);
+    const now = fxFrameAt(fxPlayback(raw, c), t)?.[0];
+    holds.forEach((n, i) => {
+      const cell = { x: x + (i % per) * w, y: y + 4 + Math.floor(i / per) * 15, w: w - 2, h: 14, key: `hold.${i}` };
+      cells.push(cell);
+      const on = picked === cell.key;
+      ctx.fillStyle = on ? '#ffd36b44' : i === now ? '#ffffff22' : '#1c1626';
+      ctx.fillRect(cell.x, cell.y, cell.w, cell.h);
+      if (mouse.x >= cell.x && mouse.x < cell.x + cell.w && mouse.y >= cell.y && mouse.y < cell.y + cell.h) env.hint(fxField(cell.key).help);
+      text(on && typing ? `${typing}_` : String(n), cell.x + cell.w / 2, cell.y + 11, { color: on ? GOLD : INK, size: 10, weight: on ? 700 : 400, align: 'center' });
+    });
   }
 
   // ---------- The screen's hooks ----------

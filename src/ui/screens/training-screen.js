@@ -22,6 +22,7 @@ const SPEEDS = ['1x', '1/2x', '1/4x'];
 function namer(id) {
   const file = CHAR_SOURCES[id]?.file;
   const names = new Map((file?.moves ?? []).map((m) => [m.id, shownName(m.name ?? m.id)]));
+  for (const [k, pr] of Object.entries(file?.projectiles ?? {})) if (pr.moveName && !names.has(k)) names.set(k, pr.moveName); // a projectile's hit shows its move's name
   return (move) => names.get(move) ?? names.get(String(move).replace(/_(rf|ex)$/, '')) ?? String(move);
 }
 

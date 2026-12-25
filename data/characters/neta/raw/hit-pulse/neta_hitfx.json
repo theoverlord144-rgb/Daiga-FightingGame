@@ -1,0 +1,163 @@
+{
+ "name": "Neta hit pulse",
+ "fps": 60,
+ "blend": "normal (alpha)",
+ "anchor": "centre of the cell on the hit point",
+ "effects": {
+  "light": {
+   "cell_size": [
+    326,
+    326
+   ],
+   "anchor_in_cell": [
+    163,
+    163
+   ],
+   "total_ticks": 14,
+   "cells": [
+    {
+     "file": "light/01.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "light/02.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "light/03.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "light/04.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "light/05.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "light/06.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "light/07.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "light/08.png",
+     "hold_ticks": 2
+    }
+   ]
+  },
+  "medium": {
+   "cell_size": [
+    538,
+    538
+   ],
+   "anchor_in_cell": [
+    269,
+    269
+   ],
+   "total_ticks": 17,
+   "cells": [
+    {
+     "file": "medium/01.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "medium/02.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "medium/03.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "medium/04.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "medium/05.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "medium/06.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "medium/07.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "medium/08.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "medium/09.png",
+     "hold_ticks": 2
+    }
+   ]
+  },
+  "heavy": {
+   "cell_size": [
+    538,
+    538
+   ],
+   "anchor_in_cell": [
+    269,
+    269
+   ],
+   "total_ticks": 24,
+   "cells": [
+    {
+     "file": "heavy/01.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "heavy/02.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "heavy/03.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "heavy/04.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "heavy/05.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "heavy/06.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "heavy/07.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "heavy/08.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "heavy/09.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "heavy/10.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "heavy/11.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "heavy/12.png",
+     "hold_ticks": 2
+    }
+   ]
+  }
+ }
+}

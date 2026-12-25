@@ -70,7 +70,7 @@ test('Snap: an entry the renderer uses shows the drawings the move really has (A
   // Mirrors snapOf in fight-renderer.js: used only while the sheet's holds equal the entry's and the sheet has no more
   // drawings than holds (more drawings = the move's timeline picks them).
   let used = 0;
-  for (const id of ['avner', 'warteun', 'khairo', 'toyle']) {
+  for (const id of ['avner', 'warteun', 'khairo', 'toyle', 'neta']) {
     const file = `data/snap/${id}.json`;
     let S; try { S = JSON.parse(readFileSync(file, 'utf8')).moves; } catch { continue; }
     const def = chars[id];

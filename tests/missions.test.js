@@ -9,7 +9,7 @@ import { createMission, lessonSettings, moveInfo, MISSIONS } from '../src/ui/mis
 import { loadWorld, loadJSON, script } from './helpers.js';
 
 const W = loadWorld();
-const CAST = ['avner', 'largos', 'warteun', 'khairo', 'toyle'];
+const CAST = ['avner', 'largos', 'warteun', 'khairo', 'toyle', 'neta'];
 const lessonNamed = (name) => MISSIONS.lessons.find((l) => l.name === name);
 
 /** Plays `inputs` (P1 raw per frame) in a lesson; returns the mission after it. gap = px between the fighters. */

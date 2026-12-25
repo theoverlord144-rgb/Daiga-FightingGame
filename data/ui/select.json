@@ -8,6 +8,7 @@
     { "id": "warteun", "name": "WAR'TEUN", "portrait": "portraits/warteun.png", "fighter": "fighters/warteun.png", "focus": [550, 230], "nameArt": "names/warteun.png" },
     { "id": "largos", "name": "LARGOS", "portrait": "portraits/largos.png", "fighter": "fighters/largos.png", "focus": [570, 290], "nameArt": "names/largos.png" },
     { "id": "khairo", "name": "KHAI'RO", "portrait": "portraits/khairo.png", "fighter": "fighters/khairo.png", "fighterScale": 1.12, "focus": [480, 330], "nameArt": "names/khairo.png" },
-    { "id": "toyle", "name": "TOYLE", "portrait": "portraits/toyle.png", "fighter": "fighters/toyle.png", "focus": [570, 290], "nameArt": "names/toyle.png" }
+    { "id": "toyle", "name": "TOYLE", "portrait": "portraits/toyle.png", "fighter": "fighters/toyle.png", "focus": [570, 290], "nameArt": "names/toyle.png" },
+    { "id": "neta", "name": "NETA", "portrait": "portraits/neta.png", "fighter": "fighters/neta.png", "focus": [530, 270] }
   ]
 }

@@ -43,7 +43,7 @@ export function reversalChoices(def, file = null) {
       if (row.air) continue;
       row.buttons.forEach((set, i) => {
         const cmd = def.commands.find((c) => c.move === row.moves[i]);
-        if (!cmd) return;
+        if (!cmd || cmd.neutral === false) return; // only out of another move (a stance's attacks): no reversal
         out.push({ label: row.buttons.length > 1 ? `${row.name} (${set})` : row.name, seq: inputSequence(cmd), move: cmd.move });
       });
     }
