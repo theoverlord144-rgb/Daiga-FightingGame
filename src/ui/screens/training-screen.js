@@ -83,6 +83,7 @@ export function createTrainingScreen(app, { picks, stage = app.stage }) {
 
   return {
     pausable: true,
+    get paused() { return paused; },
     get menuSounds() { return cmd || menuPage ? 'udlr' : paused && 'ud'; },
     get game() { return game; }, // for the debugging hook (window.toska)
     get help() { return cmd || menuPage ? '' : this.helpText; }, // the menus have their own bottom bar

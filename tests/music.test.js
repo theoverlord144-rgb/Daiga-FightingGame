@@ -37,7 +37,10 @@ test('a fight plays the picked song, else the last one picked, else the first ba
 });
 
 test('every menu sound in the list has its file', () => {
-  for (const [name, file] of Object.entries(cfg.sounds)) assert.ok(fs.existsSync(new URL(`../data/sound/${file}`, import.meta.url)), `${name}: ${file}`);
+  for (const [name, { file, trim }] of Object.entries(cfg.sounds)) {
+    assert.ok(fs.existsSync(new URL(`../data/sound/${file}`, import.meta.url)), `${name}: ${file}`);
+    assert.ok(Number.isFinite(trim), `${name} trim`);
+  }
   for (const name of ['scroll', 'confirm', 'back', 'titleConfirm']) assert.ok(cfg.sounds[name], name);
 });
 
@@ -58,12 +61,24 @@ test('menu sounds: a move ticks only in a direction that moves something, back b
   assert.equal(menuSound('title', [{ down: true }, none]), null);
 });
 
-test('volume settings: music and sound, 0 to 100% in tenths, saved like the others', async () => {
-  const { SETTING_OPTIONS, defaultSettings, settingText } = await import('../src/ui/settings.js');
-  for (const k of ['musicVolume', 'soundVolume']) {
-    assert.equal(SETTING_OPTIONS[k].length, 11);
-    assert.ok(SETTING_OPTIONS[k].includes(defaultSettings()[k]), k);
+test('volume settings (audio mix brief, Dec 13): Master, Music, Effects, Voice, 0 to 100 in fives, Music 80, the rest 100', async () => {
+  const { SETTING_OPTIONS, defaultSettings, settingText, VOLUME_KEYS } = await import('../src/ui/settings.js');
+  assert.deepEqual(VOLUME_KEYS, ['masterVolume', 'musicVolume', 'effectsVolume', 'voiceVolume']);
+  for (const k of VOLUME_KEYS) {
+    assert.equal(SETTING_OPTIONS[k].length, 21);
+    assert.equal(SETTING_OPTIONS[k][0], 0);
+    assert.equal(SETTING_OPTIONS[k][20], 100);
+    assert.equal(defaultSettings()[k], k === 'musicVolume' ? 80 : 100, k);
   }
   assert.equal(settingText('musicVolume', 0), 'Off');
-  assert.equal(settingText('soundVolume', 0.8), '80%');
+  assert.equal(settingText('effectsVolume', 80), '80');
+  assert.equal(defaultSettings().comboRise, true);
+  assert.equal(settingText('comboRise', false), 'Off');
+});
+
+test('saves from before the mix carry over: Music 0.6 → 60, the one Sound setting → Effects and Voice', async () => {
+  const { upgradeSaved } = await import('../src/ui/settings.js');
+  assert.deepEqual(upgradeSaved({ musicVolume: 0.6, soundVolume: 0.8, cpuLevel: 'hard' }), { musicVolume: 60, effectsVolume: 80, voiceVolume: 80, cpuLevel: 'hard' });
+  const now = { masterVolume: 50, musicVolume: 1, effectsVolume: 40, voiceVolume: 30 };
+  assert.deepEqual(upgradeSaved(now), now); // already the new kind: untouched (Music 1 is 1, not 100)
 });

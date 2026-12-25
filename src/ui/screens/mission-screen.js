@@ -117,6 +117,7 @@ export function createMissionScreen(app, { picks, stage = app.stage, lesson = 0 
 
   return {
     pausable: true,
+    get paused() { return paused; },
     get menuSounds() { return cmd ? 'udlr' : (paused || finished) && 'ud'; },
     get game() { return game; },
     get help() { return cmd ? '' : 'Enter pause (retry, skip, command list)'; },

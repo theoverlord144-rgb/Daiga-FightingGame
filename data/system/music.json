@@ -1,20 +1,37 @@
 {
+  "notes": "The sound library. Files are paths under data/sound/. A sound entry is { file, trim } (trim = dB added to that file so it sits level with its neighbours; 0 = as exported) or a list of them (takes: one picked at random each play, never the same twice running). Which mix group each table plays in, and every mix number, is data/system/mix.json. A table may be empty: the game plays nothing for a name it has no entry for.",
   "sounds": {
-    "scroll": "Menu_ScrollSound.wav",
-    "confirm": "Game_MenuConfirm.wav",
-    "back": "Game_MenuBack.wav",
-    "titleConfirm": "Game_TitleScreenConfirm.wav"
+    "scroll": { "file": "Menu_ScrollSound.wav", "trim": 0 },
+    "confirm": { "file": "Game_MenuConfirm.wav", "trim": 0 },
+    "back": { "file": "Game_MenuBack.wav", "trim": 4 },
+    "titleConfirm": { "file": "Game_TitleScreenConfirm.wav", "trim": 0 }
   },
+  "hits": {
+    "notes": "Jay, Dec 13: picked like the hit sparks (base damage: light / medium / heavy; counters one up; a blade move (hitFx slash, or its sound.material) plays the Slash version). Trims from the Dec 13 measured loudness (they were volumes 0.35 / 0.31 / 0.37 ... before Dec 13's mix): a quiet-to-loud ladder light < medium < heavy, a slash level with the plain hit of its size; tune by ear. counter plays on top of the hit on a counter hit or Witness counter.",
+    "light": [{ "file": "HitEffects/Light_Effect.mp3", "trim": -9.1 }, { "file": "HitEffects/Light_Effect2.wav", "trim": -10.2 }, { "file": "HitEffects/Light_Effect3.wav", "trim": -8.6 }],
+    "medium": [{ "file": "HitEffects/Medium_Effect.mp3", "trim": -11.1 }, { "file": "HitEffects/Medium_Effect2.wav", "trim": -9.9 }, { "file": "HitEffects/Medium_Effect3.wav", "trim": -11.7 }],
+    "heavy": { "file": "HitEffects/Heavy_Effect.mp3", "trim": 0 },
+    "lightSlash": { "file": "HitEffects/LightSlash_effect.mp3", "trim": -14 },
+    "mediumSlash": { "file": "HitEffects/MediumSlash_Effect.mp3", "trim": -3.1 },
+    "heavySlash": { "file": "HitEffects/HeavySlash_Effect.mp3", "trim": -5.4 },
+    "counter": { "file": "HitEffects/CounterHit.wav", "trim": -4.7 }
+  },
+  "blocks": {},
+  "whiffs": {},
+  "moves": {},
+  "fx": {},
+  "announcer": {},
   "songs": [
-    { "id": "omnes-viae-daigam", "name": "Omnes Viae Daigam", "file": "omnes-viae-daigam.mp3" },
-    { "id": "midnight-riffs", "name": "Midnight Riffs", "file": "midnight-riffs.mp3" },
-    { "id": "mission-mode", "name": "Mission Mode", "file": "MissionMode_Song.mp3" }
+    { "id": "omnes-viae-daigam", "name": "Omnes Viae Daigam", "file": "omnes-viae-daigam.mp3", "loopStart": null, "loopEnd": null },
+    { "id": "midnight-riffs", "name": "Midnight Riffs", "file": "midnight-riffs.mp3", "trim": 2.5, "loopStart": null, "loopEnd": null },
+    { "id": "mission-mode", "name": "Mission Mode", "file": "MissionMode_Song.mp3", "loopStart": null, "loopEnd": null },
+    { "id": "character-select", "name": "Character Select", "file": "Character_Select.mp3", "loopStart": null, "loopEnd": null }
   ],
   "screens": {
     "title": "omnes-viae-daigam",
     "sides": "omnes-viae-daigam",
-    "select": "omnes-viae-daigam",
-    "stage": "omnes-viae-daigam",
+    "select": "character-select",
+    "stage": "character-select",
     "settings": "omnes-viae-daigam",
     "mission": "mission-mode"
   },

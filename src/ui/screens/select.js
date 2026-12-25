@@ -108,7 +108,7 @@ export function createSelectScreen(app, { mode = 'versus', last = null, stageId 
     s.doneAt = t;
     let line = def.art?.voice?.select; // the character's voice on being picked (a list: one at random)
     if (Array.isArray(line)) line = line[Math.floor(Math.random() * line.length)];
-    if (line) app.music?.voice?.(def.id, line, i);
+    if (line) app.music?.voice?.(def.id, line, i, { group: 'vo_moment', kind: 'select', trim: def.art.voice.trims?.[line] ?? 0 });
   }
 
   const who = (i) => (oneController && i === 1 ? (mode === 'cpu' ? 'CPU' : 'DUMMY') : `P${i + 1}`);

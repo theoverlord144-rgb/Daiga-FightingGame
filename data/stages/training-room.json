@@ -1,0 +1,10 @@
+{
+  "notes": "Jay's training room painting (Dec 13). The original is trainingTest/hf_20261213_162943_d8dafefe-4182-4cee-bb16-695df060da4c.png (4384 x 1872, 11 MB, kept untouched); room.jpg is a 3200 px wide copy (ffmpeg scale=3200:-1 -q:v 3) so the game loads about half a megabyte. One image layer that moves with the floor: scale 0.575 draws it 1840 px wide (the stage is 1560 px wall to wall with the camera's margin), ground 1117 = the picture row through the red circle, so the fighters stand on it. The sky layer is only the colour behind everything.",
+  "id": "training-room",
+  "name": "Training Room",
+  "light": { "color": "#ffe9e0", "side": "left" },
+  "layers": [
+    {"type": "sky", "stops": [[0, "#2b2c30"], [1, "#3d3e42"]]},
+    {"type": "image", "image": "trainingTest/room.jpg", "parallax": 1, "scale": 0.575, "ground": 1117, "repeat": false}
+  ]
+}
