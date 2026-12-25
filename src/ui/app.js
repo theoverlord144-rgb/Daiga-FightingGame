@@ -14,6 +14,10 @@ import { loadSettings } from './settings.js';
 import { createMusic } from './music.js';
 import { menuSound } from './music-plan.js';
 import { createVoiceWatch } from './voice-plan.js';
+import { createFightListener } from './sound-plan.js';
+import { panFor } from './mix-plan.js';
+import effects from '../../data/system/effects.json';
+import mix from '../../data/system/mix.json';
 
 const SCREENS = {
   title: createTitleScreen,
@@ -38,7 +42,8 @@ export function createApp(shared, start = ['title', {}]) {
     panel: null,
     music: createMusic(),
     song: null, // the battle song last picked on stage select
-    voices: createVoiceWatch(), // which character voice lines a fight calls for
+    voices: createVoiceWatch({ voice: mix.voice, tiers: effects.hit }), // which character voice lines a fight calls for
+    listener: createFightListener(mix, effects.hit), // which sound effects a fight calls for
     screen: null,
     screenName: '',
     menu: createMenuInput(shared.devices),
@@ -60,16 +65,25 @@ export function createApp(shared, start = ['title', {}]) {
       app.time.paused = false;
       app.menu.sync();
     },
-    /** After a fight step: play the voice lines it calls for (each side on its own channel). */
+    /** After a fight step: play the voice lines it calls for (each side on its own channel), its sounds and its music ducks. */
     speak(game, world) {
-      for (const l of app.voices.update(game, world)) app.music.voice(l.id, l.file, l.p);
+      // Pan by where the source is on screen (the renderer's camera); nothing to pan by = centre.
+      const pan = (x, y) => (x === undefined || !shared.renderer?.toScreen ? 0 : panFor(shared.renderer.toScreen(x, y ?? 0)[0], shared.W, mix.pan.max));
+      for (const l of app.voices.update(game, world)) {
+        const p = game.players[l.p];
+        app.music.voice(l.id, l.file, l.p, { group: l.group, kind: l.kind, pan: pan(p.x, p.y), trim: world.chars[l.p].art?.voice?.trims?.[l.file] ?? 0 });
+      }
+      const heard = app.listener.update(game, world);
+      for (const s of heard.sounds) app.music.sound(s.key, { frame: s.frame, hits: s.hits, named: s.named, pan: pan(s.x, s.y) });
+      for (const d of heard.ducks) app.music.duck(d);
     },
     step() {
       const menu = app.menu.read();
       const kind = app.panel ? false : app.screen.menuSounds ?? false; // asked before the step: a confirm may change the screen
       app.screen.step(menu);
       const sound = menuSound(kind, menu);
-      if (sound) app.music.sound(sound);
+      if (sound) app.music.sound(`sounds.${sound}`);
+      app.music.tick({ paused: !!app.screen.paused }); // a paused fight dips the music
     },
     draw() {
       app.screen.draw();

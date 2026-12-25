@@ -10,6 +10,7 @@
     "takeoff": { "tall": 1.06, "wide": 0.97, "frames": 2, "ease": 3 },
     "heavyHit": { "px": 6, "wide": 0.95, "frames": 3, "ease": 3 } },
   "shadow": { "on": true, "label": "Soft shadow that shrinks in the air", "part": 3, "width": 44, "height": 8, "alpha": 0.5, "fadeHeight": 320 },
+  "castShadow": { "on": true, "label": "Cast shadow: the fighter's own shape laid on the floor (Jay, Dec 13)", "part": 3, "alpha": 0.5, "flat": 0.22, "slant": 1.6, "color": "#000000", "fadeHeight": 320, "notes": "Drawing only. The fighter's drawing in flat colour, its feet on the floor under them, squashed to `flat` of its height and leaning away from the stage's light (light.side) by `slant` px sideways per px of height (a stage without a light: straight back, no lean). A stage file can give its own `shadow` block with any of these numbers; a negative `flat` lays the shadow toward the viewer (a light behind the fighters, like Dusk Terrace's sun). It fades as the fighter rises, to nothing at `fadeHeight` px. Drawn before both fighters, so it never covers either of them. The soft oval (shadow) still draws under the feet as the contact shadow." },
   "rimLight": { "on": true, "label": "Rim light in the stage's light colour", "part": 3, "px": 1.5, "alpha": 0.55 },
   "hitstopShake": { "on": true, "label": "Victim shakes during hitstop", "part": 3, "px": 1, "heavyPx": 2 },
   "ribbons": { "on": false, "label": "Cloth ribbons (needs anchor points; off by default)", "part": 3, "segments": 6, "length": 9, "stiffness": 0.35, "drag": 0.82, "gravity": 0.6, "width": 5 },

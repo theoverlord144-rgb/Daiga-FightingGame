@@ -1692,6 +1692,33 @@ export function createFightRenderer(ctx, W, H) {
     });
   }
 
+  // CASTSHADOW (drawing only; Jay, Dec 13; numbers in polish.json "castShadow"). The fighter's drawing as it shows now,
+  // in flat colour, stood on the floor under them, squashed flat and leaning away from the stage's light; fades with
+  // height. Drawn for both fighters before either body, so a shadow never covers a fighter.
+  function castShadow(p, def, game, world, stage, pal) {
+    const C = { ...POLISH.castShadow, ...stage?.shadow }; // a stage can give its own numbers (negative flat = falls toward the viewer)
+    if (moonStep(p, def, false)) return; // MOON: hidden between vanishing and coming out
+    const fade = 1 - p.y / UNIT / (C.fadeHeight ?? 320);
+    if (fade <= 0) return;
+    const fr = frameOf(def, p.state, p.frame);
+    const shown = ruleFrame(p, def, artFrame(p, def, timed(p, def, fr).fr), game, world);
+    if (!shown.sprite) return;
+    const side = stage?.light?.side;
+    const lean = side === 'left' ? 1 : side === 'right' ? -1 : 0; // the shadow falls away from the light
+    const [gx, gy] = toScreen(p.x, 0);
+    const [bx] = scriptedBody(p, def); // SCRIPTED: the body drawing off his position
+    const keep = stretch;
+    stretch = [1, 1];
+    ctx.save();
+    ctx.globalAlpha *= (C.alpha ?? 0.4) * fade;
+    ctx.translate(gx + bx, gy);
+    ctx.transform(1, 0, -lean * (C.slant ?? 0.9) * (C.flat ?? 0.22), C.flat ?? 0.22, 0, 0); // up the drawing = sideways along the floor
+    ctx.translate(-gx, -gy);
+    drawSprite({ ...p, y: 0 }, def, shown, pal, C.color ?? '#000000');
+    ctx.restore();
+    stretch = keep;
+  }
+
   // RITECANCEL BEGIN (drawing only; Jay's brief, Dec 4; numbers in data/system/effects.json "riteCancel", frames
   // worked out by src/render/rite-cancel.js). On a ritecancel cue the effect runs its `length` frames (advanced once
   // per game frame by collect(), freezes included), placed on the cancelling fighter's chest every frame: the ring
@@ -2346,6 +2373,7 @@ export function createFightRenderer(ctx, W, H) {
       const r0 = rank(game.players[0]), r1 = rank(game.players[1]);
       if (r0 !== r1) front = r0 > r1 ? 0 : 1;
       const order = [game.players[1 - front], game.players[front]];
+      if (POLISH.castShadow?.on && canTint) for (const p of game.players) castShadow(p, world.chars[p.id], game, world, opts.stage, opts.palettes ? opts.palettes[p.id] : p.id); // CASTSHADOW: on the floor, under both
       for (const p of game.players) drawRelic(p, world.chars[p.id], game.frame); // RELIC: set lanterns hang behind the fighters
       for (const p of game.players) drawPuppet(p, world.chars[p.id], game.frame); // PUPPET: the imp floats behind the fighters
       for (const p of game.players) drawMoon(p, world.chars[p.id], world, game); // MOON: behind the fighters too

@@ -268,6 +268,7 @@ function compileMoveData(m, ctx = {}) {
     // Drawing only (the core never reads these): a chain drawn from the hand to the hit, and an effect on hit.
     chain: m.chain ?? null,
     hitFx: m.hitFx ?? null,
+    sound: m.sound ?? null, // sound only: { whiff, material, strength, layer } (src/ui/sound-plan.js)
     sparkAt: m.sparkAt ?? null, // drawing only: px above the fighter hit's feet (at their x) where its hit cue goes, in place of the boxes' overlap
     slashSize: m.slashSize ?? null, // drawing only: the slash hit's size for this hit (null = by damage)
     cutAngle: m.cutAngle ?? null, // drawing only: the way the blade travels on the hit, degrees (0 forward, 90 up), for the slash hit

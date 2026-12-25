@@ -42,9 +42,9 @@ test('H normals say HeavyHit once each; L / M normals and throws do not', () => 
   assert.deepEqual(lines('5*3 5+L 5*30 5+M 5*40'), []);
 });
 
-test('Rite 1 says Rite_1 when the quick one swings, Rite_1_Charged when the charged one does', () => {
+test('Rite 1 says Rite_1 when the quick one swings; the charged one is silent (Jay, Dec 13: line taken out)', () => {
   assert.deepEqual(lines('5*3 5+R 5*90').map((l) => l[1]), ['Rite_1.mp3']);
-  assert.deepEqual(lines('5*3 5+R*40 5*90').map((l) => l[1]), ['Rite_1_Charged.mp3']);
+  assert.deepEqual(lines('5*3 5+R*40 5*90').map((l) => l[1]), []);
   const [[pressed], [quick]] = [[3], lines('5*3 5+R 5*90')[0]];
   assert.ok(quick > pressed, 'the quick line waits for the swing');
 });

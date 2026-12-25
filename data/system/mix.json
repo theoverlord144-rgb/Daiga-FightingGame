@@ -1,0 +1,76 @@
+{
+  "notes": "The audio mix (Jay's brief, Dec 13). Every number of the mix lives here; src/ui/mix-plan.js decides with them, src/ui/music.js plays. Sound files and their per-file trims are in music.json. Levels in dB relative to full scale, applied before the player's sliders. Times in seconds unless named frames.",
+
+  "groups": {
+    "sfx_hit": { "slider": "effects", "db": 0, "send": 0 },
+    "sfx_move": { "slider": "effects", "db": -9, "send": 0 },
+    "sfx_fx": { "slider": "effects", "db": -4 },
+    "sfx_ui": { "slider": "effects", "db": -6 },
+    "vo_fight": { "slider": "voice", "db": -3.5, "send": 0 },
+    "vo_moment": { "slider": "voice", "db": -1 },
+    "vo_announcer": { "slider": "voice", "db": 0 },
+    "music_fight": { "slider": "music", "db": -11 },
+    "music_menu": { "slider": "music", "db": -5 }
+  },
+  "tables": {
+    "sounds": { "group": "sfx_ui" },
+    "hits": { "group": "sfx_hit", "kind": "hit" },
+    "blocks": { "group": "sfx_hit", "kind": "block" },
+    "whiffs": { "group": "sfx_move", "kind": "whiff" },
+    "moves": { "group": "sfx_move" },
+    "fx": { "group": "sfx_fx" },
+    "announcer": { "group": "vo_announcer" }
+  },
+  "musicGroup": { "fightScreens": ["versus", "training", "mission"], "fight": "music_fight", "menu": "music_menu" },
+
+  "sliders": { "dbPerHalving": 10 },
+  "limiter": { "threshold": -1, "knee": 0, "ratio": 20, "attack": 0.001, "release": 0.1, "busyDb": 0.5 },
+
+  "ducks": {
+    "announcer": { "depth": { "music": 5 }, "fade": 0.05, "hold": "line", "recover": 0.5 },
+    "super": { "depth": { "music": 5 }, "fade": 0.05, "hold": 0.6, "recover": 0.5 },
+    "moment": { "depth": { "music": 4 }, "fade": 0.08, "hold": "line", "recover": 0.5 },
+    "finalBlow": { "depth": { "music": 8, "sfx_move": 6, "vo_fight": 6 }, "fade": 0.03, "hold": 1.2, "recover": 1.0 },
+    "pause": { "depth": { "music": 10 }, "fade": 0.15, "hold": "paused", "recover": 0.3, "lowpass": 900 }
+  },
+
+  "limits": {
+    "kinds": { "hit": { "each": 3 }, "whiff": { "each": 2 }, "block": { "all": 2 } },
+    "groups": { "sfx_hit": { "max": 8 } },
+    "total": 24,
+    "cutFade": 0.015,
+    "voiceFade": 0.02,
+    "sameFrameBoost": 2,
+    "retriggerFrames": 2
+  },
+  "priority": ["vo_announcer", "vo_moment", "sfx_hit", "vo_fight", "sfx_fx", "sfx_move", "sfx_ui"],
+
+  "variation": {
+    "groups": ["sfx_hit", "sfx_move"],
+    "pitch": 0.04,
+    "volume": 1,
+    "comboRise": { "perHit": 0.005, "max": 0.06 }
+  },
+
+  "voice": {
+    "chance": { "light": 0.25, "medium": 0.6, "heavy": 1, "special": 1, "super": 1, "cashout": 1, "other": 1, "hurtLight": 0.4, "hurtHeavy": 1, "block": 0.15 },
+    "moments": ["select", "intro", "super", "cashout", "win", "lose"],
+    "momentGuard": 0.3
+  },
+
+  "pan": { "max": 0.35 },
+  "music": { "fade": 0.4 },
+
+  "strike": {
+    "notes": "How one attack sounds (brief section 8). A move's own `sound: { whiff, material, strength, layer }` wins; otherwise strength comes from base damage like the hit sparks and material from hitFx (slash = blade). Names are looked up in music.json's tables; a name with no entry is silence.",
+    "hit": { "strike": "hits.{strength}", "blade": "hits.{strength}Slash" },
+    "block": { "strike": "blocks.strike", "blade": "blocks.blade" },
+    "whiff": "whiffs.{strength}",
+    "counter": "hits.counter",
+    "finalBlow": "hits.finalBlow"
+  },
+  "cues": { "groundbounce": "hits.bounce", "wallbounce": "hits.bounce", "parry": "hits.parry", "ritecancel": "fx.riteCancel", "guardBreak": "hits.guardBreak" },
+  "states": { "dashF": "moves.dash", "backdash": "moves.backdash", "airdashF": "moves.airdash", "airdashB": "moves.airdash", "jumpSquat": "moves.jump", "superJumpSquat": "moves.superJump", "airJump": "moves.jump", "land": "moves.land" },
+  "announcer": { "round": "announcer.round{n}", "final": "announcer.finalRound", "fight": "announcer.fight", "ko": "announcer.ko", "timeup": "announcer.timeUp" },
+  "test": { "effects": "hits.medium", "voice": { "char": "avner", "file": "VoiceLines/Character Selected.mp3" } }
+}
