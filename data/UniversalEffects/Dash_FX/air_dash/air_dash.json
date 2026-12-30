@@ -1,0 +1,84 @@
+{
+ "name": "air_dash",
+ "blend": "additive",
+ "cell_size": [
+  488,
+  448
+ ],
+ "anchor_in_cell": [
+  346,
+  224
+ ],
+ "anchor_is": "the centre of the character's body where the air dash started",
+ "start": "the tick an air dash or air backdash starts moving",
+ "total_ticks": 27,
+ "drawn_for": "a dash to the right; flip horizontally for a dash to the left",
+ "stays": "left behind at the start point; does not follow the character",
+ "layer": "behind the character",
+ "cells": [
+  {
+   "file": "01.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "02.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "03.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "04.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "05.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "06.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "07.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "08.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "09.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "10.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "11.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "12.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "13.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "14.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "15.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "16.png",
+   "hold_ticks": 2
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "move": "Neta crouch_block_loop",
+ "fps": 60,
+ "canvas": [
+  526,
+  428
+ ],
+ "origin_in_canvas": [
+  269,
+  428
+ ],
+ "total_ticks": 24,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 6,
+   "source_video_frame": 23
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 6,
+   "source_video_frame": 27
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 6,
+   "source_video_frame": 31
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 6,
+   "source_video_frame": 27
+  }
+ ],
+ "loop": true
+}

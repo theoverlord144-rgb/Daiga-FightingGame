@@ -1,0 +1,31 @@
+{
+ "move": "Neta spin_start",
+ "fps": 60,
+ "canvas": [
+  565,
+  706
+ ],
+ "origin_in_canvas": [
+  336,
+  706
+ ],
+ "total_ticks": 6,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 2,
+   "source_video_frame": 9
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 11
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 13
+  }
+ ],
+ "how_to_use": "knocked into the spin: play once, then spin_loop"
+}

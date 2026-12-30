@@ -1,0 +1,122 @@
+{
+ "name": "Neta sonic rings hit effect",
+ "blend": "normal (alpha)",
+ "anchor_is": "the point of contact",
+ "note": "tilted rings; flip horizontally with the attacker facing",
+ "sonic_light": {
+  "cell_size": [
+   338,
+   338
+  ],
+  "anchor_in_cell": [
+   169,
+   169
+  ],
+  "ticks": 17,
+  "cells": [
+   {
+    "file": "sonic_light/01.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "sonic_light/02.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "sonic_light/03.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "sonic_light/04.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "sonic_light/05.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "sonic_light/06.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "sonic_light/07.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "sonic_light/08.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "sonic_light/09.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "sonic_light/10.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "sonic_light/11.png",
+    "hold_ticks": 2
+   }
+  ]
+ },
+ "sonic_medium": {
+  "cell_size": [
+   486,
+   486
+  ],
+  "anchor_in_cell": [
+   243,
+   243
+  ],
+  "ticks": 17,
+  "cells": [
+   {
+    "file": "sonic_medium/01.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "sonic_medium/02.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "sonic_medium/03.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "sonic_medium/04.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "sonic_medium/05.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "sonic_medium/06.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "sonic_medium/07.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "sonic_medium/08.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "sonic_medium/09.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "sonic_medium/10.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "sonic_medium/11.png",
+    "hold_ticks": 2
+   }
+  ]
+ },
+ "heavy_hits": "no separate heavy cells: play sonic_medium at 1.3x scale",
+ "used_when": "Neta hits the opponent"
+}

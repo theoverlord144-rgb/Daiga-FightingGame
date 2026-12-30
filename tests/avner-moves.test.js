@@ -205,7 +205,8 @@ test('movement effects: every rule names a real state and a real sheet, and ever
   for (const [name, s] of Object.entries(m.sheets)) {
     assert.ok(fs.existsSync('data/effects/' + s.sprite.image), name + ': ' + s.sprite.image);
     assert.equal(s.sprite.columns * s.sprite.rows, s.sprite.count);
-    assert.ok(s.hold > 0);
+    // timing: one hold for every drawing, or (Dec 27, the universal tech ring) a hold per drawing
+    assert.ok(s.hold > 0 || (s.holds?.length === s.sprite.count && s.holds.every((h) => h > 0)), name + ' has its timing');
   }
 });
 

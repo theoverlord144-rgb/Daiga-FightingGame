@@ -1,0 +1,17 @@
+{
+ "name": "rod",
+ "cell": [
+  53,
+  417
+ ],
+ "anchor_in_cell": [
+  27,
+  384
+ ],
+ "anchor_is": "the point where the rod meets the ground; everything below it is the peg, hidden in the ground",
+ "height_above_ground": 384,
+ "files": {
+  "frames_key": "rod_key.png",
+  "frames": "rod_black_and_gold.png"
+ }
+}

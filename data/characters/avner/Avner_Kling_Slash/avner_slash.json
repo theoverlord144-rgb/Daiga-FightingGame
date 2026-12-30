@@ -1,0 +1,96 @@
+{
+ "move": "Avner slash (from Kling clip)",
+ "fps": 60,
+ "canvas": [
+  850,
+  706
+ ],
+ "note": "Every frame is the same size and shares one anchor: draw them all at the same position. The bottom edge is the ground line.",
+ "origin_in_canvas": [
+  316,
+  706
+ ],
+ "total_ticks": 37,
+ "frames": [
+  {
+   "file": "frames/01_start.png",
+   "hold_ticks": 2,
+   "source_video_frame": 5
+  },
+  {
+   "file": "frames/02_draw_back.png",
+   "hold_ticks": 2,
+   "source_video_frame": 8
+  },
+  {
+   "file": "frames/03_raise.png",
+   "hold_ticks": 2,
+   "source_video_frame": 10
+  },
+  {
+   "file": "frames/04_windup.png",
+   "hold_ticks": 3,
+   "source_video_frame": 14
+  },
+  {
+   "file": "frames/05_windup_lift.png",
+   "hold_ticks": 2,
+   "source_video_frame": 20
+  },
+  {
+   "file": "frames/06_smear.png",
+   "hold_ticks": 1,
+   "source_video_frame": 23
+  },
+  {
+   "file": "frames/07_cut.png",
+   "hold_ticks": 2,
+   "source_video_frame": 24
+  },
+  {
+   "file": "frames/08_hold_a.png",
+   "hold_ticks": 3,
+   "source_video_frame": 26
+  },
+  {
+   "file": "frames/09_hold_b.png",
+   "hold_ticks": 3,
+   "source_video_frame": 29
+  },
+  {
+   "file": "frames/10_return_a.png",
+   "hold_ticks": 2,
+   "source_video_frame": 38
+  },
+  {
+   "file": "frames/11_return_b.png",
+   "hold_ticks": 3,
+   "source_video_frame": 44
+  },
+  {
+   "file": "frames/12_return_c.png",
+   "hold_ticks": 3,
+   "source_video_frame": 47
+  },
+  {
+   "file": "frames/13_return_d.png",
+   "hold_ticks": 3,
+   "source_video_frame": 50
+  },
+  {
+   "file": "frames/14_return_e.png",
+   "hold_ticks": 2,
+   "source_video_frame": 53
+  },
+  {
+   "file": "frames/15_return_f.png",
+   "hold_ticks": 2,
+   "source_video_frame": 56
+  },
+  {
+   "file": "frames/16_settle.png",
+   "hold_ticks": 2,
+   "source_video_frame": 59
+  }
+ ]
+}

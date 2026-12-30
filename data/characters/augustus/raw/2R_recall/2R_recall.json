@@ -1,0 +1,167 @@
+{
+ "move": "Augustus 2R_recall",
+ "fps": 60,
+ "canvas": [
+  339,
+  919
+ ],
+ "origin_in_canvas": [
+  184,
+  919
+ ],
+ "total_ticks": 52,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 1,
+   "source_video_frame": 16
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 17
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 19
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 2,
+   "source_video_frame": 20
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 3,
+   "source_video_frame": 30
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 3,
+   "source_video_frame": 40
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 44
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 1,
+   "source_video_frame": 46
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 1,
+   "source_video_frame": 47
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 2,
+   "source_video_frame": 48
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 2,
+   "source_video_frame": 50
+  },
+  {
+   "file": "frames/12.png",
+   "hold_ticks": 2,
+   "source_video_frame": 52
+  },
+  {
+   "file": "frames/13.png",
+   "hold_ticks": 2,
+   "source_video_frame": 54
+  },
+  {
+   "file": "frames/14.png",
+   "hold_ticks": 2,
+   "source_video_frame": 56
+  },
+  {
+   "file": "frames/15.png",
+   "hold_ticks": 2,
+   "source_video_frame": 64
+  },
+  {
+   "file": "frames/16.png",
+   "hold_ticks": 2,
+   "source_video_frame": 67
+  },
+  {
+   "file": "frames/17.png",
+   "hold_ticks": 2,
+   "source_video_frame": 69
+  },
+  {
+   "file": "frames/18.png",
+   "hold_ticks": 2,
+   "source_video_frame": 70
+  },
+  {
+   "file": "frames/19.png",
+   "hold_ticks": 2,
+   "source_video_frame": 72
+  },
+  {
+   "file": "frames/20.png",
+   "hold_ticks": 2,
+   "source_video_frame": 74
+  },
+  {
+   "file": "frames/21.png",
+   "hold_ticks": 3,
+   "source_video_frame": 76
+  },
+  {
+   "file": "frames/22.png",
+   "hold_ticks": 2,
+   "source_video_frame": 98
+  },
+  {
+   "file": "frames/23.png",
+   "hold_ticks": 2,
+   "source_video_frame": 100
+  },
+  {
+   "file": "frames/24.png",
+   "hold_ticks": 2,
+   "source_video_frame": 102
+  },
+  {
+   "file": "frames/25.png",
+   "hold_ticks": 2,
+   "source_video_frame": 104
+  },
+  {
+   "file": "frames/26.png",
+   "hold_ticks": 2,
+   "source_video_frame": 106
+  }
+ ],
+ "colour_sets": {
+  "frames": "black and gold, already coloured (default and fallback)",
+  "frames_key": "key colours for the live palette swap; same file names"
+ },
+ "raise_frame": 3,
+ "pull_frame": 10,
+ "jolt_frames": [
+  11,
+  16
+ ],
+ "raised_hand": {
+  "x": -41,
+  "y": -893,
+  "on_frame": 3,
+  "note": "his open hand at the top"
+ },
+ "catch_point": {
+  "x": -118,
+  "y": -202,
+  "on_frame": 11,
+  "note": "his fist at his side, where each rod arrives"
+ }
+}

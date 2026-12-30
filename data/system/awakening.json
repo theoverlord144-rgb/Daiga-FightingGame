@@ -1,0 +1,13 @@
+{
+  "notes": "Awakening (Jay, Dec 30). Each character has up to three (the character file's \"awakenings\"); a player picks one after picking the character. trigger.healthPct: it switches on the first time health is at or under that share in a round; trigger.always: on from the start of every round instead. stays: once on it stays on even if health goes back up. The rest is drawing only: nameFrames = how long the name shows by the health bar; aura = the shared aura (cut by scripts/awakening-fx-prep.mjs), follow = the share of the way it closes on the fighter each frame, crouch = its height while crouching, air = px below the top of the body its anchor sits while airborne, glow = the light hugging the body (blur px, strength low / high, pulse frames).",
+  "trigger": { "healthPct": 30, "always": false },
+  "stays": true,
+  "nameFrames": 90,
+  "colour": "rgb(255,255,255)",
+  "aura": {
+    "follow": 0.35, "crouch": 0.72, "air": 96, "opacity": 0.85,
+    "ignite": { "sprite": {"image":"awakening-ignite.png","columns":6,"rows":3,"count":18,"frameW":648,"frameH":538,"originX":333,"originY":448,"scale":0.5429}, "holds": [3,3,3,3,3,3,5,5,5,5,5,5,5,5,5,5,5,5] },
+    "loop": { "sprite": {"image":"awakening-loop.png","columns":6,"rows":5,"count":30,"frameW":648,"frameH":538,"originX":333,"originY":448,"scale":0.5429}, "holds": [5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5,5] },
+    "glow": { "blur": 5, "low": 0.45, "high": 0.7, "pulse": 90 }
+  }
+}

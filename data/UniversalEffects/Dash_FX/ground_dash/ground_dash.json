@@ -1,0 +1,80 @@
+{
+ "name": "ground_dash",
+ "blend": "additive",
+ "cell_size": [
+  852,
+  188
+ ],
+ "anchor_in_cell": [
+  824,
+  90
+ ],
+ "anchor_is": "where the character stood when the dash started, about 250 px above the ground",
+ "start": "the tick a ground dash or backdash starts moving",
+ "total_ticks": 22,
+ "drawn_for": "a dash to the right; flip horizontally for a dash to the left",
+ "stays": "left behind at the start point; does not follow the character",
+ "layer": "behind the character",
+ "cells": [
+  {
+   "file": "01.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "02.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "03.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "04.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "05.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "06.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "07.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "08.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "09.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "10.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "11.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "12.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "13.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "14.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "15.png",
+   "hold_ticks": 2
+  }
+ ]
+}

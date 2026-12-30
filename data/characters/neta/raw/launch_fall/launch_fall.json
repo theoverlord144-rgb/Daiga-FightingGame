@@ -1,0 +1,63 @@
+{
+ "move": "Neta launch_fall",
+ "fps": 60,
+ "canvas": [
+  629,
+  730
+ ],
+ "origin_in_canvas": [
+  270,
+  730
+ ],
+ "total_ticks": 18,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 2,
+   "source_video_frame": 41,
+   "shifted_down_px": 219
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 42,
+   "shifted_down_px": 219
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 44,
+   "shifted_down_px": 160
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 3,
+   "source_video_frame": 46,
+   "shifted_down_px": 143
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 3,
+   "source_video_frame": 52,
+   "shifted_down_px": 143
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 3,
+   "source_video_frame": 58,
+   "shifted_down_px": 141
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 3,
+   "source_video_frame": 64,
+   "shifted_down_px": 137
+  }
+ ],
+ "airborne": true,
+ "loop_frames": [
+  4,
+  7
+ ],
+ "how_to_use": "from the top of the arc: frames 1-3 once (he tips over), then cycle frames 4-7 while he is falling. Lowest point (his head) is on the origin."
+}

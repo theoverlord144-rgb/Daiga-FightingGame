@@ -45,19 +45,23 @@ test('4H (Crescent Withdraw) wall bounces, once per combo', () => {
 // Jay's Nov 30 brief (replacing the Nov 29 two-hit 5M) and his animation.gif.mp4: 5M is the spin sweep, one hit. The
 // video plays drawing 05 under the sweep effect; drawing 04 (the drawn smear) is not played. Dec 1 (Jay): it hits twice,
 // the blade's sweep, then the crescent ring on 14-15 (stun shortened by the gap, so its advantage is unchanged).
-test('5M is the spin sweep: one sheet in order without the smear drawing, two hits (blade, crescent), 10 / 4 / 20, the sweep on its first active frame', () => {
+// Dec 23 (Jay's Avner_Kling_Normals): the drawings are now the two cuts from the video (front to behind, then forward), with
+// the streak painted in, so the sweep of light is gone; the frame data and both hits are as they were.
+// Dec 24 (second pass): clean drawings with no streak, two crossing diagonals; each cut has its own arc of light again.
+test('5M is the double cut: one sheet in order, two hits (the sweep, the forward cut), 10 / 4 / 20, each on its own hit drawing', () => {
   const st = A.states['5M'], mv = st.move;
   assert.deepEqual([mv.startup, mv.active, mv.recovery], [10, 4, 20]);
   const idx = st.frames.map((f) => f.sprite.index);
   assert.equal(new Set(idx).size, A.sheets[st.frames[0].sprite.sheet].count, 'every drawing of the sheet shows');
   assert.ok(idx.every((v, i) => i === 0 || v >= idx[i - 1]), 'in order, never back to idle');
-  assert.equal(A.sheets[st.frames[0].sprite.sheet].count, 5, '02, 03, 05, 06, 07: no 04');
+  assert.equal(A.sheets[st.frames[0].sprite.sheet].count, 17, 'the brief\'s 18 drawings without 09 (a repeat of 08)');
   const hits = [...new Set(st.frames.filter((f) => f.hit.length).map((f) => f.hitId))];
   assert.equal(hits.length, 2, 'two hits');
   assert.deepEqual(st.frames.map((f, i) => (f.hit.length ? i : -1)).filter((i) => i >= 0), [9, 10, 11, 12, 14, 15], 'active on 9-12, the crescent on 14-15');
   const raw = loadJSON(FILE);
-  assert.ok(raw.moves.find((m) => m.id === '5M').timeline.some((e) => e.at === 9 && e.fx === 'sweep5M'), 'the sweep starts on the first active frame');
-  assert.ok(raw.effects.sweep5M.sprite.additive, 'drawn as light');
+  assert.equal(idx[9], 4, 'the first cut (05) on the first active frame');
+  assert.equal(idx[14], 8, 'the forward cut (10) on the second hit');
+  assert.deepEqual(raw.moves.find((m) => m.id === '5M').timeline.filter((e) => e.fx).map((e) => [e.at, e.fx]), [[9, 'cut5MA'], [14, 'cut5MB']], 'each cut\'s arc starts with its hit');
   assert.ok(!raw.moves.some((m) => m.id === '5M2' || m.id === '5M3'), 'the old press-three-times string is gone');
   for (const [what, p2] of [['hit', ''], ['block', '3*120']]) { // down-back: blocks without walking away
     const r = run('5+M 5*60', p2, 90);
@@ -133,8 +137,18 @@ test('5H: tapped it is the plain 5H; held as the sword is raised it is the charg
   assert.deepEqual([A.states['5HC'].move.active, A.states['5HC'].move.recovery], [A.states['5H'].move.active, A.states['5H'].move.recovery]);
   // the glint sits on the raised blade's tip and lasts while he charges
   const raw = loadJSON(FILE);
-  assert.deepEqual(raw.effects.chargeGlint5H.at, [-32, 203]);
+  assert.deepEqual(raw.effects.chargeGlint5H.at, [-115, 153]); // measured on the Dec 24 raised drawing (07)
   assert.ok(raw.moves.find((m) => m.id === '5HHold').timeline.some((e) => e.fx === 'chargeGlint5H' && e.at === 0));
+});
+
+// Dec 23: the new 5M and 5H swings are drawn shorter than the old arcs of light, so 5M steps in 30 px before its first cut.
+test('5L > 5M (both cuts) > 5H, tapped or charged, links from point blank to 5L\'s far range, standing and crouching', () => {
+  for (const h of ['5+H', '5+H*30']) for (const crouch of [false, true]) for (const gap of [60, 100, 140]) {
+    const g = createGame(W); g.players[0].x = -px(gap / 2); g.players[1].x = px(gap / 2);
+    let best = 0;
+    for (const r of script(`5+L 5*8 5+M 5*34 ${h} 5*60`)) { step(g, [r, crouch ? 8 : 0], W); best = Math.max(best, g.players[1].combo?.hits ?? 0); }
+    assert.ok(best >= 4, `${h} at ${gap}${crouch ? ' crouching' : ''}: ${best} hits`);
+  }
 });
 
 test('charged 5H into charged Rite 1: the bounce gives time to charge the Rite', () => {
@@ -155,7 +169,8 @@ test('charged 5H into charged Rite 1: the bounce gives time to charge the Rite',
 // Rite bar) and the 236 M after it is the Riteful one. (Probed: the cancel works anywhere in the crashFall, and the
 // route holds over a wide range of 236 timings; this one is from the middle.)
 test('Jay\'s route links: 5L 5M charged-5H charged-Rite-1 j.M airdash j.M j.S, Rite Cancel, Riteful Crescent Throw, 5M (17 hits)', () => {
-  const g = createGame(W); g.players[0].x = -px(50); g.players[1].x = px(50);
+  // Starting left of centre: the route carries them about 540 px, and the stage is 1086 wide since Dec 25 (movement.json).
+  const g = createGame(W); g.players[0].x = -px(200); g.players[1].x = -px(100);
   const a = script('5+L 5*8 5+M 5*34 5+H*30 5*8 5+R*40 5*30 5+M 5*28 6 5 6 5*3 5+M 5*6 5+S 5*30 5+RS 5*40 2 3 6+M 5*42 5+M 5*60');
   const hits = [], seen = new Set();
   let cancels = 0;
@@ -206,13 +221,14 @@ test('charged Rite 1: three hits up his whole rise; on hit he can act in the air
 
 // Jay's redrawn 5S (Dec 3, data/characters/avner/Avner_5S/Avner_5S_Brief.md): five drawings at his holds, the hit on
 // the drawing with the blade smear and through the blade straight up, the rising crescent from the first active frame.
-test('Avner 5S (Dec 3): hits on the smear and blade-up drawings, launches standing and crouching foes, chains from 5H and 2M', () => {
+// Dec 24 (Avner_Kling_Normals_v2): redrawn from a new video, no streak painted in, blade straight up from 06; same frame data.
+test('Avner 5S (Dec 24): hits on the two blade-up drawings, launches standing and crouching foes, chains from 5H and 2M', () => {
   const st = A.states['5S'];
   assert.equal(st.frames.length, 35);
   const hitDrawings = [...new Set(st.frames.filter((f) => f.hit.length).map((f) => f.sprite.index + 1))];
-  assert.deepEqual(hitDrawings, [3, 4]);
+  assert.deepEqual(hitDrawings, [6, 7]);
   assert.equal(st.frames.findIndex((f) => f.hit.length), 9, 'first active frame unchanged (startup 10)');
-  assert.ok(st.onEnter[9].some((e) => e.fx === 'crescent5S') || JSON.stringify(st.onEnter[9]).includes('crescent5S'), 'the crescent starts with the hit');
+  assert.ok(JSON.stringify(st.onEnter[9]).includes('crescent5S'), 'the crescent starts with the hit');
   for (const crouch of [false, true]) for (const gap of [70, 140]) {
     const g = createGame(W); g.players[0].x = -px(gap / 2); g.players[1].x = px(gap / 2);
     const hp = g.players[1].health; let top = 0;

@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import { compileCharacter, frameOf } from '../src/core/character.js';
 import { createGame, step } from '../src/core/game.js';
 import { pct, px } from '../src/core/fixed.js';
-import { loadWorld, loadChar, script, SYSTEM } from './helpers.js';
+import { loadWorld, loadChar, script, SYSTEM, wideStage } from './helpers.js';
 
 const FIGHTER = loadChar('tests/fixtures/fighter.toska.json');
 const S = FIGHTER.stats; // units and frames
-const W = loadWorld(FIGHTER, FIGHTER);
+const W = wideStage(loadWorld(FIGHTER, FIGHTER));
 W.battle.maxGapUnits = 0; // these tests measure raw movement with the fighters set far apart; the distance limit has its own tests (stage-limit.test.js)
 
 /** P1 far left, P2 far right, so nothing gets in the way. */
@@ -32,13 +32,14 @@ function run(g, s, world = W) {
 
 const count = (snaps, state) => snaps.filter((s) => s.state === state).length;
 
-/** Independent jump arc: steps until the ground is reached again (the landing step included), and the apex. */
-function arc(up, gravity) {
+/** Independent jump arc: steps until the ground is reached again (the landing step included), and the apex. g256 = gravity in 1/256 units (stats.arcs). */
+function arc(up, g256) {
+  let owed = 0;
   let y = 0;
   let vy = up;
   let n = 0;
   let apex = 0;
-  do { y += vy; vy -= gravity; n++; apex = Math.max(apex, y); } while (!(y <= 0 && vy < 0));
+  do { y += vy; owed += g256; const g = Math.floor(owed / 256); owed -= g * 256; vy -= g; n++; apex = Math.max(apex, y); } while (!(y <= 0 && vy < 0));
   return { n, apex };
 }
 
@@ -57,7 +58,7 @@ test('jump: pre-jump frames, airtime, apex, forward distance and landing recover
   const x0 = g.players[0].x;
   const snaps = run(g, '9 5*120');
   assert.equal(count(snaps, 'jumpSquat'), S.prejump);
-  const { n, apex } = arc(S.jumpUp, S.gravity);
+  const { n, apex } = arc(S.jumpUp, S.arcs.jump);
   assert.equal(count(snaps, 'jump'), n - 1, 'airborne steps (the n-th step lands)');
   assert.equal(Math.max(...snaps.map((s) => s.y)), apex);
   assert.equal(g.players[0].x - x0, n * S.jumpForward);
@@ -69,17 +70,17 @@ test('back jump uses the back-jump speed', () => {
   const g = setup();
   const x0 = g.players[0].x;
   run(g, '7 5*120');
-  assert.equal(g.players[0].x - x0, -arc(S.jumpUp, S.gravity).n * S.jumpBack);
+  assert.equal(g.players[0].x - x0, -arc(S.jumpUp, S.arcs.jump).n * S.jumpBack);
 });
 
 test('super jump: down then up, much higher, with its own numbers', () => {
   const g = setup();
   const snaps = run(g, '2 8 5*160');
   assert.equal(count(snaps, 'superJumpSquat'), S.prejump);
-  const { n, apex } = arc(S.superJumpUp, S.gravity);
+  const { n, apex } = arc(S.superJumpUp, S.arcs.superJump);
   assert.equal(count(snaps, 'superJump'), n - 1);
   assert.equal(Math.max(...snaps.map((s) => s.y)), apex);
-  assert.ok(apex > arc(S.jumpUp, S.gravity).apex * 1.5);
+  assert.ok(apex > arc(S.jumpUp, S.arcs.jump).apex * 1.5);
   // Up without the down first is a normal jump.
   const g2 = setup();
   assert.equal(count(run(g2, '5*5 8 5*20'), 'superJump'), 0);
@@ -154,7 +155,7 @@ test('double jump: per-character option and limit', () => {
   const airJumps = snaps.filter((s) => s.state === 'airJump' && s.frame === 0);
   assert.equal(airJumps.length, S.airJumps, 'Avner has one');
   const j = snaps.findIndex((s) => s.state === 'airJump');
-  assert.equal(snaps[j].vy, S.airJumpUp - S.gravity, 'launched with the air-jump speed (after one frame of gravity)');
+  assert.equal(snaps[j].vy, S.airJumpUp - (S.arcs.airJump >> 8), 'launched with the air-jump speed (after one frame of gravity)');
   // A character without air jumps can't.
   const plain = compileCharacter({ engine: 'Toska', version: 2, character: { id: 'p', stats: { airJumps: 0 } }, moves: [] }, SYSTEM);
   const w = loadWorld(plain, plain);
@@ -174,7 +175,7 @@ test('every movement number is per character: a different character moves differ
   const snaps = run(g2, '5 6 5 6 5*30', w);
   assert.equal(count(snaps, 'dashF'), 8);
   const g3 = setup(w);
-  assert.equal(count(run(g3, '8 5*80', w), 'jump'), arc(fast.stats.jumpUp, 120).n - 1);
+  assert.equal(count(run(g3, '8 5*80', w), 'jump'), arc(fast.stats.jumpUp, 120 * 256).n - 1);
 });
 
 test('UMvC3-speed defaults: 4-frame lights, fast dashes and airdashes', () => {
@@ -182,6 +183,7 @@ test('UMvC3-speed defaults: 4-frame lights, fast dashes and airdashes', () => {
   assert.equal(FIGHTER.states['2L'].move.startup, 4);
   assert.ok(S.dashSpeed * S.dashFrames >= 18000, 'a dash covers at least 180 px');
   assert.ok(S.dashFrames + S.dashRecovery <= 16, 'and is over in 16 frames');
-  assert.ok(S.airdashSpeed >= 1400);
-  assert.equal(S.prejump, 3);
+  // Jay's movement baseline (Dec 25) slowed the airdash (was 15 px a frame) and lengthened the pre-jump (was 3): movement.json.
+  assert.ok(S.airdashSpeed >= 1.5 * S.walkForward && S.airdashSpeed * S.airdashFrames >= 14000, 'well over walking speed, over 140 px');
+  assert.equal(S.prejump, 4);
 });

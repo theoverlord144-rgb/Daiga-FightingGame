@@ -84,3 +84,16 @@ test('a whiff Rite Cancel is green (Jay, Dec 5): its set names the same three sh
     assert.deepEqual([b.width, b.height], [a.width, a.height], `${k}: laid out like purple, so the same cells and sizes work`);
   }
 });
+
+test('the burst (Jay, Dec 26): one strip of 20 cells over 35 frames replaces ring, threads and flash for purple; green keeps the old layers', async () => {
+  const { existsSync, readFileSync } = await import('node:fs');
+  const FXJ = JSON.parse(readFileSync(new URL('../data/system/effects.json', import.meta.url), 'utf8')).riteCancel, B = FXJ.burst;
+  const src = JSON.parse(readFileSync(new URL('../data/UniversalEffects/Rite_Cancel_FX/rite_cancel/rite_cancel.json', import.meta.url), 'utf8'));
+  assert.deepEqual(B.holds, src.cells.map((c) => c.hold_ticks));
+  assert.equal(B.holds.reduce((a, b) => a + b, 0), src.total_ticks);
+  assert.equal(B.sprite.count, 20);
+  assert.equal(B.sprite.additive, true);
+  assert.deepEqual(B.for, ['purple']);
+  assert.ok(existsSync(new URL('../data/effects/' + B.sheet, import.meta.url)));
+  assert.ok(FXJ.colours.green.ring && FXJ.colours.green.threads);
+});

@@ -1,0 +1,45 @@
+{
+  "notes": "The movement and camera baseline every character shares (Jay's brief, Dec 25; report docs/reports/movement-baseline.md); the framing (both zooms, max separation, start distance) was then matched to two screenshots Jay sent the same day. THE one place these numbers live. Distances are in the brief's px: a character stands scale.brief px tall on a screen scale.screen px wide; the game draws a character scale.game px tall, so every distance is multiplied by scale.game / scale.brief (src/core/movement.js). Ticks are game frames (60 = one second). Gravity and launch speeds are worked out from height and air time, never written. A character's own numbers win: character.stats.movement { jump_height: 600 } in the brief's px, or the older stats (jumpUp, airdashSpeed, prejump ...). The TRAINING menu (F2) shows every setting; its changes are kept in the browser, and RESET goes back to the values here.",
+  "scale": { "brief": 700, "game": 190, "screen": 1920 },
+  "groups": [
+    {
+      "id": "distance",
+      "title": "DISTANCE AND CAMERA",
+      "settings": [
+        { "key": "camera_zoom_rest", "label": "CAMERA ZOOM AT REST", "value": 0.85, "min": 0.6, "max": 1.4, "step": 0.05, "unit": "x", "help": "Normal zoom. 1 shows 1920 px of the stage." },
+        { "key": "camera_zoom_out_start", "label": "ZOOM OUT STARTS AT", "value": 1300, "min": 300, "max": 3000, "step": 50, "unit": "px", "help": "Farther apart than this, the camera starts to widen." },
+        { "key": "camera_zoom_min", "label": "WIDEST ZOOM", "value": 0.65, "min": 0.4, "max": 1.4, "step": 0.05, "unit": "x", "help": "The camera never zooms out past this. 0.65 shows about 2950 px of the stage." },
+        { "key": "max_separation", "label": "MAX SEPARATION", "value": 2650, "min": 600, "max": 4000, "step": 50, "unit": "px", "help": "The farthest apart two characters can be. Keep it about 200 px under what the widest zoom shows, or they reach the edge of the screen." },
+        { "key": "stage_width", "label": "STAGE WIDTH", "value": 4000, "min": 2000, "max": 8000, "step": 100, "unit": "px", "help": "From one corner wall to the other." },
+        { "key": "round_start_distance", "label": "ROUND START DISTANCE", "value": 900, "min": 200, "max": 2000, "step": 50, "unit": "px", "help": "How far apart a round begins. Seen on the next reset (R)." },
+        { "key": "camera_pan_up_start", "label": "CAMERA RISES ABOVE", "value": 600, "min": 0, "max": 2000, "step": 50, "unit": "px", "help": "Once a character's feet are higher than this, the camera follows them up." }
+      ]
+    },
+    {
+      "id": "jumps",
+      "title": "JUMPS",
+      "settings": [
+        { "key": "prejump_ticks", "label": "PRE-JUMP", "value": 4, "min": 1, "max": 12, "step": 1, "unit": "ticks", "help": "Frames in the squat before leaving the ground." },
+        { "key": "jump_height", "label": "JUMP HEIGHT", "value": 560, "min": 100, "max": 1500, "step": 10, "unit": "px", "help": "How high the feet get at the top of a normal jump." },
+        { "key": "jump_air_ticks", "label": "JUMP AIR TIME", "value": 38, "min": 12, "max": 90, "step": 1, "unit": "ticks", "help": "From leaving the ground to landing." },
+        { "key": "jump_forward_distance", "label": "JUMP DISTANCE", "value": 500, "min": 0, "max": 2000, "step": 10, "unit": "px", "help": "Ground covered by a forward jump. A back jump covers the same." },
+        { "key": "super_jump_height", "label": "SUPER JUMP HEIGHT", "value": 1050, "min": 100, "max": 2500, "step": 10, "unit": "px", "help": "How high the feet get at the top of a super jump." },
+        { "key": "super_jump_air_ticks", "label": "SUPER JUMP AIR TIME", "value": 54, "min": 12, "max": 120, "step": 1, "unit": "ticks", "help": "From leaving the ground to landing." },
+        { "key": "double_jump_height", "label": "DOUBLE JUMP HEIGHT", "value": 420, "min": 50, "max": 1500, "step": 10, "unit": "px", "help": "Height gained from where the double jump starts." },
+        { "key": "double_jump_air_ticks", "label": "DOUBLE JUMP AIR TIME", "value": 32, "min": 12, "max": 90, "step": 1, "unit": "ticks", "help": "From the double jump to landing, when it starts at normal jump height." }
+      ]
+    },
+    {
+      "id": "airdash",
+      "title": "AIR DASH",
+      "settings": [
+        { "key": "airdash_min_height", "label": "LOWEST HEIGHT", "value": 180, "min": 0, "max": 1000, "step": 10, "unit": "px", "help": "The feet must be at least this high to air dash." },
+        { "key": "airdash_min_ticks_after_jump", "label": "EARLIEST AFTER JUMPING", "value": 6, "min": 0, "max": 40, "step": 1, "unit": "ticks", "help": "No air dash sooner than this after leaving the ground." },
+        { "key": "airdash_forward_distance", "label": "FORWARD DISTANCE", "value": 520, "min": 50, "max": 2000, "step": 10, "unit": "px", "help": "Ground covered by a forward air dash." },
+        { "key": "airdash_forward_ticks", "label": "FORWARD LENGTH", "value": 13, "min": 4, "max": 60, "step": 1, "unit": "ticks", "help": "How long the forward air dash lasts." },
+        { "key": "airdash_back_distance", "label": "BACK DISTANCE", "value": 400, "min": 50, "max": 2000, "step": 10, "unit": "px", "help": "Ground covered by a back air dash." },
+        { "key": "airdash_back_ticks", "label": "BACK LENGTH", "value": 12, "min": 4, "max": 60, "step": 1, "unit": "ticks", "help": "How long the back air dash lasts." }
+      ]
+    }
+  ]
+}

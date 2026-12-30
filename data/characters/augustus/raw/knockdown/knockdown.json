@@ -1,0 +1,102 @@
+{
+ "move": "Augustus knockdown",
+ "fps": 60,
+ "canvas": [
+  694,
+  728
+ ],
+ "origin_in_canvas": [
+  290,
+  706
+ ],
+ "total_ticks": 37,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 1,
+   "source_video_frame": 45
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 46
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 48
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 2,
+   "source_video_frame": 49
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 2,
+   "source_video_frame": 51
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 2,
+   "source_video_frame": 53
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 55
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 2,
+   "source_video_frame": 57
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 3,
+   "source_video_frame": 59
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 3,
+   "source_video_frame": 61
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 4,
+   "source_video_frame": 63
+  },
+  {
+   "file": "frames/12.png",
+   "hold_ticks": 4,
+   "source_video_frame": 67
+  },
+  {
+   "file": "frames/13.png",
+   "hold_ticks": 4,
+   "source_video_frame": 71
+  },
+  {
+   "file": "frames/14.png",
+   "hold_ticks": 4,
+   "source_video_frame": 75
+  }
+ ],
+ "use": "hits the ground and lies there",
+ "land_frames": [
+  1,
+  2
+ ],
+ "settle_frames": [
+  3,
+  10
+ ],
+ "lying_loop_frames": [
+  11,
+  14
+ ],
+ "colour_sets": {
+  "frames": "black and gold, already coloured (default and fallback)",
+  "frames_key": "key colours for the live palette swap; same file names"
+ }
+}

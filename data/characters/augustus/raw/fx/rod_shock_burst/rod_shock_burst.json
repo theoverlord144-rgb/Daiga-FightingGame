@@ -1,0 +1,67 @@
+{
+ "name": "rod_shock_burst",
+ "blend": "additive",
+ "use": "on the opponent when Attract drags them through a rod; anchor on the ground under them",
+ "cell": [
+  597,
+  379
+ ],
+ "anchor_in_cell": [
+  312,
+  375
+ ],
+ "loop": false,
+ "frames": [
+  {
+   "file": "01.png",
+   "hold_ticks": 1,
+   "source_video_frame": 91
+  },
+  {
+   "file": "02.png",
+   "hold_ticks": 1,
+   "source_video_frame": 92
+  },
+  {
+   "file": "03.png",
+   "hold_ticks": 1,
+   "source_video_frame": 93
+  },
+  {
+   "file": "04.png",
+   "hold_ticks": 1,
+   "source_video_frame": 94
+  },
+  {
+   "file": "05.png",
+   "hold_ticks": 2,
+   "source_video_frame": 96
+  },
+  {
+   "file": "06.png",
+   "hold_ticks": 2,
+   "source_video_frame": 98
+  },
+  {
+   "file": "07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 100
+  },
+  {
+   "file": "08.png",
+   "hold_ticks": 2,
+   "source_video_frame": 102
+  },
+  {
+   "file": "09.png",
+   "hold_ticks": 2,
+   "source_video_frame": 104
+  },
+  {
+   "file": "10.png",
+   "hold_ticks": 2,
+   "source_video_frame": 106
+  }
+ ],
+ "total_ticks": 16
+}

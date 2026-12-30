@@ -1,0 +1,67 @@
+{
+ "move": "Neta air_block_hit",
+ "fps": 60,
+ "canvas": [
+  681,
+  500
+ ],
+ "origin_in_canvas": [
+  374,
+  489
+ ],
+ "total_ticks": 23,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 2,
+   "source_video_frame": 43
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 45
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 3,
+   "source_video_frame": 47
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 3,
+   "source_video_frame": 51
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 3,
+   "source_video_frame": 55
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 2,
+   "source_video_frame": 59
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 63
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 2,
+   "source_video_frame": 65
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 2,
+   "source_video_frame": 67
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 2,
+   "source_video_frame": 69
+  }
+ ],
+ "brace_frame": 4,
+ "how_to_use": "play from frame 1 on each blocked hit; if blockstun is longer than the clip, hold on brace_frame for the extra ticks, then play the rest"
+}

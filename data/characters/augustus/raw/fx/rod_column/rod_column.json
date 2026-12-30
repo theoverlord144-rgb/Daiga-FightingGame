@@ -1,0 +1,80 @@
+{
+ "name": "rod_column",
+ "blend": "additive",
+ "cell": [
+  200,
+  442
+ ],
+ "anchor_in_cell": [
+  101,
+  442
+ ],
+ "anchor_is": "bottom centre of the column; put it on the ground at the foot of the rod",
+ "frames": [
+  {
+   "file": "01.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "02.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "03.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "04.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "05.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "06.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "07.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "08.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "09.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "10.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "11.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "12.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "13.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "14.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "15.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "16.png",
+   "hold_ticks": 2
+  }
+ ],
+ "total_ticks": 32
+}

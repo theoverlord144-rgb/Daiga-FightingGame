@@ -66,7 +66,7 @@ function cancelled() {
 // ---------- The bars ----------
 
 test('the rules file holds Jay\'s numbers, and every character has bars: Avner 5, the rest 3, 180 frames each', () => {
-  assert.deepEqual(RULES, { bars: 3, barFrames: 180, cancel: { cost: 1, freeze: 8, window: 180, momentum: 'stop', whiff: { cost: 2, riteful: false, freezeOpponent: false },
+  assert.deepEqual(RULES, { bars: 3, barFrames: 180, pauseInCombo: true, cancel: { cost: 1, freeze: 8, window: 180, momentum: 'stop', whiff: { cost: 2, riteful: false, freezeOpponent: false },
     forward: { name: 'Forward Rite Cancel', move: '5S', after: 6, behind: 0.5, level: 0.25, maxSpeed: 1.5, rise: [0.5, 2], minArrive: 10, followUp: 20 } }, cashout: { cost: 3, maxLoss: 1 }, parryCost: 1, parryRefund: 0.5 });
   assert.equal(R.parryRefundPct, 5000);
   for (const [id, bars] of [['avner', 5], ['largos', 3], ['warteun', 3], ['khairo', 3], ['toyle', 3], ['neta', 3]]) {
@@ -93,6 +93,30 @@ test('the bars refill one at a time, 180 frames each, up to the max, whatever th
 });
 
 // ---------- Rite Cancel ----------
+
+test('no refill while he is doing a combo (Jay, Dec 27): the bar stands still, carries on when the combo ends; the one being hit still refills', () => {
+  assert.equal(RULES.pauseInCombo, true);
+  const g = setup();
+  const [a, b] = g.players;
+  a.rite = 1; a.riteTimer = 50; b.rite = 1; b.riteTimer = 50;
+  let inCombo = 0, bWas = b.riteTimer;
+  for (let f = 0; f < 60; f++) {
+    const before = a.riteTimer;
+    const had = !!b.combo;
+    step(g, [f < 2 ? RAW.L : f > 16 && f < 19 ? RAW.M : 0, 0], W);
+    if (had && b.combo) { inCombo++; assert.equal(a.riteTimer, before, 'frame ' + f); }
+  }
+  assert.ok(inCombo > 20, 'the combo ran (' + inCombo + ' frames)');
+  assert.ok(!b.combo, 'the combo is over');
+  assert.ok(a.riteTimer > 50, 'it carried on after the combo');
+  assert.equal(b.rite * 1000 + b.riteTimer, 1000 + bWas + 60, 'the fighter being hit refilled the whole time');
+  // a setting: without it, it refills through the combo
+  const W2 = { ...W, sys: { ...W.sys, rite: { ...R, pauseInCombo: false } } };
+  const g2 = setup(80, W2);
+  g2.players[0].rite = 1;
+  for (let f = 0; f < 40; f++) step(g2, [f < 2 ? RAW.L : 0, 0], W2);
+  assert.equal(g2.players[0].riteTimer, 40);
+});
 
 test('Rite Cancel on hit: R+S costs a bar; both fighters freeze 8 frames; then he is free and Riteful for 60 frames', () => {
   const g = landed();

@@ -1,0 +1,90 @@
+{
+ "move": "Avner 5S",
+ "fps": 60,
+ "canvas": [
+  825,
+  706
+ ],
+ "origin_in_canvas": [
+  297,
+  706
+ ],
+ "total_ticks": 34,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 2,
+   "source_video_frame": 18
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 19
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 3,
+   "source_video_frame": 21
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 3,
+   "source_video_frame": 25
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 2,
+   "source_video_frame": 28
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 2,
+   "source_video_frame": 31
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 3,
+   "source_video_frame": 33
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 3,
+   "source_video_frame": 37
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 2,
+   "source_video_frame": 41
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 2,
+   "source_video_frame": 43
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 2,
+   "source_video_frame": 45
+  },
+  {
+   "file": "frames/12.png",
+   "hold_ticks": 2,
+   "source_video_frame": 47
+  },
+  {
+   "file": "frames/13.png",
+   "hold_ticks": 2,
+   "source_video_frame": 49
+  },
+  {
+   "file": "frames/14.png",
+   "hold_ticks": 2,
+   "source_video_frame": 51
+  },
+  {
+   "file": "frames/15.png",
+   "hold_ticks": 2,
+   "source_video_frame": 53
+  }
+ ]
+}

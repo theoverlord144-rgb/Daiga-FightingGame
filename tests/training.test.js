@@ -165,12 +165,12 @@ test('recording plays back, mirrored when the dummy is on the other side', () =>
   // The 3-2-1 countdown first: nobody moves, nothing is recorded yet.
   for (let f = 0; f < TRAINING.countdown * 3; f++) step(g, tr.inputs(g, [RAW.RIGHT, 0]), W);
   assert.equal(tr.mode, 'record');
-  assert.deepEqual([g.players[0].x, g.players[1].x], [-px(150), px(150)], 'the countdown moves nobody');
-  // Player 1's controller walks the dummy toward Player 1 (left, the dummy faces left) for 30 frames.
-  for (let f = 0; f < 30; f++) step(g, tr.inputs(g, [RAW.LEFT, 0]), W);
+  assert.deepEqual([g.players[0].x, g.players[1].x], [-W.battle.startXUnits, W.battle.startXUnits], 'the countdown moves nobody');
+  // Player 1's controller walks the dummy toward Player 1 (left, the dummy faces left) for 20 frames.
+  for (let f = 0; f < 20; f++) step(g, tr.inputs(g, [RAW.LEFT, 0]), W); // (20: a round starts 190 px apart, 30 would walk into Player 1)
   tr.stopRecording();
-  assert.equal(g.players[0].x, -px(150), 'Player 1 stood still while recording');
-  const walked = px(150) - g.players[1].x;
+  assert.equal(g.players[0].x, -W.battle.startXUnits, 'Player 1 stood still while recording');
+  const walked = W.battle.startXUnits - g.players[1].x;
   assert.ok(walked > 0, 'the dummy walked forward');
   // Swap sides: the dummy is now on the left, facing right. The playback still walks it forward (right).
   tr.settings.position = 'left corner';
@@ -179,7 +179,7 @@ test('recording plays back, mirrored when the dummy is on the other side', () =>
   g.players[0].facing = -1; g.players[1].facing = 1;
   const x0 = g.players[1].x;
   tr.startPlayback();
-  for (let f = 0; f < 30; f++) step(g, tr.inputs(g, [0, 0]), W);
+  for (let f = 0; f < 20; f++) step(g, tr.inputs(g, [0, 0]), W);
   assert.equal(g.players[1].x - x0, walked, 'same distance, mirrored');
 });
 
@@ -264,4 +264,29 @@ test('the counter switch: hits on the dummy land as a normal hit, a counter hit 
   assert.deepEqual(kindOf('counter hit'), ['counter', 1, 0], 'the dummy only, never Player 1');
   assert.deepEqual(kindOf('Witness counter'), ['witness', 2, 0]);
   assert.equal(defaultSettings().counter, 'normal');
+});
+
+test('a blocking dummy holds its ground: no walking back or back dash, near or far, and it blocks late projectiles (Jay, Dec 26)', () => {
+  const neta = 'data/characters/neta/neta.toska.json', avner = 'data/characters/avner/avner.toska.json';
+  for (const block of ['all', 'random', 'after first hit']) for (const stance of ['stand', 'crouch']) {
+    const world = loadWorld(neta, avner), tr = createTraining(world, { ...defaultSettings(), block, stance });
+    const g = tr.newGame();
+    g.players[0].x = -px(200); g.players[1].x = px(200);
+    const x = g.players[1].x, seen = new Set();
+    for (const raw of script('5*5 ' + '5+L 5*8 5+L 5*30 5+H 5*60 '.repeat(4).trim())) { step(g, tr.inputs(g, [raw, 0]), world); tr.afterStep(g); seen.add(g.players[1].state); }
+    assert.equal(g.players[1].x, x, block + ' ' + stance);
+    assert.ok(!seen.has('walkB') && !seen.has('backdash'));
+  }
+  for (const [keys, gap, riteful, blocks] of [['2 1 4+L', 180, 0, 1], ['2 1 4+L', 180, 180, 2], ['2 3 6+M', 170, 0, 1], ['2 3 6+M', 170, 180, 2]]) {
+    const world = loadWorld(neta, avner), tr = createTraining(world, { ...defaultSettings(), block: 'all', refill: 'off' });
+    const g = tr.newGame(), kinds = [];
+    g.players[0].x = -px(gap / 2); g.players[1].x = px(gap / 2);
+    g.players[0].riteful = riteful;
+    for (const raw of script(keys + ' 5*130')) { step(g, tr.inputs(g, [raw, 0]), world); tr.afterStep(g); for (const c of g.cues) if (c.p === 0 && (c.type === 'hit' || c.type === 'block')) kinds.push(c.type); }
+    assert.deepEqual(kinds, Array(blocks).fill('block'), keys + ' ' + riteful);
+  }
+  // A real player holding back still walks: the switch is training's alone.
+  const world = loadWorld(neta, avner), tr = createTraining(world, { ...defaultSettings(), block: 'all', stance: 'P2 controller' }), g = tr.newGame(), x = g.players[1].x;
+  for (let i = 0; i < 20; i++) step(g, tr.inputs(g, [0, RAW.RIGHT]), world);
+  assert.ok(g.players[1].x > x);
 });

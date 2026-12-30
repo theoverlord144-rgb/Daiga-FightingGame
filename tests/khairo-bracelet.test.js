@@ -8,7 +8,7 @@ import { createGame, step } from '../src/core/game.js';
 import { px } from '../src/core/fixed.js';
 import { frameOf } from '../src/core/character.js';
 import { lobRise, lobDrop, lobAges } from '../src/core/lob.js';
-import { loadWorld, loadChar, loadJSON, script } from './helpers.js';
+import { loadWorld, loadChar, loadJSON, script, wideStage } from './helpers.js';
 
 const PATH = 'data/characters/khairo/khairo.toska.json';
 const FILE = loadJSON(PATH);
@@ -21,7 +21,7 @@ const LENGTH = (b) => MOVE(b).startup + MOVE(b).active + MOVE(b).recovery - 1;
 const LOB = (kind) => KH.projectiles[kind].lob;
 
 function game(gap = 600, ax = -300) {
-  const W = loadWorld(KH, DUMMY);
+  const W = wideStage(loadWorld(KH, DUMMY));
   W.battle.maxGapUnits = 0;
   const g = createGame(W);
   g.players[0].x = px(ax); g.players[1].x = px(ax + gap);

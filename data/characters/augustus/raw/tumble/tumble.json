@@ -1,0 +1,83 @@
+{
+ "move": "Augustus tumble",
+ "fps": 60,
+ "canvas": [
+  600,
+  734
+ ],
+ "origin_in_canvas": [
+  238,
+  729
+ ],
+ "total_ticks": 20,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 2,
+   "source_video_frame": 22
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 24
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 28
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 2,
+   "source_video_frame": 31
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 2,
+   "source_video_frame": 34
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 2,
+   "source_video_frame": 36
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 38
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 2,
+   "source_video_frame": 40
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 2,
+   "source_video_frame": 42
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 2,
+   "source_video_frame": 44
+  }
+ ],
+ "use": "airborne after a launch",
+ "rise_frames": [
+  1,
+  2
+ ],
+ "upside_down_frames": [
+  3,
+  6
+ ],
+ "fall_loop_frames": [
+  7,
+  10
+ ],
+ "note": "this is a half turn (on his back, upside down, then curled head-down), not a full roll",
+ "colour_sets": {
+  "frames": "black and gold, already coloured (default and fallback)",
+  "frames_key": "key colours for the live palette swap; same file names"
+ }
+}

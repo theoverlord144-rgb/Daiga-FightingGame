@@ -16,11 +16,14 @@ import { markLive, markFrame } from './mark-live.js'; // MARK
 import { lobRise, lobAges } from '../core/lob.js'; // LOB (a pure path function, read here to draw the trail)
 import { moonSpot, moonBox } from '../core/moon.js'; // MOON (pure: where a Rite puts it, its box)
 import CAMERA from '../../data/system/camera.json';
+import { cameraTarget, cameraX, cameraY } from '../core/movement.js';
 import TRAINING_DATA from '../../data/system/training.json';
 const TRAINING_BOXES = TRAINING_DATA.boxes; // the box view's colours (drawing only)
-import { riteFrame, wordPlace } from './rite-cancel.js'; // RITECANCEL
+import { riteFrame, wordPlace, cellAt } from './rite-cancel.js'; // RITECANCEL
+import { braceHolds, drawingAt, guardDrawing, leaveDrawing, stunDrawing, recoverDrawing, cycleDrawing } from './block-art.js'; // BLOCKART, HITART
 import { createStinger } from './riteful-stinger.js'; // RITEFUL STINGER
 import STINGER from '../../data/system/riteful-stinger.json'; // RITEFUL STINGER
+import AWAKENING from '../../data/system/awakening.json'; // AWAKENING
 
 // Game-ready sheets only (data/characters/<id>/sheets/): raw art dropped elsewhere in a character's folder is not
 // shipped with the game.
@@ -101,8 +104,8 @@ export function createFightRenderer(ctx, W, H) {
 
   function drawStage(world, opts) {
     if (opts.stage) {
-      if (!stageR || stageR.id !== opts.stage.id) {
-        stageR = { id: opts.stage.id, r: createStageRenderer(opts.stage, W, H, GROUND, world.battle.stage.halfWidth) };
+      if (!stageR || stageR.id !== opts.stage.id || stageR.half !== world.battle.stage.halfWidth) {
+        stageR = { id: opts.stage.id, half: world.battle.stage.halfWidth, r: createStageRenderer(opts.stage, W, H, GROUND, world.battle.stage.halfWidth) };
       }
       stageR.r.draw(ctx, cam, Math.max(0, collected));
       if (opts.marks) drawMarks(world);
@@ -876,7 +879,10 @@ export function createFightRenderer(ctx, W, H) {
     const s = fr.sprite;
     const found = sheetOf(def, fr);
     if (!found) return false;
-    const { sheet, raw } = found;
+    const { sheet } = found;
+    // A colour with its own painted sheets (palettes.colors[i].sheetSuffix: Augustus's crimson): the same cells in <sheet><suffix>.png.
+    const sfx = pal ? def.palettes.colors[pal % def.palettes.colors.length].sheetSuffix : null;
+    const raw = (sfx && spriteImage(def.id, sheet.image.replace(/(\.\w+)$/, sfx + '$1'))) || found.raw;
     const img = paletteSheet(raw, def.palettes, pal, sheet.image);
     const fw = sheet.frameW ?? img.naturalWidth / sheet.columns;
     const fh = sheet.frameH ?? img.naturalHeight / sheet.rows;
@@ -909,6 +915,110 @@ export function createFightRenderer(ctx, W, H) {
    *  - byVy: air drawings picked by vertical speed;
    *  - guard: the guard drawing while holding back from an attack that is coming.
    */
+  // BLOCKART BEGIN (drawing only; Jay, Dec 26). A character's art.block = { range, stand / crouch / air: { enter, loop,
+  // hit: { sprite, holds }, hit.brace } }: going into the guard (holding back while an attack is coming, within range px),
+  // the held guard loop, the clip a blocked hit plays from its start (fitted to the blockstun by braceHolds, standing
+  // still during the hit pause), and the enter clip backwards on letting go. Tracked once per game frame.
+  const blockArt = [null, null]; // { mode: 'guard' | 'hit' | 'leave', stance, t, holds, reached }
+  const blockStun = [0, 0];
+  const BLOCK_STANCE = { blockStand: 'stand', blockCrouch: 'crouch', blockAir: 'air' };
+  function blockTrack(game, world) {
+    for (const p of game.players) {
+      const def = world.chars[p.id], B = def.art?.block, st = def.states[p.state];
+      let s = blockArt[p.id];
+      const was = blockStun[p.id];
+      blockStun[p.id] = BLOCK_STANCE[p.state] ? p.stun : 0;
+      if (!B) { blockArt[p.id] = null; continue; }
+      const hitSet = B[BLOCK_STANCE[p.state]];
+      if (hitSet) { // in blockstun: a new block (the stun went up, or the state is new) restarts the clip
+        if (!s || s.mode !== 'hit' || p.stun > was) s = { mode: 'hit', stance: BLOCK_STANCE[p.state], t: 0, holds: braceHolds(hitSet.hit.holds, hitSet.hit.brace, Math.max(1, p.stun)) };
+        else if (!p.hitstop) s.t++;
+        blockArt[p.id] = s;
+        continue;
+      }
+      const o = game.players[1 - p.id], dir = relDirAt(p.input, 0, p.facing);
+      const coming = !!world.chars[o.id].states[o.state].move?.active || game.projectiles.some((pr) => pr.owner === o.id && !world.chars[o.id].projectiles[pr.kind].noHit);
+      const set = st.free ? B[st.stance] : null;
+      const guarding = !!set && coming && (dir === 4 || dir === 1 || dir === 7) && Math.abs(o.x - p.x) <= (B.range ?? 450) * UNIT;
+      if (guarding) {
+        const n = set.enter.holds.reduce((a, b) => a + b, 0);
+        if (s?.mode === 'guard' && s.stance === st.stance) s.t++;
+        else s = { mode: 'guard', stance: st.stance, t: s?.mode === 'hit' ? n : s?.mode === 'leave' ? Math.max(0, s.reached - s.t) : 0 }; // out of a blocked hit: straight to the loop
+      } else if (set && s && s.stance === st.stance) {
+        const n = set.enter.holds.reduce((a, b) => a + b, 0);
+        if (s.mode === 'leave') s.t++;
+        else s = { mode: 'leave', stance: s.stance, t: 0, reached: s.mode === 'hit' ? n : Math.min(n, s.t + 1) };
+        if (!leaveDrawing(set, s.reached, s.t)) s = null;
+      } else s = null;
+      blockArt[p.id] = s;
+    }
+  }
+  /** The block drawing a fighter shows now ({ block, index } for the sprite), or null. */
+  function blockShown(p, def) {
+    const s = blockArt[p.id], set = s && def.art?.block?.[s.stance];
+    if (!set) return null;
+    if (s.mode === 'hit') return BLOCK_STANCE[p.state] ? { block: set.hit.sprite, index: drawingAt(s.holds, s.t, false) } : null;
+    if (!def.states[p.state].free || def.states[p.state].stance !== s.stance) return null;
+    const d = s.mode === 'guard' ? guardDrawing(set, s.t) : leaveDrawing(set, s.reached, s.t);
+    return d ? { block: set[d.part].sprite, index: d.index } : null;
+  }
+  // BLOCKART END
+
+  // HITART BEGIN (drawing only; Jay, Dec 26). A character's art.hit = { split, stand: { high, low }, crouch: { high } },
+  // each clip { sprite, holds, hold, recover }: a hit plays the clip from its start and holds on drawing `hold` while
+  // the stun lasts (standing still in the hit pause), then the drawings from `recover` on finish over idle / walks /
+  // crouch; a new hit restarts it. Standing, a hit whose contact point is lower than `split` px above the feet plays
+  // `low`, any other `high`.
+  // art.hit.air = { states, rise, fall } (each { sprite, holds, loopFrom }): in those states the rise clip while he is going
+  // up and the fall clip from the top of the arc, each once and then cycling from loopFrom; a new hit restarts it.
+  // art.hit.spin = { states, start, loop }: the start clip once, then the loop.
+  const airArt = [null, null]; // { kind: 'rise' | 'fall' | 'spin', t }
+  function airTrack(p, H, struck) {
+    const kind = H.spin?.states.includes(p.state) ? 'spin' : H.air?.states.includes(p.state) ? (p.vy > 0 ? 'rise' : 'fall') : null;
+    const a = airArt[p.id];
+    if (!kind) airArt[p.id] = null;
+    else if (a && a.kind === kind && !struck) { if (!p.hitstop) a.t++; }
+    else airArt[p.id] = { kind, t: 0 };
+  }
+  const hitArt = [null, null]; // { clip, state, t, mode: 'stun' | 'recover' }
+  const hitStun = [0, 0];
+  const HIT_STANCE = { hitStand: 'stand', hitCrouch: 'crouch' };
+  function hitTrack(game, world) {
+    for (const p of game.players) {
+      const def = world.chars[p.id], H = def.art?.hit, set = H?.[HIT_STANCE[p.state]];
+      let s = hitArt[p.id];
+      const was = hitStun[p.id];
+      hitStun[p.id] = set ? p.stun : 0;
+      if (!H) { hitArt[p.id] = null; airArt[p.id] = null; continue; }
+      const c = game.cues.find((q) => (q.type === 'hit' || q.type === 'counter') && q.p !== p.id);
+      airTrack(p, H, !!c);
+      if (set) {
+        if (!s || s.mode !== 'stun' || s.state !== p.state || p.stun > was || c) {
+          const low = set.low && c && (c.y - p.y) / UNIT < (H.split ?? 0);
+          s = { clip: low ? set.low : set.high, state: p.state, t: 0, mode: 'stun' };
+        } else if (!p.hitstop) s.t++;
+      } else if (s && def.states[p.state].free && def.states[p.state].stance === HIT_STANCE[s.state]) {
+        if (s.mode === 'recover') s.t++; else s = { ...s, mode: 'recover', t: 0 };
+        if (recoverDrawing(s.clip, s.t) === null) s = null;
+      } else s = null;
+      hitArt[p.id] = s;
+    }
+  }
+  function hitShown(p, def) {
+    const s = hitArt[p.id], a = airArt[p.id], H = def.art?.hit;
+    if (a && H) {
+      if (a.kind === 'spin') { const n = H.spin.start.holds.reduce((x, y) => x + y, 0); return a.t < n ? { block: H.spin.start.sprite, index: drawingAt(H.spin.start.holds, a.t, false) } : { block: H.spin.loop.sprite, index: drawingAt(H.spin.loop.holds, a.t - n, true) }; }
+      const clip = H.air[a.kind];
+      return { block: clip.sprite, index: cycleDrawing(clip.holds, clip.loopFrom, a.t) };
+    }
+    if (!s || !def.art?.hit) return null;
+    if (s.mode === 'stun') return p.state === s.state ? { block: s.clip.sprite, index: stunDrawing(s.clip, s.t) } : null;
+    if (!def.states[p.state].free) return null;
+    const i = recoverDrawing(s.clip, s.t);
+    return i === null ? null : { block: s.clip.sprite, index: i };
+  }
+  // HITART END
+
   const exitArt = [null, null]; // drawing only: { rule, t } the exit drawings a fighter is showing
   function ruleFrame(p, def, fr, game, world) {
     const art = def.art;
@@ -917,11 +1027,13 @@ export function createFightRenderer(ctx, W, H) {
     if (ex) return { ...fr, sprite: { block: ex.rule.sprite, index: ex.rule.frames[heldFrame(ex.rule.holds, ex.t, false)[0]] } };
     // art.throws: { <throw move>: { throwHold: { sprite, holds }, throwFinish: { sprite, holds } } }: the shared throw
     // states drawn with that throw's own drawings (which throw it was is kept on the fighter being thrown).
-    const own = art.throws && game && (p.state === 'throwHold' || p.state === 'throwFinish') ? art.throws[game.players[1 - p.id].throwMove]?.[p.state] : null;
+    const own = art.throws && game && (p.state === 'throwHold' || p.state === 'throwFinish') ? (art.throws[game.players[1 - p.id].throwMove] ?? art.throws[def.states[game.players[1 - p.id].throwMove]?.move?.awakenOf])?.[p.state] : null;
     if (own) {
       const t = lastMove[p.id]?.state === p.state ? lastMove[p.id].since : 0;
       return { ...fr, sprite: { block: own.sprite, index: heldFrame(own.holds, t, false)[0] } };
     }
+    const bl = blockShown(p, def) ?? hitShown(p, def); // BLOCKART, HITART
+    if (bl) return { ...fr, sprite: bl };
     const st = def.states[p.state];
     if (art.guard && st.free && game && world) {
       const o = game.players[1 - p.id];
@@ -1078,7 +1190,190 @@ export function createFightRenderer(ctx, W, H) {
   }
 
   /** A named effect from an `fx` cue: where it was played, or on its fighter if it follows them. */
+  // THROWART BEGIN (drawing only). A throw's own art, in the thrower's file: art.throws.<move>.victim = { pose (a state of
+  // the thrown fighter whose first drawing they show), path: [[frame, forward px, up px, turn degrees]] } = where the
+  // thrown fighter is drawn, from the thrower's feet, by frames since the grab (straight lines between the entries; the
+  // game keeps them on the floor at the throw's distance), and art.throws.<move>.fx = [{ play: <effect name>, at }] =
+  // effects started that many frames after the grab.
+  const throwArt = (q, world) => { const d = world.chars[q.throwBy], T = d?.art?.throws; return T?.[q.throwMove] ?? T?.[d.states[q.throwMove]?.move?.awakenOf] ?? null; }; // AWAKENING: an awakened throw is drawn as the throw it came from
+  const throwSeen = [null, null]; // per thrown fighter: the effects already started for this throw
+  function throwTrack(game, world) {
+    for (const q of game.players) {
+      const A = q.state === 'thrown' && q.throwBy >= 0 ? throwArt(q, world) : null;
+      if (!A?.fx) { throwSeen[q.id] = null; continue; }
+      const t = q.throwHeld - q.stun, a = game.players[q.throwBy], adef = world.chars[a.id];
+      if (!throwSeen[q.id] || t === 0) throwSeen[q.id] = new Set();
+      A.fx.forEach((f, i) => {
+        const named = adef.effects?.[f.play];
+        if (!named || t < f.at || throwSeen[q.id].has(i)) return;
+        throwSeen[q.id].add(i);
+        const at = named.at ?? [0, 0];
+        effects.push({ sheet: named, def: adef, x: a.x + a.facing * at[0] * UNIT, y: a.y + at[1] * UNIT, facing: a.facing, age: t - f.at, life: named.life ?? lifeOf(named), owner: named.follow || named.behind ? a.id : undefined, off: at, by: a.id, state: a.state });
+      });
+    }
+  }
+  /** Where a thrown fighter is drawn: { dx, dy (screen px from their own place), rot, pose }, or null. */
+  function throwLift(q, game, world) {
+    if (!world || q.state !== 'thrown' || q.throwBy < 0) return null;
+    const V = throwArt(q, world)?.victim, a = game.players[q.throwBy];
+    if (!V?.path?.length) return null;
+    const t = q.throwHeld - q.stun, P = V.path;
+    let i = 0;
+    while (i < P.length - 1 && t >= P[i + 1][0]) i++;
+    const A = P[i], B = P[Math.min(P.length - 1, i + 1)], k = B[0] > A[0] ? Math.max(0, Math.min(1, (t - A[0]) / (B[0] - A[0]))) : 0;
+    const fwd = A[1] + (B[1] - A[1]) * k, up = A[2] + (B[2] - A[2]) * k, rot = (A[3] ?? 0) + ((B[3] ?? 0) - (A[3] ?? 0)) * k;
+    const [wx, wy] = toScreen(a.x + a.facing * fwd * UNIT, a.y + up * UNIT), [px0, py0] = toScreen(q.x, q.y);
+    return { dx: wx - px0, dy: wy - py0, rot, pose: V.pose ?? null };
+  }
+  // THROWART END
+
+  // ROD BEGIN (drawing only; Jay's Augustus brief, Dec 28). A projectile sprite's `paletted: true` draws the sheet of its
+  // owner's colour (palettes.colors[i].sheetSuffix, like his body); `rise: n` brings it up out of the ground over its
+  // first n frames and sinks it over its last n; `noFlip` never mirrors it. The part of the picture under its origin
+  // (the peg) is never drawn. A named effect's `sink: n` draws its sprite the same way, going down over n frames.
+  // A sprite's `grounded` (Jay, Dec 28: "give the rods a shadow and maybe some shading so they dont look out of
+  // place"): `oval` [half width, half height, alpha] = a soft contact shadow at its foot; `cast`: true = its own
+  // shape laid on the floor like the fighters' cast shadow (same numbers, same switch); `shade` { bottom, height,
+  // side, rim } = painted into the picture once: darker toward the floor (over `height` of its length), darker on the
+  // side away from the stage's light, a thin light edge on the side facing it. Needs a real canvas.
+  let rodPal = null, rodStage = null;
+  const rodShades = new WeakMap();
+  function rodShaded(img, sheet, side) {
+    const G = sheet.grounded?.shade;
+    if (!G || !canTint || typeof document === 'undefined') return img;
+    let by = rodShades.get(img);
+    if (!by) rodShades.set(img, (by = {}));
+    if (by[side]) return by[side];
+    const w = sheet.frameW, h = sheet.frameH, oy = sheet.originY ?? h;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    g.globalCompositeOperation = 'source-atop'; // only on the picture's own shape
+    const down = g.createLinearGradient(0, oy - oy * (G.height ?? 0.5), 0, oy);
+    down.addColorStop(0, 'rgba(8,6,20,0)');
+    down.addColorStop(1, `rgba(8,6,20,${G.bottom ?? 0.4})`);
+    g.fillStyle = down;
+    g.fillRect(0, 0, w, h);
+    const lit = side === 'right' ? 1 : -1; // which edge of the picture faces the light (no light: from the left)
+    const across = g.createLinearGradient(lit > 0 ? w : 0, 0, lit > 0 ? 0 : w, 0);
+    across.addColorStop(0, `rgba(255,244,220,${G.rim ?? 0.2})`);
+    across.addColorStop(0.3, 'rgba(255,244,220,0)');
+    across.addColorStop(0.55, 'rgba(8,6,20,0)');
+    across.addColorStop(1, `rgba(8,6,20,${G.side ?? 0.3})`);
+    g.fillStyle = across;
+    g.fillRect(0, 0, w, h);
+    by[side] = c;
+    return c;
+  }
+  /** The picture's own shape in one flat colour (an overheating rod's flash). Needs a real canvas. */
+  const rodFlats = new WeakMap();
+  function rodFlat(img, colour) {
+    if (!img || !canTint || typeof document === 'undefined') return null;
+    let by = rodFlats.get(img);
+    if (!by) rodFlats.set(img, by = new Map());
+    let c = by.get(colour);
+    if (!c) {
+      c = document.createElement('canvas');
+      c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+      const g = c.getContext('2d');
+      g.drawImage(img, 0, 0);
+      g.globalCompositeOperation = 'source-in';
+      g.fillStyle = colour;
+      g.fillRect(0, 0, c.width, c.height);
+      by.set(colour, c);
+    }
+    return c;
+  }
+  function rodShadows(img, sheet, x, y, h, k, facing, share) {
+    const G = sheet.grounded;
+    if (!G) return;
+    const ox = sheet.originX ?? sheet.frameW / 2;
+    if (G.oval) {
+      const [rw, rh, al = 0.45] = G.oval;
+      ctx.save();
+      ctx.globalAlpha *= al * share;
+      if (shadowImg) ctx.drawImage(shadowImg, x - rw, y + 1 - rh, rw * 2, rh * 2);
+      else { ctx.fillStyle = '#000000'; ctx.beginPath(); ctx.ellipse(x, y + 1, rw, rh, 0, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+    }
+    if (G.cast && POLISH.castShadow?.on && canTint) {
+      const C = { ...POLISH.castShadow, ...rodStage?.shadow };
+      const side = rodStage?.light?.side, lean = side === 'left' ? 1 : side === 'right' ? -1 : 0;
+      scratch.width = sheet.frameW; scratch.height = h;
+      sctx.drawImage(img, 0, 0, sheet.frameW, h, 0, 0, sheet.frameW, h);
+      sctx.globalCompositeOperation = 'source-in';
+      sctx.fillStyle = C.color ?? '#000000';
+      sctx.fillRect(0, 0, sheet.frameW, h);
+      sctx.globalCompositeOperation = 'source-over';
+      ctx.save();
+      ctx.globalAlpha *= C.alpha ?? 0.4;
+      ctx.translate(x, y);
+      ctx.transform(1, 0, -lean * (C.slant ?? 0.9) * (C.flat ?? 0.22), C.flat ?? 0.22, 0, 0);
+      ctx.scale(facing * k, k);
+      ctx.drawImage(scratch, 0, 0, sheet.frameW, h, -ox, -h, sheet.frameW, h);
+      ctx.restore();
+    }
+  }
+  function drawRod(def, sheet, pid, wx, wy, share, facing) {
+    const pal = rodPal ? rodPal[pid] : pid, set = pal && def.palettes ? def.palettes.colors[pal % def.palettes.colors.length] : null;
+    const img = (sheet.paletted && set?.sheetSuffix && spriteImage(def.id, sheet.image.replace(/(\.\w+)$/, set.sheetSuffix + '$1'))) || spriteImage(def.id, sheet.image);
+    const h = Math.round((sheet.originY ?? 0) * Math.max(0, Math.min(1, share)));
+    if (!img || h <= 0) return;
+    const [x, y] = toScreen(wx, wy), k = sheet.scale ?? 1;
+    if (wy === 0) rodShadows(img, sheet, x, y, h, k, facing, Math.max(0, Math.min(1, share)));
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(facing * k, k);
+    ctx.drawImage(rodShaded(img, sheet, rodStage?.light?.side ?? 'left'), 0, 0, sheet.frameW, h, -(sheet.originX ?? sheet.frameW / 2), -h, sheet.frameW, h);
+    ctx.restore();
+  }
+  // ROD END
+
+  // TETHER BEGIN (drawing only; Jay's Augustus brief, Dec 28). A character's art.tether = { sprite, holds, sections:
+  // { appear, loop, snap } (drawings, from 0), span (sheet px from the sheet's origin to the bolt's other end),
+  // rodAt [forward, up] px (the tie point on a set object, from its foot), hand [forward, up] px (on him, when the pull
+  // comes from himself), chest px (up the opponent), opacity }. From a `tug` cue a bolt is stretched and turned so its
+  // two ends sit on those two points: `appear`, then `loop` while the opponent is still sliding, then `snap`.
+  const tethers = [];
+  function tetherTrack(game, world) {
+    for (const c of game.cues) if (c.type === 'tug' && world.chars[c.p]?.art?.tether) tethers.push({ p: c.p, rod: c.rod ? c.x : null, age: -1, end: -1, state: game.players[c.p].state });
+    for (let i = tethers.length - 1; i >= 0; i--) {
+      const t = tethers[i], T = world.chars[t.p]?.art?.tether, o = game.players[1 - t.p];
+      if (!T) { tethers.splice(i, 1); continue; }
+      t.age++;
+      const sum = (a, b) => T.holds.slice(a, b + 1).reduce((x, y) => x + y, 0);
+      if (t.end < 0 && t.age >= sum(...T.sections.appear) && (o.slideLeft <= 0 || game.players[t.p].state !== t.state)) t.end = t.age;
+      if (t.end >= 0 && t.age - t.end >= sum(...T.sections.snap)) tethers.splice(i, 1);
+    }
+  }
+  function drawTethers(game, world) {
+    for (const t of tethers) {
+      const def = world.chars[t.p], T = def?.art?.tether;
+      if (!T || t.age < 0) continue;
+      const S = T.sprite, p = game.players[t.p], o = game.players[1 - t.p], img = spriteImage(def.id, S.image);
+      if (!img) continue;
+      const part = ([a, b]) => T.holds.slice(a, b + 1), ap = part(T.sections.appear), n = ap.reduce((x, y) => x + y, 0);
+      const idx = t.end >= 0 ? T.sections.snap[0] + heldFrame(part(T.sections.snap), t.age - t.end, false)[0]
+        : t.age < n ? T.sections.appear[0] + heldFrame(ap, t.age, false)[0] : T.sections.loop[0] + heldFrame(part(T.sections.loop), t.age - n, true)[0];
+      const [lx, ly] = t.rod !== null ? toScreen(t.rod + (T.rodAt[0] ?? 0) * UNIT, T.rodAt[1] * UNIT) : toScreen(p.x + p.facing * T.hand[0] * UNIT, p.y + T.hand[1] * UNIT);
+      const [rx, ry] = toScreen(o.x, o.y + T.chest * UNIT);
+      const len = Math.hypot(rx - lx, ry - ly);
+      if (len < 1) continue;
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(Math.atan2(ry - ly, rx - lx));
+      ctx.scale(len / T.span, S.scale ?? 1);
+      ctx.globalAlpha *= T.opacity ?? 1;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.drawImage(img, idx * S.frameW, 0, S.frameW, S.frameH, -S.originX, -S.originY, S.frameW, S.frameH);
+      ctx.restore();
+    }
+  }
+  // TETHER END
+
   function drawNamed(e, game) {
+    if (e.sheet.sink) { drawRod(e.def, e.sheet.sprite, e.by ?? 0, e.x, e.y, 1 - (e.age + 1) / e.sheet.sink, 1); return; } // ROD
     let x = e.x, y = e.y;
     if (e.sheet.follow && e.owner !== undefined) { const o = game.players[e.owner]; x = o.x + e.facing * e.off[0] * UNIT; y = o.y + e.off[1] * UNIT; }
     const [sx, sy] = toScreen(x, y);
@@ -1237,14 +1532,80 @@ export function createFightRenderer(ctx, W, H) {
       if (pr.sleep > 0) continue; // a projectile waiting its turn is not drawn yet
       if (d?.layered && def.art?.moon) { drawLayeredProjectile(pr, d, def); continue; } // MOON
       if (d?.riseArt) { drawRise(pr, d, def); continue; } // MOONRISE
-      if (!d?.sprite) continue;
+      if (!d?.sprite || pr.age < 0) continue; // (age below 0: a spawn's `wait` has not run out)
+      // sprite.line { y, thick, from, to, hold }: a bolt stretched across the gap the projectile spans (pr.span), `y` px up,
+      // cycling drawings from..to (Augustus's line between two rods)
+      if (d.sprite.line && pr.span > 0) {
+        const S = d.sprite, Ln = S.line, limg = spriteImage(def.id, S.image);
+        if (limg) {
+          const [ax, ay] = toScreen(pr.x, (Ln.y ?? 100) * UNIT), [bx] = toScreen(pr.x + pr.facing * pr.span, 0);
+          const n = (Ln.to ?? S.count - 1) - (Ln.from ?? 0) + 1, idx = (Ln.from ?? 0) + Math.floor(pr.age / (Ln.hold ?? 2)) % n;
+          ctx.save();
+          ctx.translate(Math.min(ax, bx), ay);
+          ctx.scale(Math.abs(bx - ax) / (Ln.span ?? S.frameW), (S.scale ?? 1) * (Ln.thick ?? 1));
+          ctx.globalAlpha *= def.art?.opacity?.[pr.kind] ?? 1;
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.drawImage(limg, idx * S.frameW, 0, S.frameW, S.frameH, -(S.originX ?? 0), -(S.originY ?? S.frameH / 2), S.frameW, S.frameH);
+          ctx.restore();
+        }
+        continue;
+      }
+      if (d.sprite.rise || d.sprite.paletted) { // ROD
+        const n = d.sprite.rise | 0;
+        drawRod(def, d.sprite, pr.owner, pr.x, pr.y, n ? Math.min(1, (pr.age + 1) / n, (d.lifetime - pr.age) / n) : 1, d.sprite.noFlip ? 1 : pr.facing);
+        // sprite.charge { color, dim, bright, pulse }: its shape in that colour as light, growing to `dim` as it charges
+        // (pr.chg of its kind's charge.full), pulsing up to `bright` once overclocked; the hot flash below takes over
+        if (d.sprite.charge && d.charge && pr.chg > 0 && !(pr.hot > 0)) {
+          const Cg = d.sprite.charge, share = Math.min(1, pr.chg / d.charge.full), per = Cg.pulse ?? 30, ph = (pr.age % per) / per;
+          const a = share < 1 ? (Cg.dim ?? 0.3) * share : (Cg.dim ?? 0.3) + ((Cg.bright ?? 0.8) - (Cg.dim ?? 0.3)) * (ph < 0.5 ? ph * 2 : 2 - ph * 2);
+          const [hx, hy] = toScreen(pr.x, pr.y), hk = d.sprite.scale ?? 1, hw = d.sprite.frameW * hk, hh = (d.sprite.originY ?? d.sprite.frameH) * hk;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = a;
+          const cimg = rodFlat(spriteImage(def.id, d.sprite.image), Cg.color ?? '#7fd0ff');
+          if (cimg && canTint) ctx.drawImage(cimg, 0, 0, d.sprite.frameW, d.sprite.originY ?? d.sprite.frameH, hx - (d.sprite.originX ?? d.sprite.frameW / 2) * hk, hy - hh, hw, hh);
+          else { ctx.fillStyle = Cg.color ?? '#7fd0ff'; ctx.fillRect(hx - hw / 4, hy - hh, hw / 2, hh); }
+          ctx.restore();
+        }
+        // sprite.hot { color, alpha, slow, fast, of }: one counting down to its burst (pr.hot) flashes that colour, slowly, then faster
+        if (pr.hot > 0 && d.sprite.hot) {
+          const Hh = d.sprite.hot, left = Math.min(1, pr.hot / (Hh.of ?? 180)), per = Math.max(2, Math.round((Hh.fast ?? 6) + ((Hh.slow ?? 40) - (Hh.fast ?? 6)) * left));
+          const ph = (pr.age % per) / per, a = (Hh.alpha ?? 0.7) * (ph < 0.5 ? ph * 2 : 2 - ph * 2);
+          const [hx, hy] = toScreen(pr.x, pr.y), hk = d.sprite.scale ?? 1, hw = d.sprite.frameW * hk, hh = (d.sprite.originY ?? d.sprite.frameH) * hk;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = a;
+          const rimg = rodFlat(spriteImage(def.id, d.sprite.image), Hh.color ?? '#ff3020');
+          if (rimg && canTint) ctx.drawImage(rimg, 0, 0, d.sprite.frameW, d.sprite.originY ?? d.sprite.frameH, hx - (d.sprite.originX ?? d.sprite.frameW / 2) * hk, hy - hh, hw, hh);
+          else { ctx.fillStyle = Hh.color ?? '#ff3020'; ctx.fillRect(hx - hw / 4, hy - hh, hw / 2, hh); }
+          ctx.restore();
+        }
+        // sprite.loopFx: a named effect looping at its foot while it stands (the rod's crackle), once it has risen
+        const lf = d.sprite.loopFx && def.effects?.[d.sprite.loopFx];
+        if (lf && pr.y === 0 && pr.age >= n && d.lifetime - pr.age > n) {
+          const [lx, ly] = toScreen(pr.x, 0);
+          fxOp = opNamed({ sheet: lf, def, age: pr.age });
+          drawSheetFrame(def, lf.sprite, heldFrame(lf.holds, pr.age, true)[0], lx, ly, 1);
+        }
+        // sprite.overFx: a named effect looping at its foot, in front of it, from the moment it is overclocked (pr.chg at
+        // its kind's charge.full) until it blows (Jay, Dec 29: the rod's smoke wisps and glow)
+        const of = d.sprite.overFx && d.charge && (pr.chg | 0) >= d.charge.full && def.effects?.[d.sprite.overFx];
+        if (of && pr.y === 0) {
+          const [ox, oy] = toScreen(pr.x, 0);
+          fxOp = opNamed({ sheet: of, def, age: pr.age });
+          drawSheetFrame(def, of.sprite, heldFrame(of.holds, pr.age, true)[0], ox, oy, 1);
+        }
+        continue;
+      }
       if (d.burst && d.burstArt) { drawBurst(pr, d, def); continue; }
       const rel = d.anim?.release ?? [], loop = d.anim?.loop ?? [1];
       const relLen = rel.reduce((a, b) => a + b, 0);
       // anim.wake: a trap's drawings from the moment it woke (played once, the last one held), after release and loop.
       const wk = d.anim?.wake && pr.woke >= 0 ? d.anim.wake : null;
-      const index = Math.min(d.sprite.count - 1, wk ? rel.length + loop.length + heldFrame(wk, pr.age - pr.woke, false)[0]
-        : pr.age < relLen ? heldFrame(rel, pr.age, false)[0] : rel.length + heldFrame(loop, pr.age - relLen, true)[0]);
+      // anim.from: the sheet's drawing it starts at; anim.wakeCells: which of the wake drawings each of its holds shows.
+      const wakeAt = wk ? heldFrame(wk, pr.age - pr.woke, false)[0] : 0;
+      const index = Math.min(d.sprite.count - 1, (d.anim?.from ?? 0) + (wk ? rel.length + loop.length + (d.anim.wakeCells?.[wakeAt] ?? wakeAt)
+        : pr.age < relLen ? heldFrame(rel, pr.age, false)[0] : rel.length + heldFrame(loop, pr.age - relLen, true)[0]));
       const [x, y] = toScreen(...rootOf(pr, d));
       // echoes: [{ lag, alpha, tint }] (Jay's Dec 1 Crescent Throw): copies where a curling projectile (arc) was `lag`
       // frames ago, showing the drawing it had then, see-through and tinted, under it.
@@ -1445,7 +1806,7 @@ export function createFightRenderer(ctx, W, H) {
   }
   // SLASHHIT END
 
-  // BLOCKFX BEGIN (drawing only; data/system/effects.json "blockFx": the block effect, one sheet, Jay Dec 4)
+  // BLOCKFX BEGIN (drawing only; data/system/effects.json "blockFx": the block effect, one sheet, Jay Dec 24)
   const BLK = FX.blockFx;
   const guards = [null, null]; // one per defender
   const btnOf = new WeakMap(); // character → { move: its buttons }
@@ -1461,12 +1822,12 @@ export function createFightRenderer(ctx, W, H) {
   /** standing / crouching / air, from the defender's state. */
   const stanceOf = (d) => (d.state === 'blockCrouch' ? 'crouch' : d.state === 'blockAir' || d.y > 0 ? 'air' : 'stand');
   /** A block on defender d: the effect starts over at the guard point, in front of their chest. */
-  function guardHit(d, how) {
-    guards[d.id] = { set: how.set, size: how.size, facing: d.facing, stance: stanceOf(d), phase: 'in', t: 0 }; // the pose at the block: it stays crouch-high if they keep crouching after
+  function guardHit(d, how, at) { // at: the contact point, where it stays (blockFx.at "contact")
+    guards[d.id] = { at, set: how.set, size: how.size, facing: d.facing, stance: stanceOf(d), phase: 'in', t: 0 }; // the pose at the block: it stays crouch-high if they keep crouching after
   }
   function blockCue(c, game, world) {
     if (!BLK || BLK.on === false) return false;
-    guardHit(game.players[1 - c.p], BLK.strengths[blockStrength(c, world)]);
+    guardHit(game.players[1 - c.p], BLK.strengths[blockStrength(c, world)], BLK.at === 'contact' ? [c.x, c.y] : null);
     return true;
   }
   /** One game frame. Drawing 4 (the loop) holds while the blockstun lasts, at least once; then the rest play. */
@@ -1496,7 +1857,7 @@ export function createFightRenderer(ctx, W, H) {
       frame = n + S.loop.length + heldFrame(S.out, Math.min(g.t, total - 1), false)[0];
     }
     const [front, up] = BLK.guard[g.stance]; // follows the defender: in front of the chest, lower crouching
-    const at = toScreen(p.x + f * front * UNIT, p.y + up * UNIT);
+    const at = g.at ? toScreen(g.at[0], g.at[1]) : toScreen(p.x + f * front * UNIT, p.y + up * UNIT);
     const x = at[0], y = at[1];
     const k = (BLK.charHeight * BLK.height * g.size) / S.sprite.bodyH;
     fxOp = BLK.opacity ?? 1; drawSheetFrame(null, { ...S.sprite, scale: k, additive: true }, frame, x, y, f, 0); // one layer, drawn as light (Jay, Dec 4)
@@ -1658,9 +2019,10 @@ export function createFightRenderer(ctx, W, H) {
   // behind them where they were `lags` game frames ago, each at its `alpha`. Positions are recorded once per game
   // frame by notice() (not during hit freeze, so the copies hold still with him).
   const aiHist = [[], []];
+  const DASH_AI = FX.dashAfterimages?.on ? FX.dashAfterimages : null;
   function afterTrack(game, world) {
     for (const p of game.players) {
-      const A = world.chars[p.id].art?.afterimages;
+      const A = world.chars[p.id].art?.afterimages ?? (DASH_AI ? {} : null);
       const H = aiHist[p.id];
       if (!A) { H.length = 0; continue; }
       if (p.hitstop > 0) continue;
@@ -1672,7 +2034,9 @@ export function createFightRenderer(ctx, W, H) {
   // from the state's frame `from`, a copy of how he looked the last time that drawing of the state's sheet showed, one
   // alpha per frame (so it can fade), drawn where he was then.
   function afterDraw(p, def, pal, game, world) {
-    const rule = def.art?.afterimages?.[p.state];
+    // A character's own rule wins (false = none for that state); else the shared dash afterimages (effects.json dashAfterimages; Jay, Dec 27).
+    const own = def.art?.afterimages?.[p.state];
+    const rule = own !== undefined ? own : DASH_AI?.states?.[p.state];
     if (!rule) return;
     const H = aiHist[p.id];
     for (const G of rule.ghosts ?? []) {
@@ -1739,8 +2103,12 @@ export function createFightRenderer(ctx, W, H) {
   const riteFx = []; // { p, f, set }: set = the colour set (a whiff cancel uses whiffColour, Jay Dec 5)
   function riteTrack(game) {
     if (!RC) return;
-    for (let i = riteFx.length - 1; i >= 0; i--) if (++riteFx[i].f > RC.length) riteFx.splice(i, 1);
-    for (const c of game.cues) if (c.type === 'ritecancel') riteFx.push({ p: c.p, f: 1, set: RC.colours[(c.whiff && RC.whiffColour) || RC.colour] ?? RC.colours[RC.colour] });
+    for (let i = riteFx.length - 1; i >= 0; i--) if (++riteFx[i].f > Math.max(RC.length, riteFx[i].burst ? burstLen : 0)) riteFx.splice(i, 1);
+    for (const c of game.cues) if (c.type === 'ritecancel') {
+      const name = (c.whiff && RC.whiffColour) || RC.colour;
+      // burst (Jay, Dec 26): for the colour sets it lists, one strip in place of the ring, the threads and the flash
+      riteFx.push({ p: c.p, f: 1, set: RC.colours[name] ?? RC.colours[RC.colour], burst: !!RC.burst && RC.burst.for.includes(RC.colours[name] ? name : RC.colour) });
+    }
   }
   /** The cancelling fighter's chest on screen and the size factor (their height / the brief's 434 px). */
   function riteChest(p, def) {
@@ -1751,9 +2119,19 @@ export function createFightRenderer(ctx, W, H) {
     return { x, y, k: h / RC.preview };
   }
   const riteSheet = (name, set) => ({ ...RC.sheets[name], image: set[name] });
+  const burstLen = RC?.burst ? RC.burst.holds.slice(RC.burst.start ?? 0).reduce((a, b) => a + b, 0) : 0;
+  /** The burst strip, in front of the fighter: centred on the chest, never mirrored, sized by the fighter's height. */
+  function riteBurst(p, def, e) {
+    const B = RC.burst, cell = cellAt(B.holds.slice(B.start ?? 0), 1, e.f);
+    if (cell < 0) return;
+    const own = def?.art?.riteCancel ?? {}, h = own.height ?? RC.height;
+    const { x, y } = riteChest(p, def);
+    drawSheetFrame(null, { ...B.sprite, image: B.sheet, scale: (B.size * h) / B.sprite.frameW }, (B.start ?? 0) + cell, x, y, 1, 0);
+  }
   function riteLayer(p, def, name) {
     if (!RC) return;
     for (const e of riteFx) {
+      if (e.burst) { if (e.p === p.id && name === 'threads') riteBurst(p, def, e); continue; }
       const fr = e.p === p.id && riteFrame(RC, e.f);
       const L = fr && fr[name];
       if (!L) continue;
@@ -1783,7 +2161,7 @@ export function createFightRenderer(ctx, W, H) {
     for (const e of riteFx) {
       const fr = riteFrame(RC, e.f);
       const p = game.players[e.p];
-      if (!fr || !p) continue;
+      if (!fr || !p || e.burst) continue;
       if (!fr.flash) continue;
       const { x, y, k } = riteChest(p, world.chars[p.id]);
       ctx.save();
@@ -1888,7 +2266,7 @@ export function createFightRenderer(ctx, W, H) {
       let x = who.x + who.facing * (rule.forward ?? 0) * UNIT, y = who.y + heightOf(rule.at);
       if (rule.on === 'point' && c) { x = c.x; y = c.y; }
       if (rule.on === 'between') x = (p.x + o.x) / 2;
-      effects.push({ motion: s, screen: rule.on === 'screen', x, y, facing: who.facing, age: 0, life: s.sprite.count * s.hold });
+      effects.push({ motion: s, screen: rule.on === 'screen', x, y, facing: s.fixed ? 1 : who.facing, age: 0, life: mLife(s) }); // fixed: never mirrored
     }
   }
   function slotCue(c, game, world) {
@@ -1959,6 +2337,78 @@ export function createFightRenderer(ctx, W, H) {
     ctx.restore();
   }
   // RITEFUL AURA END
+  // AWAKENING BEGIN (drawing only; Jay's brief, Dec 30; numbers in data/system/awakening.json, the character's colour and
+  // body sparks in its art.awakening). While a fighter's Awakening is on (p.awake): the shared aura behind them (the
+  // ignite clip once, then the loop), tinted their colour, trailing them by AU.follow of the gap a frame, squashed while
+  // they crouch; a soft light of that colour hugging their drawing; and art.awakening.sparks = small sparks on their
+  // body by how full a mechanic var is (Augustus's Live Guard charge).
+  const AU = AWAKENING.aura;
+  const awkSt = [{ since: -1, x: 0, y: 0 }, { since: -1, x: 0, y: 0 }];
+  const awkSum = (h) => h.reduce((a, b) => a + b, 0);
+  const awkHash = (a, b, c) => { let h = (a * 73856093) ^ (b * 19349663) ^ (c * 83492791); h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  function awkTrack(game) {
+    for (const p of game.players) {
+      const s = awkSt[p.id];
+      if (!p.awake) { s.since = -1; continue; }
+      const fresh = game.cues.some((c) => c.type === 'awakening' && c.p === p.id);
+      if (s.since < 0 || game.frame < s.since || fresh) { s.since = fresh ? game.frame : game.frame - awkSum(AU.ignite.holds); s.x = p.x; s.y = p.y; }
+      s.x += Math.round((p.x - s.x) * AU.follow); s.y += Math.round((p.y - s.y) * AU.follow);
+      if (Math.abs(p.x - s.x) < UNIT) s.x = p.x;
+      if (Math.abs(p.y - s.y) < UNIT) s.y = p.y;
+    }
+  }
+  const awkColour = (def) => def.art?.awakening?.colour ?? AWAKENING.colour;
+  function awkDraw(p, def, game) {
+    const s = awkSt[p.id];
+    if (s.since < 0 || !AU) return;
+    const t = game.frame - s.since, n = awkSum(AU.ignite.holds);
+    const clip = t < n ? AU.ignite : AU.loop;
+    const idx = drawingAt(clip.holds, t < n ? t : t - n, t >= n);
+    const [x, y] = toScreen(s.x, s.y);
+    const crouch = def.states[p.state]?.stance === 'crouch' ? AU.crouch : 1;
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(1, crouch); ctx.translate(-x, -y);
+    ctx.globalAlpha *= AU.opacity ?? 1;
+    drawSheetFrame(null, { ...clip.sprite, additive: true, tint: awkColour(def) }, idx, x, y, p.facing);
+    ctx.restore();
+  }
+  function awkGlow(p, def, shown, pal, game) {
+    const g = AU?.glow;
+    if (!g || awkSt[p.id].since < 0 || !canTint) return;
+    const k = g.low + (g.high - g.low) * (0.5 - 0.5 * Math.cos((game.frame / g.pulse) * 2 * Math.PI));
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha *= k;
+    if (g.blur && 'filter' in ctx) ctx.filter = `blur(${g.blur}px)`;
+    drawSprite(p, def, shown, pal, awkColour(def));
+    ctx.restore();
+  }
+  function awkSparks(p, def, game) {
+    const S = def.art?.awakening?.sparks;
+    if (!S || !p.awake) return;
+    const v = p.vars[S.var] | 0, ph = [...S.phases].reverse().find((q) => v >= q.from);
+    if (!ph) return;
+    const len = awkSum(S.holds), box = (frameOf(def, p.state, p.frame).hurt[0]) ?? [-3000, 0, 6000, 16000];
+    const at = (seed, j) => [p.x + p.facing * (box[0] + box[2] * (0.15 + 0.7 * awkHash(seed, j, 1))), p.y + box[1] + box[3] * (0.3 + 0.65 * awkHash(seed, j, 2))];
+    ctx.save();
+    for (let j = 0; j < ph.count; j++) {
+      const f = game.frame + j * Math.floor(ph.every / ph.count) * 7 + p.id * 13, born = Math.floor(f / ph.every), t = f % ph.every;
+      if (t >= len) continue;
+      const [gx, gy] = at(born, j), [x, y] = toScreen(gx, gy);
+      const sheet = awkHash(born, j, 3) < 0.5 ? S.sheets.crawl : S.sheets.knot;
+      drawSheetFrame(def, { ...sheet, scale: sheet.scale * (ph.scale ?? 1) }, drawingAt(S.holds, t, false), x, y, awkHash(born, j, 4) < 0.5 ? 1 : -1, awkHash(born, j, 5) * 2 * Math.PI);
+    }
+    if (ph.arcEvery && S.sheets.arc) {
+      const born = Math.floor(game.frame / ph.arcEvery), t = game.frame % ph.arcEvery;
+      if (t < len) {
+        const [ax, ay] = toScreen(...at(born, 91)), [bx, by] = toScreen(...at(born, 92));
+        const d = Math.hypot(bx - ax, by - ay) || 1, A = S.sheets.arc;
+        drawSheetFrame(def, { ...A, scale: Math.max(0.2, d / (A.frameW * 0.8)) }, drawingAt(S.holds, t, false), (ax + bx) / 2, (ay + by) / 2, 1, Math.atan2(by - ay, bx - ax));
+      }
+    }
+    ctx.restore();
+  }
+  // AWAKENING END
   // STANCE AURA BEGIN (drawing only; a character's art.aura: { states, layers, fadeIn, fadeOut }; Neta's stance, Dec 24).
   // While they are in one of `states` their named effects `layers` loop on them (each at its own `at`, behind the body
   // when it says `behind`), all on one clock, fading in over fadeIn game frames and out over fadeOut once they leave.
@@ -2026,16 +2476,16 @@ export function createFightRenderer(ctx, W, H) {
     let name = rule.play;
     if (rule.byDrift) { const d = Math.abs(dx) > M.driftMax * UNIT ? 0 : Math.sign(dx) * p.facing; name = rule.byDrift[d > 0 ? 0 : d < 0 ? 2 : 1]; }
     const s = M.sheets[name];
-    if (s) effects.push({ motion: s, x: p.x, y: rule.at === 'body' ? y : 0, facing, age: 0, life: s.sprite.count * s.hold });
+    if (s) effects.push({ motion: s, x: p.x, y: rule.at === 'body' ? y : 0, facing, age: 0, life: mLife(s) });
     // `also`: more sheets played with the rule, listed first so they sit under its own (a name, { play, back }, or a list).
     for (const a of [].concat(rule.also ?? [])) {
       const extra = M.sheets[typeof a === 'string' ? a : a.play];
-      if (extra) effects.splice(s ? effects.length - 1 : effects.length, 0, { motion: extra, x: p.x, y: rule.at === 'body' ? y : 0, facing: a.back ? -facing : facing, age: 0, life: extra.sprite.count * extra.hold });
+      if (extra) effects.splice(s ? effects.length - 1 : effects.length, 0, { motion: extra, x: p.x, y: rule.at === 'body' ? y : 0, facing: a.back ? -facing : facing, age: 0, life: mLife(extra) });
     }
     const t = M.sheets[rule.trail];
     // A trail sheet with `once: true` (the dash streak) plays its drawings once, riding the fighter while the state lasts
     // and finishing where they left it; other trails loop for as long as the state does.
-    if (t) effects.push({ motion: t, follow: p.id, state: p.state, dy: y - p.y, x: p.x, y, facing, age: 0, life: t.once ? t.sprite.count * t.hold : 1 });
+    if (t) effects.push({ motion: t, follow: p.id, state: p.state, dy: y - p.y, x: p.x, y, facing: t.fixed ? 1 : facing, age: 0, life: t.once ? mLife(t) : 1 });
   }
   // CAMERA FOLLOW (Jay, Dec 10: Toyle's walk steps shook the camera). Where the camera looks across the stage eases
   // toward the fighters' midpoint once per game frame (camera.json follow: the share of the gap closed each frame,
@@ -2046,16 +2496,23 @@ export function createFightRenderer(ctx, W, H) {
     const F = CAMERA.follow ?? 1;
     camMid = camMid === null || Math.abs(mid - camMid) > (CAMERA.followSnap ?? 200) ? mid : camMid + (mid - camMid) * F;
   }
+  /** A motion / slot sheet's length and drawing: `holds` (frames per drawing; Jay's universal effects, Dec 27) or one `hold` for all. */
+  const mLife = (s) => (s.holds ? s.holds.reduce((a, b) => a + b, 0) : s.sprite.count * s.hold);
   /** How long a sheet effect lasts: its `holds` (frames per drawing), or one `hold` for every drawing. */
   const lifeOf = (e) => (e.holds ? e.holds.reduce((a, b) => a + b, 0) : e.sprite.count * (e.hold ?? 3));
   function collect(game, world) {
     if (game.frame === collected) return;
     collected = game.frame;
+    if (world) throwTrack(game, world); // THROWART
+    if (world) blockTrack(game, world); // BLOCKART
+    if (world) hitTrack(game, world); // HITART
     camTrack(game); // CAMERA FOLLOW
     hud.notice(game);
     if (world) echoTrack(game, world); // SUPERJUMP ECHO
+    if (world) tetherTrack(game, world); // TETHER
     momentsTrack(game, world); // MOMENTS
     ritefulTrack(game); // RITEFUL AURA
+    awkTrack(game); // AWAKENING
     if (world) auraTrack(game, world); // STANCE AURA
     if (world) afterTrack(game, world); // AFTERIMAGES
     riteTrack(game); // RITECANCEL
@@ -2116,8 +2573,11 @@ export function createFightRenderer(ctx, W, H) {
       if (c.type === 'projectileEnd') {
         // The projectile's impact frames play where it hit or vanished.
         const d = world.chars[c.p]?.projectiles[c.name];
-        const endFx = world.chars[c.p]?.effects?.[d?.endFx?.[c.why]]; // a named effect for this way of ending (a burst on the ground)
-        if (endFx) effects.push({ sheet: endFx, def: world.chars[c.p], x: c.x, y: c.y, facing: c.facing, age: 0, life: lifeOf(endFx) });
+        // a named effect for this way of ending (a burst on the ground), or a list of them
+        for (const n of [d?.endFx?.[c.why]].flat()) {
+          const endFx = world.chars[c.p]?.effects?.[n];
+          if (endFx) effects.push({ sheet: endFx, def: world.chars[c.p], x: c.x, y: c.y, facing: c.facing, age: 0, life: lifeOf(endFx), by: c.p });
+        }
         if (d?.sprite && d.anim?.impact) {
           const first = (d.anim.release?.length ?? 0) + (d.anim.loop?.length ?? 0) + (d.anim.wake?.length ?? 0);
           const [ex, ey] = groundSeen[`${c.p}:${c.name}`] ?? [c.x, c.y];
@@ -2134,10 +2594,14 @@ export function createFightRenderer(ctx, W, H) {
       // art.hitPulse: { moves: { <move or projectile>: effect name }, other: effect name, only } (Neta, Dec 24): a named effect of the
       // attacker's at the hit point of every hit, pushed first so the spark is drawn over it.
       const HP = ['hit', 'counter', 'witness'].includes(c.type) ? src?.art?.hitPulse : null;
-      const pulse = HP && src.effects?.[HP.moves?.[c.move] ?? HP.other];
+      const pulse = HP && !HP.not?.includes(c.move) && src.effects?.[HP.moves?.[c.move] ?? HP.other]; // not: moves that keep the universal spark (Neta's crouching normals, Dec 27)
       if (pulse) effects.push({ sheet: pulse, def: src, x: c.x, y: c.y, age: -1, life: lifeOf(pulse) - 1 }); // -1: its first drawing may last a single frame
-      const second = pulse && src.effects[HP.over?.[HP.moves?.[c.move] ?? HP.other]]; // over: { <pulse effect>: effect }, a second layer on top, from the same frame on its own holds
-      if (second) effects.push({ sheet: second, def: src, x: c.x, y: c.y, age: -1, life: lifeOf(second) - 1 });
+      // over: { <pulse effect>: effect }, a second layer on top, from the same frame on its own holds; overBy: { <move>: effect }
+      // adds one more layer on top for that move (Neta's sonic rings on his physical hits, Dec 26); an effect's `faces` turns it with the attacker.
+      for (const name of pulse ? [HP.over?.[HP.moves?.[c.move] ?? HP.other], HP.overBy?.[c.move]] : []) {
+        const layer = name && src.effects[name];
+        if (layer) effects.push({ sheet: layer, def: src, x: c.x, y: c.y, age: -1, life: lifeOf(layer) - 1, facing: layer.faces ? game.players[c.p].facing * layer.faces : undefined });
+      }
       if (pulse && HP.only) { // only: no spark of any kind with it (the COUNTER label stays)
         if (c.type === 'counter') effects.push({ ...SPARK.counter, labelOnly: true, x: c.x, y: c.y, age: 0 });
         continue;
@@ -2175,7 +2639,8 @@ export function createFightRenderer(ctx, W, H) {
           row = FX.block.row;
           facing = game.players[1 - c.p].facing;
         }
-        if (spark) effects.push({ spark, x: c.x, y: c.y, facing, age: 0, life: spark.holds.reduce((a, b) => a + b, 0) });
+        // spark.spin: a turn of its own per hit, so repeats don't look the same (from the frame count: a replay draws the same)
+        if (spark) effects.push({ spark, turn: spark.spin ? ((game.frame * 137.5) % 360) * Math.PI / 180 : undefined, x: c.x, y: c.y, facing, age: 0, life: spark.holds.reduce((a, b) => a + b, 0) });
         else effects.push({ uni: row * FX.sheet.columns, x: c.x, y: c.y, facing, age: 0, life: FX.frames * FX.hold });
         uni = true;
       }
@@ -2213,7 +2678,11 @@ export function createFightRenderer(ctx, W, H) {
         const dx = p.x - was.x;
         if (FX.impact && (p.state === 'knockdown' || p.state === 'knockdownSoft' || p.state === 'slide')) jolt(FX.impact.shake.knockdown);
         if (FX.motion.leave[was.state]) motionFx(FX.motion.leave[was.state], p, dx);
-        if (FX.motion.enter[p.state]) motionFx(FX.motion.enter[p.state], p, dx);
+        // art.enterFx: { <state>: { play: <effect>, only } } = a character's own named effect at his feet on entering a
+        // state (Augustus's landing dust); `only` leaves out the shared effect for that state.
+        const ownIn = world.chars[p.id].art?.enterFx?.[p.state], ownFx = ownIn && world.chars[p.id].effects?.[ownIn.play];
+        if (ownFx) { const at = ownFx.at ?? [0, 0]; effects.push({ sheet: ownFx, def: world.chars[p.id], x: p.x + p.facing * at[0] * UNIT, y: at[1] * UNIT, facing: p.facing, age: 0, life: lifeOf(ownFx), owner: ownFx.behind ? p.id : undefined, off: at, by: p.id, state: p.state }); }
+        if (FX.motion.enter[p.state] && !(ownFx && ownIn.only)) motionFx(FX.motion.enter[p.state], p, dx);
       }
       lastMove[p.id] = { state: p.state, x: p.x, since: was && was.state === p.state ? was.since + 1 : 0 }; // since: frames in this state
       polishTrack(p, world.chars[p.id]);
@@ -2240,7 +2709,6 @@ export function createFightRenderer(ctx, W, H) {
     for (const e of effects) if (!(e.sheet?.freeze && e.by !== undefined && game.players[e.by].hitstop > 0) && !(e.slashHit && game.players[e.victim].hitstop > 0)) e.age++; // SLASHHIT: held on its first cells through the hit-stop
     // keep: [states] (a charge ring): it goes as soon as its fighter is in neither the state it was played in nor one of these.
     for (let i = effects.length - 1; i >= 0; i--) { const e = effects[i], K = e.sheet?.keep; if (K && e.by !== undefined && game.players[e.by].state !== e.state && !K.includes(game.players[e.by].state)) effects.splice(i, 1); }
-    for (let i = fxOnHit.length - 1; i >= 0; i--) if (game.players[fxOnHit[i].p].state !== fxOnHit[i].state) fxOnHit.splice(i, 1); // the move ended without a hit
     // cutBefore: <frame> (Neta's stance M): its fighter left the move before that frame (cancelled it), so the part still to come never plays.
     for (let i = effects.length - 1; i >= 0; i--) {
       const e = effects[i], cut = e.sheet?.cutBefore, o = cut && e.by !== undefined && !e.past ? game.players[e.by] : null;
@@ -2248,6 +2716,7 @@ export function createFightRenderer(ctx, W, H) {
       if (o.state !== e.state) effects.splice(i, 1);
       else if (o.frame >= cut) e.past = true;
     }
+    for (let i = fxOnHit.length - 1; i >= 0; i--) if (game.players[fxOnHit[i].p].state !== fxOnHit[i].state) fxOnHit.splice(i, 1); // the move ended without a hit
     for (let i = lobEnds.length - 1; i >= 0; i--) if (++lobEnds[i].age > 40) lobEnds.splice(i, 1); // LOB
     for (let i = effects.length - 1; i >= 0; i--) if (effects[i].age > effects[i].life) effects.splice(i, 1);
   }
@@ -2322,27 +2791,24 @@ export function createFightRenderer(ctx, W, H) {
           }
         }
       }
-      // The zoom: close in while the fighters are near each other, widening steadily as they move apart, and never
-      // so close that either is nearer the edge than the side margin (eased: presentation only).
-      const Z = CAMERA.zoom;
-      const gap = Math.abs(game.players[0].x - game.players[1].x) / UNIT;
-      const t = Math.max(0, Math.min(1, (gap - Z.nearGap) / Math.max(1, Z.farGap - Z.nearGap)));
-      const wide = W / Z.near + (W / Z.far - W / Z.near) * t; // px of stage in view
-      // A fighter high in the air widens the view first (so the one on the ground stays in the picture); only what
-      // the widest view still cannot hold lifts the camera.
-      const top = Math.max(game.players[0].y, game.players[1].y) / UNIT + CAMERA.jump.headroom;
-      const tall = CAMERA.jump.zoomOut ? (GROUND - CAMERA.jump.topMargin) / top : Z.near;
-      const wantZ = opts.zoom === false ? 1 : Math.max(Math.min(Z.far, Z.near), Math.min(Z.near, W / wide, W / (gap + 2 * Z.sideMargin), tall));
+      // The zoom and the rise (movement.json, cameraTarget): at rest until they are far enough apart, then smoothly to the
+      // widest; a fighter high in the air widens it too and lifts the camera. Eased here: presentation only.
+      const V = world.battle.view, Z = CAMERA.zoom;
+      const [pa, pb] = game.players.map((p) => ({ x: p.x / UNIT, y: p.y / UNIT }));
+      const half = world.battle.stage.halfWidth;
+      const wantZ = opts.zoom === false ? 1 : cameraTarget(V, pa, pb, half).z;
       cam.z = cam.z ? cam.z + (wantZ - cam.z) * Z.ease : wantZ;
       if (Math.abs(wantZ - cam.z) < 0.0005) cam.z = wantZ;
-      // Camera follows the midpoint, held inside the stage.
-      const rawMid = (game.players[0].x + game.players[1].x) / 2 / UNIT;
-      const mid = camMid !== null && Math.abs(camMid - rawMid) <= (CAMERA.followSnap ?? 200) ? camMid : rawMid; // CAMERA FOLLOW
-      const half = world.battle.stage.halfWidth;
-      const lim = Math.max(0, half - W / cam.z / 2 + CAMERA.wallMargin);
-      cam.x = Math.max(-lim, Math.min(lim, mid));
-      // Rise with the highest fighter so jumps and super jumps stay on screen, then settle back.
-      const wantY = Math.max(0, top - (GROUND - CAMERA.jump.topMargin) / cam.z);
+      // However fast they part, both stay in the picture (never wider than the widest zoom).
+      if (opts.zoom !== false) cam.z = Math.min(cam.z, Math.max(V.min, W / (Math.abs(pa.x - pb.x) + 2 * Z.sideMargin)));
+      // Camera follows the midpoint, held inside the stage and never leaving a fighter behind.
+      const rawMid = (pa.x + pb.x) / 2;
+      let mid = camMid !== null && Math.abs(camMid - rawMid) <= (CAMERA.followSnap ?? 200) ? camMid : rawMid; // CAMERA FOLLOW
+      const reach = W / cam.z / 2 - Z.sideMargin, from = Math.max(pa.x, pb.x) - reach, to = Math.min(pa.x, pb.x) + reach;
+      mid = from <= to ? Math.max(from, Math.min(to, mid)) : rawMid;
+      cam.x = cameraX(V, cam.z, mid, half);
+      // Rise with the highest fighter so super jumps stay on screen, then settle back.
+      const wantY = opts.zoom === false ? 0 : cameraY(V, cam.z, Math.max(pa.y, pb.y), Math.max(0, Math.min(pa.y, pb.y)));
       cam.y += (wantY - cam.y) * CAMERA.jump.ease;
       // MOMENTS: the push-in, for this drawing only (taken off again at the end of draw): closer, with the zoom's centre
       // moved toward the focus so the focus stays where it was on the screen, kept inside the stage.
@@ -2418,8 +2884,20 @@ export function createFightRenderer(ctx, W, H) {
         drawSheetFrame(null, { ...m.sprite, scale: (W * 1.04) / m.sprite.frameW }, Math.min(m.sprite.count - 1, Math.floor((e.age - 1) / m.hold)), W / 2, toScreen(e.x, e.y)[1], e.facing);
         ctx.restore();
       }
-      drawLobs(game, world, true); // LOB: the marker and the dust lie on the floor, under the fighters
+      // Motion sheets with `behind: true` (Jay's dash lines and air dash ring, Dec 27) go behind the fighters, left where they began.
+      for (const e of effects) {
+        const m = e.motion;
+        if (!m?.behind || e.screen) continue;
+        const [bx, by] = toScreen(e.x, e.y);
+        ctx.save();
+        if (m.additive) ctx.globalCompositeOperation = 'lighter';
+        fxOp = opOf(m, null, null, 'dust'); // FXOPACITY
+        drawSheetFrame(null, m.sprite, Math.min(m.sprite.count - 1, m.holds ? heldFrame(m.holds, Math.max(0, e.age - 1), false)[0] : Math.floor((e.age - 1) / m.hold)), bx, by, e.facing);
+        ctx.restore();
+      }
+      rodPal = opts.palettes ?? null; rodStage = opts.stage ?? null; // ROD
       drawProjectiles(game, world, true); // pools on the ground, under the fighters
+      drawLobs(game, world, true); // LOB: the marker and the dust lie on the floor, under the fighters
       // Draw the attacker last so the whole move (wind-up, hit, follow-through) sits in front of the other fighter:
       // 2 = hitbox out, 1 = anywhere in an attack, 0 = anything else. A tie keeps whoever was in front, so nothing flickers.
       const rank = (p) => {
@@ -2429,6 +2907,12 @@ export function createFightRenderer(ctx, W, H) {
       };
       const r0 = rank(game.players[0]), r1 = rank(game.players[1]);
       if (r0 !== r1) front = r0 > r1 ? 0 : 1;
+      for (const q of game.players) if (q.state === 'thrown' && q.throwBy >= 0 && throwArt(q, world)) front = q.throwBy; // THROWART: the thrower in front
+      // A held fighter is drawn in front of or behind the holder when the holder's frame says so (`hold.front`).
+      for (const q of game.players) if (q.state === 'grabbed' && q.heldBy >= 0 && world) {
+        const hf = world.chars[q.heldBy].states[game.players[q.heldBy].state].frames, hd = hf[Math.min(game.players[q.heldBy].frame, hf.length - 1)].hold;
+        if (hd && hd.front !== null && hd.front !== undefined) front = hd.front ? q.id : q.heldBy;
+      }
       const order = [game.players[1 - front], game.players[front]];
       if (POLISH.castShadow?.on && canTint) for (const p of game.players) castShadow(p, world.chars[p.id], game, world, opts.stage, opts.palettes ? opts.palettes[p.id] : p.id); // CASTSHADOW: on the floor, under both
       for (const p of game.players) drawRelic(p, world.chars[p.id], game.frame); // RELIC: set lanterns hang behind the fighters
@@ -2462,8 +2946,9 @@ export function createFightRenderer(ctx, W, H) {
         drawAuras(p, def, T.still, true);
         drawWhile(p, true);
         ritefulGlints(p, game, true); // RITEFUL AURA (behind him)
-        drawLayers(p, def, fr, true);
         auraDraw(p, def, game, true); // STANCE AURA (behind him)
+        awkDraw(p, def, game); // AWAKENING: the aura, behind him
+        drawLayers(p, def, fr, true);
         scriptedFx(p, def, true); // SCRIPTED: behind him
         for (const e of effects) if (e.sheet?.behind && e.owner === p.id) drawNamed(e, game);
         let shown = ruleFrame(p, def, artFrame(p, def, timed(p, def, fr).fr), game, world);
@@ -2482,13 +2967,18 @@ export function createFightRenderer(ctx, W, H) {
           else if (!shown.sprite && def.states.hitAir) shown = { ...shown, sprite: def.states.hitAir.frames[0].sprite };
           turn = (hold?.rot ?? 0) * (h?.facing ?? 1);
         }
-        const [nx, ny] = polishOffset(p, T);
+        // THROWART (drawing only): a thrown fighter is drawn where the throw's own art holds them, in their air hit drawing.
+        const lift = throwLift(p, game, world);
+        if (lift?.pose && def.states[lift.pose]?.frames[0]?.sprite) shown = { ...shown, sprite: def.states[lift.pose].frames[0].sprite };
+        if (lift) turn = lift.rot * (game.players[p.throwBy]?.facing ?? 1);
+        const [nx0, ny0] = polishOffset(p, T), nx = nx0 + (lift ? lift.dx : 0), ny = ny0 + (lift ? lift.dy : 0);
         const [bx, by] = scriptedBody(p, def); // SCRIPTED: the body drawing off his position
         ctx.save();
         ctx.translate(nx + bx, ny + by);
         if (turn) { const [cx, cy] = toScreen(p.x, p.y + 80 * UNIT); ctx.translate(cx, cy); ctx.rotate((turn * Math.PI) / 180); ctx.translate(-cx, -cy); }
         drawRelicHand(p, def, shown, game.frame, true); // RELIC: the held lantern's light, behind him
         if (!impact) ritefulGlow(p, def, shown, pal, game, true); // RITEFUL AURA: the glow behind him
+        if (!impact) awkGlow(p, def, shown, pal, game); // AWAKENING: the light hugging his body, behind him
         if (!drawSprite(p, def, shown, pal, impact ? (POLISH.impactFrame.style === 'whiteOnBlack' ? '#ffffff' : '#000000') : null)) drawPlaceholder(p, def, fr, placeholderColors(def.palettes, pal));
         else if (!impact && p.state.endsWith('_rf') && def.sheets[p.state]?.image === def.sheets[p.state.slice(0, -3)]?.image) {
           // A Riteful move with no art of its own: the normal animation, brightened (in the aura's purple when there is one).
@@ -2517,6 +3007,7 @@ export function createFightRenderer(ctx, W, H) {
           ctx.restore();
         }
         drawRibbons(def, T);
+        if (!impact) awkSparks(p, def, game); // AWAKENING: body sparks (Live Guard's charge)
         drawLantern(p, def, shown);
         drawRelicHand(p, def, shown, game.frame, false); // RELIC: snuff / relight on top
         drawLayers(p, def, fr, false);
@@ -2527,8 +3018,8 @@ export function createFightRenderer(ctx, W, H) {
         drawAuras(p, def, T.still, false);
         drawWhile(p, false);
         ritefulGlints(p, game, false); // RITEFUL AURA
-        blockDraw(p); // BLOCKFX
         auraDraw(p, def, game, false); // STANCE AURA (in front)
+        blockDraw(p); // BLOCKFX
         drawChain(p, def, game.players[1 - p.id]);
         ctx.globalAlpha = 1;
         drawOpponentMarks(p, game.players[1 - p.id], world.chars[1 - p.id], game.frame, def);
@@ -2542,12 +3033,13 @@ export function createFightRenderer(ctx, W, H) {
         }
       }
       drawProjectiles(game, world);
+      drawTethers(game, world); // TETHER
       if (opts.boxes) for (const p of game.players) drawMoonDebug(p, world.chars[p.id]); // MOON
       if (opts.boxes) {
         for (const pr of game.projectiles) {
           const pd = world.chars[pr.owner].projectiles[pr.kind];
           const live = pd.phases ? pd.phases.find((ph) => pr.age >= ph.from && pr.age <= ph.to)?.box[0] : pd.hitbox[0]; // a box with phases shows only while it is out
-          if (!live || pr.hit) continue;
+          if (!live || pr.hit || pd.noHit || pr.age < 0) continue;
           const [bx, by, bw, bh] = boxRect(pr, live);
           ctx.strokeStyle = '#ff3b3b';
           ctx.lineWidth = 1;
@@ -2568,14 +3060,15 @@ export function createFightRenderer(ctx, W, H) {
           continue;
         }
         if (e.motion) {
+          if (e.motion.behind) continue; // drawn before the fighters (drawMotion below)
           const m = e.motion, n = m.sprite.count;
-          const step = Math.floor((e.age - 1) / m.hold);
+          const step = m.holds ? heldFrame(m.holds, Math.max(0, e.age - 1), false)[0] : Math.floor((e.age - 1) / m.hold);
           const fr = e.follow !== undefined && !m.once ? step % n : Math.min(n - 1, step);
           ctx.save();
           if (m.additive) ctx.globalCompositeOperation = 'lighter';
           if (m.alpha) ctx.globalAlpha = m.alpha;
           // Dust thins out over its last drawing.
-          if (m.fade && fr === n - 1) ctx.globalAlpha = Math.max(0.15, 1 - ((e.age - 1) - (n - 1) * m.hold) / m.hold);
+          if (m.fade && !m.holds && fr === n - 1) ctx.globalAlpha = Math.max(0.15, 1 - ((e.age - 1) - (n - 1) * m.hold) / m.hold);
           fxOp = opOf(m, null, null, 'dust'); // FXOPACITY
           drawSheetFrame(null, m.sprite, fr, sx, sy, e.facing);
           ctx.restore();
@@ -2585,7 +3078,7 @@ export function createFightRenderer(ctx, W, H) {
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
           fxOp = opSpark(e.spark, heldFrame(e.spark.holds, Math.max(0, e.age - 1), false)[0]); // FXOPACITY
-          drawSheetFrame(null, e.spark.sprite, heldFrame(e.spark.holds, Math.max(0, e.age - 1), false)[0], sx, sy, e.facing);
+          drawSheetFrame(null, e.spark.sprite, heldFrame(e.spark.holds, Math.max(0, e.age - 1), false)[0], sx, sy, e.facing, e.turn);
           ctx.restore();
           continue;
         }

@@ -1,0 +1,99 @@
+{
+ "name": "Rite Cancel",
+ "blend": "additive",
+ "cell_size": [
+  640,
+  640
+ ],
+ "anchor_in_cell": [
+  320,
+  320
+ ],
+ "anchor_is": "the centre of the character's body (about chest height)",
+ "draw_scale": 1.0,
+ "total_ticks": 35,
+ "burst_tick": 13,
+ "layer": "in front of the character",
+ "cells": [
+  {
+   "file": "01.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "02.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "03.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "04.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "05.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "06.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "07.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "08.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "09.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "10.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "11.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "12.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "13.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "14.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "15.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "16.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "17.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "18.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "19.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "20.png",
+   "hold_ticks": 2
+  }
+ ]
+}

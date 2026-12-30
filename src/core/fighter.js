@@ -20,9 +20,10 @@ export const riteUnlimited = (p, def) => !!def.rite?.gauge?.unlimitedWhile && (p
 const riteNeed = (p, g) => (g.fastWhile && (p.vars[g.fastWhile.var] | 0) > 0 ? g.fastWhile.rechargeFrames : g.rechargeFrames);
 
 /** The Rite gauge refills one bar at a time, each taking rechargeFrames, up to the fighter's max (a Cashout lowers it). */
-export function tickRite(p, def) {
+export function tickRite(p, def, paused = false) {
   const g = def.rite?.gauge;
   if (!g) return;
+  if (paused) return; // mid-combo (systems.json rite.pauseInCombo): the refill stands still, nothing is lost
   if (p.rite >= p.riteMax) { p.rite = p.riteMax; p.riteTimer = 0; return; }
   if (++p.riteTimer >= riteNeed(p, g)) { p.rite++; p.riteTimer = 0; }
 }
@@ -76,6 +77,7 @@ export function createFighter(def, side, x) {
     health: def.stats.health,
     contact: CONTACT.NONE,
     hitsDone: 0, // bitmask of this move's hit ids that already connected (multi-hit moves)
+    holdGround: 0, // training only: 1 = holding back guards on the spot, with no walk or dash back (0 in real play)
     forceCounter: 0, // training only: 1 = every hit on this fighter is a counter hit, 2 = a Witness counter (0 in real play)
     armorUsed: 0,
     consumed: [-1, -1, -1, -1, -1], // game frame of the last press used per button, so one press = one move
@@ -91,6 +93,7 @@ export function createFighter(def, side, x) {
     rcOk: 0, // 1 = the current move was cancelled into from a normal or special that had touched (a Rite Cancel can still take over in its first frames)
     cmdBtns: '', // the buttons of the command that started the current move ('' = not started by a command)
     hitFrame: -1, // the state frame on which this fighter's current move last hit with its body (the Forward Rite Cancel's window)
+    noPush: 0, // frames left with no body collision (a `tug` with `through` pulling the opponent past him)
     vault: 0, // the Forward Rite Cancel's jump: 0 none, 1 going through the opponent (can't act), 2 past them, still steered to arrival
     vaultT: 0, // frames into it
     vaultEnd: 0, // the frame he arrives (steering ends)
@@ -98,12 +101,17 @@ export function createFighter(def, side, x) {
     vaultVy: 0, // its upward speed (units/frame)
     vaultState: '', // the jump state it uses (anything else ends it)
     jumpDir: 8,
+    arc: '', // the jump he is in ('jump', 'superJump', 'airJump': its own gravity, stats.arcs); '' = stats.gravity
+    arcRem: 0, // the part of a unit of that gravity still owed (1/256 units)
+    airTime: 0, // frames moved since leaving the ground (the air dash waits for airdashMinTicks)
     airJumpsUsed: 0,
     airDashesUsed: 0,
     airUsed: [], // `perJump` groups already used this jump
     slide: 0, // pushback still to travel (signed, units), spread over slideLeft frames
     slideLeft: 0,
     slid: 0, // how far the slide moved the fighter this frame (for corner transfer)
+    slideOwn: 0, // 1: this slide stops at the wall and is not handed to the opponent (a move's stayAtWall)
+    dashJump: 0, // 1 = this jump was started out of a forward dash (its forward jump gets stats.dashJumpBoost)
     skid: 0, // the dash skid still being carried (signed, units/frame; skidInto)
     airHits: 0, // air momentum: air-to-air hits landed this combo (each shrinks the next lift); 0 on landing / combo end
     airPushed: 0, // 1 = an air normal pushed him forward this jump (his forward speed outlasts the landing)
@@ -117,6 +125,8 @@ export function createFighter(def, side, x) {
     kd: 0, // the knockdown the last hit asked for: 0 = the system's, 1 = hard, 2 = soft
     slideV: 0, // pending slide: the speed the fighter skids at once they reach the ground (signed, units; 0 = none)
     slideT: 0, // and for how many frames
+    awk: -1, // AWAKENING: which of the character's awakenings this player picked (-1 none; set from world.awk)
+    awake: 0, // 1 once it has switched on this round
     throwBy: -1, // while being thrown: the attacker's id
     heldBy: -1, // while in `grabbed` or carried (a `carry` move): the id of the fighter holding them
     throwMove: '',
@@ -235,6 +245,7 @@ export function enterState(p, def, name) {
   if (old && p.contact === CONTACT.NONE && p.hitsDone === 0 && !st.stun && !st.throwVictim) applyResources(p, def, old.onWhiff);
   p.skid = skidInto(p, def, p.state, name, st);
   if (p.vault && name !== p.vaultState) p.vault = 0; // hit, an air move, landing: the Forward Rite Cancel's jump is over
+  if (st.stance !== 'air' || st.stun || st.throwVictim || st.techable) p.arc = ''; // landed, hit or thrown: the jump is over (hitstun keeps its own gravity)
   p.state = name;
   p.frame = 0;
   p.stateTime = 0;
@@ -286,7 +297,11 @@ export function fireOnEnter(game, p, def, world) {
     switch (s.type) {
       case 'vel':
         if (v.x !== undefined) p.vx = v.x * p.facing;
-        if (v.y !== undefined) p.vy = v.y;
+        if (v.y !== undefined) {
+          p.vy = v.y;
+          // A move that sets his own height speed leaves the jump's arc: it was made for stats.gravity. An air dash doesn't.
+          if (!def.states[p.state].airdash) p.arc = '';
+        }
         break;
       case 'addVel':
         if (v.x !== undefined) p.vx += v.x * p.facing;
@@ -301,8 +316,19 @@ export function fireOnEnter(game, p, def, world) {
         const s2 = def.stats;
         const k = v === 'super' ? 'superJump' : v === 'air' ? 'airJump' : 'jump';
         const d = p.jumpDir;
-        p.vy = s2[`${k}Up`];
-        p.vx = (d === 9 ? s2[`${k}Forward`] : d === 7 ? -s2[`${k}Back`] : 0) * p.facing;
+        if (k === 'superJump' && p.arc === 'launch') {
+          // Following a launcher up is part of the combo, not one of movement.json's jumps: the combos were built on this rise.
+          p.vy = s2.launchJumpUp;
+          p.arc = '';
+        } else {
+          p.vy = s2[`${k}Up`];
+          p.arc = s2.arcs[k] ? k : ''; // each kind falls at the gravity its height and air time ask for
+        }
+        p.arcRem = 0;
+        // A forward jump out of a forward dash carries a little of the dash (stat dashJumpBoost, px/frame).
+        const boost = d === 9 && k !== 'airJump' && p.dashJump ? s2.dashJumpBoost || 0 : 0;
+        if (k !== 'airJump') p.dashJump = 0;
+        p.vx = (d === 9 ? s2[`${k}Forward`] + boost : d === 7 ? -s2[`${k}Back`] : 0) * p.facing;
         break;
       }
       case 'sound':
@@ -331,6 +357,100 @@ export function fireOnEnter(game, p, def, world) {
         const dir = gap === 0 ? p.facing : gap > 0 ? 1 : -1;
         const dist = (gap < 0 ? -gap : gap) - v.to;
         startSlide(p, dist > 0 ? dir * dist : 0, v.frames);
+        break;
+      }
+      case 'sling': {
+        // Thrown off one of his own listed projectiles standing within v.range of him (Augustus's Repel beside a rod):
+        // his speed becomes v.x sideways, away from it (forward when it stands exactly on him), and v.y upward. With
+        // none near, nothing happens (the move's own vel, listed before this, stands).
+        const near = game.projectiles.filter((q) => q.owner === p.id && !q.end && v.near.includes(q.kind) && Math.abs(q.x - p.x) <= v.range);
+        if (!near.length) break;
+        const t = near.reduce((m, q) => (Math.abs(q.x - p.x) < Math.abs(m.x - p.x) ? q : m));
+        if (v.x !== undefined) p.vx = v.x * (v.forward ? p.facing : t.x > p.x ? -1 : t.x < p.x ? 1 : p.facing); // forward: always the way he faces
+        if (v.y !== undefined) { p.vy = v.y; p.arc = ''; }
+        // setVar: vars of his set only when he was thrown off one (a charged version of the move: hitRequires)
+        for (const [k, n] of Object.entries(v.setVar ?? {})) { const d = def.mechanic.vars[k]; if (d) p.vars[k] = clampTo(n, d.min, d.max); }
+        // heat: the projectile he pushed off starts counting down that many frames (pr.hot); at 0 it becomes its kind's hotInto
+        if (v.heat && !(t.hot > 0)) t.hot = v.heat;
+        // overclock: the projectile he pushed off is fully charged at once (its kind's `charge`)
+        if (v.overclock) { const c = def.projectiles[t.kind]?.charge; if (c && (t.chg | 0) < c.full) t.chg = c.full; }
+        game.cues.push({ type: 'sling', p: p.id, x: t.x, y: 0 });
+        break;
+      }
+      case 'steer': {
+        // Steered in the air (Augustus's Riteful Repel M / H): while forward or back is held on this frame, his sideways
+        // speed becomes v.forward / v.back px a frame, counted toward where he faces. Neutral changes nothing.
+        const sd = relDirAt(p.input, 0, p.facing);
+        if ((sd === 3 || sd === 6 || sd === 9) && v.forward !== null) p.vx = p.facing * v.forward;
+        else if ((sd === 1 || sd === 4 || sd === 7) && v.back !== null) p.vx = p.facing * v.back;
+        break;
+      }
+      case 'aim': {
+        // The opponent he has just thrown downward (in his combo, in the air, falling) is steered to come down on the
+        // nearest of his listed projectiles standing ahead of him (Augustus's Skyhook throw at a rod): their sideways
+        // speed becomes what lands them there, kept between v.min and v.max percent of their falling speed, so the
+        // throw never turns too far from the way it was drawn. With none ahead, nothing changes. v.shock { name }: when
+        // they will reach it, his projectile of that name is made there, coming out as they arrive.
+        const o = game.players[1 - p.id], odef = world.chars[o.id];
+        if (!o.combo || o.y <= 0 || o.vy >= 0 || o.heldBy >= 0) break;
+        const ahead = game.projectiles.filter((q) => q.owner === p.id && !q.end && v.toward.includes(q.kind) && (q.x - o.x) * p.facing > 0);
+        const grav = gravityOf(game, o, odef, world);
+        let y = o.y, vy = o.vy, T = 0;
+        while (y > 0 && T < 120) { y += vy; vy -= grav; T++; } // frames until they reach the floor
+        if (!ahead.length) {
+          // elseSpawn { name }: with none ahead, his projectile of that name is made where they will come down
+          if (v.elseSpawn) spawnProjectile(game, world, p, def, { name: v.elseSpawn.name, x: 0, y: 0 }, { x: o.x + o.vx * T, y: 0, facing: p.facing });
+          break;
+        }
+        const t = ahead.reduce((m, q) => (Math.abs(q.x - o.x) < Math.abs(m.x - o.x) ? q : m));
+        const want = Math.trunc(Math.abs(t.x - o.x) / T), fall = -o.vy;
+        const sp = Math.max(Math.trunc(fall * v.min / 100), Math.min(Math.trunc(fall * v.max / 100), want));
+        o.vx = p.facing * sp;
+        // heat: true = the projectile they are thrown at blows as they arrive (its kind's hotInto), whatever its charge
+        if (v.heat && sp === want) t.hot = Math.max(1, T - 4); // (early: its blast is out while they are still in the air)
+        if (v.shock && sp === want) spawnProjectile(game, world, p, def, { name: v.shock.over && overclocked(def, t) ? v.shock.over : v.shock.name, x: 0, y: 0, wait: Math.max(0, T - 3) }, { x: t.x, y: 0, facing: p.facing });
+        game.cues.push({ type: 'aim', p: p.id, x: t.x, y: 0, on: sp === want ? 1 : 0 });
+        break;
+      }
+      case 'tug': {
+        // A pull on the opponent, not a hit (Augustus's Attract): they slide toward the nearest of this fighter's
+        // listed projectiles, at most v.dist and never past it; with none out, toward this fighter by at most v.else,
+        // stopping v.gap in front of him. Guarding does not stop it; a held, thrown or lying fighter is not moved.
+        const o = game.players[1 - p.id], ost = world.chars[o.id].states[o.state];
+        if (o.heldBy >= 0 || ost.throwVictim || (ost.floor && !v.lying)) break; // lying: true = a fighter lying on the floor is dragged too (his Riteful Attract)
+        const rods = game.projectiles.filter((q) => q.owner === p.id && !q.end && v.toward.includes(q.kind));
+        let d, from = p.x, rod = null;
+        if (rods.length) {
+          const t = rod = rods.reduce((m, q) => (Math.abs(q.x - o.x) < Math.abs(m.x - o.x) ? q : m)), g = t.x - o.x;
+          d = g > 0 ? Math.min(g, v.dist) : Math.max(g, -v.dist);
+          from = t.x;
+        } else {
+          const g = p.x - o.x, room = Math.max(0, Math.abs(g) - v.gap);
+          d = (g > 0 ? 1 : -1) * Math.min(room, v.else);
+        }
+        startSlide(o, d, v.frames);
+        // through: he stands between them and where the pull ends: no body collision while they slide, so they pass him
+        if (v.through && (from - p.x) * (o.x - p.x) < 0 && (o.x + d - p.x) * (o.x - p.x) < 0) p.noPush = v.frames + 1;
+        // shock: the pull will bring them all the way to the rod: his projectile v.shock.name is made there, v.shock.wait frames ahead
+        if (v.shock && rods.length && d === from - o.x) spawnProjectile(game, world, p, def, { name: v.shock.over && overclocked(def, rod) ? v.shock.over : v.shock.name, x: 0, y: 0, wait: v.shock.wait }, { x: from, y: 0, facing: o.x > p.x ? 1 : o.x < p.x ? -1 : p.facing }); // it faces away from him, so holding back from him guards it
+        // drawing only: where the pull comes from (a rod's place, or the fighter himself)
+        game.cues.push({ type: 'tug', p: p.id, x: from, y: 0, rod: rods.length ? 1 : 0 });
+        break;
+      }
+      case 'recall': {
+        // The oldest of this fighter's listed projectiles still out is used up and becomes projectile v.into where it
+        // stood, flying in a straight line to the point v.to from the fighter (forward, up), there in v.frames frames
+        // (Augustus's Recall: a rod comes back to his arm). v.count: a var of his that goes up by 1 for each one sent.
+        const old = game.projectiles.find((q) => q.owner === p.id && !q.end && v.kinds.includes(q.kind));
+        const d = def.projectiles[v.into];
+        if (!old || !d) break;
+        old.end = 2; // taken, not ended: no end effect of its own (combat.js)
+        const tx = p.x + p.facing * v.to[0], ty = p.y + v.to[1];
+        const pr = { owner: p.id, kind: v.into, x: old.x, y: old.y, facing: tx >= old.x ? 1 : -1, age: 0, vx: Math.trunc((tx - old.x) / v.frames), vy: Math.trunc((ty - old.y) / v.frames) };
+        if (d.persist) pr.hit = 0;
+        game.projectiles.push(pr);
+        game.cues.push({ p: p.id, type: 'spawn', name: v.into, x: old.x, y: old.y, facing: pr.facing });
+        if (v.count) applyResources(p, def, { vars: { [v.count]: 1 } });
         break;
       }
       case 'spawn':
@@ -520,6 +640,7 @@ function pickCommand(game, p, def, world, allowed, reuse = '') {
       if (cmd.oneAtATime && game.projectiles.some((q) => q.owner === p.id && cmd.oneAtATime.includes(q.kind))) continue;
       if (cmd.perJump && p.airUsed.includes(cmd.perJump)) continue;
       if (cmd.needsOut && !game.projectiles.some((q) => q.owner === p.id && q.kind === cmd.needsOut && !q.end)) continue;
+      if (cmd.needsNear && !game.projectiles.some((q) => q.owner === p.id && !q.end && cmd.needsNear.kinds.includes(q.kind) && Math.abs(q.x - p.x) <= cmd.needsNear.range)) continue;
       const presses = commandInput(game, p, cmd, world, buffer, reuse);
       if (!presses) continue;
       // An attack button's move takes the S pressed with it along, so that S can't start anything later.
@@ -557,7 +678,7 @@ function usedUp(p, cmd, world) {
   if (!rule || cmd.kind !== 'normal') return false;
   return (p.string[cmd.move] || 0) >= (rule[cmd.buttons] ?? rule.default ?? 1);
 }
-const overCombo = (o, cmd) => !!o.combo && (o.combo.used[cmd.move] || 0) >= cmd.perCombo;
+const overCombo = (o, cmd) => !!o.combo && (cmd.perComboOf ?? [cmd.move]).reduce((n, id) => n + (o.combo.used[id] || 0), 0) >= cmd.perCombo;
 
 /**
  * Would this throw grab the opponent as they stand right now? A throw command only comes out in range of an
@@ -607,6 +728,8 @@ function startCommand(game, p, def, world, pick, viaCancel = p.viaCancel) {
     p.riteful = 0;
     if (!pick.to && def.states[`${pick.cmd.move}_rf`]) { to = `${pick.cmd.move}_rf`; riteful = true; }
   }
+  // AWAKENING: while his Awakening is on, a move it changes starts as its awakened version (a Riteful version wins).
+  if (!riteful && p.awake && def.awakenings?.[p.awk]?.swap[to]) to = def.awakenings[p.awk].swap[to];
   enterState(p, def, to);
   p.rcOk = rcOk;
   p.cmdBtns = pick.cmd.buttons;
@@ -729,7 +852,7 @@ function startVault(game, p, opp, def, world, F) {
   const g = def.stats.gravity, og = gravityOf(game, opp, odef, world);
   const [, bh] = bodySize(def);
   const tol = pct(bh, F.levelPct);
-  const up = def.stats.jumpUp;
+  const up = def.stats.vaultUp;
   const plan = (vy0) => {
     let y = p.y, vy = vy0, oy = opp.y, ovy = opp.vy;
     for (let t = 1; t < 240; t++) {
@@ -771,11 +894,11 @@ function startVault(game, p, opp, def, world, F) {
 function steerVault(game, p, def, world) {
   const F = world.sys.rite.cancel.forward;
   const opp = game.players[1 - p.id];
-  if (p.vaultT === 0) p.vy = p.vaultVy;
+  if (p.vaultT === 0) { p.vy = p.vaultVy; p.arc = ''; } // its own rise, at stats.gravity: not one of the jumps in movement.json
   const left = p.vaultEnd - p.vaultT;
   if (left > 0) {
     const target = opp.x + p.vaultDir * pct(bodySize(def)[0], F.behindPct);
-    const max = pct(def.stats.jumpForward, F.maxSpeedPct);
+    const max = pct(def.stats.vaultSpeed, F.maxSpeedPct);
     const v = Math.trunc((target - p.x) / left) * p.vaultDir;
     p.vx = Math.max(0, Math.min(max, v)) * p.vaultDir;
   } else {
@@ -806,6 +929,19 @@ function openCancels(st, p) {
 }
 
 /** Decide what to do this frame: start a move, cancel, jump, crouch, walk, stand. */
+/**
+ * Guarding in place (battle.proximityGuard): while the opponent is in the startup or active frames of an attack of
+ * their own body within that distance, holding back does not walk away. Projectiles and unblockables do not count.
+ */
+function guardsInPlace(p, opp, world) {
+  const r = world.battle.proximityGuardUnits;
+  if (!r || !opp) return false;
+  const mv = world.chars[opp.id].states[opp.state].move;
+  if (!mv || mv.guard === 'unblockable' || !(mv.damage > 0) || !(mv.active > 0)) return false;
+  if (opp.frame >= mv.startup - 1 + mv.active) return false; // recovering
+  return Math.abs(opp.x - p.x) <= r;
+}
+
 function decide(game, p, opp, def, world) {
   if (p.vault === 1) return; // the Forward Rite Cancel's jump: nothing until he is past the opponent
   const st = def.states[p.state];
@@ -904,7 +1040,7 @@ function decide(game, p, opp, def, world) {
     : st.kind === 'normal' && p.meter >= world.sys.vow.cancelCost && windows.some((w) => w.into.has('#special')));
   const allowed = st.free
     ? (cmd) => cmd.neutral && (cmd.kind !== 'vow' || vowOk)
-    : (cmd) => (cmd.kind === 'vow' ? vowOk : false) || (!(st.kind === 'normal' && usedUp(p, cmd, world)) && windows.some((w) => w.into.has(cmd.move) || (cmd.neutral && w.into.has(`#${cmd.kind}`))));
+    : (cmd) => (cmd.kind === 'vow' ? vowOk : false) || (!(st.kind === 'normal' && usedUp(p, cmd, world)) && windows.some((w) => w.into.has(cmd.move) || (cmd.neutral && !cmd.byName && w.into.has(`#${cmd.kind}`))));
   const pick = pickCommand(game, p, def, world, allowed);
   if (pick) {
     // A chase: cancelled into from a move that hit, a move with `chase` starts that state instead (no tell).
@@ -925,13 +1061,15 @@ function decide(game, p, opp, def, world) {
   if (!st.free && !air && dir >= 7 && !mode?.noJump && windows.some((w) => w.into.has('#superjump'))) {
     p.jumpDir = dir;
     enterState(p, def, 'superJump');
+    p.arc = 'launch'; // read by the jump event below: a combo's jump, with its own speed (launchJumpUp)
     return;
   }
   const stats = def.stats;
 
   if (air) {
     // Airdash (66 / 44) and double jump (a fresh up), each limited per jump.
-    if (canDash && p.airDashesUsed < stats.airDashes) {
+    // An air dash also needs height and a moment since leaving the ground (movement.json).
+    if (canDash && p.airDashesUsed < stats.airDashes && p.y >= stats.airdashMinHeight && p.airTime >= stats.airdashMinTicks) {
       const f = dirMotionNow(inp, rules, '66', p.facing);
       if (f || dirMotionNow(inp, rules, '44', p.facing)) {
         p.airDashesUsed++;
@@ -958,16 +1096,18 @@ function decide(game, p, opp, def, world) {
 
   if (canJump && dir >= 7) {
     p.jumpDir = dir;
+    const dashed = p.state === 'dashF' || (p.state === 'dashStop' && p.skid * p.facing > 0); // out of a forward dash, or its glide
     // Down then up quickly (28) is a super jump.
     enterState(p, def, dirMotionNow(inp, rules, '28', p.facing) ? 'superJumpSquat' : 'jumpSquat');
+    p.dashJump = dashed ? 1 : 0;
     return;
   }
   if (canDash) {
     if (dirMotionNow(inp, rules, '66', p.facing)) { enterState(p, def, 'dashF'); return; }
-    if (dirMotionNow(inp, rules, '44', p.facing)) { enterState(p, def, 'backdash'); return; }
+    if (!p.holdGround && dirMotionNow(inp, rules, '44', p.facing)) { enterState(p, def, 'backdash'); return; }
   }
   if (!st.free) return;
-  const want = modeState(p, def, dir <= 3 ? 'crouch' : dir === 6 ? 'walkF' : dir === 4 ? 'walkB' : 'idle');
+  const want = modeState(p, def, dir <= 3 ? 'crouch' : dir === 6 ? 'walkF' : dir === 4 && !p.holdGround && !guardsInPlace(p, opp, world) ? 'walkB' : 'idle');
   // stopAt: let go to idle only as a drawing starts, so the one on screen finishes (Toyle's shuffle walks).
   if (dir === 5 && st.stopAt && !st.stopAt.includes(p.frame)) return;
   if (p.state !== want) enterState(p, def, want);
@@ -1044,9 +1184,9 @@ export function advanceAndDecide(game, p, opp, def, world, hooks) {
 }
 
 /** The gravity pulling on a fighter this frame (units/frame per frame), in its current state. */
-function gravityOf(game, p, def, world) {
+function gravityOf(game, p, def, world, base = p.arc ? def.stats.arcs[p.arc] >> 8 : def.stats.gravity) {
   const st = def.states[p.state];
-  let g = def.stats.gravity;
+  let g = base;
   if (st.gravityPct !== 10000) g = pct(g, st.gravityPct);
   // Air normal momentum: he hangs while he swings (startup and active frames), full gravity in recovery.
   const mv = st.move;
@@ -1062,7 +1202,7 @@ function gravityOf(game, p, def, world) {
   for (const pr of game.projectiles) {
     if (pr.owner === p.id) continue;
     const z = world.chars[pr.owner].projectiles[pr.kind].zone;
-    if (z && z.gravityPct !== 10000 && inZone(pr, z, p)) g = pct(g, z.gravityPct);
+    if (z && z.gravityPct !== 10000 && (!z.juggled || (p.combo && st.stun && !pr.hit)) && inZone(pr, z, p)) g = pct(g, z.gravityPct);
   }
   return g;
 }
@@ -1075,7 +1215,13 @@ export function move(game, p, def, world) {
   const fr = st.frames[p.frame < st.frames.length ? p.frame : st.frames.length - 1];
   p.x += p.vx;
   p.y += p.vy;
-  if (fr.gravity) p.vy -= gravityOf(game, p, def, world);
+  if (fr.gravity) {
+    if (p.arc) {
+      p.arcRem += def.stats.arcs[p.arc];
+      p.vy -= gravityOf(game, p, def, world, p.arcRem >> 8);
+      p.arcRem &= 255;
+    } else p.vy -= gravityOf(game, p, def, world);
+  }  p.airTime = st.stance === 'air' ? p.airTime + 1 : 0;
   if (p.state === 'slide') p.vx = pct(p.vx, world.combo.hit.slide.frictionPct); // the skid slows down
   if (p.skid && !p.hitstop) {
     // The dash skid (skidInto): moves the fighter on top of their own speed, a little less each frame.
@@ -1146,7 +1292,8 @@ export function land(game, p, def, world) {
 }
 
 /** Start a pushback slide of `dist` units (signed, world direction). */
-export function startSlide(p, dist, frames) {
+export function startSlide(p, dist, frames, own = 0) {
+  p.slideOwn = own;
   p.slide = dist;
   p.slideLeft = dist === 0 ? 0 : Math.max(1, frames);
 }
@@ -1164,30 +1311,44 @@ function isqrt(n) {
   return x;
 }
 
+/** A projectile whose kind charges (`charge`) and is fully charged: overclocked (also while it counts down to its burst). */
+export function overclocked(def, pr) {
+  const c = def.projectiles[pr.kind]?.charge;
+  return !!c && (pr.chg | 0) >= c.full;
+}
+
 export function spawnProjectile(game, world, p, def, v, at = p) {
   // wait: it is made now (and placed now) but its age starts at -wait, so its phases, drawing and life all come that
   // much later (Jay's Dec 1 Moonrise: the spot is locked on the plant, the moon rises after the warning).
   // byVar: { var, names }: the projectile is names[the owner's var now] (none for a missing entry).
-  const name = typeof v === 'string' ? v : v.byVar ? v.byVar.names[p.vars[v.byVar.var] | 0] : v.name;
+  const name0 = typeof v === 'string' ? v : v.byVar ? v.byVar.names[p.vars[v.byVar.var] | 0] : v.name;
+  // AWAKENING: while it is on, a projectile it names is made as another one, has another limit, or outlives a combo on its owner.
+  const aw = p.awake ? def.awakenings?.[p.awk]?.projectiles : null;
+  const name = aw?.[name0]?.as ?? name0;
+  const awp = aw?.[name] ?? null;
   const d = name ? def.projectiles[name] : null;
   if (!d) return;
   const lim = world.battle.halfWidthUnits - px(30); // nothing is placed past the wall (owner, Nov 30)
   const x0 = v.under === 'opponent' ? game.players[1 - p.id].x : at.x + at.facing * (v.x ?? d.spawn[0]);
-  const x = Math.max(-lim, Math.min(lim, x0));
+  const reach = at.facing * (v.reach ?? 0); // where it strikes, from where it is made (that spot stays inside the stage)
+  const x = Math.max(-lim, Math.min(lim, x0 + reach)) - reach;
   const pr = { owner: p.id, kind: name, x, y: (d.fromGround ? 0 : at.y) + (v.y ?? d.spawn[1]), facing: at.facing, age: v.wait ? -v.wait : 0 };
   if (v.wait) pr.wait = v.wait; // drawing only reads it (how long the warning has been up)
   if (d.persist) pr.hit = 0; // 1 once it has hit: it stays, and hits no more
+  if (v.charged && d.charge) pr.chg = d.charge.full; // charged: true = it starts fully charged (overclocked at once)
   if (d.wake) {
     pr.woke = -1; // the age it woke at
     if (d.wake.limit > 0) {
-      const out = game.projectiles.filter((q) => q.owner === p.id && q.kind === name && !q.end);
+      const out = game.projectiles.filter((q) => q.owner === p.id && d.wake.limitWith.includes(q.kind) && !q.end);
       if (out.length >= d.wake.limit) out[0].end = 1; // the oldest goes
     }
   }
-  if (d.limit > 0) {
+  const limit = awp?.limit ?? d.limit;
+  if (limit > 0) {
     const out = game.projectiles.filter((q) => q.owner === p.id && q.kind === name && !q.end);
-    if (out.length >= d.limit) out[0].end = 1; // the oldest goes
+    if (out.length >= limit) out[0].end = 1; // the oldest goes
   }
+  if (awp?.lives) pr.lives = awp.lives; // combos on its owner it outlives (endsWhenHit)
   if (d.fall) pr.vy = d.speedY; // an arc: its upward speed falls off each frame
   if (d.fall && d.aimAt) {
     // An aimed arc: with one of the owner's listed projectiles lying ahead, it comes down on that one instead.
@@ -1218,7 +1379,7 @@ export function spawnProjectile(game, world, p, def, v, at = p) {
       if (pr.vx !== 0) pr.facing = pr.vx > 0 ? 1 : -1;
     }
   }
-  if (d.ownerOnHit) pr.from = p.state; // the move that made it
+  if (d.ownerOnHit || d.ownerOnBlock) pr.from = p.state; // the move that made it
   if (d.path) { pr.x0 = pr.x; pr.y0 = pr.y; } // a curling projectile: its path is measured from here
   if (d.carry) pr.carrying = 0; // set once it hits: the opponent rides along with it (combat.js moveProjectiles)
   if (d.burst) {

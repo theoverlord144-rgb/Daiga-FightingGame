@@ -124,6 +124,7 @@ function endRound(game, world) {
     const keep = { input: p.input, meter: p.meter, burst: p.burst };
     Object.assign(p, createFighter(def, p.id, p.id === 0 ? -world.battle.startXUnits : world.battle.startXUnits));
     p.input = keep.input;
+    p.awk = world.awakening && def.awakenings?.[world.awk[p.id]] ? world.awk[p.id] : -1; // AWAKENING: the pick carries, it is off again
     p.meter = rules.meterCarries ? keep.meter : p.meter;
     p.burst = rules.burstRefillsEachRound && world.burst ? world.burst.start : keep.burst;
   }

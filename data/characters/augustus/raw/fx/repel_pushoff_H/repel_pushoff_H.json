@@ -1,0 +1,72 @@
+{
+ "name": "repel_pushoff_H",
+ "blend": "additive",
+ "use": "Repel H; anchor is the point it fires from (top), bolt goes straight down and splashes on the floor",
+ "cell": [
+  440,
+  505
+ ],
+ "anchor_in_cell": [
+  235,
+  43
+ ],
+ "loop": false,
+ "frames": [
+  {
+   "file": "01.png",
+   "hold_ticks": 1,
+   "source_video_frame": 90
+  },
+  {
+   "file": "02.png",
+   "hold_ticks": 1,
+   "source_video_frame": 91
+  },
+  {
+   "file": "03.png",
+   "hold_ticks": 1,
+   "source_video_frame": 92
+  },
+  {
+   "file": "04.png",
+   "hold_ticks": 1,
+   "source_video_frame": 93
+  },
+  {
+   "file": "05.png",
+   "hold_ticks": 2,
+   "source_video_frame": 95
+  },
+  {
+   "file": "06.png",
+   "hold_ticks": 2,
+   "source_video_frame": 97
+  },
+  {
+   "file": "07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 99
+  },
+  {
+   "file": "08.png",
+   "hold_ticks": 2,
+   "source_video_frame": 101
+  },
+  {
+   "file": "09.png",
+   "hold_ticks": 2,
+   "source_video_frame": 103
+  },
+  {
+   "file": "10.png",
+   "hold_ticks": 2,
+   "source_video_frame": 105
+  },
+  {
+   "file": "11.png",
+   "hold_ticks": 2,
+   "source_video_frame": 107
+  }
+ ],
+ "total_ticks": 18
+}

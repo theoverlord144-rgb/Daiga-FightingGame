@@ -1,0 +1,75 @@
+{
+ "move": "Augustus hit_stand_low",
+ "fps": 60,
+ "canvas": [
+  408,
+  706
+ ],
+ "origin_in_canvas": [
+  255,
+  706
+ ],
+ "total_ticks": 23,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 1,
+   "source_video_frame": 71
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 3,
+   "source_video_frame": 75
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 3,
+   "source_video_frame": 79
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 3,
+   "source_video_frame": 83
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 3,
+   "source_video_frame": 87
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 2,
+   "source_video_frame": 93
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 95
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 2,
+   "source_video_frame": 97
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 2,
+   "source_video_frame": 99
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 2,
+   "source_video_frame": 101
+  }
+ ],
+ "use": "standing hit reaction, struck low or in the body",
+ "hold_frames": [
+  2,
+  5
+ ],
+ "recover_from_frame": 6,
+ "colour_sets": {
+  "frames": "black and gold, already coloured (default and fallback)",
+  "frames_key": "key colours for the live palette swap; same file names"
+ }
+}

@@ -5,6 +5,7 @@
 // in what order comes from data/ui/select.json; without it (plain Node) the whole cast is shown. Drawing only.
 import { drawPortrait, hintBar, FONT, DISPLAY, UI } from './common.js';
 import { uiData, uiFont, uiPicture } from './ui-art.js';
+import { createAwakeningDemo } from '../awakening-demo.js';
 
 const MODE_NAMES = { versus: 'VERSUS', cpu: 'VERSUS CPU', training: 'TRAINING', mission: 'MISSIONS' };
 const SIDE = [
@@ -32,6 +33,10 @@ const NAME_BAR = { w: 360, h: 40, lift: 14, name: [0.06, 0.5], sub: [0.08, 1.5],
 const TILE = { y: 436, w: 104, h: 62, gap: 10, slant: 14 };
 const SLIDE_IN = 12; // frames for a new fighter to slide onto the panel
 const FLASH = 14; // frames of the confirm flash
+// The Awakening card (Jay, Dec 30): a square window showing the Awakening being used, its explanation under it;
+// left / right turns to the next card like a page. y = its top; win = the square's side; flip = frames a page turn takes;
+// zoom = the size the fight is drawn at inside the square; floor = px of floor shown under the fighters' feet line.
+const CARD = { w: 240, y: 50, head: 36, win: 224, text: 62, foot: 22, edge: 20, flip: 10, zoom: 0.6, peek: 14 }; // zoom: unless the Awakening's demo.view gives its own
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const outCubic = (v) => 1 - (1 - v) ** 3;
@@ -85,7 +90,7 @@ export function createSelectScreen(app, { mode = 'versus', last = null, stageId 
   const sides = [0, 1].map((i) => {
     const prev = last?.[i];
     const cursor = prev ? Math.max(0, cast.findIndex((c) => c.id === prev.id)) : 0;
-    return { cursor, pal: prev ? prev.pal : i, done: false, movedAt: 0, doneAt: -99 }; // movedAt 0: both slide in as the screen opens
+    return { cursor, pal: prev ? prev.pal : i, done: false, movedAt: 0, doneAt: -99, pick: false, awk: -1, flipAt: -99, flipFrom: 0, flipDir: 1, demo: null, rend: null }; // pick: choosing an Awakening; awk: the one chosen // movedAt 0: both slide in as the screen opens
   });
   let wait = -1; // frames after both picked, before moving on
   const oneController = mode !== 'versus';
@@ -97,11 +102,50 @@ export function createSelectScreen(app, { mode = 'versus', last = null, stageId 
     return sides[0].done ? mergeMenus(menu[0], menu[1]) : menu[1];
   }
 
+  // AWAKENING (Jay, Dec 30): a fighter with Awakenings asks for one right after being picked; the last pick per
+  // character is remembered (localStorage toska.awakening.v1).
+  const AWK_KEY = 'toska.awakening.v1';
+  const awkSaved = () => { try { return JSON.parse(localStorage.getItem(AWK_KEY)) || {}; } catch { return {}; } };
+  const awkList = (s) => cast[s.cursor].def?.awakenings ?? [];
+  /** The demonstration of side i's highlighted Awakening (none in plain Node, where there is nothing to draw on). */
+  function showAwakening(i) {
+    const s = sides[i], def = cast[s.cursor].def;
+    s.demo = null;
+    if (!ctx || !app.makeWorld || !app.fightRenderer || !def?.awakenings?.[s.awk]) return;
+    s.rend ??= app.fightRenderer(); // its own: effects and camera of one card never touch the other's
+    s.demo = createAwakeningDemo({ world: app.makeWorld(def, def, null, [s.awk, -1]), def, k: s.awk });
+  }
+  function turnAwakening(i, dir) {
+    const s = sides[i], n = awkList(s).length;
+    if (n < 2) return;
+    s.flipFrom = s.awk; s.flipDir = dir; s.flipAt = t;
+    s.awk = (s.awk + n + dir) % n;
+    showAwakening(i);
+  }
   function confirm(i) {
     const s = sides[i];
     const other = sides[1 - i];
     if (cast[s.cursor].locked) return; // coming soon: can't be picked
     const def = cast[s.cursor].def;
+    if (awkList(s).length && !s.pick) {
+      if (other.done && cast[other.cursor].id === cast[s.cursor].id && other.pal === s.pal) s.pal = (s.pal + 1) % def.palettes.colors.length; // same fighter, same colours
+      s.pick = true;
+      const was = awkSaved()[cast[s.cursor].id];
+      s.awk = was >= 0 && was < awkList(s).length ? was : 0;
+      s.flipAt = -99;
+      showAwakening(i);
+    } else if (s.pick) {
+      s.pick = false; s.demo = null;
+      try { localStorage.setItem(AWK_KEY, JSON.stringify({ ...awkSaved(), [cast[s.cursor].id]: s.awk })); } catch { /* no storage */ }
+      s.done = true; s.doneAt = t;
+      return;
+    } else s.awk = -1;
+    if (s.pick) { // the voice line plays as the fighter is picked; READY waits for the Awakening
+      let l0 = def.art?.voice?.select;
+      if (Array.isArray(l0)) l0 = l0[Math.floor(Math.random() * l0.length)];
+      if (l0) app.music?.voice?.(def.id, l0, i, { group: 'vo_moment', kind: 'select', trim: def.art.voice.trims?.[l0] ?? 0 });
+      return;
+    }
     // Same fighter, same colours: move this one to the next colour so the two can be told apart.
     if (other.done && cast[other.cursor].id === cast[s.cursor].id && other.pal === s.pal) s.pal = (s.pal + 1) % def.palettes.colors.length;
     s.done = true;
@@ -109,6 +153,88 @@ export function createSelectScreen(app, { mode = 'versus', last = null, stageId 
     let line = def.art?.voice?.select; // the character's voice on being picked (a list: one at random)
     if (Array.isArray(line)) line = line[Math.floor(Math.random() * line.length)];
     if (line) app.music?.voice?.(def.id, line, i, { group: 'vo_moment', kind: 'select', trim: def.art.voice.trims?.[line] ?? 0 });
+  }
+
+  // AWAKENING: while one is being chosen, its card over the fighter's side (the demonstration, the name, what it
+  // changes; the other cards peek out behind); once chosen, just its name.
+  function wrapText(text, x, y, w, lh, max) {
+    let line = '', n = 0;
+    for (const wd of String(text).split(' ')) {
+      if (line && ctx.measureText(line + wd).width > w) { ctx.fillText(line.trim(), x, y + n * lh); line = ''; if (++n >= max) return; }
+      line += wd + ' ';
+    }
+    ctx.fillText(line.trim(), x, y + n * lh);
+  }
+  /** One card's face. live = draw the running demonstration in its window (else the window is dark). */
+  function awakeningCard(i, k, x, colour, live) {
+    const s = sides[i], list = awkList(s), A = list[k], C = CARD;
+    const h = C.head + C.win + C.text + C.foot, wx = x + (C.w - C.win) / 2, wy = C.y + C.head;
+    ctx.fillStyle = 'rgba(14,10,23,0.94)';
+    ctx.fillRect(x, C.y, C.w, h);
+    // The window.
+    ctx.save();
+    ctx.fillStyle = UI.abyss;
+    ctx.fillRect(wx, wy, C.win, C.win);
+    ctx.beginPath(); ctx.rect(wx, wy, C.win, C.win); ctx.clip();
+    if (live && s.demo && s.rend) {
+      const pal = s.pal, foe = (s.pal + 1) % paletteCount(cast[s.cursor]);
+      const view = A.demo?.view ?? {}, z = view.zoom ?? C.zoom; // view.x: game px the window looks to the right of the middle
+      ctx.translate(wx + C.win / 2 - (W / 2 + (view.x ?? 0)) * z, wy + C.win - H * z + C.peek);
+      ctx.scale(z, z);
+      s.rend.draw(s.demo.game, s.demo.world, { hud: false, zoom: false, labels: false, boxes: false, combo: false, stinger: false, palettes: [pal, foe] });
+    }
+    ctx.restore();
+    ctx.strokeStyle = colour; ctx.lineWidth = 2;
+    ctx.strokeRect(x + 1, C.y + 1, C.w - 2, h - 2);
+    ctx.lineWidth = 1; ctx.globalAlpha *= 0.6;
+    ctx.strokeRect(wx + 0.5, wy + 0.5, C.win - 1, C.win - 1);
+    ctx.globalAlpha /= 0.6;
+    // Name, with the page arrows.
+    leanText(ctx, A.name.toUpperCase(), x + C.w / 2, C.y + C.head / 2 + 1, { font: `21px ${BOLD}`, color: colour, align: 'center' });
+    if (list.length > 1) {
+      ctx.font = `700 13px ${FONT}`; ctx.fillStyle = UI.mist; ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left'; ctx.fillText('◀', x + 10, C.y + C.head / 2 + 1);
+      ctx.textAlign = 'right'; ctx.fillText('▶', x + C.w - 10, C.y + C.head / 2 + 1);
+    }
+    // What it changes.
+    ctx.font = `500 11px ${FONT}`; ctx.fillStyle = UI.white; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    wrapText(A.text ?? '', wx, wy + C.win + 8, C.win, 14, 4);
+    // Which card of how many.
+    const dy = C.y + h - C.foot / 2 - 1;
+    list.forEach((_, d) => {
+      ctx.fillStyle = d === k ? colour : 'rgba(246,242,255,0.28)';
+      ctx.beginPath(); ctx.arc(x + C.w / 2 + (d - (list.length - 1) / 2) * 14, dy, d === k ? 4 : 3, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+  function awakeningPanel(i) {
+    const s = sides[i], list = awkList(s), left = i === 0, C = CARD;
+    if (!list.length || (!s.pick && !s.done)) return;
+    const colour = cast[s.cursor].def.art?.awakening?.colour ?? UI.white;
+    const x = left ? C.edge : W - C.edge - C.w;
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    if (!s.pick) {
+      leanText(ctx, '◆ ' + list[s.awk]?.name.toUpperCase(), left ? x + 6 : x + C.w - 6, 66, { font: `16px ${BOLD}`, color: colour, align: left ? 'left' : 'right', shadow: 'rgba(14,10,23,0.95)' });
+      ctx.restore();
+      return;
+    }
+    const h = C.head + C.win + C.text + C.foot;
+    // The other pages, peeking out behind on both sides.
+    if (list.length > 1) for (const dx of [-C.peek, C.peek]) {
+      ctx.fillStyle = 'rgba(14,10,23,0.8)';
+      ctx.fillRect(x + dx, C.y + 12, C.w, h - 24);
+      ctx.globalAlpha = 0.4; ctx.strokeStyle = colour; ctx.lineWidth = 1.5;
+      ctx.strokeRect(x + dx + 0.5, C.y + 12.5, C.w - 1, h - 25);
+      ctx.globalAlpha = 1;
+    }
+    // The page turn: the old card closes toward its spine, the new one opens from the other edge.
+    const f = clamp01((t - s.flipAt) / C.flip);
+    const old = f < 0.5, sx = Math.max(0.02, old ? 1 - f * 2 : outCubic(f * 2 - 1));
+    const spine = (s.flipDir > 0) === old ? x : x + C.w;
+    ctx.translate(spine, 0); ctx.scale(sx, 1); ctx.translate(-spine, 0);
+    awakeningCard(i, old ? s.flipFrom : s.awk, x, colour, !old);
+    if (f < 1) { ctx.fillStyle = `rgba(246,242,255,${0.22 * (1 - Math.abs(f * 2 - 1))})`; ctx.fillRect(x, C.y, C.w, h); } // the page catching the light
+    ctx.restore();
   }
 
   const who = (i) => (oneController && i === 1 ? (mode === 'cpu' ? 'CPU' : 'DUMMY') : `P${i + 1}`);
@@ -398,7 +524,7 @@ export function createSelectScreen(app, { mode = 'versus', last = null, stageId 
       t++;
       if (wait >= 0) {
         if (++wait >= 30) {
-          const picks = sides.map((s) => ({ id: cast[s.cursor].id, pal: s.pal }));
+          const picks = sides.map((s) => ({ id: cast[s.cursor].id, pal: s.pal, ...(s.awk >= 0 ? { awk: s.awk } : {}) })); // awk: only for a fighter with Awakenings
           if (mode === 'mission') app.go('mission', { picks }); // missions use the default stage
           else app.go('stage', { mode, picks, stageId }); // then the stage (stage-select.js)
         }
@@ -410,16 +536,25 @@ export function createSelectScreen(app, { mode = 'versus', last = null, stageId 
         if (!m.back) continue;
         if (oneController) {
           if (sides[1].done) sides[1].done = false;
+          else if (sides[1].pick) sides[1].pick = false;
           else if (sides[0].done) sides[0].done = false;
+          else if (sides[0].pick) sides[0].pick = false;
           else { app.go('title', { index: { versus: 0, cpu: 1, training: 2, mission: 3 }[mode] }); return; }
           menu[0].back = false;
         } else if (sides[i].done) sides[i].done = false;
+        else if (sides[i].pick) { sides[i].pick = false; sides[i].demo = null; }
         else { app.go('sides', {}); return; }
       }
       for (const i of [0, 1]) {
         const s = sides[i];
         const m = controllerFor(i, menu);
         if (!m || s.done) continue;
+        if (s.pick) { // AWAKENING: up / down chooses, confirm takes it
+          if (m.left || m.up) turnAwakening(i, -1);
+          if (m.right || m.down) turnAwakening(i, 1);
+          if (m.confirm || m.buttons.H || m.buttons.S || (m.start && !m.escape)) { confirm(i); if (oneController) break; }
+          continue;
+        }
         const pals = paletteCount(cast[s.cursor]);
         if (m.left) s.cursor = (s.cursor + cast.length - 1) % cast.length;
         if (m.right) s.cursor = (s.cursor + 1) % cast.length;
@@ -429,6 +564,7 @@ export function createSelectScreen(app, { mode = 'versus', last = null, stageId 
         if (m.confirm || m.buttons.H || m.buttons.S || (m.start && !m.escape)) { confirm(i); if (oneController) break; }
       }
       if (sides[0].done && sides[1].done) wait = 0;
+      for (const s of sides) if (s.pick && s.demo) { s.demo.step(); s.rend.notice(s.demo.game, s.demo.world); } // the cards' demonstrations
     },
     draw() {
       background();
@@ -441,6 +577,8 @@ export function createSelectScreen(app, { mode = 'versus', last = null, stageId 
       versus();
       namePlate(0);
       namePlate(1);
+      awakeningPanel(0);
+      awakeningPanel(1);
       // Header.
       const hg = ctx.createLinearGradient(0, 0, 0, 46);
       hg.addColorStop(0, 'rgba(14,10,23,0.85)');
@@ -455,7 +593,7 @@ export function createSelectScreen(app, { mode = 'versus', last = null, stageId 
       hintBar(ctx, W, H, {
         label: MODE_NAMES[mode],
         text: whose,
-        keys: [['←→', 'Fighter'], ['↑↓', 'Colour'], ['J', 'Confirm'], ['K', 'Back']],
+        keys: sides.some((s) => s.pick) ? [['←→', 'Turn the card'], ['J', 'Choose'], ['K', 'Back']] : [['←→', 'Fighter'], ['↑↓', 'Colour'], ['J', 'Confirm'], ['K', 'Back']],
       });
       // Both picked: a last flash before the stage select.
       if (wait >= 0) {

@@ -3,9 +3,9 @@
 // px, all lined up on one point) and vfx/ (cells on black, additive, placed by the brief's pivot, scale and angle).
 // The frames are cut whole (no re-centring, one scale), the effect cells too, and the sprite blocks and the effect's
 // `at` / `angle` are printed for the character file.
-//   node scripts/avner-canvas-prep.mjs [5S|j236|jS|advent]
+//   node scripts/avner-canvas-prep.mjs [5L|5M|5H|5S|5S-dec3|j236|jS|advent]
 //
-// 5S (Avner_5S/Avner_5S_Brief.md): lined up on the back heel (420, 960). The brief puts the heel on his position, but
+// 5S-dec3 (Avner_5S/Avner_5S_Brief.md): lined up on the back heel (420, 960). The brief puts the heel on his position, but
 // his game idle (idle-test) stands 61 game px further back than the brief's 00_idle on that canvas (-77..53 vs
 // -16..113 from his position), so the move would jump forward on its first frame: the heel goes 61 px behind it, and
 // the brief's idle then sits exactly on the game's. Crescent pivot (364, 700) at (+536, -370) from the heel, scale
@@ -16,6 +16,7 @@
 // +26.3 degrees.
 import fs from 'node:fs';
 import { decodePng, encodePng } from './png.mjs';
+import { recolour } from './augustus-palette.mjs';
 
 const DIR = 'data/characters/avner/';
 const K = 190 / 700; // game px per canvas px
@@ -26,7 +27,32 @@ const STORE = 2 * K; // sheets are stored at twice game size, drawn at scale 0.5
 // the first body sheet's anchor).
 const numbered = (n) => Array.from({ length: n }, (_, i) => String(i + 1).padStart(2, '0')); // 01, 02, ...
 const MOVES = {
+  // 5L (Dec 23, Avner_Kling_Slash/Avner_Slash_Brief.md; a sample cut from a video): one 850 x 706 canvas, floor = its
+  // bottom edge, the brief's origin x 316. Its idle_reference stands 11 game px ahead of the game's idle on that origin,
+  // so the origin goes 11 px behind his position. 01 and 15 (nearly the idle) are left out to fit 5L's 19 frames.
+  '5L': {
+    src: 'Avner_Kling_Slash/',
+    bodies: [{ out: '5L-kling.png', anchor: [316, 706], at: [-11, 0], frames: ['02_draw_back', '03_raise', '04_windup', '05_windup_lift', '06_smear', '07_cut', '08_hold_a', '09_hold_b', '10_return_a', '11_return_b', '12_return_c', '13_return_d', '14_return_e', '16_settle'] }],
+  },
+  // 5M, 5H, 5S (Dec 24, second pass, Avner_Kling_Normals_v2/Avner_Normals_Brief.md; the Dec 23 pass is in
+  // Avner_Kling_Normals/): cut from videos like 5L, each move on its own canvas (floor = its bottom edge, the brief's
+  // origin). Their idle_reference is 5L's, so the same 11 px back. 5M's 09 (a repeat of 08) is left out to fit its 33 frames.
+  '5M': {
+    src: 'Avner_Kling_Normals_v2/5M/',
+    bodies: [{ out: '5M-kling2.png', anchor: [438, 704], at: [-11, 0], frames: numbered(18).filter((f) => f !== '09') }],
+    // the second cut's arc of light: the flat sweep (slash-fx-prep.mjs) mirrored, so it ends in front of him
+    mirrorSheet: { from: 'sweep-medium-flat.png', out: 'sweep-medium-flat-fwd.png', cells: 5 },
+  },
+  '5H': {
+    src: 'Avner_Kling_Normals_v2/5H/',
+    bodies: [{ out: '5H-kling2.png', anchor: [414, 963], at: [-11, 0], frames: numbered(20) }],
+  },
   '5S': {
+    src: 'Avner_Kling_Normals_v2/5S/',
+    bodies: [{ out: '5S-kling2.png', anchor: [298, 1047], at: [-11, 0], frames: numbered(15) }],
+  },
+  // the 5S before it (Dec 3), kept so its sheet can be cut again
+  '5S-dec3': {
     src: 'Avner_5S/',
     bodies: [{ out: '5S-new.png', anchor: [420, 960], at: [-61, 0], frames: ['01_keyA_coil', '02_pushup', '03_keyB_hit', '04_keyC_top', '05_recovery'] }],
     fx: [{ name: 'crescent5S', out: 'crescent-5S.png', cells: [1, 2, 3, 4, 5, 6].map((i) => `5S_rising_crescent_${i}`), pivot: [364, 700], canvas: [420 + 536, 960 - 370], scale: 0.66, angle: -42 }],
@@ -118,31 +144,6 @@ const MOVES = {
       { name: 'streak5H', out: 'fx-5H-streak.png', anchor: [1309, 1465], at: [0, 0], frames: [1, 2, 3, 4, 5, 6].map((i) => `fx/5H/streak_${i}`) },
     ],
   },
-  'toyle-dash': {
-    dir: 'data/characters/toyle/', src: 'raw/dashes/', flat: true, k: 185 / 1369,
-    bodies: [
-      { out: 'dash-v2.png', anchor: [1309, 1465], at: [0, 0], frames: ['1_KeyA_drop', '2_launch', '3_KeyB_shoot', '4_pullup', '5_KeyC_recover'].map((n) => 'dash_forward/' + n) },
-      { out: 'backdash-v2.png', anchor: [1309, 1465], at: [0, 0], frames: ['1_KeyA_pushoff', ...Array(6).fill('2_KeyB_air'), '3_touchdown', '4_KeyC_land'].map((n) => 'dash_back/' + n),
-        lifts: [0, 20, 35, 44, 44, 35, 20, 0, 0] },
-    ],
-  },
-};
-
-const read =(f) => { const im = decodePng(fs.readFileSync(f)); const ch = im.data.length / (im.width * im.height); return { ...im, ch }; };
-
-/** Box of everything visible over a list of images (alpha, or brightness for black-ground art). */
-function bounds(ims, lit) {
-  let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
-  for (const { width: W, height: H, data, ch } of ims) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = (y * W + x) * ch;
-    const on = lit ? data[i] + data[i + 1] + data[i + 2] > 12 : data[i + 3] > 0;
-    if (on) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  }
-  return [x0, y0, x1 + 1, y1 + 1];
-}
-
-/** Downscale a crop by s with 4 x 4 supersampling, premultiplied alpha. Returns RGBA. */
-function shrink(im, box, s, lit) {
   // neta (Dec 24, Neta_Brief.md in data/characters/neta/raw/first-set/): each animation on its own canvas, floor = its bottom
   // edge, the brief's origin (the ground under his idle hip) on his position. Same scale as Avner: the idle stands
   // 700 canvas px = 190 game px. stance-exit is mine: the stance's own opening drawings, played back to the idle.
@@ -226,6 +227,124 @@ function shrink(im, box, s, lit) {
       { out: 'fx-jH-blast.png', anchor: [322, 322], at: [0, 0], frames: numbered(20).map((f) => `jH/fx/${f}`) },
     ],
   },
+  // neta-new (Dec 26): 5S and its Daiga column, j.S and its ring (back / front halves) and spike, the throw (grab, hit with
+  // its wrap-and-blast effect, break). Anchors are each JSON's origin_in_canvas / anchor_in_cell (raw/<name>/<name>.json).
+  'neta-new': {
+    dir: 'data/characters/neta/', src: 'raw/', flat: true,
+    bodies: [
+      ...[['5S', 21, [277, 717]], ['jS', 28, [353, 557]], ['throw_whiff', 12, [269, 706]], ['throw_hit', 26, [332, 740]], ['throw_break', 19, [468, 714]]].map(([n, count, anchor]) => ({
+        out: `${n.replace('_', '-')}.png`, anchor, at: [0, 0], frames: numbered(count).map((f) => `${n}/frames/${f}`) })),
+      // the throw's own two sheets: drawings 1-4 while the hold lasts (the lift), 5-26 after
+      { out: 'throw-hit-a.png', anchor: [332, 740], at: [0, 0], frames: numbered(4).map((f) => `throw_hit/frames/${f}`) },
+      { out: 'throw-hit-b.png', anchor: [332, 740], at: [0, 0], frames: numbered(26).slice(4).map((f) => `throw_hit/frames/${f}`) },
+      { out: 'fx-5S.png', anchor: [-51, 865], at: [0, 0], frames: numbered(20).map((f) => `5S/fx/${f}`) },
+      { out: 'fx-jS-back.png', anchor: [409, 542], at: [0, 0], frames: numbered(28).map((f) => `jS/fx/back/${f}`) },
+      { out: 'fx-jS-front.png', anchor: [409, 542], at: [0, 0], frames: numbered(9).map((f) => `jS/fx/front/${f}`) },
+      { out: 'fx-throw.png', anchor: [357, 265], at: [0, 0], frames: numbered(23).map((f) => `throw_hit/fx/${f}`) },
+    ],
+  },
+  // augustus (Dec 27; second package Dec 28, raw/Augustus_Brief.md): every body sheet is cut twice, black and gold from
+  // raw/<move>/frames and crimson from raw/<move>/frames_key recoloured with the crimson palette of
+  // raw/augustus_palettes.json (scripts/augustus-palette.mjs); same cells, so one sprite block serves both
+  // (sheets/<move>.png and <move>-crimson.png). Drawing counts and anchors are read from each move's own JSON
+  // (origin_in_canvas). The three lightning effects (raw/fx) are cut on their anchor; the arc also upside down (2H).
+  'augustus': {
+    dir: 'data/characters/augustus/', src: 'raw/', flat: true,
+    get bodies() {
+      const json = (f) => JSON.parse(fs.readFileSync('data/characters/augustus/raw/' + f, 'utf8'));
+      const body = ['idle', 'walk_forward', 'walk_back', 'crouch_enter', 'crouch_loop', 'crouch_exit', '5L', '5M', '5H', '5S', '2L', '2M', '2H', '5R_plant', '236_attract', '214_repel', '2R_recall', '623_groundwire', 'jump_start', 'jump_air', 'jump_land', 'jL', 'jM', 'jH', 'jS', '623_groundwire_throw', 'dash_forward', 'dash_back', 'air_dash', 'air_backdash', '214M_repel', '214H_repel', '214L_repel_rod', 'jR', 'j236_skyhook', 'j236_skyhook_throw',
+        // Dec 30: hit reactions, knockdown, get-up, parry, Absolve (whole clips)
+        'throw_attempt', 'absolve', 'air_hit', 'crouch_hit', 'getup', 'hit_stand_high', 'hit_stand_low', 'knockdown', 'launch', 'parry', 'tumble'].flatMap((n) => {
+        const j = json(`${n}/${n}.json`), files = j.frames.map((f) => f.file.replace(/^frames\/|\.png$/g, ''));
+        return [['frames', '', null], ['frames_key', '-crimson', 'crimson']].map(([set, tag, recolour]) => ({
+          out: `${n.replaceAll('_', '-')}${tag}.png`, anchor: j.origin_in_canvas, at: [0, 0], recolour, frames: files.map((f) => `${n}/${set}/${f}`),
+          // Repel M / H: the travelling drawings are drawn that far above his origin (the engine supplies the height)
+          ...(j.loop_drawn_lift_px ? { lifts: files.map((_, i) => (i + 1 >= j.travel_loop_frames[0] && i + 1 <= j.travel_loop_frames[1] ? -j.loop_drawn_lift_px : 0)) } : {}) }));
+      });
+      const fx = [['spark_crackle', 'spark-crackle.png', false], ['spark_streak', 'spark-streak.png', false], ['spark_arc', 'spark-arc.png', false], ['spark_arc', 'spark-arc-rise.png', true], ['rod_column', 'rod-column.png', false], ['rod_tether', 'rod-tether.png', false], ['repel_blast', 'repel-blast.png', false],
+        // the second effect set (Dec 28): lightning (additive) and three dust sheets (normal blending)
+        ['rod_ground_burst', 'rod-ground-burst.png', false], ['rod_crackle', 'rod-crackle.png', false], ['rod_shock_burst', 'rod-shock-burst.png', false], ['attract_pull', 'attract-pull.png', false], ['launch_blast', 'launch-blast.png', false], ['recall_catch', 'recall-catch.png', false], ['dust_stomp', 'dust-stomp.png', false], ['dust_impact', 'dust-impact.png', false], ['dust_skid', 'dust-skid.png', false], ['grab_clamp', 'grab-clamp.png', false], ['skyhook_sweep', 'skyhook-sweep.png', false], ['heavy_hit', 'heavy-hit.png', false], ['repel_pushoff_L', 'repel-pushoff-l.png', false], ['repel_pushoff_M', 'repel-pushoff-m.png', false], ['repel_pushoff_H', 'repel-pushoff-h.png', false],
+        // Dec 29: the overclocked rod's smoke and its explosion (normal blending)
+        ['rod_overclock_warning', 'rod-overclock-warning.png', false], ['rod_overclock_explosion', 'rod-overclock-explosion.png', false],
+        // Dec 30: Live Guard (an Awakening): the discharge and the three body sparks
+        ['guard_discharge', 'guard-discharge.png', false], ['guard_spark_arc', 'guard-spark-arc.png', false], ['guard_spark_crawl', 'guard-spark-crawl.png', false], ['guard_spark_knot', 'guard-spark-knot.png', false]].map(([n, out, flipV]) => {
+        const j = json(`fx/${n}/${n}.json`);
+        return { out, anchor: j.anchor_in_cell, at: [0, 0], flipV, frames: j.frames.map((f) => `fx/${n}/${f.file.replace('.png', '')}`) };
+      });
+      // the rod: one still picture; the key-colour one goes through the palette like his body (anchor = where it meets the ground)
+      const rj = json('rod/rod.json');
+      const rod = [{ out: 'rod.png', anchor: rj.anchor_in_cell, at: [0, 0], frames: ['rod/' + rj.files.frames.replace('.png', '')] },
+        { out: 'rod-crimson.png', anchor: rj.anchor_in_cell, at: [0, 0], recolour: 'crimson', frames: ['rod/' + rj.files.frames_key.replace('.png', '')] }];
+      // Dec 30: clips the game plays in pieces (art.block enter / loop / hit, the spin's start and loop, the parry's catch):
+      // [folder, out, first drawing, last drawing], cut on the folder's own origin, in both colours
+      const parts = [['block_stand', 'block-stand-enter', 1, 2], ['block_stand', 'block-stand-loop', 3, 5], ['block_stand', 'block-stand-hit', 6, 9],
+        ['crouch_block', 'crouch-block-enter', 1, 1], ['crouch_block', 'crouch-block-loop', 2, 4], ['crouch_block', 'crouch-block-hit', 5, 8],
+        ['air_block', 'air-block-enter', 1, 3], ['air_block', 'air-block-loop', 4, 7],
+        ['throw', 'throw-a', 1, 9], ['throw', 'throw-b', 10, 31], ['spin', 'spin-start', 1, 4], ['spin', 'spin-loop', 5, 11], ['parry', 'parry-success', 5, 9]].flatMap(([n, out, a, b]) => {
+        const j = json(`${n}/${n}.json`), files = j.frames.map((f) => f.file.replace(/^frames\/|\.png$/g, '')).slice(a - 1, b);
+        return [['frames', '', null], ['frames_key', '-crimson', 'crimson']].map(([set, tag, recolour]) => ({ out: `${out}${tag}.png`, anchor: j.origin_in_canvas, at: [0, 0], recolour, frames: files.map((f) => `${n}/${set}/${f}`) }));
+      });
+      const value = [...body, ...fx, ...rod, ...parts];
+      Object.defineProperty(this, 'bodies', { value });
+      return value;
+    },
+  },
+  // augustus-fx (Dec 28): only his second effect set, so new effects can be cut without re-cutting every body sheet.
+  'augustus-fx': {
+    dir: 'data/characters/augustus/', src: 'raw/', flat: true,
+    get bodies() { return MOVES.augustus.bodies.filter((b) => ['rod-ground-burst.png', 'rod-crackle.png', 'rod-shock-burst.png', 'attract-pull.png', 'launch-blast.png', 'recall-catch.png', 'dust-stomp.png', 'dust-impact.png', 'dust-skid.png', 'grab-clamp.png', 'skyhook-sweep.png', 'heavy-hit.png', 'repel-pushoff-l.png', 'repel-pushoff-m.png', 'repel-pushoff-h.png'].includes(b.out) || b.out.startsWith('rod-overclock-')); },
+  },
+  // augustus-new: only the newest body sheet(s), so one new move can be cut without re-cutting them all.
+  'augustus-new': {
+    dir: 'data/characters/augustus/', src: 'raw/', flat: true,
+    get bodies() { return MOVES.augustus.bodies.filter((b) => ['throw-attempt', 'throw-a', 'throw-b'].includes(b.out.replace(/(-crimson)?\.png$/, '')) || b.out.startsWith('guard-')); },
+  },
+  // neta-cashout (Dec 27): his Rite Cashout, the Daiga dome (raw/rite_cashout; body anchor = origin_in_canvas, both effect
+  // layers share one cell and one anchor = his origin).
+  'neta-cashout': {
+    dir: 'data/characters/neta/', src: 'raw/', flat: true,
+    bodies: [
+      { out: 'rite-cashout.png', anchor: [370, 714], at: [0, 0], frames: numbered(23).map((f) => `rite_cashout/frames/${f}`) },
+      { out: 'fx-cashout-gather.png', anchor: [923, 905], at: [0, 0], frames: numbered(8).map((f) => `rite_cashout/fx/gather/${f}`) },
+      { out: 'fx-cashout-dome.png', anchor: [923, 905], at: [0, 0], frames: numbered(14).map((f) => `rite_cashout/fx/dome/${f}`) },
+    ],
+  },
+  // neta-block (Dec 26): his nine block clips (enter / loop / hit, standing, crouching, in the air); anchors are each
+  // JSON's origin_in_canvas (raw/<name>/<name>.json).
+  'neta-block': {
+    dir: 'data/characters/neta/', src: 'raw/', flat: true,
+    bodies: [['block_enter', 6, [243,716]], ['block_loop', 4, [214,709]], ['block_hit', 13, [433,716]], ['crouch_block_enter', 6, [366,431]], ['crouch_block_loop', 4, [269,428]], ['crouch_block_hit', 14, [410,443]], ['air_block_enter', 4, [298,489]], ['air_block_loop', 4, [279,489]], ['air_block_hit', 10, [374,489]]]
+      .map(([n, count, anchor]) => ({ out: `${n.replaceAll('_', '-')}.png`, anchor, at: [0, 0], frames: numbered(count).map((f) => `${n}/frames/${f}`) })),
+  },
+  // neta-hit (Dec 26): getting hit on the ground (raw/hit_high, hit_low, crouch_hit; anchors = origin_in_canvas).
+  'neta-hit': {
+    dir: 'data/characters/neta/', src: 'raw/', flat: true,
+    bodies: [['hit_high', 14, [358, 706]], ['hit_low', 19, [451, 716]], ['crouch_hit', 13, [520, 479]]]
+      .map(([n, count, anchor]) => ({ out: `${n.replaceAll('_', '-')}.png`, anchor, at: [0, 0], frames: numbered(count).map((f) => `${n}/frames/${f}`) })),
+  },
+  // neta-airdash (Dec 26): air dash and air back dash (raw/air_dash, raw/air_backdash; anchors = origin_in_canvas).
+  'neta-airdash': {
+    dir: 'data/characters/neta/', src: 'raw/', flat: true,
+    bodies: [['air_dash', 21, [395, 528]], ['air_backdash', 20, [306, 509]]]
+      .map(([n, count, anchor]) => ({ out: `${n.replaceAll('_', '-')}.png`, anchor, at: [0, 0], frames: numbered(count).map((f) => `${n}/frames/${f}`) })),
+  },
+  // neta-sonic (Dec 26): the third hit layer, sonic rings (raw/hitfx3/hitfx/neta_hitfx_sonic.json; no heavy cells).
+  'neta-sonic': {
+    dir: 'data/characters/neta/', src: 'raw/hitfx3/hitfx/', flat: true,
+    bodies: [['light', 11, 169], ['medium', 11, 243]].map(([k, n, c]) => ({ out: `sonic-${k}.png`, anchor: [c, c], at: [0, 0], frames: numbered(n).map((f) => `sonic_${k}/${f}`) })),
+  },
+  // neta-react (Dec 27): launched, falling, knockdown, get-up, crumple, spin, landing on his feet (raw/<name>; anchors = origin_in_canvas).
+  'neta-react': {
+    dir: 'data/characters/neta/', src: 'raw/', flat: true,
+    bodies: [['launch', 8, [274, 713]], ['launch_fall', 7, [270, 730]], ['air_recover', 9, [311, 706]], ['knockdown', 11, [335, 706]], ['getup_back', 13, [295, 706]], ['crumple', 17, [304, 706]], ['spin_start', 3, [336, 706]], ['spin_loop', 8, [290, 722]]]
+      .map(([n, count, anchor]) => ({ out: `${n.replaceAll('_', '-')}.png`, anchor, at: [0, 0], frames: numbered(count).map((f) => `${n}/frames/${f}`) })),
+  },
+  // neta-parry (Dec 27): the parry attempt and the successful parry (raw/parry, raw/parry_success; anchors = origin_in_canvas).
+  'neta-parry': {
+    dir: 'data/characters/neta/', src: 'raw/', flat: true,
+    bodies: [['parry', 19, [261, 722]], ['parry_success', 17, [261, 722]]]
+      .map(([n, count, anchor]) => ({ out: `${n.replaceAll('_', '-')}.png`, anchor, at: [0, 0], frames: numbered(count).slice(n === 'parry' ? 1 : 0).map((f) => `${n}/frames/${f}`) })), // the attempt's drawing 1 (his idle) is left out: the palm is out by the catch window's first frame
+  },
   // neta-lightning (Dec 25): the second layer of his hit effect, over the pulse (raw/hit-pulse/neta_hitfx_lightning.json).
   'neta-lightning': {
     dir: 'data/characters/neta/', src: 'raw/hit-pulse/', flat: true,
@@ -249,6 +368,31 @@ function shrink(im, box, s, lit) {
       { name: 'ground', out: '214-ground-glow.png', anchor: [329, 701], at: [0, 0], frames: ['01_splash', '02_puddle', '03_spike_rise', '04_spike_full', '05_spike_break'].map((n) => `214/fx/ground_${n}_glow`) },
     ],
   },
+  'toyle-dash': {
+    dir: 'data/characters/toyle/', src: 'raw/dashes/', flat: true, k: 185 / 1369,
+    bodies: [
+      { out: 'dash-v2.png', anchor: [1309, 1465], at: [0, 0], frames: ['1_KeyA_drop', '2_launch', '3_KeyB_shoot', '4_pullup', '5_KeyC_recover'].map((n) => 'dash_forward/' + n) },
+      { out: 'backdash-v2.png', anchor: [1309, 1465], at: [0, 0], frames: ['1_KeyA_pushoff', ...Array(6).fill('2_KeyB_air'), '3_touchdown', '4_KeyC_land'].map((n) => 'dash_back/' + n),
+        lifts: [0, 20, 35, 44, 44, 35, 20, 0, 0] },
+    ],
+  },
+};
+
+const read =(f) => { const im = decodePng(fs.readFileSync(f)); const ch = im.data.length / (im.width * im.height); return { ...im, ch }; };
+
+/** Box of everything visible over a list of images (alpha, or brightness for black-ground art). */
+function bounds(ims, lit) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+  for (const { width: W, height: H, data, ch } of ims) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * ch;
+    const on = lit ? data[i] + data[i + 1] + data[i + 2] > 12 : data[i + 3] > 0;
+    if (on) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  return [x0, y0, x1 + 1, y1 + 1];
+}
+
+/** Downscale a crop by s with 4 x 4 supersampling, premultiplied alpha. Returns RGBA. */
+function shrink(im, box, s, lit) {
   const [x0, y0, x1, y1] = box ?? [0, 0, im.width, im.height];
   const w = Math.ceil((x1 - x0) * s), h = Math.ceil((y1 - y0) * s), out = new Uint8Array(w * h * 4), N = 4;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -284,6 +428,21 @@ for (const id of process.argv[2] ? [process.argv[2]] : Object.keys(MOVES)) {
     // One crop for every drawing of a sheet, so each keeps its place on the canvas.
     const cache = new Map(), load = (f) => { if (!cache.has(f)) cache.set(f, read(frameFile(f))); return cache.get(f); };
     let body = B.frames.map((f, n) => (B.lifts?.[n] ? moveTo(load(f), [0, 0], [0, -B.lifts[n]]) : load(f))); // lifts: canvas px raised off the floor
+    if (B.centre) body = body.map((im) => { // centre: cells of different sizes, each one's middle on the anchor
+      const [w, h] = B.centre, data = new Uint8Array(w * h * 4), x0 = (w - im.width) >> 1, y0 = (h - im.height) >> 1;
+      for (let y = 0; y < im.height; y++) data.set(im.data.subarray(y * im.width * 4, (y + 1) * im.width * 4), ((y + y0) * w + x0) * 4);
+      return { ...im, width: w, height: h, data };
+    });
+    if (B.recolour) { // a colour made from key-colour drawings and a palette (Augustus)
+      const spec = JSON.parse(fs.readFileSync(SRC + 'augustus_palettes.json', 'utf8'));
+      body = body.map((im) => ({ ...im, data: recolour(Uint8Array.from(im.data), im.ch, spec, B.recolour) }));
+    }
+    if (B.flipV) { // upside down, about the anchor's height (an effect that rises instead of falling)
+      body = body.map((im) => { const row = im.width * im.ch, data = new Uint8Array(im.data.length);
+        for (let y = 0; y < im.height; y++) data.set(im.data.subarray(y * row, (y + 1) * row), (im.height - 1 - y) * row);
+        return { ...im, data }; });
+      B.anchor = [B.anchor[0], body[0].height - 1 - B.anchor[1]];
+    }
     if (B.speck) body = body.map((im) => despeck(im, ...B.speck));
     if (B.more) body = body.concat(B.more.frames.map((f) => moveTo(load(f), B.more.anchor, B.anchor, B.more.mirror)));
     const bb = bounds(body, false);
@@ -293,6 +452,10 @@ for (const id of process.argv[2] ? [process.argv[2]] : Object.keys(MOVES)) {
     const n = body.length, nc = B.columns ?? n;
     console.log(B.out, JSON.stringify({ image: 'sheets/' + B.out, columns: nc, rows: Math.ceil(n / nc), count: n, frameW: bs.w, frameH: bs.h,
       originX: Math.round(-ox * 2), originY: Math.round(oy * 2), scale: 0.5 }));
+  }
+  if (M.mirrorSheet) {
+    const { from, out, cells } = M.mirrorSheet, im = read(MDIR + 'sheets/' + from), w = im.width / cells;
+    sheet(Array.from({ length: cells }, (_, n) => { const c = moveTo(crop(im, [n * w, 0, (n + 1) * w, im.height]), [0, 0], [0, 0], true, w); return { w, h: im.height, data: c.data }; }), out, MDIR);
   }
   // Whole-canvas effects on black (Toyle's normals): one crop of everything lit, cut like a body, drawn additive.
   for (const C of M.canvasFx ?? []) {
@@ -309,11 +472,6 @@ for (const id of process.argv[2] ? [process.argv[2]] : Object.keys(MOVES)) {
     let fx = F.cells.map((f) => read(SRC + 'vfx/' + f + '.png'));
     let pv = F.pivots ?? fx.map(() => F.pivot);
     if (F.mirror) { fx = fx.map((im) => moveTo(im, [0, 0], [0, 0], true, im.width)); pv = pv.map(([x, y], n) => [fx[n].width - 1 - x, y]); }
-    if (B.centre) body = body.map((im) => { // centre: cells of different sizes, each one's middle on the anchor
-      const [w, h] = B.centre, data = new Uint8Array(w * h * 4), x0 = (w - im.width) >> 1, y0 = (h - im.height) >> 1;
-      for (let y = 0; y < im.height; y++) data.set(im.data.subarray(y * im.width * 4, (y + 1) * im.width * 4), ((y + y0) * w + x0) * 4);
-      return { ...im, width: w, height: h, data };
-    });
     const rel = fx.map((im, n) => { const b = bounds([im], true); return [b[0] - pv[n][0], b[1] - pv[n][1], b[2] - pv[n][0], b[3] - pv[n][1]]; });
     const u = [Math.min(...rel.map((r) => r[0])), Math.min(...rel.map((r) => r[1])), Math.max(...rel.map((r) => r[2])), Math.max(...rel.map((r) => r[3]))];
     const s = MSTORE * F.scale;

@@ -654,7 +654,10 @@ try {
     for (let k = 0; k < 16; k++) { s.shot(String(k + 1).padStart(2, '0')); s.go('', '', 4); }
   });
   // 236: the pool laid at medium range, then Avner walks into it (boxes, every 4th frame).
-  scene('ne-236', 'neta', 'avner', 260, (s) => { s.opts = { boxes: true }; s.go('', '', 4); for (const k of ['D', 'DF', 'FM']) s.go(k, '', 1); for (let k = 0; k < 11; k++) { s.shot('lay' + String(k + 1).padStart(2, '0')); s.go('', '', 4); } s.until('', 'K', (g) => g.projectiles[0]?.woke >= 0, 60); for (let k = 0; k < 14; k++) { s.shot('set' + String(k + 1).padStart(2, '0')); s.go('', '', 3); } });
+  scene('ne-236', 'neta', 'avner', 260, (s) => { s.opts = { boxes: true }; s.go('', '', 4); for (const k of ['D', 'DF', 'FM']) s.go(k, '', 1); for (let k = 0; k < 11; k++) { s.shot('lay' + String(k + 1).padStart(2, '0')); s.go('', '', 4); } s.until('', 'K', (g) => g.projectiles[0]?.woke >= 0, 60); for (let k = 0; k < 14; k++) { s.shot('set' + String(k + 1).padStart(2, '0')); s.go('', '', 3); } });  // Riteful Catalyst and Riteful Gehenna, with boxes (ne-rf214, ne-rf236).
+  scene('ne-rf214', 'neta', 'avner', 160, (s) => { s.opts = { boxes: true }; s.go('', '', 4); s.game.players[0].riteful = 180; for (const k of ['D', 'DK', 'KL']) s.go(k, '', 1); for (let k = 0; k < 24; k++) { s.shot(String(k * 3).padStart(2, '0')); s.go('', '', 3); } });
+  scene('ne-rf236', 'neta', 'avner', 170, (s) => { s.opts = { boxes: true }; s.go('', '', 4); s.game.players[0].riteful = 180; for (const k of ['D', 'DF', 'FM']) s.go(k, '', 1); s.go('', '', 27); for (let k = 0; k < 30; k++) { s.shot(String(28 + k * 3)); s.go('', '', 3); } });
+
   // His walks; 2R (the ball rises, darts at a fighter behind and above, pops); stance M's shot and spike on an airborne Avner.
   scene('ne-walk', 'neta', 'avner', 500, (s) => { s.go('', '', 4); for (let k = 0; k < 6; k++) { s.go('F', '', 10); s.shot('fwd' + (k + 1)); } s.go('', '', 6); for (let k = 0; k < 6; k++) { s.go('K', '', 15); s.shot('back' + (k + 1)); } });
   scene('ne-2R', 'neta', 'avner', 300, (s) => { s.opts = { boxes: true }; s.go('', '', 4); s.go('DR', '', 1); s.go('', '', 27); for (let k = 0; k < 30; k++) { s.go('', '', 4); s.shot('f' + String(k + 1).padStart(2, '0')); } });
@@ -677,6 +680,87 @@ try {
     s.go('', '', 20); s.go('U', '', 1); film(13, 'jump'); });
   // Air normals, with boxes, every 3rd frame.
   for (const [b, gap, wait] of [['L', 110, 24], ['M', 80, 20], ['H', 130, 14]]) scene('ne-j' + b, 'neta', 'avner', gap, (s) => { s.opts = { boxes: true }; s.go('', '', 4); s.go('U', '', 1); s.go('', '', wait); s.go(b, '', 1); for (let k = 0; k < (b === 'H' ? 14 : 8); k++) { s.go('', '', 3); s.shot('f' + String(k + 1).padStart(2, '0')); } });
+  // The throw: grab, lift with the Daiga wrap, blast, slam (every 3rd frame); ne-throw-miss = the grab alone.
+  scene('ne-throw', 'neta', 'avner', 60, (s) => { s.go('', '', 4); s.go('FH', '', 1); for (let k = 0; k < 26; k++) { s.go('', '', 3); s.shot('f' + String(k + 1).padStart(2, '0')); } });
+  scene('ne-throw-miss', 'neta', 'avner', 300, (s) => { s.go('', '', 4); s.go('FH', '', 1); for (let k = 0; k < 10; k++) { s.go('', '', 3); s.shot('f' + String(k + 1).padStart(2, '0')); } });
+  // His blocks (Dec 26): guard going in, a blocked 5H (every 2nd frame through the brace and back to the loop), letting go; crouching the same.
+  for (const [label, hold] of [['ne-block', 'K'], ['ne-block-crouch', 'DK']]) scene(label, 'neta', 'avner', 150, (s) => {
+    s.go(hold, 'H', 1); for (let k = 0; k < 28; k++) { s.go(hold, '', 2); s.shot('b' + String(k + 1).padStart(2, '0')); }
+    for (let k = 0; k < 6; k++) { s.go(hold.replace('K', ''), '', 2); s.shot('out' + (k + 1)); }
+  });
+  // Getting hit (Dec 26): Avner's 5L (high), 2M (low) on him standing, 5M on him crouching; every 2nd frame through the stun and the recovery.
+  for (const [label, hold, hit] of [['ne-hit-high', '', 'L'], ['ne-hit-low', '', 'DM'], ['ne-hit-crouch', 'D', 'M']]) scene(label, 'neta', 'avner', 110, (s) => {
+    s.go(hold, hit, 1); for (let k = 0; k < 34; k++) { s.go(hold, '', 2); s.shot('h' + String(k + 1).padStart(2, '0')); }
+  });
+  // Air dashes (Dec 26): jump, dash forward / back in the air, every 2nd frame through the dash and the brake.
+  for (const [label, d] of [['ne-airdash', 'F'], ['ne-airdash-back', 'K']]) scene(label, 'neta', 'avner', 500, (s) => {
+    s.go('U', '', 2); s.go('', '', 16); s.go(d, '', 1); s.go('', '', 1); s.go(d, '', 1);
+    for (let k = 0; k < 16; k++) { s.shot('a' + String(k + 1).padStart(2, '0')); s.go('', '', 2); }
+  });
+  // Sonic rings (Dec 26): his 5L, 5M, 5H landing, a few frames after each hit.
+  for (const b of ['L', 'M', 'H']) scene('ne-sonic-' + b, 'neta', 'avner', 110, (s) => { if (!s.until(b, '', s.cue('hit'), 40)) return console.log('no hit'); for (let k = 0; k < 7; k++) { s.shot('r' + k); s.go('', '', 2); } });
+  // Launched, falling, knockdown, getting up (Dec 27): Avner's 5S on him, every 4th frame until he is standing.
+  scene('ne-launched', 'neta', 'avner', 90, (s) => { s.go('', 'S', 1); for (let k = 0; k < 44; k++) { s.go('', '', 4); s.shot('k' + String(k + 1).padStart(2, '0')); } });
+  // Parry (Dec 27): Neta parries Avner's 5L (the catch, every 2nd frame), then a missed parry (every 4th); ne-tech = a broken throw.
+  scene('ne-parry', 'neta', 'avner', 110, (s) => {
+    s.go('', 'L', 1); s.go('MH', '', 1);
+    for (let n = 1; n <= 14; n++) { s.shot(s.game.players[0].state + '-' + n); s.go('', '', 2); }
+    s.go('', '', 50); s.go('MH', '', 1);
+    for (let n = 1; n <= 8; n++) { s.shot('miss-' + n); s.go('', '', 4); }
+  });
+  scene('ne-tech', 'neta', 'avner', 60, (s) => { s.go('', '', 4); s.go('FH', '', 1); s.go('', '', 8); s.go('', 'H', 1); for (let n = 1; n <= 9; n++) { s.shot(s.game.players[0].state + '-' + n); s.go('', '', 3); } });
+  // Augustus's blocks, hit reactions, launch to get-up and parry (Dec 30), as Neta's scenes above but fewer pictures.
+  for (const [label, hold] of [['aug8-block', 'K'], ['aug8-block-crouch', 'DK']]) scene(label, 'augustus', 'avner', 150, (s) => {
+    s.go(hold, 'H', 1); for (let k = 0; k < 14; k++) { s.go(hold, '', 4); s.shot('b' + String(k + 1).padStart(2, '0')); }
+  });
+  for (const [label, hold, hit] of [['aug8-hit-high', '', 'L'], ['aug8-hit-low', '', 'DM'], ['aug8-hit-crouch', 'D', 'M']]) scene(label, 'augustus', 'avner', 110, (s) => {
+    s.go(hold, hit, 1); for (let k = 0; k < 12; k++) { s.go(hold, '', 3); s.shot('h' + String(k + 1).padStart(2, '0')); }
+  });
+  scene('aug8-launched', 'augustus', 'avner', 90, (s) => { s.go('', 'S', 1); for (let k = 0; k < 30; k++) { s.go('', '', 6); s.shot('k' + String(k + 1).padStart(2, '0')); } });
+  scene('aug8-parry', 'augustus', 'avner', 110, (s) => {
+    s.go('', 'L', 1); s.go('MH', '', 1);
+    for (let n = 1; n <= 8; n++) { s.shot(s.game.players[0].state + '-' + n); s.go('', '', 2); }
+    s.go('', '', 50); s.go('MH', '', 1);
+    for (let n = 1; n <= 7; n++) { s.shot('miss-' + n); s.go('', '', 4); }
+  });
+  // Dash effects and afterimages (Dec 27): forward dash, back dash, air dash; every 2nd frame.
+  scene('dashfx-ground', 'neta', 'avner', 600, (s) => { s.go('', '', 4); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); for (let k = 1; k <= 9; k++) { s.go('', '', 2); s.shot('f' + k); } s.go('', '', 30); s.go('K', '', 1); s.go('', '', 1); s.go('K', '', 1); for (let k = 1; k <= 8; k++) { s.go('', '', 2); s.shot('b' + k); } });
+  scene('dashfx-air', 'avner', 'neta', 600, (s) => { s.go('U', '', 1); s.go('', '', 14); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); for (let k = 1; k <= 9; k++) { s.go('', '', 2); s.shot('a' + k); } });
+  // Augustus (Dec 27): his standing normals against Avner, every 2nd / 3rd frame, boxes on. AUG_PAL=1 films crimson.
+  for (const [k, n, every] of [['L', 14, 2], ['M', 14, 3], ['H', 17, 3]]) scene('aug-5' + k, 'augustus', 'avner', 80, (s) => { s.opts = { boxes: true }; s.go('', '', 4); s.go(k, '', 1); for (let i = 0; i < n; i++) { s.go('', '', every); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  scene('aug-5S', 'augustus', 'avner', 150, (s) => { s.opts = { boxes: true }; s.go('', '', 4); s.go('S', '', 1); for (let i = 0; i < 12; i++) { s.go('', '', 3); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  for (const [k, n, gap] of [['L', 10, 100], ['M', 14, 120], ['H', 14, 75]]) scene('aug-2' + k, 'augustus', 'avner', gap, (s) => { s.opts = { boxes: true }; s.go('D', '', 16); s.go('D' + k, '', 1); for (let i = 0; i < n; i++) { s.go('D', '', 3); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  scene('aug-plant', 'augustus', 'avner', 300, (s) => { s.go('', '', 4); s.go('R', '', 1); for (let i = 0; i < 12; i++) { s.go('', '', 4); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  for (const k of ['L', 'H']) scene('aug-attract-' + k, 'augustus', 'avner', 350, (s) => { s.go('', '', 4); s.go('R', '', 1); s.go('', '', 50); s.go('D', '', 1); s.go('DF', '', 1); s.go('F' + k, '', 1); for (let i = 0; i < 12; i++) { s.go('', '', 4); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  scene('aug-repel', 'augustus', 'avner', 450, (s) => { s.go('', '', 4); s.go('D', '', 1); s.go('DK', '', 1); s.go('KL', '', 1); for (let i = 0; i < 12; i++) { s.go('', '', 4); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  // Augustus, sixth drop (Dec 28): Repel M / H, Drop (j.R), Skyhook (j.236), and the core rod combo at its key moments.
+  for (const k of ['M', 'H']) scene('aug6-repel-' + k, 'augustus', 'avner', 450, (s) => { s.go('', '', 4); s.go('D', '', 1); s.go('DK', '', 1); s.go('K' + k, '', 1); for (let i = 0; i < 16; i++) { s.go('', '', 4); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  // Dec 29: Repel L beside a rod (the shoulder charge) and the remade Repel M (the rising knee, aug6-repel-M)
+  scene('aug7-repel-rod', 'augustus', 'avner', 450, (s) => { s.go('', '', 4); s.go('R', '', 1); s.go('', '', 52); s.go('D', '', 1); s.go('DK', '', 1); s.go('KL', '', 1); for (let i = 0; i < 14; i++) { s.go('', '', 3); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  // Dec 29: an overclocked rod: the warning smoke, then the explosion (Repel L beside it overclocks it at once; it blows 330 frames later)
+  scene('aug7-overclock', 'augustus', 'avner', 600, (s) => { s.go('', '', 4); s.go('R', '', 1); s.go('', '', 52); s.go('D', '', 1); s.go('DK', '', 1); s.go('KL', '', 1); s.go('', '', 60); s.shot('warn1'); s.go('', '', 150); s.shot('warn2'); s.go('', '', 117); for (let i = 0; i < 8; i++) { s.go('', '', 3); s.shot('boom' + (i + 1)); } });
+  scene('aug6-drop', 'augustus', 'avner', 300, (s) => { s.go('', '', 4); s.go('U', '', 3); s.go('', '', 14); s.go('R', '', 1); for (let i = 0; i < 12; i++) { s.go('', '', 3); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  scene('aug6-skyhook', 'augustus', 'avner', 120, (s) => { s.opts = { boxes: true }; s.go('', '', 5); s.go('UF', 'U', 10); s.go('D', 'K', 1); s.go('DF', 'K', 1); s.go('FL', 'K', 1); for (let i = 0; i < 12; i++) { s.go('', 'K', 3); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  scene('aug6-combo', 'augustus', 'avner', 100, (s) => {
+    const keys = { 10: 'M', 23: 'S', 46: 'R', 66: 'D', 67: 'DF', 68: 'FM', 114: 'M', 128: 'DH', 168: 'M', 180: 'H', 198: 'R' };
+    const shots = { 22: 'a-5M', 47: 'b-5S', 62: 'c-skid', 72: 'd-rod', 90: 'e-pull', 99: 'f-shock', 128: 'g-5M', 150: 'h-2H', 180: 'i-jM', 199: 'j-jH', 214: 'k-drop', 232: 'l-rod2' };
+    for (let f = 0; f <= 232; f++) { s.go(keys[f] ?? (f > 128 && f < 143 ? 'D' : f >= 150 && f < 162 ? 'UF' : ''), '', 1); if (shots[f]) s.shot(shots[f]); }
+  });
+  scene('aug-jump', 'augustus', 'avner', 300, (s) => { s.go('', '', 4); s.go('U', '', 3); for (let i = 0; i < 14; i++) { s.go('', '', 4); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  scene('aug-recall', 'augustus', 'avner', 200, (s) => { s.go('', '', 4); s.go('R', '', 1); s.go('', '', 50); s.go('K', '', 40); s.go('R', '', 1); s.go('', '', 50); s.go('K', '', 60); s.go('DR', '', 1); for (let i = 0; i < 14; i++) { s.go('', '', 4); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  for (const k of ['L', 'H']) scene('aug-gw-' + k, 'augustus', 'avner', k === 'L' ? 120 : 170, (s) => { s.opts = { boxes: true }; s.go('', '', 4); s.go('F', '', 1); s.go('D', '', 1); s.go('DF' + k, '', 1); for (let i = 0; i < 16; i++) { s.go('', '', 4); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  for (const [k, wait] of [['L', 20], ['M', 10], ['H', 10], ['S', 10]]) scene('aug-j' + k, 'augustus', 'avner', 80, (s) => { s.opts = { boxes: true }; s.go('', '', 4); s.go('UF', '', 3); s.go('', '', wait); s.go(k, '', 1); for (let i = 0; i < 10; i++) { s.go('', '', 3); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  scene('aug-dash', 'augustus', 'avner', 500, (s) => { s.go('', '', 4); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); for (let i = 0; i < 12; i++) { s.go('', '', 3); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  scene('aug-backdash', 'augustus', 'avner', 300, (s) => { s.go('', '', 4); s.go('K', '', 1); s.go('', '', 1); s.go('K', '', 1); for (let i = 0; i < 12; i++) { s.go('', '', 3); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  for (const [label, d] of [['aug-airdash', 'F'], ['aug-airdash-back', 'K']]) scene(label, 'augustus', 'avner', 500, (s) => { s.go('', '', 4); s.go('U', '', 3); s.go('', '', 12); s.go(d, '', 1); s.go('', '', 1); s.go(d, '', 1); for (let i = 0; i < 12; i++) { s.go('', '', 3); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  scene('aug-throw', 'augustus', 'avner', 120, (s) => { s.go('', '', 4); s.go('F', '', 1); s.go('D', '', 1); s.go('DFL', '', 1); for (let i = 0; i < 24; i++) { s.go('', '', 5); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  scene('aug-crouch', 'augustus', 'avner', 300, (s) => { for (let i = 0; i < 12; i++) { s.go(i < 6 ? 'D' : '', '', 4); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  scene('aug-walk', 'augustus', 'avner', 400, (s) => { for (let i = 0; i < 12; i++) { s.go(i < 7 ? 'F' : 'K', '', 6); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  // Rite Cashout, the Daiga dome (R+H with every Rite bar full): the freeze, the coil, the dome, the blow away.
+  scene('ne-cashout', 'neta', 'avner', 110, (s) => { s.opts = { boxes: true }; s.go('', '', 4); s.go('HR', '', 1); s.go('', '', 30); for (let k = 0; k < 14; k++) { s.go('', '', 4); s.shot('f' + String(k + 1).padStart(2, '0')); } });
+  scene('ne-5S', 'neta', 'avner', 110, (s) => { s.opts = { boxes: true }; s.go('', '', 4); s.go('S', '', 1); for (let k = 0; k < 18; k++) { s.go('', '', 3); s.shot('f' + String(k + 1).padStart(2, '0')); } });
+  // j.S, the ender (wheel hits then the spike), every 3rd frame, on a jumping opponent.
+  scene('ne-jS', 'neta', 'avner', 110, (s) => { s.opts = { boxes: true }; s.go('', '', 4); s.go('U', 'U', 1); s.go('', '', 12); s.go('S', '', 1); for (let k = 0; k < 26; k++) { s.go('', '', 3); s.shot('f' + String(k + 1).padStart(2, '0')); } });
   // One stance move, then out: H's wave, back to idle, and a walk away while the bands hold.
   scene('ne-out', 'neta', 'avner', 200, (s) => { s.go('', '', 4); s.go('R', '', 1); s.go('', '', 34); s.go('H', '', 1); s.go('', '', 62); for (let k = 0; k < 9; k++) { s.go(k > 4 ? 'K' : '', '', 3); s.shot('f' + String(k + 1).padStart(2, '0')); } });
   scene('ne-stance', 'neta', 'avner', 260, (s) => { s.go('', '', 4); s.shot('idle'); s.go('R', '', 1); for (let k = 0; k < 14; k++) { s.shot('in' + String(k + 1).padStart(2, '0')); s.go('', '', 3); } s.go('K', '', 1); for (let k = 0; k < 5; k++) { s.go('', '', 2); s.shot('out' + (k + 1)); } });

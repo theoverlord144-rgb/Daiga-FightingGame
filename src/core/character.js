@@ -3,6 +3,7 @@
 // Format reference: docs/toska-format.md.
 
 import { px, PCT } from './fixed.js';
+import { movementStats } from './movement.js';
 import { universalContent, HIT_REACTIONS, compileSystems } from './systems.js';
 
 export const LATEST_VERSION = 2;
@@ -76,14 +77,21 @@ function inferStance(m, parsed) {
 
 // Stats counted in frames, counts or percentages (everything else is a distance or speed, converted to units).
 const FRAME_STATS = new Set(['health', 'prejump', 'landing', 'throwBreak', 'throwHold', 'airTech', 'airTechInvuln', 'dashFrames', 'dashCancel', 'dashRecovery',
-  'backdashFrames', 'backdashInvuln', 'backdashRecovery', 'airdashFrames', 'airdashCancel', 'airdashBackFrames',
+  'backdashFrames', 'backdashInvuln', 'backdashRecovery', 'airdashFrames', 'airdashMinTicks', 'airdashCancel', 'airdashBackFrames',
   'airdashKeep', 'dashSkidKeep', 'airJumps', 'airDashes', 'meterBars', 'meterStart']);
 const BOX_STATS = new Set(['standHurt', 'crouchHurt', 'airHurt', 'standPush', 'crouchPush', 'airPush']);
 
 const boxes = (list) => (list || []).map(([x, y, w, h]) => [px(x), px(y), px(w), px(h)]);
 
-function compileStats(defaults, own) {
-  const raw = { ...defaults, ...own };
+/**
+ * defaults < the movement baseline (movement.json, with the character's own `stats.movement` on top) < own stats.
+ * arcs: each jump kind's gravity (1/256 units). A character with its own gravity, or its own launch speed for that
+ * jump, keeps falling at stats.gravity (arc 0), as it was tuned.
+ */
+function compileStats(defaults, own, movement) {
+  const base = movementStats({ ...movement.values, ...(own.movement || {}) }, movement.k);
+  const raw = { ...defaults, ...base, ...own, vaultUp: own.jumpUp ?? defaults.vaultUp, launchJumpUp: own.superJumpUp ?? defaults.launchJumpUp, vaultSpeed: own.jumpForward ?? defaults.vaultSpeed };
+  raw.arcs = Object.fromEntries(Object.entries(base.arcs).map(([k, g]) => [k, own[`${k}Up`] === undefined && own.gravity === undefined ? g : 0]));
   const out = {};
   for (const [k, v] of Object.entries(raw)) {
     if (FRAME_STATS.has(k)) out[k] = Math.round(v);
@@ -109,7 +117,7 @@ function ref(v, stats, kind) {
 }
 
 const LASTING = ['sprite', 'hit', 'hitProps', 'hurt', 'push', 'throw', 'throwHurt', 'invuln', 'armor', 'counter', 'gravity', 'catch', 'hold', 'tip'];
-const ONE_SHOT = ['vel', 'addVel', 'velScale', 'sound', 'fx', 'jump', 'superFlash', 'meter', 'gauge', 'addVar', 'setVar', 'toOpponent', 'spawn', 'endProjectile', 'warp', 'detonate', 'relic', 'moon', 'wakeTraps', 'puppet'];
+const ONE_SHOT = ['vel', 'addVel', 'velScale', 'sound', 'fx', 'jump', 'superFlash', 'meter', 'gauge', 'addVar', 'setVar', 'toOpponent', 'tug', 'sling', 'steer', 'aim', 'recall', 'spawn', 'endProjectile', 'warp', 'detonate', 'relic', 'moon', 'wakeTraps', 'puppet'];
 
 const STANCE_BOX = { stand: ['standHurt', 'standPush'], crouch: ['crouchHurt', 'crouchPush'], air: ['airHurt', 'airPush'] };
 
@@ -157,7 +165,10 @@ function compileMoveData(m, ctx = {}) {
   const launchVel = lsrc && typeof lsrc === 'object' && (lsrc.x !== undefined || lsrc.y !== undefined) ? { x: px(lsrc.x ?? 0), y: px(lsrc.y ?? 0) } : null;
   return {
     kind,
+    strength: ctx.strength ?? null, // a normal's button (L / M / H / S), for rules that go by strength; null for anything else
+    airNormal: !!ctx.airNormal,
     riteful: !!m.ritefulOf, // the Riteful version of a special (made by ritefulVersions)
+    awakenOf: m.awakenOf ?? null, // AWAKENING: the move this is the awakened version of (drawing falls back to its art)
     cashout: !!m.cashout, // the character's Rite Cashout (only with every Rite bar full; lowers the max)
     level,
     startup: m.startup ?? 1,
@@ -171,6 +182,10 @@ function compileMoveData(m, ctx = {}) {
     pushbackBlock: px(m.pushbackBlock ?? 0),
     selfPushback: px(m.selfPushback ?? 0),
     recoil: px(m.recoil ?? 0), // the attacker slides back this far whenever the move touches (hit or block)
+    recoilBlock: px(m.recoilBlock ?? 0), // ... and this much more when it is blocked
+    stayAtWall: !!m.stayAtWall, // the hit's pushback stops at the wall: the attacker is not pushed back off a cornered defender
+    pushbackFrames: m.pushbackFrames ?? null, // the hit's pushback lasts this many frames (a long skid) instead of battle.pushbackFrames
+    hitstunByUse: m.hitstunByUse ?? null, // [first, second, ...]: hitstun for each use in one combo (the last repeats); replaces the repeat penalty on hitstun
     guard: m.guard ?? 'mid',
     reach: px(m.reach ?? 0),
     chip: m.chip ?? 0,
@@ -247,6 +262,7 @@ function compileMoveData(m, ctx = {}) {
     vowStrike: !!m.vowStrike, // Vow's release strike: landing it forgives the Debt
     oneAtATime: m.oneAtATime ? [m.oneAtATime].flat() : null, // projectile names: the move can't start while the fighter has one of them out
     needsOut: m.needsOut ?? null, // a projectile name: the move only starts while the fighter has one out
+    needsNear: m.needsNear ? { kinds: [m.needsNear.kinds].flat(), range: px(m.needsNear.range) } : null, // only starts while one of his listed projectiles stands within range px of him
     perJump: m.perJump ?? null, // a group name: one move of that group per jump (counted until the fighter lands)
     noZoneMark: !!m.noZoneMark, // true: this hit never adds a zone's mark (the hit that spends the mark)
     hitsAirborne: m.hitsAirborne !== false, // false: the hit passes through a fighter who is in the air
@@ -257,6 +273,7 @@ function compileMoveData(m, ctx = {}) {
     // lock: a hit (not a block) that takes hold of the fighter like a grab, on the ground or in the air, so the move's
     // onHitState can keep them where its frames' `hold` says (Avner's Lunar's Advent, Jay Dec 7). Blockable as usual.
     lock: !!m.lock,
+    setsDown: !!m.setsDown, // this hit puts an airborne or held fighter on their feet, in the standing stun (the end of a throw that leaves them standing)
     noFallOut: !!m.noFallOut, // this hit keeps its stun and reaction past the juggle limit (the hits of a grab)
     // moonUse (moon.js): touching its owner's Moon in frames from..to (default: its active frames) with its hitbox, or
     // with his body when body is true, uses the Moon up and makes projectile `crescent` / `full` (by the Moon's phase)
@@ -317,8 +334,10 @@ function compileProjectiles(src, meter) {
       persist: !!p.persist, // it stays after its hit (it still hits only once) and never clashes with other projectiles
       // zone: { box: [x, y, w, h] from its position, gravityPct, markVar }: an opponent inside falls at gravityPct of
       // their gravity, and any hit their attacker lands on them there adds 1 to the attacker's var markVar.
-      zone: p.zone ? { box: boxes([p.zone.box])[0], gravityPct: p.zone.gravityPct ?? 10000, markVar: p.zone.markVar ?? null } : null,
+      // juggled: true = only an opponent being juggled (in hitstun in the air) floats in it, and only until it has hit.
+      zone: p.zone ? { box: boxes([p.zone.box])[0], gravityPct: p.zone.gravityPct ?? 10000, markVar: p.zone.markVar ?? null, juggled: !!p.zone.juggled } : null,
       onEnd: p.onEnd?.setVar ?? null, // { var: n }: set on its owner when it ends, however it ends
+      ownerOnBlock: p.ownerOnBlock ?? null, // the same when it is blocked (a longer recovery)
       ownerOnHit: p.ownerOnHit ?? null, // on hit, an owner still in the move that made it switches to this state
       endsOnGround: !!p.endsOnGround, // it ends when it reaches the floor (a diving projectile)
       minY: p.minY === undefined ? null : px(p.minY), // px above the floor it never goes below (it dives, then skims along at that height)
@@ -366,8 +385,23 @@ function compileProjectiles(src, meter) {
       // opponent on the ground wakes it; linger = frames it stays after its box is gone, for its drawing;
       // juggle = an opponent being juggled wakes it at once, arm or no arm (Neta's pool).
       wake: p.wake ? { range: px(p.wake.range ?? 0), reachY: px(p.wake.reachY ?? 9999), pull: px(p.wake.pull ?? 0), delay: Math.max(0, p.wake.delay | 0),
-        active: Math.max(1, p.wake.active ?? 1), linger: Math.max(0, p.wake.linger | 0), arm: Math.max(0, p.wake.arm | 0), grounded: !!p.wake.grounded, juggle: !!p.wake.juggle, limit: p.wake.limit | 0, endVar: p.wake.endVar ?? null } : null,
-      endsWhenHit: !!p.endsWhenHit, // it vanishes when its owner is hit or thrown (a trap only while it still waits)
+        active: Math.max(1, p.wake.active ?? 1), linger: Math.max(0, p.wake.linger | 0), arm: Math.max(0, p.wake.arm | 0), grounded: !!p.wake.grounded, juggle: !!p.wake.juggle, limit: p.wake.limit | 0, endVar: p.wake.endVar ?? null,
+        // limitWith: the kinds counted together for `limit` (default: its own). auto: it wakes by itself at that age and
+        // by nothing else. then: once its hit and linger are over it becomes this projectile, where it is (Riteful
+        // Gehenna: the first spike's pool, then the one the second spike comes out of).
+        limitWith: p.wake.limitWith ?? [name], auto: Math.max(0, p.wake.auto | 0), then: p.wake.then ?? null } : null,
+      // It vanishes when its owner is hit or thrown: true (a trap only while it still waits), "always" (a trap at any
+      // time), "waiting" (only before a spawn's `wait` has run out).
+      endsWhenHit: p.endsWhenHit || false,
+      hotInto: p.hotInto ?? null, // what it becomes when a `sling` with `heat` set it counting down and the count ran out (pr.hot)
+      // charge { full, hold, hot } (Jay's Overclock gauge, Dec 28): it charges for `full` frames (pr.chg), is then
+      // overclocked for `hold` frames (pr.oc), then counts down `hot` frames (pr.hot) and becomes its hotInto.
+      charge: p.charge ? { full: Math.max(1, p.charge.full | 0), hold: Math.max(0, p.charge.hold | 0), hot: Math.max(1, p.charge.hot | 0) } : null,
+      // link { after, max, into, over }: two of the owner's standing projectiles with a link, both at least `after` old
+      // and at most `max` px apart, fire projectile `into` between them once (`over` once more when both are
+      // overclocked). span: true = its hitboxes are as wide as the gap it was made across (pr.span).
+      link: p.link ? { after: p.link.after | 0, max: px(p.link.max ?? 9999), into: p.link.into, over: p.link.over ?? null } : null,
+      span: !!p.span,
       behind: !!p.behind, // drawing only: drawn behind both fighters
       over: p.over ?? null, // drawing only: a second sheet on top of its own, drawing for drawing (over-sheet.js)
       lobArt: p.lobArt ?? null, // drawing only: a lobbed projectile's layers
@@ -501,8 +535,7 @@ function compileMoon(src) {
  *                                               { frames, at, spawn, x, y, postX, spawns: [{ at, name, x, y, postX, aim, aimY, dir }],
  *                                                 lunge: { from, frames, dist },
  *                                                 goto: { x, y, frames, from }, hideFrom, hideTo } } ,
- *             view: { w, h, groundLine, near, far, nearGap, farGap, sideMargin, headroom, topMargin, wallMargin,
- *                     edge: [x, top, bottom] } }
+ *             view: { edge: [x, top, bottom] } }
  *   goto: it flies to a spot relative to its owner (x forward of him, y up from the floor) over its first `frames`
  *   frames (from frame `from`, default 0), then acts there (a pour lands exactly under it). hideFrom: from that frame of
  *   the order it is not drawn (it has become what it threw); hideTo: until that frame (then it is back, e.g. popping out
@@ -615,6 +648,56 @@ function ritefulVersions(charId, moves) {
   return out;
 }
 
+/**
+ * Awakenings (Jay, Dec 30; docs/toska-format.md "Awakenings"). A character's top-level `awakenings` is a list of
+ * { id, name, text, colour, effects: [...] }; a player picks one (world.awk) and it switches on once per round
+ * (game.js). Effects, all data:
+ *   { type: "moves", ids: [..], change: { ...overrides } }: while it is on, starting one of those moves starts
+ *     `<id>_aw<k>` instead: the move with the overrides laid over it (like a Riteful version; fighter.js startCommand).
+ *   { type: "projectiles", change: { <name>: { limit, lives, as } } }: his projectile of that name has another limit,
+ *     outlives that many combos on its owner (for one that endsWhenHit), or is made as another projectile `as`.
+ *   { type: "guard", var, gain: { L, M, H, S, special, projectile }, lossPct, discharge: { stun, push, fx } }: blocking
+ *     charges the mechanic var; at its max the next strike he blocks stuns the attacker (combat.js).
+ */
+function awakenVersions(charId, moves, list) {
+  const out = [];
+  (list || []).forEach((A, k) => {
+    for (const e of A.effects || []) {
+      if (e.type !== 'moves') continue;
+      for (const id of e.ids || []) {
+        const m = moves.find((x) => x.id === id);
+        if (!m) throw new Error(`${charId}: awakening ${A.id}: unknown move ${id}`);
+        const { riteful, input, ex, ...base } = m;
+        const p = parseInput(input);
+        out.push({ ...base, ...e.change, id: `${id}_aw${k}`, name: `${m.name ?? id} (${A.name ?? A.id})`, awakenOf: id, kind: inferKind(m, p), stance: e.change?.stance ?? inferStance(m, p) });
+      }
+    }
+  });
+  return out;
+}
+
+function compileAwakenings(charId, list, mechanic, projectiles) {
+  return (list || []).map((A, k) => {
+    if (!A.id || !A.name) throw new Error(`${charId}: every awakening needs an id and a name`);
+    const swap = {}, proj = {};
+    let guard = null;
+    for (const e of A.effects || []) {
+      if (e.type === 'moves') for (const id of e.ids || []) swap[id] = `${id}_aw${k}`;
+      else if (e.type === 'projectiles') {
+        for (const [name, c] of Object.entries(e.change || {})) {
+          if (!projectiles[name]) throw new Error(`${charId}: awakening ${A.id}: unknown projectile ${name}`);
+          if (c.as && !projectiles[c.as]) throw new Error(`${charId}: awakening ${A.id}: unknown projectile ${c.as}`);
+          proj[name] = { limit: c.limit ?? null, lives: c.lives ?? 0, as: c.as ?? null };
+        }
+      } else if (e.type === 'guard') {
+        if (!mechanic.vars[e.var]) throw new Error(`${charId}: awakening ${A.id}: unknown var ${e.var}`);
+        guard = { var: e.var, gain: { ...e.gain }, lossPct: e.lossPct ?? 50, discharge: { stun: e.discharge?.stun ?? 40, push: px(e.discharge?.push ?? 80), fx: e.discharge?.fx ?? null } };
+      } else throw new Error(`${charId}: awakening ${A.id}: unknown effect type ${e.type}`);
+    }
+    return { id: A.id, name: A.name, text: A.text ?? '', colour: A.colour ?? null, swap, projectiles: proj, guard, demo: A.demo ?? null }; // demo: the select card's demonstration (src/ui/awakening-demo.js; the core never reads it)
+  });
+}
+
 /** Sprite timeline from a sheet: [{ at, index }]. holds[i] frames per sprite; missing = spread evenly. */
 function spriteEvents(sheet, duration) {
   if (!sheet || !sheet.count) return [];
@@ -634,6 +717,15 @@ function spriteEvents(sheet, duration) {
   return out;
 }
 
+/**
+ * A shared state as long as a stat (air dashes, the pre-jump) can be longer than the drawings were timed for: the last
+ * drawing with its own hold stays up for the rest, instead of moving on to drawings that belong to something else.
+ */
+function stretched(sheet, duration) {
+  const total = sheet.holds.reduce((a, b) => a + b, 0);
+  return total >= duration ? sheet : { ...sheet, holds: [...sheet.holds.slice(0, -1), sheet.holds.at(-1) + duration - total] };
+}
+
 /** Turn a state description (system state or move) into per-frame tables. */
 function compileState(name, src, stats, extra = {}) {
   const stance = src.stance ?? 'stand';
@@ -645,6 +737,8 @@ function compileState(name, src, stats, extra = {}) {
   else if (src.duration !== undefined) duration = ref(src.duration, stats, 'frames');
   else if (isMove) duration = Math.max(1, extra.move.startup - 1 + extra.move.active + extra.move.recovery);
   else duration = 1;
+
+  if (typeof src.duration === 'string' && Array.isArray(extra.sheet?.holds) && extra.sheet.holds.length) extra = { ...extra, sheet: stretched(extra.sheet, duration) };
 
   // Collect events: generated ones first (from frame data and the sprite sheet), then explicit ones.
   const events = [];
@@ -779,6 +873,7 @@ function compileState(name, src, stats, extra = {}) {
     onBack: src.onBack ?? null, // holding back leaves to this state (a pressed follow-up wins)
     layers: src.layers ?? null, // drawing only: effects drawn in step with the state's sprite
     landTo: src.landTo ?? 'land',
+    airdash: /airdash/i.test(name), // an air dash holds his height without ending his jump's arc
     gravityPct: src.gravityPct ?? 10000, // this state's share of gravity (15000 = falls half as fast again)
     duration,
     move: extra.move ?? null,
@@ -806,11 +901,23 @@ function normalizeEvent(e, stats, sheetName) {
     // rot (degrees, drawing only). null lets go. See holdVictims in combat.js.
     // still: true keeps them exactly where they are (x / y unused); pose: a state of theirs whose first drawing they
     // show while held (drawing only; default their air hit drawing).
-    else if (k === 'hold') out[k] = v ? { x: px(v.x ?? 0), y: px(v.y ?? 0), rot: v.rot ?? 0, still: !!v.still, pose: v.pose ?? null } : null;
+    else if (k === 'hold') out[k] = v ? { x: px(v.x ?? 0), y: px(v.y ?? 0), rot: v.rot ?? 0, still: !!v.still, pose: v.pose ?? null, front: v.front ?? null } : null;
     else if (k === 'toOpponent') out[k] = { to: ref(v.to ?? 70, stats, 'px'), frames: Math.max(1, v.frames ?? 6) };
+    // aim: the falling opponent he just threw is steered to land on one of his own projectiles: { toward: [names], min, max, shock }. See fighter.js.
+    else if (k === 'aim') out[k] = { toward: v.toward ?? [], min: v.min ?? 0, max: v.max ?? 1000, shock: v.shock ?? null, heat: !!v.heat, elseSpawn: v.elseSpawn ?? null };
+    // steer: his sideways speed becomes `forward` / `back` px a frame (toward where he faces) while that direction is held. See fighter.js.
+    else if (k === 'steer') out[k] = { forward: v.forward === undefined ? null : px(v.forward), back: v.back === undefined ? null : px(v.back) };
+    // sling: thrown off one of his own projectiles standing near: { near: [names], range, x, y }. See fighter.js.
+    else if (k === 'sling') out[k] = { forward: !!v.forward, setVar: v.setVar ?? null, heat: v.heat ?? 0, overclock: !!v.overclock, near: v.near ?? [], range: px(v.range ?? 100), x: v.x === undefined ? undefined : ref(v.x, stats, 'px'), y: v.y === undefined ? undefined : ref(v.y, stats, 'px') };
+    // tug: pull the opponent (not a hit): { toward: [projectile names], dist, else, gap, frames }. See fighter.js.
+    else if (k === 'tug') out[k] = { toward: v.toward ?? [], dist: px(v.dist ?? 0), else: px(v.else ?? 0), gap: px(v.gap ?? 70), frames: Math.max(1, v.frames ?? 10), through: !!v.through, lying: !!v.lying,
+      shock: v.shock ? { name: v.shock.name, wait: v.shock.wait ?? 0, over: v.shock.over ?? null } : null }; // shock: a projectile of his made at the rod when the pull will bring them to it
+    // recall: one of the fighter's own projectiles flies back to him: { kinds, into, to: [forward, up] px, frames, count }. See fighter.js.
+    else if (k === 'recall') out[k] = { kinds: v.kinds ?? [], into: v.into, to: [px(v.to?.[0] ?? 0), px(v.to?.[1] ?? 0)], frames: Math.max(1, v.frames ?? 12), count: v.count ?? null };
     // spawn: a projectile name, or { name, x, y, under: "opponent" } to put this one somewhere else than its own spawn point.
     else if (k === 'spawn' && typeof v === 'object') out[k] = { name: v.name, x: v.x === undefined ? null : px(v.x), y: v.y === undefined ? null : px(v.y), under: v.under ?? null, fuse: v.fuse ?? null, collapse: v.collapse ?? null,
-      wait: Math.max(0, v.wait | 0), byVar: v.byVar ? { var: v.byVar.var, names: v.byVar.names } : null }; // wait / byVar: see fighter.js spawn
+      reach: v.reach ? px(v.reach) : 0, // it strikes this far ahead of where it is made: that spot is kept inside the stage, and it moves back with it
+      charged: !!v.charged, wait: Math.max(0, v.wait | 0), byVar: v.byVar ? { var: v.byVar.var, names: v.byVar.names } : null }; // wait / byVar: see fighter.js spawn
     // warp: an instant move. { x, y } px (x forward), or behind: true (to the far side of the opponent, `gap` px past
     // them), behindIf: "<var>" (behind only while that var of the fighter's runs, else x / y), or swap: true (the two
     // fighters trade places). After behind / swap the fighter faces the opponent. above: px with behind = he also
@@ -843,20 +950,22 @@ function borrowArt(t, from) {
 
 /**
  * Compile an imported Toska file (any version) plus the shared system data into a runtime character.
- * system = { defaults: fighter-defaults.json, common: common-states.json }
+ * system = { defaults: fighter-defaults.json, common: common-states.json, movement: compileMovement(movement.json) }
  */
 export function compileCharacter(file, system) {
   const t = importToska(file);
   const ch = t.character;
   if (!ch.id) throw new Error('character.id is required');
-  const stats = compileStats(system.defaults.stats, ch.stats || {});
+  const stats = compileStats(system.defaults.stats, ch.stats || {}, system.movement);
   const states = {};
   const sheets = {};
   const commands = [];
   const mechanic = compileMechanic(t.mechanic ?? file.mechanic);
   const rfMoves = ritefulVersions(ch.id, t.moves);
-  const moveIds = new Set([...t.moves, ...rfMoves].map((m) => m.id));
-  if (moveIds.size !== t.moves.length + rfMoves.length) throw new Error(`${ch.id}: duplicate move ids`);
+  const awSrc = t.awakenings ?? file.awakenings ?? [];
+  const awMoves = awakenVersions(ch.id, t.moves, awSrc); // AWAKENING: <id>_aw<k>, the move as it is while that Awakening is on
+  const moveIds = new Set([...t.moves, ...rfMoves, ...awMoves].map((m) => m.id));
+  if (moveIds.size !== t.moves.length + rfMoves.length + awMoves.length) throw new Error(`${ch.id}: duplicate move ids`);
 
   // System states, with character overrides (v2 "states") and v1-style sprite moves sharing a system name.
   const content = universalContent(system);
@@ -921,16 +1030,17 @@ export function compileCharacter(file, system) {
     .map((m) => (riteIds.has(m.id) && !m.kind ? { ...m, kind: 'special' } : m));
 
   // Moves.
-  for (const m of [...own, ...rfMoves, ...universal]) {
+  for (const m of [...own, ...rfMoves, ...awMoves, ...universal]) {
     if (common[m.id]) continue; // a sprite for a system state, handled above
     const parsed = parseInput(m.input);
     const kind = inferKind(m, parsed);
     const stance = inferStance(m, parsed);
-    const move = compileMoveData(m, { kind, meter: system.meter, chord: !!parsed && parsed.buttons.length > 1, heavy: kind === 'normal' && parsed?.buttons === 'H', sNormal: kind === 'normal' && parsed?.buttons === 'S' });
+    const move = compileMoveData(m, { kind, meter: system.meter, chord: !!parsed && parsed.buttons.length > 1, heavy: kind === 'normal' && parsed?.buttons === 'H', sNormal: kind === 'normal' && parsed?.buttons === 'S',
+      strength: kind === 'normal' && parsed?.buttons.length === 1 ? parsed.buttons : null, airNormal: kind === 'normal' && !!parsed?.air });
     checkVars(ch.id, m.id, mechanic, [move.cost, move.requires, move.onHit, move.onBlock, move.onWhiff, move.hitRequires, move.stagger?.when]);
     for (const name of [...(move.oneAtATime || []), move.needsOut].filter(Boolean)) if (!projectiles[name]) throw new Error(`${ch.id}: move ${m.id} names unknown projectile ${name}`);
     if (m.sprite) sheets[m.id] = m.sprite;
-    const cancels = [...(m.cancels || []), ...gatlingCancels(m, t.gatlings?.[m.id] ?? t.gatlings?.[m.ritefulOf], kind, move)];
+    const cancels = [...(m.cancels || []), ...gatlingCancels(m, t.gatlings?.[m.id] ?? t.gatlings?.[m.ritefulOf] ?? t.gatlings?.[m.awakenOf], kind, move)];
     states[m.id] = compileState(m.id, { ...m, stance, next: m.next ?? (stance === 'air' ? 'fall' : stance === 'crouch' ? 'crouch' : 'idle') }, stats, {
       move, kind, sheet: m.sprite, sheetName: m.id, hitboxes: m.hitboxes, throwboxes: m.throwboxes, hurtboxes: m.hurtboxes, counterHit: m.counterHit, cancels,
     });
@@ -947,14 +1057,17 @@ export function compileCharacter(file, system) {
         cashout: !!m.cashout, // the Rite Cashout: every bar full, costs rite.cashout.cost bars and lowers the max
         oneAtATime: move.oneAtATime,
         needsOut: move.needsOut,
+        needsNear: move.needsNear,
         perJump: move.perJump,
         buttons: parsed.buttons,
         negativeEdge: !!m.negativeEdge,
         neutral: m.neutral !== false, // false: only reachable from a cancel window that names it (chains, follow-ups)
+        byName: !!m.cancelByName, // out of a cancel window only when the window names it (never through its #kind)
         chase: m.chase ?? null, // cancelled into from a move that HIT, this state starts instead (a warp skips its tell)
         cost: move.cost,
         requires: move.requires,
         perCombo: move.perCombo,
+        perComboOf: m.perComboOf ?? null, // count these names' hits instead of the move's own (its projectiles, or a group)
         throw: !!(m.throwboxes && m.throwboxes.length && move.active > 0), // a throw only comes out with the opponent in range
       });
     }
@@ -993,6 +1106,8 @@ export function compileCharacter(file, system) {
   for (const st of Object.values(states)) if (st.move?.varHit && !mechanic.vars[st.move.varHit.var]) throw new Error(`${ch.id}: move ${st.name} reads var "${st.move.varHit.var}", which the mechanic doesn't declare`);
   if (relic?.catch.state && !states[relic.catch.state]) throw new Error(`${ch.id}: the relic's catch state ${relic.catch.state} does not exist`);
   for (const c of commands) if (c.chase && !states[c.chase]) throw new Error(`${ch.id}: move ${c.move} chases into unknown state ${c.chase}`);
+  for (const p of Object.values(projectiles)) if (p.wake?.then && !projectiles[p.wake.then]) throw new Error(`${ch.id}: projectile ${p.name} becomes unknown projectile ${p.wake.then}`);
+  for (const p of Object.values(projectiles)) if (p.ownerOnBlock && !states[p.ownerOnBlock]) throw new Error(`${ch.id}: projectile ${p.name} sends its owner to unknown state ${p.ownerOnBlock}`);
   for (const p of Object.values(projectiles)) if (p.ownerOnHit && !states[p.ownerOnHit]) throw new Error(`${ch.id}: projectile ${p.name} sends its owner to unknown state ${p.ownerOnHit}`);
   for (const st of Object.values(states)) {
     for (const c of st.cancels) {
@@ -1031,7 +1146,7 @@ export function compileCharacter(file, system) {
   const meterMax = stats.units.meterBars * (system.meter?.barSize ?? 10000);
   const meterStart = stats.units.meterStart * (system.meter?.unit ?? 1);
   return { id: ch.id, name: ch.name ?? ch.id, version: t.version, upgradedFrom: t.upgradedFrom ?? null, stats: stats.units, states, commands,
-    sheets, mechanic, meterMax, meterStart, rite, upgrades, sOnly, attackOnly, projectiles, relic, puppet, moon, airMomentum, palettes: compilePalettes(ch.id, t.palettes),
+    sheets, mechanic, meterMax, meterStart, rite, upgrades, awakenings: compileAwakenings(ch.id, awSrc, mechanic, projectiles), sOnly, attackOnly, projectiles, relic, puppet, moon, airMomentum, palettes: compilePalettes(ch.id, t.palettes),
     effects: t.effects ?? file.effects ?? {},
     art: t.art ?? file.art ?? {} }; // drawing only: carried-over drawings, the guard pose, the lantern's moon phase // drawing only: named sheet effects for `fx` cues
 }
@@ -1051,7 +1166,7 @@ const DEFAULT_PALETTES = {
  * Palettes (presentation data: the game never reads them). Sprites are drawn in the `base` colours only (an
  * indexed palette); each entry in `colors` replaces base colour i with its colour i. Every set must have exactly
  * as many colours as `base`, all "#rrggbb". Painted sheets are recoloured by colour range instead (src/render/
- * palette.js): optional `regions` (named hue ranges), a set's `shift` ({ region: { hue, sat, val } }) and
+ * palette.js): optional `regions` (named hue ranges), a set's `shift` ({ region: { hue, sat, val, levels } }) and
  * `regionSheets` (the sheet paths a shift applies to; all when left out). A set's `colors` still colour the
  * placeholder figure and portraits.
  */
@@ -1067,7 +1182,7 @@ function compilePalettes(id, src) {
     if (typeof r.name !== 'string' || !Array.isArray(r.hue) || r.hue.length !== 2 || !r.hue.every((h) => num(h) && h >= 0 && h <= 360)) {
       throw new Error(`${id}: palette region ${r.name ?? '(unnamed)'} needs a name and a hue range [from, to] in degrees`);
     }
-    for (const k of ['feather', 'minSat', 'minVal', 'maxVal']) if (r[k] !== undefined && !num(r[k])) throw new Error(`${id}: palette region ${r.name}: ${k} must be a number`);
+    for (const k of ['feather', 'minSat', 'maxSat', 'minVal', 'maxVal']) if (r[k] !== undefined && !num(r[k])) throw new Error(`${id}: palette region ${r.name}: ${k} must be a number`);
   }
   if (p.regionSheets !== undefined && !(Array.isArray(p.regionSheets) && p.regionSheets.every((s) => typeof s === 'string'))) {
     throw new Error(`${id}: palettes.regionSheets must be a list of sheet paths`);
@@ -1078,12 +1193,15 @@ function compilePalettes(id, src) {
     }
     for (const [name, want] of Object.entries(set.shift ?? {})) {
       if (!regions.some((r) => r.name === name)) throw new Error(`${id}: palette ${i + 1} (${set.name ?? 'unnamed'}) shifts "${name}", which is not in palettes.regions`);
-      for (const k of Object.keys(want)) if (!['hue', 'sat', 'val'].includes(k) || !num(want[k])) throw new Error(`${id}: palette ${i + 1} (${set.name ?? 'unnamed'}) shift ${name}.${k} must be hue, sat or val, a number`);
+      for (const k of Object.keys(want)) {
+        if (k === 'levels') { if (!(Array.isArray(want.levels) && want.levels.length === 4 && want.levels.every(num) && want.levels[1] > want.levels[0])) throw new Error(`${id}: palette ${i + 1} (${set.name ?? 'unnamed'}) shift ${name}.levels must be [inLow, inHigh, outLow, outHigh]`); continue; }
+        if (!['hue', 'sat', 'val'].includes(k) || !num(want[k])) throw new Error(`${id}: palette ${i + 1} (${set.name ?? 'unnamed'}) shift ${name}.${k} must be hue, sat or val, a number`);
+      }
     }
   }
   const out = {
     base: p.base.map((c) => c.toLowerCase()),
-    colors: p.colors.map((s, i) => ({ name: s.name ?? `Colour ${i + 1}`, colors: s.colors.map((c) => c.toLowerCase()), ...(s.shift ? { shift: s.shift } : {}) })),
+    colors: p.colors.map((s, i) => ({ name: s.name ?? `Colour ${i + 1}`, colors: s.colors.map((c) => c.toLowerCase()), ...(s.shift ? { shift: s.shift } : {}), ...(s.sheetSuffix ? { sheetSuffix: String(s.sheetSuffix) } : {}) })), // sheetSuffix: this colour has its own painted sheets, <sheet><suffix>.png (Augustus, Dec 27)
   };
   if (regions.length) out.regions = regions;
   if (p.regionSheets) out.regionSheets = p.regionSheets;

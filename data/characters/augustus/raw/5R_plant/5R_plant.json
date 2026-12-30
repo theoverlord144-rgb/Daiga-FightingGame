@@ -1,0 +1,151 @@
+{
+ "move": "Augustus 5R_plant",
+ "fps": 60,
+ "canvas": [
+  466,
+  706
+ ],
+ "origin_in_canvas": [
+  249,
+  706
+ ],
+ "total_ticks": 47,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 1,
+   "source_video_frame": 14
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 16
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 18
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 2,
+   "source_video_frame": 30
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 2,
+   "source_video_frame": 43
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 1,
+   "source_video_frame": 45
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 49
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 2,
+   "source_video_frame": 50
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 2,
+   "source_video_frame": 51
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 2,
+   "source_video_frame": 52
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 3,
+   "source_video_frame": 54
+  },
+  {
+   "file": "frames/12.png",
+   "hold_ticks": 3,
+   "source_video_frame": 64
+  },
+  {
+   "file": "frames/13.png",
+   "hold_ticks": 3,
+   "source_video_frame": 76
+  },
+  {
+   "file": "frames/14.png",
+   "hold_ticks": 2,
+   "source_video_frame": 88
+  },
+  {
+   "file": "frames/15.png",
+   "hold_ticks": 2,
+   "source_video_frame": 89
+  },
+  {
+   "file": "frames/16.png",
+   "hold_ticks": 2,
+   "source_video_frame": 90
+  },
+  {
+   "file": "frames/17.png",
+   "hold_ticks": 2,
+   "source_video_frame": 91
+  },
+  {
+   "file": "frames/18.png",
+   "hold_ticks": 2,
+   "source_video_frame": 92
+  },
+  {
+   "file": "frames/19.png",
+   "hold_ticks": 2,
+   "source_video_frame": 94
+  },
+  {
+   "file": "frames/20.png",
+   "hold_ticks": 2,
+   "source_video_frame": 96
+  },
+  {
+   "file": "frames/21.png",
+   "hold_ticks": 2,
+   "source_video_frame": 98
+  },
+  {
+   "file": "frames/22.png",
+   "hold_ticks": 2,
+   "source_video_frame": 100
+  },
+  {
+   "file": "frames/23.png",
+   "hold_ticks": 2,
+   "source_video_frame": 103
+  }
+ ],
+ "hit_frame": 7,
+ "startup_ticks": 10,
+ "colour_sets": {
+  "frames": "black and gold, already coloured (default and fallback)",
+  "frames_key": "key colours for the live palette swap; same file names"
+ },
+ "fist_on_ground": {
+  "x": 142,
+  "y": -97,
+  "on_frame": 7,
+  "note": "where the mechanical fist meets the ground; the rod comes up from here by default"
+ },
+ "strike_point": {
+  "x": 142,
+  "y": -97,
+  "on_frame": 7,
+  "note": "pixels from his origin, facing right; y is negative upward"
+ },
+ "sparks": [
+  "spark_crackle"
+ ]
+}

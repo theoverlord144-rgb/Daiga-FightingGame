@@ -78,7 +78,7 @@ test('normals: startup, active and recovery are the spec\'s, and the drawings fi
   assert.equal(cw.move.launchType, 'soft');
   assert.equal(cw.move.counterReaction, 'spin');
   assert.equal(cw.move.blockstun - (cw.move.active - 1) - cw.move.recovery, -8, '-8 on block');
-  const g = setup(600);
+  const g = setup(500); // (not 600: that is past the distance limit, where nobody can back off)
   const x0 = g.players[0].x;
   run(g, '4+H 5*40');
   const back = (x0 - g.players[0].x) / 100;

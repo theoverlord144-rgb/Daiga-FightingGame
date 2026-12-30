@@ -7,14 +7,14 @@ import { enterState } from '../src/core/fighter.js';
 import { RAW } from '../src/core/input.js';
 import { px } from '../src/core/fixed.js';
 import { runSyncTest } from '../src/net/sync-test.js';
-import { loadWorld, loadChar, loadJSON, script, lcg, SYSTEM } from './helpers.js';
+import { loadWorld, loadChar, loadJSON, script, lcg, SYSTEM, wideStage } from './helpers.js';
 import { compileCharacter } from '../src/core/character.js';
 
 const FILE = loadJSON('data/characters/warteun/warteun.toska.json');
 const WT = loadChar('data/characters/warteun/warteun.toska.json');
 const DUMMY = loadChar('tests/fixtures/dummy/dummy.toska.json');
-const W = loadWorld(WT, WT);
-const WM = loadWorld(WT, DUMMY);
+const W = wideStage(loadWorld(WT, WT));
+const WM = wideStage(loadWorld(WT, DUMMY));
 for (const w of [W, WM]) w.battle.maxGapUnits = 0; // these tests place the fighters wherever they need them
 const V = FILE.projectiles.vacuum;
 const B = V.burst;

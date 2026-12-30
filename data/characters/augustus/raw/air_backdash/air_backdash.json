@@ -1,0 +1,81 @@
+{
+ "move": "Augustus air_backdash",
+ "fps": 60,
+ "canvas": [
+  498,
+  706
+ ],
+ "origin_in_canvas": [
+  205,
+  706
+ ],
+ "total_ticks": 22,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 2,
+   "source_video_frame": 28
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 34
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 37
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 3,
+   "source_video_frame": 43
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 3,
+   "source_video_frame": 49
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 3,
+   "source_video_frame": 55
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 3,
+   "source_video_frame": 61
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 2,
+   "source_video_frame": 67
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 2,
+   "source_video_frame": 70
+  }
+ ],
+ "airborne": true,
+ "shifted_down_px": [
+  142,
+  70,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  70
+ ],
+ "dash_loop_frames": [
+  3,
+  7
+ ],
+ "note": "every frame is shifted down so his lowest point sits on the origin, like jump_air",
+ "colour_sets": {
+  "frames": "black and gold, already coloured (default and fallback)",
+  "frames_key": "key colours for the live palette swap; same file names"
+ }
+}

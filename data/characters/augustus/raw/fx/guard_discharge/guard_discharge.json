@@ -1,0 +1,61 @@
+{
+ "name": "guard_discharge",
+ "blend": "additive",
+ "use": "Live Guard going off: plays on his chest when the charge is spent and the attacker is stunned",
+ "cell": [
+  667,
+  631
+ ],
+ "anchor_in_cell": [
+  333,
+  315
+ ],
+ "loop": false,
+ "frames": [
+  {
+   "file": "01.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "02.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "03.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "04.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "05.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "06.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "07.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "08.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "09.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "10.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "11.png",
+   "hold_ticks": 2
+  }
+ ],
+ "total_ticks": 19
+}

@@ -1,0 +1,57 @@
+{
+ "name": "guard_spark_crawl",
+ "blend": "additive",
+ "use": "Live Guard body spark: a short crawling thread. Spawn at random points inside his sprite, at a random angle",
+ "cell": [
+  192,
+  154
+ ],
+ "anchor_in_cell": [
+  96,
+  77
+ ],
+ "loop": false,
+ "frames": [
+  {
+   "file": "01.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "02.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "03.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "04.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "05.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "06.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "07.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "08.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "09.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "10.png",
+   "hold_ticks": 2
+  }
+ ],
+ "total_ticks": 17
+}

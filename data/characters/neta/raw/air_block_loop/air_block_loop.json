@@ -1,0 +1,36 @@
+{
+ "move": "Neta air_block_loop",
+ "fps": 60,
+ "canvas": [
+  560,
+  495
+ ],
+ "origin_in_canvas": [
+  279,
+  489
+ ],
+ "total_ticks": 24,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 6,
+   "source_video_frame": 27
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 6,
+   "source_video_frame": 31
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 6,
+   "source_video_frame": 35
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 6,
+   "source_video_frame": 31
+  }
+ ],
+ "loop": true
+}

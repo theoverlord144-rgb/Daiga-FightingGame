@@ -1,0 +1,72 @@
+{
+ "name": "heavy_hit",
+ "blend": "additive",
+ "use": "hit spark for 5H slam, 2H and 5S; anchor is the centre, put it on the strike point",
+ "cell": [
+  534,
+  375
+ ],
+ "anchor_in_cell": [
+  273,
+  187
+ ],
+ "loop": false,
+ "frames": [
+  {
+   "file": "01.png",
+   "hold_ticks": 1,
+   "source_video_frame": 78
+  },
+  {
+   "file": "02.png",
+   "hold_ticks": 1,
+   "source_video_frame": 79
+  },
+  {
+   "file": "03.png",
+   "hold_ticks": 1,
+   "source_video_frame": 80
+  },
+  {
+   "file": "04.png",
+   "hold_ticks": 1,
+   "source_video_frame": 81
+  },
+  {
+   "file": "05.png",
+   "hold_ticks": 2,
+   "source_video_frame": 83
+  },
+  {
+   "file": "06.png",
+   "hold_ticks": 2,
+   "source_video_frame": 85
+  },
+  {
+   "file": "07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 87
+  },
+  {
+   "file": "08.png",
+   "hold_ticks": 2,
+   "source_video_frame": 89
+  },
+  {
+   "file": "09.png",
+   "hold_ticks": 2,
+   "source_video_frame": 91
+  },
+  {
+   "file": "10.png",
+   "hold_ticks": 2,
+   "source_video_frame": 93
+  },
+  {
+   "file": "11.png",
+   "hold_ticks": 2,
+   "source_video_frame": 95
+  }
+ ],
+ "total_ticks": 18
+}

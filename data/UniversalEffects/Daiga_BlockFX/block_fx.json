@@ -1,0 +1,92 @@
+{
+ "fps": 60,
+ "note": "Black is transparent: draw additively, centred on the contact point (anchor = cell centre).",
+ "effects": {
+  "block": {
+   "cell_size": [
+    428,
+    428
+   ],
+   "anchor": [
+    214,
+    214
+   ],
+   "blend": "additive",
+   "total_ticks": 22,
+   "cells": [
+    {
+     "file": "block/01.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "block/02.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "block/03.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "block/04.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "block/05.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "block/06.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "block/07.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "block/08.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "block/09.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "block/10.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "block/11.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "block/12.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "block/13.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "block/14.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "block/15.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "block/16.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "block/17.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "block/18.png",
+     "hold_ticks": 2
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,172 @@
+{
+  "notes": "COMBO TEST RULES (Jay, Dec 26: 'do them all, but as a test meaning we can revert'). Twelve tuning changes from reports/'Anime fighter combo systems compared.md', laid over the normal rules by the game only (src/ui/boot.js, src/core/combo-test.js); the files they change (combo.json, systems.json, battle.json, the character files) are untouched, and every test still runs on the normal rules. on = the default for a browser that has not chosen (TRAINING menu, last page TEST RULES, switches it and remembers). To drop the whole test: set on to false, or delete this file's use in boot.js. combo / systems / battle = values laid over those files (lists replace, objects merge). combo.prorationBy = share of damage each later hit keeps, by the button of the normal that hit (anything else = comboProration). combo.starterBy = the most a combo keeps when it starts with an air normal (air) or a low / overhead normal that is not a light (lowHigh). combo.crouchHitstun = extra hitstun frames on a crouching fighter. systems.counter.hitstopBy = extra freeze on a counter hit by button (default = anything else), victimOnly = only the fighter who was hit freezes longer. battle.cornerPushback 'full' = against a cornered defender the attacker slides back the whole pushback. battle.chipPct = share of base damage a blocked special / super does (never the last point of health). battle.proximityGuard = px: a fighter holding back stops walking while the opponent is attacking within this distance. throwDamage = every throw doing `from` does `to`. characters = values written into a character file: at is a path like a tuning setting's (docs/toska-format.md). combo.pushbackGrowth (built, off: only wanted if ground loops show up) = ground hits push further as the combo runs: per60 more per second of combo (out of 10000), up to max.",
+  "on": true,
+  "combo": {
+    "juggleLimit": 16,
+    "softLaunchCost": 2,
+    "hitstunDecay": [
+      [
+        0,
+        10000
+      ],
+      [
+        120,
+        8500
+      ],
+      [
+        240,
+        6500
+      ],
+      [
+        360,
+        4500
+      ],
+      [
+        480,
+        0
+      ]
+    ],
+    "untechDecay": [
+      [
+        0,
+        10000
+      ],
+      [
+        120,
+        8000
+      ],
+      [
+        240,
+        5500
+      ],
+      [
+        360,
+        3500
+      ],
+      [
+        480,
+        0
+      ]
+    ],
+    "repeatHitstun": 10000,
+    "prorationBy": {
+      "L": 8500,
+      "M": 8900
+    },
+    "starterBy": {
+      "air": 8000,
+      "lowHigh": 9000
+    },
+    "crouchHitstun": 2,
+    "pushbackGrowth": {
+      "on": false,
+      "per60": 1000,
+      "max": 5000
+    }
+  },
+  "systems": {
+    "counter": {
+      "damage": 1.1,
+      "hitstopBy": {
+        "L": 1,
+        "M": 3,
+        "H": 8,
+        "S": 8,
+        "default": 5
+      },
+      "victimOnly": true
+    },
+    "absolve": {
+      "cost": 100,
+      "witnessCost": 200
+    }
+  },
+  "battle": {
+    "cornerPushback": "full",
+    "chipPct": {
+      "special": 500,
+      "super": 500
+    },
+    "proximityGuard": 250
+  },
+  "throwDamage": {
+    "from": 1000,
+    "to": 1400
+  },
+  "characters": {
+    "avner": [
+      {
+        "at": [
+          "moves",
+          {
+            "id": "5H"
+          },
+          "hitstop"
+        ],
+        "value": 14
+      },
+      {
+        "at": [
+          "moves",
+          {
+            "id": "5S"
+          },
+          "hitstop"
+        ],
+        "value": 14
+      },
+      {
+        "at": [
+          "moves",
+          {
+            "id": "j.H"
+          },
+          "hitstop"
+        ],
+        "value": 13
+      },
+      {
+        "at": [
+          "moves",
+          {
+            "id": "j.S"
+          },
+          "hitstop"
+        ],
+        "value": 13
+      },
+      {
+        "at": [
+          "moves",
+          {
+            "id": "5M"
+          },
+          "starterProration"
+        ],
+        "value": 10000
+      }
+    ],
+    "neta": [
+      {
+        "at": [
+          "moves",
+          {
+            "id": "6H"
+          },
+          "damage"
+        ],
+        "value": 1000
+      },
+      {
+        "at": [
+          "moves",
+          {
+            "id": "4H"
+          },
+          "damage"
+        ],
+        "value": 1000
+      }
+    ]
+  }
+}

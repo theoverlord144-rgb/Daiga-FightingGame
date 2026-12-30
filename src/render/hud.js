@@ -7,6 +7,7 @@ import FX from '../../data/system/effects.json';
 import CAMERA from '../../data/system/camera.json';
 import { markLive } from './mark-live.js';
 import { lobAges } from '../core/lob.js';
+import AWAKENING from '../../data/system/awakening.json'; // AWAKENING
 
 const FONT = 'system-ui, sans-serif';
 
@@ -279,6 +280,33 @@ export function createHud(ctx, W, image = () => null) {
    * The Rite meter (Jay, Dec 4): one pip per bar, the next one filling, in a row under the health bar (below the
    * name), from the bar's outer end. Bars a Cashout took for the round are cracked; while Riteful the label lights up.
    */
+  // AWAKENING (Jay, Dec 30): while a fighter's Awakening is on, its name lit under their Rite row in their colour
+  // (bigger and flashing for the first nameFrames), and, for one that charges a var (Live Guard), that charge as a bar.
+  const awkSeen = [-1, -1];
+  function awakeningRow(p, def, game) {
+    const A = def.awakenings?.[p.awk];
+    if (!A || !p.awake) { awkSeen[p.id] = -1; return; }
+    if (awkSeen[p.id] < 0 || game.frame < awkSeen[p.id]) awkSeen[p.id] = game.frame;
+    const age = game.frame - awkSeen[p.id], fresh = age < (AWAKENING.nameFrames ?? 90);
+    const left = p.id === 0, x = W / 2 - BAR_GAP - BAR_W + 6, y = BAR_Y + BAR_H + UNDER + 58;
+    const colour = def.art?.awakening?.colour ?? AWAKENING.colour;
+    ctx.save();
+    ctx.textAlign = left ? 'left' : 'right';
+    ctx.font = `900 ${fresh ? 16 : 11}px ${FONT}`;
+    ctx.lineWidth = 3; ctx.strokeStyle = '#0b0910';
+    ctx.fillStyle = fresh && Math.floor(age / 4) % 2 ? '#ffffff' : colour;
+    const text = '◆ ' + A.name.toUpperCase(), tx = left ? x : W - x;
+    ctx.strokeText(text, tx, y); ctx.fillText(text, tx, y);
+    if (A.guard) {
+      const V = def.mechanic.vars[A.guard.var], share = Math.max(0, Math.min(1, (p.vars[A.guard.var] | 0) / V.max)), bw = 90, bh = 6, by = y + 6;
+      const bx = left ? x : W - x - bw;
+      ctx.fillStyle = '#0b0910cc'; ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+      ctx.fillStyle = share >= 1 ? (Math.floor(game.frame / 4) % 2 ? '#ffffff' : colour) : colour;
+      ctx.fillRect(left ? bx : bx + bw * (1 - share), by, bw * share, bh);
+    }
+    ctx.restore();
+  }
+
   function riteGauge(p, def, H, frame) {
     const g = def.rite?.gauge;
     if (!g) return;
@@ -370,6 +398,43 @@ export function createHud(ctx, W, image = () => null) {
     }
     label();
     ctx.fillText(riteful ? 'RITEFUL' : 'RITE', left ? start + g.charges * 18 : W - start - g.charges * 18, y + 4);
+  }
+
+  /** art.chargeGauge { kind, slots, label } (Jay's Overclock gauge, Dec 28): one small upright bar per slot for the
+   *  fighter's projectiles of that kind, oldest first: empty with none out, filling as it charges (pr.chg of the kind's
+   *  charge.full), bright once overclocked, flashing red while it counts down to its burst (pr.hot). */
+  function chargeGauge(p, def, H, game) {
+    const G = def.art?.chargeGauge, C = G && def.projectiles?.[G.kind]?.charge;
+    if (!C) return;
+    const D = FX.devotion, left = p.id === 0;
+    const start = D.margin + (D.frame.w * D.scale) / 2 + (D.plate.w * D.plate.scale) / 2 + 14;
+    const y = H - D.bottom + D.plate.gap + (D.plate.h * D.plate.scale) / 2;
+    const out = game.projectiles.filter((q) => q.owner === p.id && q.kind === G.kind && !q.end);
+    const BW = 8, BH = 26, GAP = 9, n = G.slots ?? 2;
+    for (let i = 0; i < n; i++) {
+      const x = left ? start + i * (BW + GAP) : W - start - i * (BW + GAP) - BW, top = y - BH / 2 - 4, pr = out[i];
+      ctx.fillStyle = '#1c1826';
+      ctx.fillRect(x, top, BW, BH);
+      ctx.fillRect(x - 3, top - 3, BW + 6, 4); // the rod's head
+      if (pr) {
+        const share = Math.min(1, (pr.chg | 0) / C.full), full = share >= 1, hot = pr.hot > 0;
+        const blink = hot && Math.floor(game.frame / (pr.hot < C.hot / 2 ? 3 : 6)) % 2 === 0;
+        ctx.fillStyle = hot ? (blink ? '#ff3020' : '#6a1810') : full ? '#eaf8ff' : '#3f9be8';
+        const h = Math.max(2, Math.round(BH * share));
+        ctx.fillRect(x, top + BH - h, BW, h);
+        if (full) { ctx.fillRect(x - 3, top - 3, BW + 6, 4); ctx.strokeStyle = hot ? '#ff8060' : '#7fd0ff'; ctx.lineWidth = 2; ctx.strokeRect(x - 2, top - 2, BW + 4, BH + 4); }
+      }
+      ctx.strokeStyle = '#0b0910';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, top + 0.5, BW - 1, BH - 1);
+    }
+    if (G.label) {
+      const end = start + n * (BW + GAP) + 2;
+      ctx.font = `700 10px ${FONT}`;
+      ctx.fillStyle = '#bfe6ff';
+      ctx.textAlign = left ? 'left' : 'right';
+      ctx.fillText(G.label.toUpperCase(), left ? end : W - end, y + 4);
+    }
   }
 
   /** Mechanic vars shown as pips (`display: "pips"`, `per` = what one pip holds): bars beside the Devotion name plate,
@@ -489,12 +554,14 @@ export function createHud(ctx, W, image = () => null) {
     const top = devotion(p, def, world, H, game.frame);
     riteGauge(p, def, H, game.frame);
     lobIcon(p, def, H, markIcons(p, def, H, varPips(p, def, H)), game);
+    chargeGauge(p, def, H, game);
+    awakeningRow(p, def, game); // AWAKENING
     // The mechanic: its gauge as a percentage, its counters as pips.
     const mech = def.mechanic;
     let line = '';
     if (mech?.gauge) line += `${mech.gauge.label ?? mech.name} ${Math.floor((100 * p.gauge) / mech.gauge.max)}%  `;
     for (const [k, v] of Object.entries(mech?.vars || {})) {
-      if (!v.show || v.display === 'pips' || v.display === 'flames') continue;
+      if (!v.show || v.display === 'pips' || v.display === 'flames' || v.display === 'charge') continue; // 'charge': drawn by awakeningRow
       const n = p.vars[k];
       if (v.display === 'timer') line += n > 0 ? `${v.label} ${(n / 60).toFixed(1)}s  ` : '';
       else line += v.max <= 6 ? `${v.label} ${'●'.repeat(n)}${'○'.repeat(Math.max(0, v.max - n))}  ` : `${v.label} ${n}  `;

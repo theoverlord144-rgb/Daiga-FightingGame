@@ -1,0 +1,78 @@
+{
+ "move": "Augustus crouch_block",
+ "fps": 60,
+ "canvas": [
+  396,
+  441
+ ],
+ "origin_in_canvas": [
+  197,
+  441
+ ],
+ "total_ticks": 22,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 2,
+   "source_video_frame": 53
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 3,
+   "source_video_frame": 57
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 3,
+   "source_video_frame": 61
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 3,
+   "source_video_frame": 65
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 2,
+   "source_video_frame": 71
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 2,
+   "source_video_frame": 75
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 79
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 3,
+   "source_video_frame": 83
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 2,
+   "source_video_frame": 101
+  }
+ ],
+ "use": "crouching block",
+ "enter_frames": [
+  1,
+  1
+ ],
+ "hold_loop_frames": [
+  2,
+  4
+ ],
+ "jolt_frames": [
+  5,
+  7
+ ],
+ "exit_frame": 9,
+ "colour_sets": {
+  "frames": "black and gold, already coloured (default and fallback)",
+  "frames_key": "key colours for the live palette swap; same file names"
+ }
+}

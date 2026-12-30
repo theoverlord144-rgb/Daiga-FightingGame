@@ -7,11 +7,11 @@ import assert from 'node:assert/strict';
 import { createGame, step } from '../src/core/game.js';
 import { cloneState, hashState, serializeState, deserializeState } from '../src/core/state.js';
 import { px } from '../src/core/fixed.js';
-import { loadWorld, loadChar, script } from './helpers.js';
+import { loadWorld, loadChar, script, wideStage } from './helpers.js';
 
 const AVNER = 'data/characters/_archive/avner_chain/avner.toska.json';
 const C = loadChar(AVNER);
-const W = loadWorld(C, C);
+const W = wideStage(loadWorld(C, C));
 
 function placed(gap, at = 0) {
   const g = createGame(W);

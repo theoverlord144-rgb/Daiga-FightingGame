@@ -1,0 +1,100 @@
+{
+ "move": "Augustus getup",
+ "fps": 60,
+ "canvas": [
+  651,
+  722
+ ],
+ "origin_in_canvas": [
+  265,
+  706
+ ],
+ "total_ticks": 32,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 2,
+   "source_video_frame": 79
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 81
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 83
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 2,
+   "source_video_frame": 85
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 2,
+   "source_video_frame": 87
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 2,
+   "source_video_frame": 89
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 91
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 2,
+   "source_video_frame": 93
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 2,
+   "source_video_frame": 95
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 2,
+   "source_video_frame": 97
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 2,
+   "source_video_frame": 99
+  },
+  {
+   "file": "frames/12.png",
+   "hold_ticks": 2,
+   "source_video_frame": 101
+  },
+  {
+   "file": "frames/13.png",
+   "hold_ticks": 2,
+   "source_video_frame": 103
+  },
+  {
+   "file": "frames/14.png",
+   "hold_ticks": 2,
+   "source_video_frame": 105
+  },
+  {
+   "file": "frames/15.png",
+   "hold_ticks": 2,
+   "source_video_frame": 107
+  },
+  {
+   "file": "frames/16.png",
+   "hold_ticks": 2,
+   "source_video_frame": 109
+  }
+ ],
+ "use": "rises from lying to idle",
+ "colour_sets": {
+  "frames": "black and gold, already coloured (default and fallback)",
+  "frames_key": "key colours for the live palette swap; same file names"
+ }
+}

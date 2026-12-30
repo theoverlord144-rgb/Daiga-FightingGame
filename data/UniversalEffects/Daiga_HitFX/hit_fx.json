@@ -1,0 +1,138 @@
+{
+ "fps": 60,
+ "note": "Black is transparent: draw additively, centred on the contact point (anchor = cell centre).",
+ "effects": {
+  "hit_light": {
+   "cell_size": [
+    409,
+    409
+   ],
+   "anchor": [
+    204,
+    204
+   ],
+   "blend": "additive",
+   "total_ticks": 15,
+   "cells": [
+    {
+     "file": "hit_light/01.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "hit_light/02.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "hit_light/03.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "hit_light/04.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "hit_light/05.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "hit_light/06.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "hit_light/07.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "hit_light/08.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "hit_light/09.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "hit_light/10.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "hit_light/11.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "hit_light/12.png",
+     "hold_ticks": 2
+    }
+   ]
+  },
+  "hit_medium": {
+   "cell_size": [
+    547,
+    547
+   ],
+   "anchor": [
+    273,
+    273
+   ],
+   "blend": "additive",
+   "total_ticks": 18,
+   "cells": [
+    {
+     "file": "hit_medium/01.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "hit_medium/02.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "hit_medium/03.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "hit_medium/04.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "hit_medium/05.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "hit_medium/06.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "hit_medium/07.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "hit_medium/08.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "hit_medium/09.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "hit_medium/10.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "hit_medium/11.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "hit_medium/12.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "hit_medium/13.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "hit_medium/14.png",
+     "hold_ticks": 2
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,107 @@
+{
+ "name": "dust_skid",
+ "blend": "normal",
+ "use": "Repel L skid, 5S landing, opponent sliding; anchor on the ground at the boots (right end); trail lies to the left, mirror with travel direction",
+ "cell": [
+  675,
+  249
+ ],
+ "anchor_in_cell": [
+  660,
+  244
+ ],
+ "loop": false,
+ "frames": [
+  {
+   "file": "01.png",
+   "hold_ticks": 1,
+   "source_video_frame": 65
+  },
+  {
+   "file": "02.png",
+   "hold_ticks": 1,
+   "source_video_frame": 66
+  },
+  {
+   "file": "03.png",
+   "hold_ticks": 1,
+   "source_video_frame": 67
+  },
+  {
+   "file": "04.png",
+   "hold_ticks": 1,
+   "source_video_frame": 68
+  },
+  {
+   "file": "05.png",
+   "hold_ticks": 2,
+   "source_video_frame": 70
+  },
+  {
+   "file": "06.png",
+   "hold_ticks": 2,
+   "source_video_frame": 72
+  },
+  {
+   "file": "07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 74
+  },
+  {
+   "file": "08.png",
+   "hold_ticks": 2,
+   "source_video_frame": 76
+  },
+  {
+   "file": "09.png",
+   "hold_ticks": 2,
+   "source_video_frame": 78
+  },
+  {
+   "file": "10.png",
+   "hold_ticks": 2,
+   "source_video_frame": 80
+  },
+  {
+   "file": "11.png",
+   "hold_ticks": 2,
+   "source_video_frame": 82
+  },
+  {
+   "file": "12.png",
+   "hold_ticks": 2,
+   "source_video_frame": 84
+  },
+  {
+   "file": "13.png",
+   "hold_ticks": 2,
+   "source_video_frame": 86
+  },
+  {
+   "file": "14.png",
+   "hold_ticks": 2,
+   "source_video_frame": 88
+  },
+  {
+   "file": "15.png",
+   "hold_ticks": 2,
+   "source_video_frame": 90
+  },
+  {
+   "file": "16.png",
+   "hold_ticks": 2,
+   "source_video_frame": 92
+  },
+  {
+   "file": "17.png",
+   "hold_ticks": 2,
+   "source_video_frame": 94
+  },
+  {
+   "file": "18.png",
+   "hold_ticks": 2,
+   "source_video_frame": 96
+  }
+ ],
+ "total_ticks": 32
+}

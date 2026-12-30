@@ -1,0 +1,40 @@
+{
+ "move": "Augustus launch",
+ "fps": 60,
+ "canvas": [
+  553,
+  711
+ ],
+ "origin_in_canvas": [
+  251,
+  706
+ ],
+ "total_ticks": 8,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 2,
+   "source_video_frame": 14
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 16
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 18
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 2,
+   "source_video_frame": 20
+  }
+ ],
+ "use": "knocked off his feet; leads into tumble",
+ "colour_sets": {
+  "frames": "black and gold, already coloured (default and fallback)",
+  "frames_key": "key colours for the live palette swap; same file names"
+ }
+}

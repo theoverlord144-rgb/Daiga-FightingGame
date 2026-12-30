@@ -1,0 +1,126 @@
+{
+ "move": "Augustus 2M",
+ "fps": 60,
+ "canvas": [
+  723,
+  441
+ ],
+ "origin_in_canvas": [
+  266,
+  441
+ ],
+ "total_ticks": 39,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 1,
+   "source_video_frame": 25
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 27
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 29
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 2,
+   "source_video_frame": 31
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 2,
+   "source_video_frame": 40
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 1,
+   "source_video_frame": 46
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 50
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 2,
+   "source_video_frame": 51
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 2,
+   "source_video_frame": 52
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 3,
+   "source_video_frame": 54
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 3,
+   "source_video_frame": 62
+  },
+  {
+   "file": "frames/12.png",
+   "hold_ticks": 3,
+   "source_video_frame": 70
+  },
+  {
+   "file": "frames/13.png",
+   "hold_ticks": 2,
+   "source_video_frame": 72
+  },
+  {
+   "file": "frames/14.png",
+   "hold_ticks": 2,
+   "source_video_frame": 73
+  },
+  {
+   "file": "frames/15.png",
+   "hold_ticks": 2,
+   "source_video_frame": 74
+  },
+  {
+   "file": "frames/16.png",
+   "hold_ticks": 2,
+   "source_video_frame": 76
+  },
+  {
+   "file": "frames/17.png",
+   "hold_ticks": 2,
+   "source_video_frame": 78
+  },
+  {
+   "file": "frames/18.png",
+   "hold_ticks": 2,
+   "source_video_frame": 80
+  },
+  {
+   "file": "frames/19.png",
+   "hold_ticks": 2,
+   "source_video_frame": 82
+  }
+ ],
+ "hit_frame": 7,
+ "startup_ticks": 10,
+ "colour_sets": {
+  "frames": "black and gold, already coloured (default and fallback)",
+  "frames_key": "key colours for the live palette swap; same file names"
+ },
+ "strike_point": {
+  "x": 430,
+  "y": -127,
+  "on_frame": 7,
+  "note": "pixels from his origin, facing right; y is negative upward"
+ },
+ "sparks": [
+  "spark_crackle",
+  "spark_streak"
+ ]
+}

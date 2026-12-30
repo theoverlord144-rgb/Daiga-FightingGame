@@ -38,6 +38,7 @@ export function resourceRows(def, world, i) {
     { key: `rite${i + 1}`, label: `${P} RITE`, values: ['normal', 'full', 'empty'], help: 'The Rite bars (Rite moves, Rite Cancel). Full also brings back bars lost to a Cashout.' },
     { key: `riteful${i + 1}`, label: `${P} RITEFUL`, values: ['normal', 'always'], help: 'Always: every special comes out as its Riteful version.' },
   ];
+  if (def.awakenings?.[world.awk?.[i]]) rows.push({ key: `awaken${i + 1}`, label: `${P} AWAKENING`, values: ['normal', 'always'], help: `Always: ${def.awakenings[world.awk[i]].name} is on from the start. Normal: it switches on at low health.` });
   if (world.burst) rows.push({ key: `absolve${i + 1}`, label: `${P} ABSOLVE`, values: ['normal', 'always'], help: 'Always: the once-a-round Absolve gauge stays full.' });
   for (const [name, v] of Object.entries(def.mechanic?.vars ?? {})) {
     if (!v.label || v.show === false) continue; // hidden working values (an aura timer, a mode switch): never shown, never set
@@ -102,7 +103,7 @@ export function createTraining(world, settings = defaultSettings(), { seed = 123
       let at;
       if (pos === 'left corner') at = youIn ? [-half + px(40), -half + px(40) + gap] : [-half + px(40) + gap, -half + px(40)];
       else if (pos === 'right corner') at = youIn ? [half - px(40), half - px(40) - gap] : [half - px(40) - gap, half - px(40)];
-      else at = [-px(150), px(150)];
+      else at = [-world.battle.startXUnits, world.battle.startXUnits];
       if (t.swapped && pos === 'center') at = [at[1], at[0]];
       g.players[0].x = at[0];
       g.players[1].x = at[1];
@@ -146,6 +147,7 @@ export function createTraining(world, settings = defaultSettings(), { seed = 123
     inputs(game, dev) {
       const d = game.players[1];
       t.prev = { state: d.state, free: !!ddef.states[d.state].free };
+      d.holdGround = 0; // dummyInput switches it on for the frames it guards
       if (t.mode === 'countdown') {
         if (--t.count <= 0) { t.mode = 'record'; t.playing = t.recordSlot; t.slots[t.playing].inputs = []; }
         return [0, 0];
@@ -203,9 +205,16 @@ export function createTraining(world, settings = defaultSettings(), { seed = 123
 
       // Blocking.
       const ast = world.chars[0].states[a.state];
-      const threat = !!ast.move && ast.move.guard !== 'unblockable';
+      const attack = !!ast.move && ast.move.guard !== 'unblockable';
+      // Something of Player 1's still on its way (a bolt, a spike, a trap once it has gone off), whatever they are doing.
+      const shots = game.projectiles.filter((q) => {
+        const pd = world.chars[q.owner].projectiles[q.kind];
+        return q.owner === 0 && !q.end && !q.hit && !pd.noHit && !(pd.wake && q.woke < 0) && pd.move.guard !== 'unblockable';
+      }).map((q) => world.chars[0].projectiles[q.kind].move.guard);
+      const threat = attack || shots.length > 0;
+      const guards = attack ? [ast.move.guard, ...shots] : shots;
       const inBlock = d.state.startsWith('block');
-      if (threat && game.frame !== t.lastAttackStart && a.frame === 0) {
+      if (attack && game.frame !== t.lastAttackStart && a.frame === 0) {
         t.lastAttackStart = game.frame;
         t.randomBlock = (rand() & 1) === 1;
       }
@@ -224,12 +233,13 @@ export function createTraining(world, settings = defaultSettings(), { seed = 123
       // While "after first hit" is switched on the dummy never lets the stick go back to neutral between hits (4, 5, 4
       // would be a back dash): it holds down-back, and back alone against an overhead or a high.
       const latched = s.block === 'after first hit' && wantBlock;
+      if (wantBlock) d.holdGround = 1; // it guards on the spot: no walking back, no back dash
       if (latched && !threat && !inBlock) return (away | RAW.DOWN) & DIRS;
       if (wantBlock && (threat || inBlock)) {
         let low;
         if (s.blockGuard === 'stand only') low = false;
         else if (s.blockGuard === 'crouch only') low = true;
-        else low = threat ? ast.move.guard === 'low' || (ast.move.guard === 'mid' && s.stance === 'crouch') : (d.state === 'blockCrouch' || s.stance === 'crouch');
+        else low = threat ? guards.includes('low') || (guards.every((x) => x === 'mid') && s.stance === 'crouch') : (d.state === 'blockCrouch' || s.stance === 'crouch');
         raw = away | (low ? RAW.DOWN : 0);
       }
       return raw & (DIRS | RAW.L);
@@ -296,6 +306,7 @@ export function createTraining(world, settings = defaultSettings(), { seed = 123
         if (rite === 'full') { if (def.rite?.gauge) p.riteMax = def.rite.gauge.charges; p.rite = p.riteMax; }
         else if (rite === 'empty') p.rite = 0;
         if (r[`riteful${n}`] === 'always' && p.riteful < 2) p.riteful = 2;
+        if (r[`awaken${n}`] === 'always' && p.awk >= 0) p.awake = 1; // AWAKENING
         if (r[`absolve${n}`] === 'always' && world.burst) p.burst = world.burst.gaugeMax;
         for (const [k, v] of Object.entries(r)) {
           const m = /^var(\d):(.+)$/.exec(k);

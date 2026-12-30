@@ -152,7 +152,7 @@ test('facing left it all mirrors', () => {
 });
 
 test('opponent in the corner: he takes the wall, they are pushed out in front, nobody overlaps', () => {
-  const half = 760;
+  const half = world('avner').battle.halfWidthUnits / 100;
   const r = run('avner', { x0: half - 120, gap: 100, frames: 120 });
   assert.ok(r.cancel?.forward);
   const passed = r.log.findIndex((f) => f.vault === 2);
@@ -165,7 +165,7 @@ test('opponent in the corner: he takes the wall, they are pushed out in front, n
 });
 
 test('attacker in the corner, opponent in front: the escape works the same', () => {
-  const r = run('avner', { x0: -740, gap: 100 });
+  const r = run('avner', { x0: 20 - world('avner').battle.halfWidthUnits / 100, gap: 100 });
   assert.ok(r.cancel?.forward);
   const f = r.log[arrival(r) - 1];
   assert.ok(f.x > f.ox && f.facing === -1);

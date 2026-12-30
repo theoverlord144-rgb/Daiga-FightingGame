@@ -1,0 +1,57 @@
+{
+ "name": "guard_spark_arc",
+ "blend": "additive",
+ "use": "Live Guard long arc, for the full phase. Stretch and turn it so its two ends sit on two different parts of his body",
+ "cell": [
+  299,
+  233
+ ],
+ "anchor_in_cell": [
+  149,
+  116
+ ],
+ "loop": false,
+ "frames": [
+  {
+   "file": "01.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "02.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "03.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "04.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "05.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "06.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "07.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "08.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "09.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "10.png",
+   "hold_ticks": 2
+  }
+ ],
+ "total_ticks": 17
+}

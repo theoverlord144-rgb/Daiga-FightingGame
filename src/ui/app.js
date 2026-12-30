@@ -65,7 +65,16 @@ export function createApp(shared, start = ['title', {}]) {
       app.time.paused = false;
       app.menu.sync();
     },
-    /** After a fight step: play the voice lines it calls for (each side on its own channel), its sounds and its music ducks. */
+    /** The TRAINING menu changed a movement setting: every character and every later world runs on the new numbers. */
+    retune(over) {
+      shared.setMovement(over);
+      for (const c of app.cast) c.def = app.chars[c.id] = shared.chars[c.id];
+    },
+    /** The TRAINING menu switched the combo test rules: every character and every later world runs with or without them. */
+    retest(on) {
+      shared.setComboTest(on);
+      for (const c of app.cast) c.def = app.chars[c.id] = shared.chars[c.id];
+    },    /** After a fight step: play the voice lines it calls for (each side on its own channel), its sounds and its music ducks. */
     speak(game, world) {
       // Pan by where the source is on screen (the renderer's camera); nothing to pan by = centre.
       const pan = (x, y) => (x === undefined || !shared.renderer?.toScreen ? 0 : panFor(shared.renderer.toScreen(x, y ?? 0)[0], shared.W, mix.pan.max));

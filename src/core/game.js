@@ -7,7 +7,7 @@
 import { createInputState, pushInput, BTN } from './input.js';
 import { compileMatch, createMatch, matchBefore, matchAfter, controlsLive } from './match.js';
 import { createFighter, advanceAndDecide, move, land, tickRite, tickDrains } from './fighter.js';
-import { separate, holdTogether, holdVictims, resolveHits, checkThrowBreaks, throwLands, throwTurns, throwStrikes, moveProjectiles, resolveProjectiles, pickUps, swats } from './combat.js';
+import { separate, holdTogether, holdVictims, resolveHits, checkThrowBreaks, throwLands, throwTurns, throwStrikes, moveProjectiles, linkProjectiles, resolveProjectiles, pickUps, swats } from './combat.js';
 import { moveRelics, resolveRelics } from './relic.js';
 import { movePuppets, resolvePuppets } from './puppet.js';
 import { moveMoons, moonMoves, moonProjectiles, resolveMoons } from './moon.js';
@@ -20,9 +20,12 @@ export const FPS = 60;
 export const COMBO_STATES = new Set(['hitStand', 'hitStandHeavy', 'hitCrouch', 'hitAir', 'hitLaunch', 'hitBounce', 'hitSpin', 'hitTumble', 'slide', 'tumble', 'knockdown', 'knockdownSoft', 'thrown', 'crumple', 'grabbed']);
 
 /** Bundle the system data and two compiled characters into the read-only world. */
-export function createWorld({ input, battle, combo, meter = null, burst = null, match = null, systems = null, chars }) {
+export function createWorld({ input, battle, movement, combo, meter = null, burst = null, match = null, systems = null, chars, awakening = null, awk = null }) {
   return {
     input,
+    // AWAKENING (Jay, Dec 30): the rules (data/system/awakening.json) and what each player picked (-1 = none).
+    awakening: awakening ? { healthPct: awakening.trigger?.healthPct ?? 30, always: !!awakening.trigger?.always, stays: awakening.stays !== false } : null,
+    awk: [awk?.[0] ?? -1, awk?.[1] ?? -1],
     sys: compileSystems(systems), // counters, Witness, the Rite meter, ... (data/system/systems.json)
     match: compileMatch(match),
     combo: {
@@ -40,10 +43,13 @@ export function createWorld({ input, battle, combo, meter = null, burst = null, 
     },
     battle: {
       ...battle,
-      halfWidthUnits: px(battle.stage.halfWidth),
-      startXUnits: px(battle.stage.startX),
-      maxGapUnits: battle.stage.maxGap ? px(battle.stage.maxGap) : 0, // the most the two fighters can be apart (0 = no limit)
+      stage: movement.stage, // { halfWidth, startX, maxGap } px, from movement.json (compileMovement)
+      view: movement.view, // the fight camera's numbers (cameraTarget in movement.js)
+      halfWidthUnits: px(movement.stage.halfWidth),
+      startXUnits: px(movement.stage.startX),
+      maxGapUnits: movement.stage.maxGap ? px(movement.stage.maxGap) : 0, // the most the two fighters can be apart (0 = no limit)
       cornerZoneUnits: px(battle.cornerZone),
+      proximityGuardUnits: px(battle.proximityGuard ?? 0), // holding back near an attack guards in place (0 = off)
       airHitUnits: { x: px(battle.airHit.x), y: px(battle.airHit.y) },
       throwTechPushUnits: px(battle.throwTech.push),
     },
@@ -64,6 +70,7 @@ export function createGame(world) {
       id: i,
       input: createInputState(world.input.bufferFrames),
       ...createFighter(world.chars[i], i, i === 0 ? -world.battle.startXUnits : world.battle.startXUnits),
+      awk: world.awakening && world.chars[i].awakenings?.[world.awk[i]] ? world.awk[i] : -1,
       burst: world.burst ? world.burst.start : 0,
     })),
   };
@@ -107,7 +114,15 @@ export function step(state, rawInputs, world) {
     }
     const B = world.burst;
     if (B && B.enabled && B.perFrame) p.burst = Math.min(B.gaugeMax, p.burst + B.perFrame);
-    tickRite(p, def);
+    // AWAKENING: it switches on the first time his health is at or under the share (or at once with `always`), once a round.
+    if (p.awk >= 0 && world.awakening) {
+      const low = p.health * 100 <= def.stats.health * world.awakening.healthPct;
+      if (!p.awake && p.health > 0 && (world.awakening.always || low)) {
+        p.awake = 1;
+        state.cues.push({ type: 'awakening', p: p.id, x: p.x, y: p.y, name: def.awakenings[p.awk].name });
+      } else if (p.awake && !world.awakening.stays && !world.awakening.always && !low) p.awake = 0;
+    }
+    tickRite(p, def, !!world.sys?.rite?.pauseInCombo && !!ps[1 - p.id].combo);
     tickDrains(p, def);
     // Debt drains away once Vow is over (not while guarding or striking: landing the strike forgives it; and not
     // while held in a throw: the throw makes all of it come due).
@@ -138,6 +153,7 @@ export function step(state, rawInputs, world) {
     if (mv && mv.active > 0 && mv.kind !== 'vow' && p.frame >= mv.startup - 1) p.atkFrame = state.frame;
   }
   moveProjectiles(state, world);
+  linkProjectiles(state, world);
   const before = [ps[0].x, ps[1].x]; // where each fighter stood before this frame's movement (for the distance limit)
   for (const p of ps) if (!frozen[p.id]) move(state, p, world.chars[p.id], world);
   moveRelics(state, world); // a set lantern's travel and timers, after its owner's frame (which may have just set it)

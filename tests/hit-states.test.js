@@ -36,7 +36,7 @@ const RULES = { landing: 'softKD',
     slide: { speed: 12, frames: 30, frictionPct: 9000, slam: { x: 6, y: -16 }, juggleCost: 2, perCombo: 1, endsIn: 'softKD' }, crumple: { perCombo: 1 } },
   softKD: { techFrom: 6 },
   otg: { damagePct: 5000, lift: { x: 1, y: 10 }, untech: 26, juggleCost: 3, perCombo: 1, afterThrow: false } };
-const world = (hitStates = RULES, more = {}) => createWorld({ match: null, input: loadJSON('data/system/input.json'), battle: loadJSON('data/system/battle.json'),
+const world = (hitStates = RULES, more = {}) => createWorld({ match: null, input: loadJSON('data/system/input.json'), battle: loadJSON('data/system/battle.json'), movement: SYSTEM.movement,
   combo: { ...loadJSON('data/system/combo.json'), hitStates, ...more }, meter: SYSTEM.meter, systems: SYSTEM.systems, burst: SYSTEM.burst, chars: [CHAR, CHAR] });
 const W = world();
 
@@ -269,7 +269,7 @@ test('spin and tumble: air states with their own arc, untechable time and gravit
   assert.ok(gSpin < gTumble, `spin falls at half gravity here (${gSpin} < ${gTumble})`);
   // The table's untechable time is used when the move has none of its own.
   const C2 = compileCharacter(file([{ ...base, id: 'mSpin', input: '5L', hitReaction: 'spin', untech: undefined }]), SYSTEM);
-  const W2 = createWorld({ match: null, input: loadJSON('data/system/input.json'), battle: loadJSON('data/system/battle.json'),
+  const W2 = createWorld({ match: null, input: loadJSON('data/system/input.json'), battle: loadJSON('data/system/battle.json'), movement: SYSTEM.movement,
     combo: { ...loadJSON('data/system/combo.json'), hitStates: RULES }, meter: SYSTEM.meter, systems: SYSTEM.systems, burst: SYSTEM.burst, chars: [C2, C2] });
   const g = setup(W2);
   hit(g, 'mSpin', [0, 0], W2);
@@ -555,7 +555,7 @@ test('Avner: the rebound move (j.2H, his air down sheet) is a diving overhead; o
   assert.ok(again.seen.includes('j.H'), 'down + H is the plain air heavy once it is used');
   // It is an overhead: a crouching guard is hit. A standing guard blocks it: the same rebound, but no acting until he lands.
   assert.ok(play(260, RAW.DOWN | RAW.H, RAW.RIGHT | RAW.DOWN).cues.includes('hit:j.2H'), 'crouch guard loses');
-  const blocked = play(260, RAW.DOWN | RAW.H, RAW.RIGHT, (g) => (g.players[0].state === 'j2HGuarded' && g.frame % 3 === 0 ? RAW.H : 0));
+  const blocked = play(200, RAW.DOWN | RAW.H, RAW.RIGHT, (g) => (g.players[0].state === 'j2HGuarded' && g.frame % 3 === 0 ? RAW.H : 0));
   assert.ok(blocked.cues.includes('block:j.2H'));
   assert.deepEqual(from(blocked, 'j.2H', 4), ['j.2H', 'j2HGuarded', 'j2HLandGuard', 'idle']);
   assert.ok(!blocked.seen.includes('j.H'), 'no air action after a blocked kick');
@@ -727,7 +727,7 @@ test('heavy hits: a standing fighter with a hitStandHeavy state plays it; light 
   const m = (id) => H.states[id].move.heavyHit;
   assert.deepEqual(['mid', 'big', 'bigNot', 'special', 'specialHeavy'].map(m), [false, true, false, false, true], 'H normals are heavy; a move can say otherwise');
   assert.ok(COMBO_STATES.has('hitStandHeavy'), 'it keeps the combo alive');
-  const w = (chars) => createWorld({ match: null, input: loadJSON('data/system/input.json'), battle: loadJSON('data/system/battle.json'),
+  const w = (chars) => createWorld({ match: null, input: loadJSON('data/system/input.json'), battle: loadJSON('data/system/battle.json'), movement: SYSTEM.movement,
     combo: { ...loadJSON('data/system/combo.json'), hitStates: RULES }, meter: SYSTEM.meter, systems: SYSTEM.systems, burst: SYSTEM.burst, chars });
   const WH = w([H, H]), WP = w([plain, plain]);
   const after = (wd, move, raw = [0, 0]) => { const g = setup(wd); if (raw[1]) go(g, 2, raw, wd); hit(g, move, raw, wd); return g.players[1]; };

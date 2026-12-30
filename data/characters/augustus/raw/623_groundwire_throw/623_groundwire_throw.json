@@ -1,0 +1,177 @@
+{
+ "move": "Augustus 623_groundwire_throw",
+ "fps": 60,
+ "canvas": [
+  725,
+  679
+ ],
+ "origin_in_canvas": [
+  362,
+  679
+ ],
+ "total_ticks": 57,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 2,
+   "source_video_frame": 20
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 22
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 24
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 2,
+   "source_video_frame": 34
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 1,
+   "source_video_frame": 36
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 2,
+   "source_video_frame": 38
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 40
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 3,
+   "source_video_frame": 46
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 3,
+   "source_video_frame": 52
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 3,
+   "source_video_frame": 58
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 2,
+   "source_video_frame": 64
+  },
+  {
+   "file": "frames/12.png",
+   "hold_ticks": 2,
+   "source_video_frame": 66
+  },
+  {
+   "file": "frames/13.png",
+   "hold_ticks": 2,
+   "source_video_frame": 68
+  },
+  {
+   "file": "frames/14.png",
+   "hold_ticks": 2,
+   "source_video_frame": 70
+  },
+  {
+   "file": "frames/15.png",
+   "hold_ticks": 1,
+   "source_video_frame": 72
+  },
+  {
+   "file": "frames/16.png",
+   "hold_ticks": 2,
+   "source_video_frame": 77
+  },
+  {
+   "file": "frames/17.png",
+   "hold_ticks": 2,
+   "source_video_frame": 78
+  },
+  {
+   "file": "frames/18.png",
+   "hold_ticks": 2,
+   "source_video_frame": 80
+  },
+  {
+   "file": "frames/19.png",
+   "hold_ticks": 3,
+   "source_video_frame": 82
+  },
+  {
+   "file": "frames/20.png",
+   "hold_ticks": 3,
+   "source_video_frame": 90
+  },
+  {
+   "file": "frames/21.png",
+   "hold_ticks": 2,
+   "source_video_frame": 100
+  },
+  {
+   "file": "frames/22.png",
+   "hold_ticks": 2,
+   "source_video_frame": 102
+  },
+  {
+   "file": "frames/23.png",
+   "hold_ticks": 2,
+   "source_video_frame": 104
+  },
+  {
+   "file": "frames/24.png",
+   "hold_ticks": 2,
+   "source_video_frame": 106
+  },
+  {
+   "file": "frames/25.png",
+   "hold_ticks": 2,
+   "source_video_frame": 108
+  },
+  {
+   "file": "frames/26.png",
+   "hold_ticks": 2,
+   "source_video_frame": 110
+  },
+  {
+   "file": "frames/27.png",
+   "hold_ticks": 2,
+   "source_video_frame": 112
+  }
+ ],
+ "hit_frame": 16,
+ "startup_ticks": 31,
+ "colour_sets": {
+  "frames": "black and gold, already coloured (default and fallback)",
+  "frames_key": "key colours for the live palette swap; same file names"
+ },
+ "hold_points": {
+  "note": "where his closed fist is; pin the opponent here from frame 1 until the release. pixels from his origin, facing right; y is negative upward",
+  "frame_1": {
+   "x": -41,
+   "y": -285
+  },
+  "frame_6_lift": {
+   "x": -51,
+   "y": -650
+  },
+  "frame_16_release": {
+   "x": 161,
+   "y": -163
+  }
+ },
+ "lift_frame": 6,
+ "overhead_hold_frames": [
+  6,
+  10
+ ],
+ "release_frame": 16
+}

@@ -8,7 +8,7 @@ import { enterState } from '../src/core/fighter.js';
 import { RAW } from '../src/core/input.js';
 import { px } from '../src/core/fixed.js';
 import { runSyncTest } from '../src/net/sync-test.js';
-import { loadWorld, loadJSON, lcg, SYSTEM } from './helpers.js';
+import { loadWorld, loadJSON, lcg, SYSTEM, wideStage } from './helpers.js';
 
 const RULES = loadJSON('data/system/systems.json');
 const BURST = loadJSON('data/system/burst.json');
@@ -26,7 +26,7 @@ const file = () => ({ engine: 'Toska', version: 2, character: { id: 'g-balanced'
     { ...base, id: 'throwBall', input: '214L', startup: 6, active: 0, recovery: 30, hitboxes: undefined, timeline: [{ at: 6, spawn: 'ball' }] },
   ] });
 const T = compileCharacter(file(), SYSTEM);
-const W = loadWorld(T, T);
+const W = wideStage(loadWorld(T, T));
 const D = SYSTEM.meter.unit;
 const RS = RAW.R | RAW.S;
 const BACK2 = RAW.RIGHT; // Player 2 stands on the right: right is back

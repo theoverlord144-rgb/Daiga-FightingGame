@@ -35,6 +35,7 @@ export function script(str) {
 import { compileCharacter } from '../src/core/character.js';
 import { compileDevotion } from '../src/core/devotion.js';
 import { createWorld } from '../src/core/game.js';
+import { compileMovement } from '../src/core/movement.js';
 
 export const SYSTEM = {
   defaults: loadJSON('data/system/fighter-defaults.json'),
@@ -42,6 +43,7 @@ export const SYSTEM = {
   meter: compileDevotion(loadJSON('data/system/systems.json').devotion), // the Devotion rules, in game units
   burst: loadJSON('data/system/burst.json'),
   systems: loadJSON('data/system/systems.json'),
+  movement: compileMovement(loadJSON('data/system/movement.json'), null, loadJSON('data/system/camera.json')),
 };
 
 /** The same rules with Vow on M+H instead of the parry (systems.json guardButton), for Vow's own tests. */
@@ -55,12 +57,22 @@ export function loadWorld(a = 'tests/fixtures/fighter.toska.json', b = a, { matc
     match,
     input: loadJSON('data/system/input.json'),
     battle: loadJSON('data/system/battle.json'),
+    movement: SYSTEM.movement,
     combo: loadJSON('data/system/combo.json'),
     meter: SYSTEM.meter,
     systems,
     burst: SYSTEM.burst,
     chars: [typeof a === 'string' ? loadChar(a) : a, typeof b === 'string' ? loadChar(b) : b],
   });
+}
+
+/**
+ * A 1520 px stage (the game's own is movement.json's stage_width) for tests that set fighters far apart, or let one
+ * travel a long way, to measure something that has nothing to do with the walls.
+ */
+export function wideStage(world) {
+  world.battle.halfWidthUnits = 76000;
+  return world;
 }
 
 // ---------- Random fights ----------

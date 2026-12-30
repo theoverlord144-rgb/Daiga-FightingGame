@@ -1,0 +1,41 @@
+{
+ "name": "rod_overclock_warning",
+ "blend": "normal",
+ "use": "loops on a rod while it is overclocked, before it blows; anchor on the ground at the foot of the rod",
+ "cell": [
+  158,
+  530
+ ],
+ "anchor_in_cell": [
+  67,
+  521
+ ],
+ "loop": true,
+ "frames": [
+  {
+   "file": "01.png",
+   "hold_ticks": 3
+  },
+  {
+   "file": "02.png",
+   "hold_ticks": 3
+  },
+  {
+   "file": "03.png",
+   "hold_ticks": 3
+  },
+  {
+   "file": "04.png",
+   "hold_ticks": 3
+  },
+  {
+   "file": "05.png",
+   "hold_ticks": 3
+  },
+  {
+   "file": "06.png",
+   "hold_ticks": 3
+  }
+ ],
+ "total_ticks": 18
+}

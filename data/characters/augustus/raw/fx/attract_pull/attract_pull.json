@@ -1,0 +1,77 @@
+{
+ "name": "attract_pull",
+ "blend": "additive",
+ "use": "at his open hand during Attract; anchor is the point the streaks rush into (they come from the right, so mirror with his facing)",
+ "cell": [
+  566,
+  397
+ ],
+ "anchor_in_cell": [
+  51,
+  160
+ ],
+ "loop": false,
+ "frames": [
+  {
+   "file": "01.png",
+   "hold_ticks": 1,
+   "source_video_frame": 20
+  },
+  {
+   "file": "02.png",
+   "hold_ticks": 1,
+   "source_video_frame": 21
+  },
+  {
+   "file": "03.png",
+   "hold_ticks": 1,
+   "source_video_frame": 22
+  },
+  {
+   "file": "04.png",
+   "hold_ticks": 1,
+   "source_video_frame": 23
+  },
+  {
+   "file": "05.png",
+   "hold_ticks": 2,
+   "source_video_frame": 25
+  },
+  {
+   "file": "06.png",
+   "hold_ticks": 2,
+   "source_video_frame": 27
+  },
+  {
+   "file": "07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 29
+  },
+  {
+   "file": "08.png",
+   "hold_ticks": 2,
+   "source_video_frame": 31
+  },
+  {
+   "file": "09.png",
+   "hold_ticks": 2,
+   "source_video_frame": 33
+  },
+  {
+   "file": "10.png",
+   "hold_ticks": 2,
+   "source_video_frame": 35
+  },
+  {
+   "file": "11.png",
+   "hold_ticks": 2,
+   "source_video_frame": 37
+  },
+  {
+   "file": "12.png",
+   "hold_ticks": 2,
+   "source_video_frame": 39
+  }
+ ],
+ "total_ticks": 20
+}

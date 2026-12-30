@@ -1,0 +1,72 @@
+{
+ "name": "dust_impact",
+ "blend": "normal",
+ "use": "5H slam, Plant, opponent landing from the throw or a ground bounce; anchor on the ground at the impact",
+ "cell": [
+  528,
+  338
+ ],
+ "anchor_in_cell": [
+  252,
+  334
+ ],
+ "loop": false,
+ "frames": [
+  {
+   "file": "01.png",
+   "hold_ticks": 1,
+   "source_video_frame": 39
+  },
+  {
+   "file": "02.png",
+   "hold_ticks": 1,
+   "source_video_frame": 40
+  },
+  {
+   "file": "03.png",
+   "hold_ticks": 1,
+   "source_video_frame": 41
+  },
+  {
+   "file": "04.png",
+   "hold_ticks": 1,
+   "source_video_frame": 42
+  },
+  {
+   "file": "05.png",
+   "hold_ticks": 2,
+   "source_video_frame": 44
+  },
+  {
+   "file": "06.png",
+   "hold_ticks": 2,
+   "source_video_frame": 46
+  },
+  {
+   "file": "07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 48
+  },
+  {
+   "file": "08.png",
+   "hold_ticks": 2,
+   "source_video_frame": 50
+  },
+  {
+   "file": "09.png",
+   "hold_ticks": 2,
+   "source_video_frame": 52
+  },
+  {
+   "file": "10.png",
+   "hold_ticks": 2,
+   "source_video_frame": 54
+  },
+  {
+   "file": "11.png",
+   "hold_ticks": 2,
+   "source_video_frame": 56
+  }
+ ],
+ "total_ticks": 18
+}

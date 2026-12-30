@@ -1,0 +1,96 @@
+{
+ "format": "per part: [hue degrees, saturation 0-1, value 0-1]",
+ "ref_value": {
+  "coat": 181,
+  "trousers": 141,
+  "boots": 178,
+  "trim": 253,
+  "metal": 244,
+  "lines": 253,
+  "hair": 238
+ },
+ "key_hues_degrees": {
+  "coat": 214,
+  "trousers": 128,
+  "boots": 276,
+  "trim": 42,
+  "metal": 84,
+  "lines": 188
+ },
+ "palettes": {
+  "black and gold": {
+   "coat": [
+    260,
+    0.06,
+    0.2
+   ],
+   "trousers": [
+    260,
+    0.05,
+    0.15
+   ],
+   "boots": [
+    0,
+    0,
+    0.13
+   ],
+   "trim": [
+    40,
+    0.55,
+    0.8
+   ],
+   "metal": [
+    222,
+    0.2,
+    0.7
+   ],
+   "lines": [
+    200,
+    0.3,
+    1.0
+   ],
+   "hair": [
+    30,
+    0.05,
+    0.8
+   ]
+  },
+  "crimson": {
+   "coat": [
+    352,
+    0.8,
+    0.66
+   ],
+   "trousers": [
+    0,
+    0,
+    0.16
+   ],
+   "boots": [
+    0,
+    0,
+    0.13
+   ],
+   "trim": [
+    215,
+    0.05,
+    0.9
+   ],
+   "metal": [
+    0,
+    0,
+    0.4
+   ],
+   "lines": [
+    45,
+    0.7,
+    1.0
+   ],
+   "hair": [
+    30,
+    0.04,
+    0.95
+   ]
+  }
+ }
+}

@@ -33,9 +33,13 @@ const SHEETS = [
   ['heavy', 'Game_HitEffect_Heavy.png', 8, 210, null, { grid: [4, 2], tight: true }],
   // Test sparks (Jay, Dec 7, to compare): 6 drawings each, 2 across x 3 down, same sizes as the sparks above. Shown in
   // place of light / medium / heavy while the polish switch testSparks is on (training mode, P).
-  ['lightTest', 'Game_HitEffect_Light&Medium_Test.png', 6, 150, null, { grid: [2, 3], tight: true, edgeFade: 140, out: 'hit-light-test.png' }],
-  ['mediumTest', 'Game_HitEffect_Light&Medium_Test.png', 6, 190, null, { grid: [2, 3], tight: true, edgeFade: 140, out: 'hit-medium-test.png' }],
-  ['heavyTest', 'Game_HitEffect_Heavy_Test.png', 6, 210, null, { grid: [2, 3], tight: true, edgeFade: 140, out: 'hit-heavy-test.png' }],
+  // Jay, Dec 9: the new light spark (Game_HitEffect_Light.png, 6 drawings 3 x 2: white pop, cream star, orange star,
+  // then red shards scattering and fading) is the light test now; the Dec 7 light test sheet is no longer cut for light.
+  ['lightTest', 'Game_HitEffect_Light.png', 6, 150, null, { grid: [3, 2], tight: true, out: 'hit-light-test.png' }],
+  // Jay, Dec 9: new medium (Game_HitEffect_Medium.png, 8 drawings 4 x 2) and heavy (Game_HitEffect_Heavy.png, 8 drawings
+  // 2 across x 4 down; it replaced the Dec 4 heavy sheet, whose cut hit-heavy.png is kept) are the medium / heavy tests.
+  ['mediumTest', 'Game_HitEffect_Medium.png', 8, 190, null, { grid: [4, 2], tight: true, black: 20, out: 'hit-medium-test.png' }],
+  ['heavyTest', 'Game_HitEffect_Heavy.png', 8, 380, null, { grid: [2, 4], tight: true, black: 20, out: 'hit-heavy-test.png' }],
   // The block effect (Jay, Dec 4: one layer, this sheet alone): 6 drawings, 3 x 2, the shield's curve drawn on the
   // right (drawn facing the defender, so it faces the attacker). Played by effects.json blockFx, not as a spark.
   ['block', 'Game_Block_Effect.png', 6, 170, null, { grid: [3, 2], tight: true, out: 'block-glow.png' }],

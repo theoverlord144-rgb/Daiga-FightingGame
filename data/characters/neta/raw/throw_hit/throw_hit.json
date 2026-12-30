@@ -1,0 +1,280 @@
+{
+ "move": "Neta throw_hit",
+ "fps": 60,
+ "canvas": [
+  639,
+  740
+ ],
+ "origin_in_canvas": [
+  332,
+  740
+ ],
+ "total_ticks": 64,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 2,
+   "source_video_frame": 28
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 29
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 31
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 2,
+   "source_video_frame": 33
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 2,
+   "source_video_frame": 34
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 3,
+   "source_video_frame": 35
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 4,
+   "source_video_frame": 44
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 4,
+   "source_video_frame": 46
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 2,
+   "source_video_frame": 56
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 2,
+   "source_video_frame": 58
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 2,
+   "source_video_frame": 60
+  },
+  {
+   "file": "frames/12.png",
+   "hold_ticks": 2,
+   "source_video_frame": 62
+  },
+  {
+   "file": "frames/13.png",
+   "hold_ticks": 3,
+   "source_video_frame": 64
+  },
+  {
+   "file": "frames/14.png",
+   "hold_ticks": 2,
+   "source_video_frame": 66
+  },
+  {
+   "file": "frames/15.png",
+   "hold_ticks": 2,
+   "source_video_frame": 68
+  },
+  {
+   "file": "frames/16.png",
+   "hold_ticks": 3,
+   "source_video_frame": 70
+  },
+  {
+   "file": "frames/17.png",
+   "hold_ticks": 2,
+   "source_video_frame": 72
+  },
+  {
+   "file": "frames/18.png",
+   "hold_ticks": 2,
+   "source_video_frame": 74
+  },
+  {
+   "file": "frames/19.png",
+   "hold_ticks": 3,
+   "source_video_frame": 76
+  },
+  {
+   "file": "frames/20.png",
+   "hold_ticks": 3,
+   "source_video_frame": 78
+  },
+  {
+   "file": "frames/21.png",
+   "hold_ticks": 3,
+   "source_video_frame": 81
+  },
+  {
+   "file": "frames/22.png",
+   "hold_ticks": 3,
+   "source_video_frame": 84
+  },
+  {
+   "file": "frames/23.png",
+   "hold_ticks": 3,
+   "source_video_frame": 87
+  },
+  {
+   "file": "frames/24.png",
+   "hold_ticks": 2,
+   "source_video_frame": 89
+  },
+  {
+   "file": "frames/25.png",
+   "hold_ticks": 2,
+   "source_video_frame": 90
+  },
+  {
+   "file": "frames/26.png",
+   "hold_ticks": 2,
+   "source_video_frame": 92
+  }
+ ],
+ "hit_frame": 18,
+ "startup_ticks": 41,
+ "move_name": "Throw",
+ "hold_point": {
+  "offset_from_origin": [
+   164,
+   -712
+  ],
+  "what": "his raised fist: put the opponent's neck here from tick 8 until the slam",
+  "from_tick": 8
+ },
+ "hits": [
+  {
+   "tick": 21,
+   "what": "the Daiga blast, opponent still held"
+  },
+  {
+   "tick": 41,
+   "what": "the slam into the ground in front of him"
+  }
+ ],
+ "fx": {
+  "name": "Daiga wrap and blast",
+  "blend": "normal (alpha)",
+  "layer": "in front of the opponent, behind Neta",
+  "start_tick": 4,
+  "blast_tick": 21,
+  "cell_size": [
+   706,
+   551
+  ],
+  "anchor_in_cell": [
+   357,
+   265
+  ],
+  "anchor_is": "the centre of the held opponent's body",
+  "anchor_offset_from_his_origin": [
+   224,
+   -512
+  ],
+  "cells": [
+   {
+    "file": "fx/01.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "fx/02.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/03.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/04.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/05.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/06.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/07.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/08.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/09.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "fx/10.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "fx/11.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "fx/12.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "fx/13.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/14.png",
+    "hold_ticks": 1
+   },
+   {
+    "file": "fx/15.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/16.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/17.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/18.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/19.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/20.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/21.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/22.png",
+    "hold_ticks": 2
+   },
+   {
+    "file": "fx/23.png",
+    "hold_ticks": 2
+   }
+  ]
+ }
+}

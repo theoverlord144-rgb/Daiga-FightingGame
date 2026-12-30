@@ -1,0 +1,94 @@
+{
+ "name": "rod_tether",
+ "blend": "additive",
+ "cell": [
+  735,
+  162
+ ],
+ "anchor_in_cell": [
+  17,
+  76
+ ],
+ "right_end_in_cell": [
+  711,
+  76
+ ],
+ "sections": {
+  "appear": [
+   1,
+   1
+  ],
+  "loop": [
+   2,
+   11
+  ],
+  "snap": [
+   12,
+   15
+  ]
+ },
+ "anchor_is": "the left end of the bolt; right_end_in_cell is its other end. Stretch and rotate the cell so these two points sit on the two things being tied together",
+ "frames": [
+  {
+   "file": "01.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "02.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "03.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "04.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "05.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "06.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "07.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "08.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "09.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "10.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "11.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "12.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "13.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "14.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "15.png",
+   "hold_ticks": 1
+  }
+ ],
+ "total_ticks": 26
+}

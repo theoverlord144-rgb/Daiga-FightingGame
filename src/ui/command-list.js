@@ -10,7 +10,8 @@
 // included, parked ones left out. `file` (the character file as written) gives each move its name; anything in
 // brackets is a working note and is not shown. Versions of one move (L / M / H, or the same input chosen by a gauge)
 // share a row. Moves that need a form (a mechanic var with a `mode`, e.g. Largos's Feral) get a group of their own, and
-// so do moves whose file entry has `listIn: "<group title>"` (Neta's stance attacks, which only come out of Abide).
+// (a Riteful version is only listed, as a row of its own, when its overrides name a `listIn`), and so
+// do moves whose file entry has `listIn: "<group title>"` (Neta's stance attacks, which only come out of Abide).
 
 const UNIVERSAL = { parry_start: 'Parry', vow_start: 'Vow', absolve: 'Absolve', absolve_air: 'Absolve' };
 const BUTTON_ORDER = 'LMHSR';
@@ -69,17 +70,20 @@ export function commandList(file, def) {
   const listIn = Object.fromEntries((file?.moves ?? []).map((m) => [m.id, m.listIn]));
   const groups = new Map(); // title → Map(row key → row in the making)
   const seen = new Map();
-  for (const cmd of def.commands) {
+  const rf = Object.fromEntries((file?.moves ?? []).filter((m) => m.riteful?.listIn && def.states[`${m.id}_rf`]).map((m) => [m.id, m.riteful]));
+  // A Riteful version comes out of its special's own command: listed as a command of its own, tagged.
+  const commands = def.commands.flatMap((c) => (rf[c.move] ? [c, { ...c, move: `${c.move}_rf`, version: rf[c.move] }] : [c]));
+  for (const cmd of commands) {
     const form = formOf(cmd, def);
-    const title = listIn[cmd.move] ?? (form ? `${form} Form` : groupOf(cmd));
-    const name = shownName(names[cmd.move]) || UNIVERSAL[cmd.move] || cmd.move;
+    const title = cmd.version?.listIn ?? listIn[cmd.move] ?? (form ? `${form} Form` : groupOf(cmd));
+    const name = shownName(cmd.version?.name ?? names[cmd.move]) || UNIVERSAL[cmd.move] || cmd.move;
     const dir = cmd.motion ?? (cmd.anyDir || cmd.dir === '5' ? '' : cmd.dir ?? '');
     const stem = (cmd.air ? 'j.' : '') + dir;
     const key = `${name}|${stem}`;
     // One row per name and input, wherever it was first listed (a move's no-gauge fizzle joins the move's own row).
     let row = seen.get(key);
     if (!row) {
-      row = { name, stem, air: !!cmd.air, dirs: dirsOf(dir), buttons: [], moves: [], more: [], tag: tagOf(cmd, def) };
+      row = { name, stem, air: !!cmd.air, dirs: dirsOf(dir), buttons: [], moves: [], more: [], tag: cmd.version ? 'while Riteful' : tagOf(cmd, def) };
       seen.set(key, row);
       if (!groups.has(title)) groups.set(title, new Map());
       groups.get(title).set(key, row);

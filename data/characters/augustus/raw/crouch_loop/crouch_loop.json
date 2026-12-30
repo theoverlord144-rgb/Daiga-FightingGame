@@ -1,0 +1,55 @@
+{
+ "move": "Augustus crouch_loop",
+ "fps": 60,
+ "canvas": [
+  405,
+  706
+ ],
+ "origin_in_canvas": [
+  211,
+  706
+ ],
+ "total_ticks": 84,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 12,
+   "source_video_frame": 34
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 12,
+   "source_video_frame": 38
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 12,
+   "source_video_frame": 42
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 12,
+   "source_video_frame": 46
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 12,
+   "source_video_frame": 50
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 12,
+   "source_video_frame": 54
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 12,
+   "source_video_frame": 58
+  }
+ ],
+ "loop": true,
+ "colour_sets": {
+  "frames": "black and gold, already coloured (default and fallback)",
+  "frames_key": "key colours for the live palette swap; same file names"
+ }
+}

@@ -8,10 +8,10 @@ import assert from 'node:assert/strict';
 import { createGame, step } from '../src/core/game.js';
 import { RAW } from '../src/core/input.js';
 import { px } from '../src/core/fixed.js';
-import { loadWorld, loadChar, script } from './helpers.js';
+import { loadWorld, loadChar, script, wideStage } from './helpers.js';
 
 const DUMMY = loadChar('tests/fixtures/dummy/dummy.toska.json');
-const W = loadWorld(DUMMY, DUMMY);
+const W = wideStage(loadWorld(DUMMY, DUMMY));
 const HIT = ['hit', 'counter', 'witness'];
 function setup(gap = 300) {
   const g = createGame(W);

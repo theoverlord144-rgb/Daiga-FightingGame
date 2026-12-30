@@ -37,6 +37,8 @@ export function compileSystems(raw) {
       hitstunPct: toPct(c.hitstun ?? 1.2),
       hitstopAdd: c.hitstopAdd ?? 0,
       damagePct: toPct(c.damage ?? 1),
+      hitstopBy: c.hitstopBy ?? null, // extra freeze by the button of the normal that hit ({ L, M, H, S, default }); null = hitstopAdd for all
+      victimOnly: !!c.victimOnly, // the extra freeze is the hit fighter's alone (the attacker gets time to confirm)
     },
     // Witness counter: a hit during the opponent's recovery, or during a special or super that has touched nothing.
     witness: {
@@ -59,6 +61,7 @@ export function compileSystems(raw) {
     rite: r.rite ? {
       bars: rt.bars ?? 3,
       barFrames: Math.max(1, rt.barFrames ?? 180),
+      pauseInCombo: !!rt.pauseInCombo, // no refill while his own combo on the opponent is running (Jay, Dec 27)
       cancel: { cost: rt.cancel?.cost ?? 1, freeze: rt.cancel?.freeze ?? 8, window: rt.cancel?.window ?? 60, momentum: rt.cancel?.momentum ?? 'stop',
         // On a whiff (Jay, Dec 5): null = not allowed.
         whiff: rt.cancel?.whiff ? { cost: rt.cancel.whiff.cost ?? 2, riteful: !!rt.cancel.whiff.riteful, freezeOpponent: !!rt.cancel.whiff.freezeOpponent } : null,

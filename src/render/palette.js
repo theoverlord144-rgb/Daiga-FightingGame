@@ -32,8 +32,10 @@ export function recolorPixels(data, base, colors) {
 // Painted sheets (thousands of colours) are recoloured by colour range instead: `palettes.regions` names hue ranges
 // (the coat, the pants), and a colour set's `shift` turns each region to a new hue and scales its saturation and
 // brightness. Every pixel keeps its own light and dark; pixels at a range's edge are blended (`feather`).
-//   region: { name, hue: [from, to] (degrees, may wrap past 360), feather (degrees, default 10), minSat, minVal, maxVal }
-//   shift:  { <region name>: { hue (degrees), sat (x), val (x) } }
+//   region: { name, hue: [from, to] (degrees, may wrap past 360), feather (degrees, default 10), minSat, maxSat, minVal, maxVal }
+//           (maxSat with minSat 0 picks out greys: Neta's coat, Dec 27)
+//   shift:  { <region name>: { hue (degrees), sat (x), val (x), levels: [inLow, inHigh, outLow, outHigh] } }
+//           (levels stretches the region's brightness from one span to another before val: dark grey to white)
 
 function rgb2hsv(r, g, b) {
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
@@ -54,7 +56,8 @@ const hueDist = (h, [a, b]) => { // 0 inside the range, else degrees outside it
 const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const centre = ([a, b]) => (a <= b ? (a + b) / 2 : ((a + b + 360) / 2) % 360);
 /** How much a pixel belongs to a region, 0 to 1. */
-const weightOf = (r, h, s, v) => (1 - smooth(hueDist(h, r.hue) / (r.feather ?? 10))) * smooth((s - (r.minSat ?? 0.15)) / 0.08 + 0.5)
+const weightOf = (r, h, s, v) => (1 - smooth(hueDist(h, r.hue) / (r.feather ?? 10))) * (r.minSat === 0 ? 1 : smooth((s - (r.minSat ?? 0.15)) / 0.08 + 0.5))
+  * (r.maxSat != null ? 1 - smooth((s - r.maxSat) / 0.08 + 0.5) : 1)
   * smooth((v - (r.minVal ?? 0.08)) / 0.06 + 0.5) * (r.maxVal ? 1 - smooth((v - r.maxVal) / 0.06 + 0.5) : 1);
 
 /** Recolour RGBA pixel data in place by region (first region a pixel belongs to wins). Returns pixels changed. */
@@ -69,7 +72,8 @@ export function recolorRegions(data, regions, shift) {
       const w = weightOf(r, h, s, v);
       if (w <= 0.001) continue;
       const nh = (h + ((want.hue ?? centre(r.hue)) - centre(r.hue)) + 720) % 360;
-      const [R, G, B] = hsv2rgb(nh, Math.min(1, s * (want.sat ?? 1)), Math.min(1, v * (want.val ?? 1)));
+      const L = want.levels, lv = L ? L[2] + Math.min(1, Math.max(0, (v - L[0]) / (L[1] - L[0]))) * (L[3] - L[2]) : v;
+      const [R, G, B] = hsv2rgb(nh, Math.min(1, s * (want.sat ?? 1)), Math.min(1, lv * (want.val ?? 1)));
       data[i] = Math.round(data[i] * (1 - w) + R * 255 * w);
       data[i + 1] = Math.round(data[i + 1] * (1 - w) + G * 255 * w);
       data[i + 2] = Math.round(data[i + 2] * (1 - w) + B * 255 * w);
@@ -89,6 +93,7 @@ const cache = new WeakMap(); // image -> Map(paletteKey -> canvas)
 export function paletteSheet(img, palettes, index, image) {
   if (!index) return img;
   const set = palettes.colors[index % palettes.colors.length];
+  if (set.sheetSuffix) return img; // this colour is painted: the renderer already picked its own sheet
   if (set.shift && palettes.regionSheets && !palettes.regionSheets.includes(image)) return img;
   let perImg = cache.get(img);
   if (!perImg) { perImg = new Map(); cache.set(img, perImg); }

@@ -102,3 +102,22 @@ test('dash skid: dashSkid 0 is the old dead stop', () => {
   assert.equal(snaps[end].state, 'dashStop');
   assert.equal(snaps[end].dx, 0);
 });
+
+test('dash jump (Jay, Dec 26): a forward jump out of a forward dash travels further than a standing one, by dashJumpBoost a frame', () => {
+  const dist = (s) => {
+    const snaps = run(s);
+    const air = snaps.filter((x) => x.state === 'jump');
+    return { frames: air.length, dx: air.reduce((n, x) => n + x.dx, 0), per: air[2].dx };
+  };
+  const stand = dist('5 9*3 5*70');
+  const dash = dist('6 5 6 6*4 9*3 5*70');
+  assert.ok(S.dashJumpBoost > 0);
+  assert.equal(dash.frames, stand.frames, 'the same jump, the same time in the air');
+  assert.equal(dash.per - stand.per, S.dashJumpBoost);
+  // Straight up or back out of a dash: no boost.
+  const up = run('6 5 6 6*4 8*3 5*70').filter((x) => x.state === 'jump');
+  assert.equal(up[2].dx, 0);
+  // The next jump from standing is a plain one again.
+  const again = run('6 5 6 6*4 9*3 5*70 9*3 5*70').filter((x) => x.state === 'jump');
+  assert.equal(again[again.length - 3].dx, stand.per);
+});

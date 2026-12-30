@@ -7,7 +7,8 @@
 //   netplay   rollback netplay between two tabs, with rounds (&side=1|2, &lag=N, &delay=N, &free=1 for no rounds)
 //   synctest  free play with the rollback sync test running every frame
 //   replay    drop a replay file to watch it
-import { setupCanvas, loadCharacters, makeWorld, INPUT_RULES, BATTLE, MATCH, STAGES, W, H } from './ui/boot.js';
+import { loadMovementTuning } from './ui/movement-tuning.js';
+import { setupCanvas, loadCharacters, makeWorld, setMovement, movementNow, setComboTest, comboTestNow, loadComboTest, INPUT_RULES, BATTLE, MATCH, STAGES, W, H } from './ui/boot.js';
 import { createGame, step } from './core/game.js';
 import { hashState } from './core/state.js';
 import { startLoop } from './ui/loop.js';
@@ -60,8 +61,10 @@ let stepFn;
 let drawFn;
 let help = '';
 
+if (isGame) setComboTest(loadComboTest()); // the combo test rules (TRAINING menu, TEST RULES); never in netplay or the sync test
+if (isGame) setMovement(loadMovementTuning()); // the TRAINING menu's movement numbers; never in netplay or the sync test
 const chars = mode === 'lab' ? null : loadCharacters();
-const worldFor = (p1, p2, match = null) => makeWorld(chars[p1] || chars.avner, chars[p2] || chars.avner, match);
+const worldFor = (p1, p2, match = null, awk = null) => makeWorld(chars[p1] || chars.avner, chars[p2] || chars.avner, match, awk);
 const renderer = createFightRenderer(ctx, W, H);
 
 function caption(lines, color = '#e8e2d4', y = 150) {
@@ -85,8 +88,8 @@ let saveReplay = null; // set by modes that can save one (Ctrl+S)
 
 if (isGame) {
   const picks = [
-    { id: params.get('p1') || 'avner', pal: Number(params.get('pal1') ?? 0) },
-    { id: params.get('p2') || 'avner', pal: Number(params.get('pal2') ?? 1) },
+    { id: params.get('p1') || 'avner', pal: Number(params.get('pal1') ?? 0), awk: Number(params.get('awk1') ?? -1) }, // awk1 / awk2: the Awakening (0, 1, 2)
+    { id: params.get('p2') || 'avner', pal: Number(params.get('pal2') ?? 1), awk: Number(params.get('awk2') ?? -1) },
   ];
   const start = mode === 'training' ? ['training', { picks }]
     : mode === 'versus' ? ['versus', { mode: params.get('cpu') ? 'cpu' : 'versus', picks }]
@@ -94,8 +97,10 @@ if (isGame) {
         : ['title', {}];
   app = createApp({
     ctx, ui, W, H, devices, chars, stage, stages: Object.values(STAGES), battle: BATTLE, matchBase: MATCH, renderer, opts, time,
-    makeWorld: (a, b, match) => makeWorld(a, b, match),
-    drawHistories: (game) => drawHistories(game, app.screenName === 'training' ? opts.history : opts.versusHistory),
+    makeWorld: (a, b, match, awk) => makeWorld(a, b, match, awk),
+    fightRenderer: () => createFightRenderer(ctx, W, H), // a fight renderer of a screen's own (the Awakening cards' demonstrations)
+    movementNow, setMovement: (over) => { setMovement(over); Object.assign(chars, loadCharacters()); },
+    comboTestNow, setComboTest: (on) => { setComboTest(on, true); Object.assign(chars, loadCharacters()); },    drawHistories: (game) => drawHistories(game, app.screenName === 'training' ? opts.history : opts.versusHistory),
   }, start);
   host = app;
   // Debugging hook for the browser console and screenshot scripts: toska.app.screen.game is the live game.
@@ -171,7 +176,9 @@ if (isGame) {
   const load = (file) => {
     try {
       const frames = decodeReplay(file);
-      const world = worldFor(file.chars[0], file.chars[1], file.match ?? null);
+      setMovement(file.movement ?? null); // recorded with tuned movement: play it back with the same numbers
+      setComboTest(!!file.comboTest); // and with the combo test rules, if it had them      Object.assign(chars, loadCharacters());
+      const world = worldFor(file.chars[0], file.chars[1], file.match ?? null, file.awakening ?? null);
       rp = { world, frames, checks: new Map(file.checks), finalHash: file.finalHash, game: createGame(world), f: 0, failedAt: null, file, palettes: file.palettes ?? null };
       error = null;
       btn.remove();

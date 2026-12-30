@@ -13,7 +13,8 @@ export function createFightScreen(app, { mode = 'versus', picks, stage = app.sta
   const { ctx, W, H } = app;
   const rules = app.matchRules();
   const defs = picks.map((p) => app.chars[p.id]);
-  const world = app.makeWorld(defs[0], defs[1], rules);
+  const awk = picks.map((p) => p.awk ?? -1); // AWAKENING: each player's pick
+  const world = app.makeWorld(defs[0], defs[1], rules, awk);
   const renderer = app.renderer;
   const palettes = picks.map((p) => p.pal);
   let game;
@@ -29,7 +30,7 @@ export function createFightScreen(app, { mode = 'versus', picks, stage = app.sta
   function start() {
     game = createGame(world);
     cpu = mode === 'cpu' ? createCpu(world, 1, { level: app.settings.cpuLevel, seed: (Date.now() & 0xffff) + 1 }) : null;
-    rec = createReplayRecorder({ chars: picks.map((p) => p.id), match: rules, palettes });
+    rec = createReplayRecorder({ chars: picks.map((p) => p.id), match: rules, palettes, movement: app.movementNow?.(), comboTest: !!app.comboTestNow?.(), awakening: awk });
     paused = false;
     cmd = null;
     endWait = 0;
@@ -121,6 +122,8 @@ export function createFightScreen(app, { mode = 'versus', picks, stage = app.sta
       ctx.font = `600 14px ${FONT}`;
       ctx.fillStyle = DIM;
       ctx.fillText(i === 1 && cpu ? `CPU (${app.settings.cpuLevel})` : `PLAYER ${i + 1}`, x, 484);
+      const A = def.awakenings?.[awk[i]]; // AWAKENING: what each player picked
+      if (A) { ctx.font = `800 15px ${FONT}`; ctx.fillStyle = def.art?.awakening?.colour ?? GOLD; ctx.fillText(`◆ ${A.name.toUpperCase()}`, x, 506); }
     });
     title(ctx, 'VS', W / 2, 290, 90, GOLD);
     ctx.font = `600 14px ${FONT}`;

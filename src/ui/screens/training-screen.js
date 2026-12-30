@@ -42,7 +42,7 @@ function saveSlots(training, id) {
 
 export function createTrainingScreen(app, { picks, stage = app.stage }) {
   const { ctx, W, H } = app;
-  const world = app.makeWorld(app.chars[picks[0].id], app.chars[picks[1].id], null);
+  const world = app.makeWorld(app.chars[picks[0].id], app.chars[picks[1].id], null, picks.map((p) => p.awk ?? -1));
   const files = picks.map((p) => CHAR_SOURCES[p.id]?.file ?? null);
   const training = createTraining(world, loadTrainingSettings(), { files });
   loadSlots(training, picks[1].id);
@@ -78,7 +78,12 @@ export function createTrainingScreen(app, { picks, stage = app.stage }) {
   const reset = (where) => { game = training.newGame(where); meter.reset(); readout.reset(); };
   const openMenu = () => {
     readView();
-    menuPage = createTrainingMenu({ app, training, world, onChange: (k) => { applyView(); if (k === 'slots') saveSlots(training, picks[1].id); } });
+    // A movement setting changed: the fight on screen carries on with the new numbers.
+    const onMovement = (over) => {
+      app.retune(over);
+      Object.assign(world, app.makeWorld(app.chars[picks[0].id], app.chars[picks[1].id], null, picks.map((p) => p.awk ?? -1)));
+    };
+    menuPage = createTrainingMenu({ app, training, world, files, onMovement, onChange: (k) => { applyView(); if (k === 'slots') saveSlots(training, picks[1].id); } });
     paused = true;
   };
 

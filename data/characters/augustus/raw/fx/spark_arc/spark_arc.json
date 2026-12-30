@@ -1,0 +1,64 @@
+{
+ "name": "spark_arc",
+ "blend": "additive",
+ "cell": [
+  424,
+  345
+ ],
+ "anchor_in_cell": [
+  65,
+  101
+ ],
+ "anchor_is": "the upper-left end, where the arc starts; it sweeps over the top and down to the right",
+ "frames": [
+  {
+   "file": "01.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "02.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "03.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "04.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "05.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "06.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "07.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "08.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "09.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "10.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "11.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "12.png",
+   "hold_ticks": 1
+  }
+ ],
+ "total_ticks": 21
+}

@@ -249,7 +249,7 @@ test('Feral additions (owner, Nov 30): Black Howl, Ground Rend, Plummet Claw, Sk
   assert.ok(run(g, '5+R', 40).includes('feralHowl'));
   assert.ok(g.players[0].vars.cdHowl > 0, 'on its own cooldown');
   assert.ok(run(at(400, 700), '2+R', 70).includes('rendWave'), 'the rend wave travels along the floor');
-  assert.ok(run(at(260, 700), '9 9*8 5*4 9+R', 60).includes('feralDive'), 'the dive from the air');
+  assert.ok(run(at(200, 700), '9 9*8 5*4 9+R', 60).includes('feralDive'), 'the dive from the air');
   g = at(120, 700); run(g, '4+H', 5);
   assert.equal(g.players[0].state, 'feral4H', '4H in Feral is Skyward Rend');
   g = at(120, 0); run(g, '4+H', 5);
@@ -398,7 +398,7 @@ test('236H cancels into 6S (owner, Dec 1): the snatch catches his own tossed bot
 test('the imp: 4R Hex Spiral hits from across the screen; 214R posts it ahead and the next order comes from there; 214R again calls it back', () => {
   const g = setup(400);
   assert.ok(run(g, '4+R', 70).includes('hexSpiral'), 'the spiral drills 400 px across');
-  const h = setup(900), p = h.players[0];
+  const h = setup(590), p = h.players[0]; // as far apart as the distance limit allows
   run(h, '2 1 4+R', 30);
   assert.equal(p.vars.impPosted, 1);
   assert.ok(Math.abs(p.puppet.x - (p.x + px(260))) < px(4), 'it holds a spot 260 px ahead');
@@ -461,14 +461,14 @@ test('Feral (owner, Dec 3): no walking (forward or back he stands in his stance 
 
 test('the imp stays on screen (owner, Dec 3): behind Largos at the edge of the view it is eased back in, never snapped', async () => {
   const { viewBounds } = await import('../src/core/puppet.js');
-  const g = setup(800), p = g.players[0], q = p.puppet, V = L.puppet.view;
+  const g = setup(590), p = g.players[0], q = p.puppet, V = L.puppet.view; // as far apart as the distance limit allows
   let last = q.x;
   for (let i = 0; i < 60; i++) {
     step(g, [0, 0], W);
     assert.ok(Math.abs(q.x - last) <= px(80), 'no jump');
     last = q.x;
   }
-  const [l, r, top] = viewBounds(g, W, V);
+  const [l, r, top] = viewBounds(g, W);
   assert.ok(q.x >= l + px(V.edge[0]) - px(2) && q.x <= r - px(V.edge[0]) + px(2), 'inside the view');
   assert.ok(q.y <= top - px(V.edge[1]), 'below the health bars');
 });
@@ -488,7 +488,7 @@ test('Largos can jump over his opponent, and a jump-in Cannonball crosses them u
   W.battle.maxGapUnits = 0;
   const run1 = (guard) => {
     const g = createGame(W); g.players[0].x = -px(35); g.players[1].x = px(35);
-    const s = script('9 9*24 5+S'); const log = []; let crossed = false;
+    const s = script('9 9*32 5+S'); const log = []; let crossed = false;
     for (let i = 0; i < s.length + 50; i++) {
       step(g, [s[i] ?? 0, i >= s.length - 1 ? script(guard)[0] : 0], W);
       const behind = g.players[0].x > g.players[1].x; if (behind) crossed = true;

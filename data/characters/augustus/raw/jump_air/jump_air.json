@@ -1,0 +1,115 @@
+{
+ "move": "Augustus jump_air",
+ "fps": 60,
+ "canvas": [
+  496,
+  720
+ ],
+ "origin_in_canvas": [
+  260,
+  720
+ ],
+ "total_ticks": 29,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 2,
+   "source_video_frame": 34
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 35
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 36
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 2,
+   "source_video_frame": 38
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 3,
+   "source_video_frame": 44
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 3,
+   "source_video_frame": 50
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 3,
+   "source_video_frame": 56
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 2,
+   "source_video_frame": 58
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 2,
+   "source_video_frame": 60
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 2,
+   "source_video_frame": 62
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 2,
+   "source_video_frame": 66
+  },
+  {
+   "file": "frames/12.png",
+   "hold_ticks": 2,
+   "source_video_frame": 70
+  },
+  {
+   "file": "frames/13.png",
+   "hold_ticks": 2,
+   "source_video_frame": 71
+  }
+ ],
+ "airborne": true,
+ "shifted_down_px": [
+  19,
+  161,
+  161,
+  213,
+  234,
+  236,
+  183,
+  102,
+  40,
+  15,
+  10,
+  11,
+  0
+ ],
+ "sections": {
+  "rise": [
+   1,
+   4
+  ],
+  "peak": [
+   5,
+   7
+  ],
+  "fall": [
+   8,
+   13
+  ]
+ },
+ "note": "every frame is shifted down so his lowest point sits on the origin; the engine supplies the height",
+ "colour_sets": {
+  "frames": "black and gold, already coloured (default and fallback)",
+  "frames_key": "key colours for the live palette swap; same file names"
+ }
+}

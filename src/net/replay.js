@@ -11,7 +11,7 @@ export const REPLAY_VERSION = 1;
 
 // `match`: the match rules the game ran with (null = free play / training rules). `palettes`: colours, for show only.
 // Both are optional, so files saved before they existed still load.
-export function createReplayRecorder({ chars, match = null, palettes = null, checkEvery = 600 }) {
+export function createReplayRecorder({ chars, match = null, palettes = null, movement = null, comboTest = false, awakening = null, checkEvery = 600 }) {
   const frames = [];
   const checks = [];
   return {
@@ -23,12 +23,12 @@ export function createReplayRecorder({ chars, match = null, palettes = null, che
     },
     /** The replay file (a plain object; JSON.stringify it to save). */
     finish(game) {
-      return encodeReplay({ chars, match, palettes, frames, checks, finalHash: game ? hashState(game) : null });
+      return encodeReplay({ chars, match, palettes, movement, comboTest, awakening, frames, checks, finalHash: game ? hashState(game) : null });
     },
   };
 }
 
-export function encodeReplay({ chars, match = null, palettes = null, frames, checks = [], finalHash = null }) {
+export function encodeReplay({ chars, match = null, palettes = null, movement = null, comboTest = false, awakening = null, frames, checks = [], finalHash = null }) {
   const rle = [];
   for (const [a, b] of frames) {
     const last = rle[rle.length - 1];
@@ -38,6 +38,9 @@ export function encodeReplay({ chars, match = null, palettes = null, frames, che
   const file = { format: REPLAY_FORMAT, version: REPLAY_VERSION, chars, frames: frames.length, inputs: rle, checks, finalHash };
   if (match) file.match = match;
   if (palettes) file.palettes = palettes;
+  if (awakening && awakening.some((k) => k >= 0)) file.awakening = awakening; // each player's picked Awakening
+  if (comboTest) file.comboTest = true; // played with the combo test rules (data/system/combo-test.json)
+  if (movement && Object.keys(movement).length) file.movement = movement; // movement settings that differ from movement.json
   return file;
 }
 

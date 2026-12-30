@@ -27,6 +27,7 @@ import { worldBox, overlaps } from './combat.js';
 import { frameOf } from './character.js';
 import { spawnProjectile } from './fighter.js';
 import { UNIT } from './fixed.js';
+import { cameraTarget } from './movement.js';
 
 
 /** A fresh puppet, beside its owner. */
@@ -84,29 +85,20 @@ export function puppetAction(game, p, def, world, name) {
 
 /**
  * The part of the stage the fight camera aims to show, in units: [left, right, top] (top = height above the floor).
- * The same sums as the renderer's camera target (data/system/camera.json, copied into the puppet's `view`), without
- * its easing, so the bounds are steady and deterministic.
+ * The renderer's own camera target (cameraTarget in movement.js), without its easing, so the bounds are steady and
+ * deterministic.
  */
-export function viewBounds(game, world, V) {
-  const [a, b] = game.players;
-  const gap = Math.abs(a.x - b.x) / UNIT;
-  const t = Math.max(0, Math.min(1, (gap - V.nearGap) / Math.max(1, V.farGap - V.nearGap)));
-  const wide = V.w / V.near + (V.w / V.far - V.w / V.near) * t;
-  const ground = Math.round(V.h * V.groundLine);
-  const top = Math.max(a.y, b.y) / UNIT + V.headroom;
-  const tall = (ground - V.topMargin) / top;
-  const z = Math.max(Math.min(V.far, V.near), Math.min(V.near, V.w / wide, V.w / (gap + 2 * V.sideMargin), tall));
-  const half = world.battle.halfWidthUnits / UNIT;
-  const lim = Math.max(0, half - V.w / z / 2 + V.wallMargin);
-  const cx = Math.max(-lim, Math.min(lim, (a.x + b.x) / 2 / UNIT));
-  const camY = Math.max(0, top - (ground - V.topMargin) / z);
-  return [Math.trunc((cx - V.w / z / 2) * UNIT), Math.trunc((cx + V.w / z / 2) * UNIT), Math.trunc((camY + ground / z) * UNIT)];
+export function viewBounds(game, world) {
+  const V = world.battle.view;
+  const [a, b] = game.players.map((p) => ({ x: p.x / UNIT, y: p.y / UNIT }));
+  const { x, y, z } = cameraTarget(V, a, b, world.battle.halfWidthUnits / UNIT);
+  return [Math.trunc((x - V.w / z / 2) * UNIT), Math.trunc((x + V.w / z / 2) * UNIT), Math.trunc((y + V.ground / z) * UNIT)];
 }
 
 /** The nearest spot to (x, y) inside the camera's view, its `edge` px in from the sides, top and floor. */
 function inView(game, world, P, x, y) {
   if (!P.view) return [x, y];
-  const [l, r, t] = viewBounds(game, world, P.view);
+  const [l, r, t] = viewBounds(game, world);
   const [ex, et, eb] = P.view.edge.map((v) => v * UNIT);
   const lo = l + ex, hi = r - ex, top = Math.max(eb, t - et);
   return [lo <= hi ? Math.max(lo, Math.min(hi, x)) : x, Math.max(eb, Math.min(top, y))];

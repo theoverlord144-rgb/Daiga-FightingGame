@@ -8,13 +8,13 @@ import { enterState } from '../src/core/fighter.js';
 import { RAW } from '../src/core/input.js';
 import { px } from '../src/core/fixed.js';
 import { runSyncTest } from '../src/net/sync-test.js';
-import { loadWorld, loadChar, loadJSON, script, lcg, SYSTEM } from './helpers.js';
+import { loadWorld, loadChar, loadJSON, script, lcg, SYSTEM, wideStage } from './helpers.js';
 
 const AVNER = loadChar('data/characters/_archive/avner_chain/avner.toska.json');
 const DUMMY = loadChar('tests/fixtures/dummy/dummy.toska.json');
 const DUMMY_FILE = loadJSON('tests/fixtures/dummy/dummy.toska.json');
-const WA = loadWorld(AVNER, AVNER);
-const WM = loadWorld(DUMMY, DUMMY);
+const WA = wideStage(loadWorld(AVNER, AVNER));
+const WM = wideStage(loadWorld(DUMMY, DUMMY));
 
 function setup(world, gap = 300) {
   const g = createGame(world);
@@ -175,7 +175,7 @@ test("the dummy 2R, Ancestor's Seal: the orb always rises under the opponent, wh
   // A second one removes the first.
   a.rite = 3;
   const first = seal(g);
-  const aside = () => { d.x = first.x - px(250); };
+  const aside = () => { d.x = first.x - px(300); }; // (300 like above: from 250 it reaches them within these 50 frames)
   aside();
   for (let i = 0; i < 50; i++) { step(g, [0, 0], WM); if (d.y > 0) aside(); }
   assert.equal(mine(g).length, 1, 'the first is still out');
@@ -285,7 +285,7 @@ test("the dummy 4R, Colossus Clap: invincible to strikes through its startup, no
 test('the dummy 4R: a jump-in is clapped out of the air; blocked or whiffed he is open for a long time', () => {
   const tries = [];
   for (let wait = 6; wait < 34; wait += 1) {
-    const g = setup(WM, 300);
+    const g = setup(WM, 260); // a forward jump's reach since the movement baseline (Dec 25)
     const a = g.players[0], d = g.players[1];
     let got = null;
     for (let i = 0; i < 70 && !got; i++) {

@@ -21,9 +21,15 @@ real export arrives, the importer maps its fields; any field this page doesn't k
 ```json
 { "id": "avner", "name": "Avner", "stats": { ... } }
 ```
-`stats` (version 2; every value has a default in `data/system/fighter-defaults.json`): health, movement speeds,
+Jumps, pre-jump and air dashes (Dec 25): the shared numbers are `data/system/movement.json` (named settings, in px of a
+700 px character); a character overrides one with `stats.movement: { "jump_height": 600 }`, or with the older stats
+(`jumpUp`, `superJumpUp`, `airJumpUp`, `jumpForward`, `airdashSpeed`, `airdashFrames` ...), which win. A character with its
+own `gravity`, or its own up speed for a jump, falls at `gravity` in it. `launchJumpUp`: the super jump after a launcher.
+
+`stats` (version 2; every other value has a default in `data/system/fighter-defaults.json`): health, movement speeds,
 gravity, jump, landing, standing/crouching/air hurtboxes and pushboxes. A value in a timeline can name a stat with
-`"@statName"`. The dash skid (Nov 29): `dashSkid` (px/frame, default 4) is the speed a forward dash keeps when it
+`"@statName"`. The dash jump (Dec 26): `dashJumpBoost` (px/frame, default 1) is added to the forward speed of a
+jump or super jump started out of a forward dash; 0 = none. The dash skid (Nov 29): `dashSkid` (px/frame, default 4) is the speed a forward dash keeps when it
 ends, or when a ground normal is cancelled out of it; `dashSkidKeep` (out of 10000, default 8000) is how much of it
 is left each frame. It carries through `dashStop` (where normals can now be pressed) into idle, crouch and ground
 normals; a state with its own `vel` / `addVel` (walking, a move with a step) or anything else ends it. 0 = the old
@@ -47,6 +53,11 @@ dead stop. A teleporting dash (no velocity) has none.
 | `pushbackHit`, `pushbackBlock` | How far the defender slides (px). |
 | `selfPushback` | How far the attacker slides back when the defender is cornered (px). |
 | `recoil` | How far the attacker slides back every time the move touches, on hit or block (px, default 0). Adds to the corner slide. Not for projectiles. |
+| `recoilBlock` | More recoil, only when the move is blocked (px, default 0): Augustus's 5S is shoved far back off a guard. |
+| `pushbackFrames` | How many frames the hit's pushback slide lasts, instead of the shared `pushbackFrames` of `battle.json` (hit only): a long standing skid (Augustus's 5S, 40). |
+| `stayAtWall` | `true`: the hit's pushback just stops at the wall; the attacker is not pushed back off a cornered defender, at the wall or on the way to it (Augustus's 5S). |
+| `hitstunByUse` | `[first, second, …]`: the hitstun of a grounded hit for each use of the move (or projectile) in one combo, the last entry repeating; it replaces the repeat penalty on hitstun (the rod shock: 36, 26, 10). Combo time still shortens it. |
+| `cancelByName` | `true`: out of a cancel window only when the window names the move, never through its `#kind` (Augustus's Plant is a special by kind, but a normal's "specials" do not include it). |
 | `guard` | `high` (blocked standing only), `mid` (either), `low` (crouching only), `unblockable`. |
 | `reach` | How far forward the move reaches (px). Informational: the CPU and the frame readout use it. |
 | `hitboxes` | `[[x, y, w, h], ...]` during active frames. `x` is forward from the fighter's feet, `y` is up. |
@@ -78,7 +89,7 @@ dead stop. A teleporting dash (no velocity) has none.
 | `throwHit` | Frames after the hold ends before the throw's damage and knockdown: the frame of the hit drawing in the thrower's finish (default 0 = when the hold ends). |
 | `throwFx` | `[px forward, px up]` from the thrower: where the throw's hit spark shows (default: at his feet). |
 | `pull` | `{ to, frames, push }` (`push: true`: a defender nearer than `to` is pushed out to it as well, so they always end on that spot; Neta's 214 bolt): on hit (not block) the defender slides toward the attacker, ending `to` px in front of them, over `frames` frames, from any range and in the air too. Replaces pushback. |
-| `perCombo` | `n`: the move can be used at most `n` times in one combo (it won't come out again until the combo ends). Stops loops. |
+| `perCombo` | `n`: the move can be used at most `n` times in one combo (it won't come out again until the combo ends). Stops loops. With `perComboOf: [names]` it counts those moves' / projectiles' hits together instead (a move whose hits are all projectiles, or L / M / H as one group). |
 | `hitRequires` | A condition on the attacker (same shape as `requires`), read when the hitbox touches: unmet, it touches nothing at all (Anchor only hits a branded opponent). |
 | `stagger` | `{ when, hitstun }`: extra hitstun when the attacker meets `when` at the moment of the hit (read before the hit's own `onHit`). |
 | `onHitState` | On hit (not block) the attacker switches to this state: an animation branch (a catch). |
@@ -218,6 +229,9 @@ first frames, e.g. `[0.45, 0.72]`).
 | `meter`, `gauge` | one-shot | Add Devotion (points) / mechanic gauge (negative to spend). |
 | `addVar`, `setVar` | one-shot | `{ name: n }`: change a mechanic var. |
 | `toOpponent` | one-shot | `{ to, frames }`: slide to the opponent, stopping `to` px in front of them, over `frames` frames (never past them; pushboxes still apply). |
+| `sling` | one-shot | `{ near: [projectile names], range, x, y }`: with one of the fighter's listed projectiles standing within `range` px of him, his speed becomes `x` px a frame sideways, away from it, and `y` upward (Augustus's Repel beside a rod). With none near, nothing happens: list it after the move's own `vel` on the same frame. Cue `sling`. |
+| `tug` | one-shot | `{ toward: [projectile names], dist, else, gap, frames }`: pull the opponent (not a hit; guarding does not stop it): they slide toward the nearest of the fighter's listed projectiles, at most `dist` px and never past it; with none out, toward the fighter by at most `else` px, stopping `gap` px in front. A held, thrown or lying opponent is not moved. `shock: { name, wait }` (Augustus's rod shock, Dec 28): when the pull will bring them all the way to that projectile, the fighter's projectile `name` is made there, `wait` frames ahead (give it `phases` so its box is only out once the wait is over); it faces away from the fighter, so holding back from him guards it. |
+| `recall` | one-shot | `{ kinds: [projectile names], into, to: [forward, up], frames, count }`: the oldest of the fighter's listed projectiles still out is used up and becomes projectile `into` where it stood, flying straight to the point `to` px from the fighter, arriving in `frames` frames; `count` names a var of his that goes up by 1 for each one sent. Its end cue says `why: "taken"`. |
 | `spawn` | one-shot | A projectile name (top-level `projectiles`): one appears at its `spawn` offset, facing the way the fighter faces. |
 
 `spawn` may also be `{ "name": ..., "x": px, "y": px, "under": "opponent" }`: this one appears `x` px in front (instead
@@ -233,6 +247,7 @@ one-shots run, so an event's own `addVar` can't stop its `setVar`. Avner's Halve
 raise, each `{ "held": "S", "vars": { "moonStage": [1, 3], "moonSpent": [i, i] } }` spending one phase.
 
 More move fields: `perJump` (a group name: one move of that group per jump, until the fighter lands), `oneAtATime` (a projectile name or a list: the move can't start while one is out), `needsOut` (a
+`needsNear: { kinds, range }` (Dec 29): the move only starts while one of the fighter's own listed projectiles stands within `range` px of him (Augustus's Repel L beside a rod, listed before the plain one on the same input).
 projectile name: the move only starts while one is out), `hitsAirborne: false` (the hit passes through a fighter in
 the air), `noZoneMark: true` (this hit never adds a zone's mark), `pinFx: { effect, fromSprite }` (drawing only: a
 named effect pinned to the lantern point of each drawing, from that drawing on).
@@ -309,7 +324,7 @@ named effect played where it ended; why = `hit`, `block`, `ground`, `edge`, `cla
 `hitbox`), `persist: true` (it stays after its hit, hits once, never clashes), `noHit: true` (it never hits: a light,
 a beam that is only seen), `zone: { box, gravityPct, markVar }` (an opponent inside falls at that share of their
 gravity; a hit the owner lands on them there adds 1 to the owner's var), `onEnd: { setVar: { name: n } }` (set on the
-owner when it ends, however it ends), `ownerOnHit` (a state the owner switches to on hit, if still in the move that
+owner when it ends, however it ends), `ownerOnBlock` (the same when it is blocked: a longer recovery), `ownerOnHit` (a state the owner switches to on hit, if still in the move that
 made it), `hitsAirborne`, `pull`, `carry` (px, `true` = 30: once it hits, the opponent moves along x with it while in hitstun, until it is gone, and is drawn in at most 6 px a frame to stand that many px ahead of its leading edge, so its later hits keep landing; Avner's EX Crescent Throw carries them out and back on its boomerang `path`).
 A `phases` entry may have a fourth item, `{ ...hit fields }`: that phase is its own hit, those fields laid over the
 projectile's, hitting once however the other phases went, and the projectile stays for its later phases (Moonrise:
@@ -393,7 +408,8 @@ Heights are pixels above the ground line.
   that many degrees.
 - **The Rite meter** (Jay, Dec 4; `rite` in `data/system/systems.json`: `bars` 3, `barFrames` 180, `cancel { cost 1,
   freeze 8, window 180 }`, `cashout { cost 3, maxLoss 1 }`, `parryCost` 1, `parryRefund` 0.5). Every character has Rite
-  bars (`p.rite`, max `p.riteMax`), refilling one at a time all the time, even in hit freezes. Top level of the file:
+  bars (`p.rite`, max `p.riteMax`), refilling one at a time all the time, even in hit freezes, except (`pauseInCombo` true; Jay, Dec 27) while the
+  fighter's own combo on the opponent is running: the refill stands still and carries on where it was when the combo ends. Top level of the file:
   `"rite": { "gauge": { "charges": 5, "rechargeFrames": 180, "unlimitedWhile": "install" }, "moves": ["rite_5", ...] }`;
   a missing gauge (or `null`) gets the system's (3 bars, 180 frames). `moves` lists ids of moves whose input uses R;
   they count as specials unless they set `kind` and each costs one bar (`unlimitedWhile`: free while that var is above
@@ -496,6 +512,92 @@ Rules in `src/core/relic.js`; the state is `p.relic` (plain data, part of the ga
 - Names (Dec 25): a move's `listIn: "<title>"` puts it in that group of the command list (Neta's stance attacks: "From Abide"); a projectile's `moveName` is what training's attack data shows for its hits.
 - `cutAngle` (move or `hitProps`, drawing only, Dec 7): the way the blade travels when the hit lands, degrees, written as if facing right (0 forward, 90 up, -90 down, 180 back). Turns the slash hit's beam (`hitFx: "slash"`, effects.json `slashHit`).
 - `wake` (Dec 24, Neta's pool) also takes `arm` (its first frames, when it can't wake), `grounded: true` (only an opponent on the ground wakes it), `juggle: true` (an opponent in the air in hitstun wakes it at once, before `arm`, unless they would land before it could hit) and `linger` (frames it stays after its box is gone, for its drawing); with `persist` it hits once and stays to finish. Projectile `endsWhenHit: true`: it vanishes when its owner is hit or thrown (a trap only while it waits). `behind: true` (drawing only): drawn behind both fighters.
+- Dec 26 (Neta's Riteful specials): `wake.auto` = the trap wakes by itself at that age and by nothing else; `wake.then` = the projectile it becomes, where it is, once its hit and linger are over; `wake.limitWith` = the kinds counted together for `limit`. `endsWhenHit: "always"` = a trap goes even once triggered; `"waiting"` = only while a spawn's `wait` runs. Spawn `reach` (px) = how far ahead of where it is made it strikes: that spot is kept inside the stage. `zone.juggled: true` = only an opponent in hitstun floats in it, until it has hit. Drawing only: `anim.from` = the sheet drawing it starts at, `anim.wakeCells` = which wake drawing each hold shows. A `riteful` with `listIn` gets its own row in the command list.
+- Top-level `tuning: { title, settings: [{ key, label, value, min, max, step, unit, help, writes: [{ at, times, plus }] }] }` (Dec 26): named numbers with a page of their own in the TRAINING menu. Each write puts plus + times x value at the path `at` (keys, or `{ "field": value }` to pick a list entry).
+- Voice `say` entries may carry `awaiting: true`: wired before their files exist (silent until then).
 - Projectile `turnsInto: { at, name, aim }` (Dec 24, Neta's 2R): at that age it becomes the projectile `name` where it is, flying straight at the opponent as they stand then (`aim` = px above their feet, 80; it does not follow). `pops: true`: it never hits by itself; touching the opponent, the floor or the wall, or at the end of its `lifetime`, it becomes its `burstInto`, whose box is the hit. `faceFlight: true` (drawing only): a drawing that points right is turned the way it flies.
 - Drawing only (Dec 25): a named effect's `cutBefore: frame`: if its fighter leaves the move before that frame (a cancel, or being hit), the effect goes at once; past it, it plays on (Neta's stance M: no spike if the burst is cancelled).
 - Drawing only (Dec 24): a projectile may carry `over`, a second sheet drawn on top of its own, drawing for drawing, as a named effect can (Neta's 214 lightning).
+
+## Combo test rules (system data, Dec 26)
+
+`data/system/combo-test.json` is a trial set laid over the system files by the game while its switch is on (TRAINING
+menu, TEST RULES). The fields it brings, each of which does nothing when absent:
+
+| Where | Field | Meaning |
+| --- | --- | --- |
+| combo | `prorationBy: { L, M, H, S }` | Share of damage later hits keep after a normal of that button hits (out of 10000). A move's own `comboProration` wins; anything else uses `comboProration`. |
+| combo | `starterBy: { air, lowHigh }` | The most a combo keeps when it starts with an air normal, or a low / overhead normal that is not a light. |
+| combo | `crouchHitstun` | Extra hitstun frames on a crouching fighter. |
+| combo | `pushbackGrowth: { on, per60, max }` | Ground hits push further as the combo runs: `per60` more per second (out of 10000), up to `max`. |
+| systems.counter | `hitstopBy: { L, M, H, S, default }`, `victimOnly` | Extra counter-hit freeze by button; `victimOnly` = only the fighter who was hit gets it. |
+| battle | `cornerPushback: "full"` | Against a cornered defender the attacker slides back the whole pushback, not the move's `selfPushback`. |
+| battle | `chipPct: { special, super }` | Share of base damage a blocked move of that kind does (a move's own `chip` wins); never the last point of health. |
+| battle | `proximityGuard` | px: holding back does not walk while the opponent is in the startup or active frames of a blockable attack of their own body within this distance. |
+| file | `throwDamage: { from, to }`, `characters: { id: [{ at, value }] }` | Values written into character files (paths as in a `tuning` setting). |
+
+## A throw's own art (drawing only, Dec 26)
+
+`art.throws.<throw move>` (in the thrower's file) already names the drawings for `throwHold` and `throwFinish`. Two more
+fields, read only by the renderer:
+
+- `victim: { pose, path: [[frame, forward, up, turn]] }`: where the thrown fighter is drawn, in px from the thrower's
+  feet, by frames since the grab (straight lines between entries), turned by `turn` degrees; `pose` = a state of the
+  thrown fighter whose first drawing they show. The game itself keeps them on the floor at `throwDistance`.
+- `fx: [{ play, at }]`: a named effect started that many frames after the grab.
+
+The thrower is drawn in front for the whole throw.
+
+## Block drawings (drawing only, Dec 26)
+
+`art.block: { range, stand: { enter, loop, hit }, crouch: {...}, air: {...} }`, each part `{ sprite, holds }`, and
+`hit.brace` = the drawing (from 0) that is held when the blockstun is longer than the clip.
+
+- Holding back within `range` px while an attack or projectile is coming: `enter` once, then `loop`.
+- A blocked hit: `hit` from its first drawing, fitted to that hit's blockstun; it stands still during the hit pause.
+- Letting go: `enter` backwards.
+
+## Hit reaction drawings (drawing only, Dec 26)
+
+`art.hit: { split, stand: { high, low }, crouch: { high } }`, each clip `{ sprite, holds, hold, recover }` (drawings
+counted from 0). A hit plays the clip from its start and holds drawing `hold` until the stun ends; then the drawings
+from `recover` on finish over the free state. Standing, a hit that lands lower than `split` px above the feet plays
+`low`.
+
+- Dec 28 (Augustus's second effect set), drawing only: a projectile's `endFx.<why>` may be a list of effect names (all play); a rod-style sprite's `loopFx: "<effect>"` loops that named effect at its foot while it stands; `art.enterFx: { <state>: { play: "<effect>", only } }` plays one of the character's own named effects at his feet when he enters that state (`only`: the shared effect for that state is left out).
+- Dec 28 (Augustus's rods): a rod-style projectile sprite (`rise` / `paletted`) takes `grounded: { oval: [half width, half height, alpha], cast: true, shade: { bottom, height, side, rim } }` (drawing only, real canvas): a soft contact shadow at its foot; its own shape laid on the floor like the fighters' cast shadow (same numbers and switch); and shading painted into the picture once: darker toward the floor over `height` of its length, darker on the side away from the stage's light, a thin light edge on the side facing it.
+- Dec 28 (Augustus's Skyhook throw): one-shot timeline event `aim: { toward: [projectiles], min, max, shock: { name } }`: the opponent he has just thrown downward (in his combo, airborne, falling) is steered to land on the nearest of his listed projectiles ahead of him; their sideways speed is kept between `min` and `max` percent of their falling speed (27 / 373 = 30 degrees either side of a 45 degree throw); when they will reach it, his projectile `shock.name` is made there as they arrive. Cue `aim { on }`. A `hold`'s `front: true | false` (drawing only) draws the held fighter in front of or behind the holder on those frames.
+- Dec 28 (Augustus's Overclock): `sling` gained `forward: true` (always thrown the way he faces), `setVar: { name: n }` (set only when he was thrown off one: with a move's `hitRequires` this gives a charged version its hit) and `heat: frames` (the projectile he pushed off starts counting down, `pr.hot`; at 0 it ends with reason `hot` and becomes its kind's `hotInto`). Drawing only: a rod-style sprite's `hot: { color, alpha, slow, fast, of }` flashes it that colour while it counts down, slowly at first (`slow` frames a flash), then faster (`fast`).
+- Dec 28, evening (Augustus's Overclock gauge): projectile `charge: { full, hold, hot }` (it charges `full` frames, `pr.chg`; is overclocked `hold` frames, `pr.oc`; then counts down `hot` frames, `pr.hot`, and becomes its `hotInto`); `sling.overclock: true` charges the one he pushed off fully at once; a `tug` / `aim` `shock.over` names the projectile made instead of `shock.name` when that rod is overclocked. Projectile `link: { after, max, into, over }`: two of the owner's standing projectiles with a link, each at least `after` frames old and at most `max` px apart, make projectile `into` across the gap once (cue `link { level }`), and `over` once more when both are overclocked (`pr.lk` = the level each has fired at). Projectile `span: true`: its hitboxes are as wide as that gap (`pr.span`). Drawing only: sprite `charge: { color, dim, bright, pulse }` (the rod lights up as it charges, pulses once overclocked), sprite `line: { y, thick, from, to, hold, span }` (a bolt sheet stretched across the gap), `art.chargeGauge: { kind, slots, label }` (HUD: one upright bar per slot, filling, bright when overclocked, flashing red before the burst).
+- Dec 28, night: a `tug`'s `through: true`: when the fighter stands between the opponent and where the pull ends, bodies do not collide while they slide (fighter field `noPush`, read in `separate`), so they pass him (Augustus's Attract onto a rod behind him).
+
+Projectile sprite `overFx` (Dec 29, drawing only): a named effect looped at the projectile's foot, in front of it, from the moment it is overclocked (`pr.chg` at its `charge.full`) until it ends (Augustus's rod: smoke wisps and a glow).
+
+Dec 29, for Augustus's Riteful specials (all general): `tug.lying: true` drags a fighter lying on the floor too. Timeline one-shot `steer { forward, back }`: while that direction is held on that frame, his sideways speed becomes that many px a frame, counted toward where he faces. Spawn option `charged: true`: the projectile starts fully charged (its kind's `charge.full`). `aim.heat: true`: the projectile they are thrown at blows as they arrive (its `hotInto`); `aim.elseSpawn { name }`: with none ahead, that projectile is made where they will come down. Move / `hitProps` field `setsDown: true`: the hit puts an airborne or held fighter on their feet in the standing stun (the end of a throw that leaves them standing).
+
+## Awakenings
+
+(Jay, Dec 30.) A character's top-level `awakenings` is a list of up to three; the player picks one after picking the
+character. It switches on the first time their health is at or under the share in `data/system/awakening.json`
+(`trigger.healthPct`, 30), once a round, and stays on (`stays`). `trigger.always: true` has it on from the start of
+every round instead. Each entry: `{ id, name, text, effects: [...] }`. Effects:
+
+| Effect | What it does while the Awakening is on |
+| --- | --- |
+| `{ type: "moves", ids: [..], change: { ... } }` | Starting one of those moves starts `<id>_aw<k>` instead (k = the Awakening's place in the list): the move with `change` laid over it. A changed move that should lead to another changed move names it (`onHitState: "groundWireThrow_aw1"`). A Riteful version wins over it. Drawn with the move's own art. |
+| `{ type: "projectiles", change: { <name>: { limit, lives, as } } }` | His projectile of that name: `limit` = how many can be out, `lives` = how many combos or throws on its owner it outlives (for one with `endsWhenHit`), `as` = it is made as that other projectile (a bigger copy). |
+| `{ type: "guard", var, gain: { L, M, H, S, special, projectile }, lossPct, discharge: { stun, push, fx } }` | Each blocked hit adds to the mechanic var by what was blocked; being hit takes `lossPct` % of it; when it is at its max the next strike he blocks (never a projectile) stuns the attacker `stun` frames, pushes them `push` px, empties the var and plays the effect `fx`. Cue `guardDischarge`. |
+
+An entry's `demo` is what its card on character select plays (drawing only; `src/ui/awakening-demo.js`, the real game
+against a copy of the fighter with the Awakening on from the start, looping): `{ gap, rest, view: { zoom, x }, steps }`,
+each step `"<move>"` / `{ move, cancel: true }` (he starts it when free, or as a cancel once his move has touched),
+`{ foe: "<move>" }`, `{ walk: "forward" | "back", frames }`, `{ wait }`, `{ set: { var: value } }`. `text` is the card's
+explanation: keep it under 100 letters.
+
+Fighter fields `awk` (the pick, -1 none) and `awake`; world `awakening` (rules) and `awk` (both picks); cue `awakening { p, name }`.
+A var with `display: "charge"` is drawn as the bar under the Awakening's name. Drawing only: `art.awakening { colour,
+sparks: { var, sheets: { crawl, knot, arc }, holds, phases: [{ from, every, count, scale, arcEvery }] } }` (the aura's
+tint; sparks on the body by how full the var is). The aura itself, the body light and how the aura follows are in
+`data/system/awakening.json`.
+
+A throw's `throwHits` and `throwHit` are described under throws; Augustus's 6H / 4H use both (two shocks, then the kick).

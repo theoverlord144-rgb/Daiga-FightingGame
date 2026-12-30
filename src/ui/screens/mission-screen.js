@@ -25,7 +25,7 @@ function wrap(ctx, text, w) {
 
 export function createMissionScreen(app, { picks, stage = app.stage, lesson = 0 }) {
   const { ctx, W, H } = app;
-  const world = app.makeWorld(app.chars[picks[0].id], app.chars[picks[1].id], null);
+  const world = app.makeWorld(app.chars[picks[0].id], app.chars[picks[1].id], null, picks.map((p) => p.awk ?? -1));
   const palettes = picks.map((p) => p.pal);
   let index = Math.min(lesson, LESSONS.length - 1);
   let training = null;

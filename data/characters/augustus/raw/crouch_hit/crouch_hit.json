@@ -1,0 +1,60 @@
+{
+ "move": "Augustus crouch_hit",
+ "fps": 60,
+ "canvas": [
+  487,
+  492
+ ],
+ "origin_in_canvas": [
+  296,
+  492
+ ],
+ "total_ticks": 16,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 1,
+   "source_video_frame": 13
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 3,
+   "source_video_frame": 15
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 3,
+   "source_video_frame": 17
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 3,
+   "source_video_frame": 19
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 2,
+   "source_video_frame": 21
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 2,
+   "source_video_frame": 23
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 25
+  }
+ ],
+ "use": "crouching hit reaction",
+ "hold_frames": [
+  2,
+  4
+ ],
+ "recover_from_frame": 5,
+ "colour_sets": {
+  "frames": "black and gold, already coloured (default and fallback)",
+  "frames_key": "key colours for the live palette swap; same file names"
+ }
+}

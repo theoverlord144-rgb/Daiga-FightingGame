@@ -1,13 +1,15 @@
 // The TRAINING menu: every training setting, on pages, drawn in the game's slash-bar style over the paused fight.
 // Opened from the training pause menu or with F2. Changes apply on the next frame (nothing reloads).
 //
-// Layout: a tab row (DUMMY, REVERSALS, RECORDING, RESOURCES, DISPLAY), the page's settings as slash bars under it
+// The movement and camera baseline (data/system/movement.json) brings a page per group: DISTANCE AND CAMERA, JUMPS, AIR DASH.
+// Layout: a tab row (DUMMY, REVERSALS, RECORDING, RESOURCES, DISPLAY, then those), the page's settings as slash bars under it
 // (scrolling when there are more than fit), and a card on the right saying what the picked setting does, with the
 // training hotkeys. Up from the first setting reaches the tab row, where left / right changes page.
 // The settings themselves are data (data/system/training.json); the rows the characters bring (their gauges, their
 // moves for reversals, the recording slots) are built here from the game's data.
 import { drawMenu, hintBar, shade, FONT, DISPLAY, UI } from './common.js';
 import { TRAINING, OPTIONS, defaultSettings, resourceRows } from '../training/training.js';
+import { GROUPS, stepped, shown, hasOwn, saveMovementTuning } from '../movement-tuning.js';
 
 const KEY = 'toska.training.v1';
 const LIST_X = 48;
@@ -50,9 +52,10 @@ function wrap(ctx, text, width) {
 
 /**
  * training: the controller (createTraining); world: the training world; app: for the time controls and opts.
+ * files: the two character files (which movement settings they override); onMovement(over): the tuned movement settings changed.
  * onChange(key) is called after any change, so the screen can follow (boxes, frame data, history, speed).
  */
-export function createTrainingMenu({ app, training, world, onChange = () => {} }) {
+export function createTrainingMenu({ app, training, world, files = [null, null], onMovement = () => {}, onChange = () => {} }) {
   const { ctx, W, H } = app;
   const settings = training.settings;
   const reversalValues = [...training.choices.map((c) => c.label), ...Array.from({ length: TRAINING.slots }, (_, i) => `slot ${i + 1}`)];
@@ -68,6 +71,27 @@ export function createTrainingMenu({ app, training, world, onChange = () => {} }
     if (pg.id === 'resources') rows = [...rows, ...[0, 1].flatMap((i) => resourceRows(world.chars[i], world, i).map((r) => ({ ...r, res: true })))];
     return { ...pg, rows };
   });
+  const over = { ...(app.movementNow?.() ?? {}) }; // the movement settings that differ from the file
+  const own = (key) => [0, 1].filter((i) => hasOwn(files[i], key)).map((i) => String(world.chars[i].name).split(' (')[0]);
+  for (const g of GROUPS) {
+    pages.push({ id: g.id, title: g.title, rows: [
+      ...g.settings.map((s) => {
+        const who = [...new Set(own(s.key))];
+        return { move: s, key: s.key, label: s.label, help: `${s.help} Baseline: ${shown(s, s.value)}.${who.length ? ` ${who.join(' and ')} ${who.length > 1 ? 'have their' : 'has its'} own number, so this does not change ${who.length > 1 ? 'them' : 'it'}.` : ''}` };
+      }),
+      { action: 'baseline', group: g, label: 'RESET THIS PAGE', help: 'Puts every setting on this page back to the baseline (data/system/movement.json).' }] });
+  }
+  // A character's own settings (its file's `tuning`): a page each, once in a mirror match.
+  for (const t of new Set(files.map((f) => f?.tuning).filter(Boolean))) {
+    pages.push({ id: `tuning-${t.title}`, title: t.title, rows: [
+      ...t.settings.map((s) => ({ move: s, key: s.key, label: s.label, help: `${s.help} Baseline: ${shown(s, s.value)}.` })),
+      { action: 'baseline', group: t, label: 'RESET THIS PAGE', help: 'Puts every setting on this page back to the number in the character file.' }] });
+  }
+  // The combo test rules (data/system/combo-test.json): one switch for the whole set.
+  if (app.retest) pages.push({ id: 'test-rules', title: 'TEST RULES', rows: [{ rules: true, key: 'comboTest', label: 'COMBO TEST RULES', values: ['on', 'off'],
+    help: 'The trial tuning set: shorter heavy hit freeze, longer juggles with faster-fading stun, scaling by button, counter hit damage, chip, stronger throws, cheaper Absolve, guarding in place. Off = the game as it was. Kept in this browser; netplay never uses it.' }] });
+  const moved = () => { saveMovementTuning(over); onMovement({ ...over }); };
+  const setMove = (s, v) => { if (v === s.value) delete over[s.key]; else over[s.key] = v; };
 
   // Saved values that no longer fit a row (a move renamed, a gauge gone) go back to the first value.
   for (const pg of pages) for (const r of pg.rows) {
@@ -84,11 +108,15 @@ export function createTrainingMenu({ app, training, world, onChange = () => {} }
   const value = (r) => {
     if (r.slot !== undefined) return training.slots[r.slot].on ? 'on' : 'off';
     if (r.res) return settings.res[r.key] ?? r.values[0];
+    if (r.rules) return app.comboTestNow() ? 'on' : 'off';
+    if (r.move) return `${shown(r.move, over[r.key] ?? r.move.value)}${over[r.key] === undefined ? '' : ' *'}`; // * = not the baseline
     return settings[r.key];
   };
   function change(r, dir) {
     if (r.action) return;
     if (r.slot !== undefined) { training.slots[r.slot].on = !training.slots[r.slot].on; onChange('slots'); return; }
+    if (r.move) { setMove(r.move, stepped(r.move, over[r.key] ?? r.move.value, dir)); moved(); return; }
+    if (r.rules) { app.retest(!app.comboTestNow()); onMovement({ ...over }); return; }
     const vs = r.values;
     const next = vs[(vs.indexOf(value(r)) + dir + vs.length) % vs.length];
     if (r.res) { if (next === 'normal') delete settings.res[r.key]; else settings.res[r.key] = next; } else settings[r.key] = next;
@@ -98,6 +126,8 @@ export function createTrainingMenu({ app, training, world, onChange = () => {} }
   function confirm(r) {
     if (r.slot !== undefined) { training.clearSlot(r.slot); onChange('slots'); return; }
     if (r.action === 'clear') { training.clearSlot(training.recordSlot); onChange('slots'); return; }
+    if (r.action === 'baseline') { for (const s of r.group.settings) delete over[s.key]; moved(); return; }
+    if (r.move) { delete over[r.key]; moved(); return; }
     change(r, 1);
   }
   const rowsNow = () => pages[page].rows;
@@ -123,9 +153,14 @@ export function createTrainingMenu({ app, training, world, onChange = () => {} }
     ctx.save();
     ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'left';
+    // Every title fits on one row: smaller letters when there are many.
+    ctx.font = `400 19px ${DISPLAY}`;
+    const full = pages.reduce((n, pg) => n + ctx.measureText(pg.title).width, 0);
+    const room = W - LIST_X * 2, gap = 18;
+    const size = Math.min(19, Math.floor((19 * (room - gap * (pages.length - 1))) / full));
     pages.forEach((pg, i) => {
       const on = i === page;
-      ctx.font = `400 19px ${DISPLAY}`;
+      ctx.font = `400 ${size}px ${DISPLAY}`;
       const w = ctx.measureText(pg.title).width;
       if (on && sel < 0) {
         ctx.fillStyle = 'rgba(238,133,129,0.16)';
@@ -142,12 +177,12 @@ export function createTrainingMenu({ app, training, world, onChange = () => {} }
         ctx.fillStyle = UI.coral;
         ctx.fillRect(x, y + 7, w, 3);
       }
-      x += w + 26;
+      x += w + gap;
     });
     if (sel < 0) {
       ctx.font = `600 11px ${FONT}`;
       ctx.fillStyle = UI.lavender;
-      ctx.fillText('◀ ▶  CHANGE PAGE', x, y - 2);
+      ctx.fillText('◀ ▶  CHANGE PAGE', LIST_X + 150, 62);
     }
     ctx.restore();
   }
@@ -261,7 +296,7 @@ export function createTrainingMenu({ app, training, world, onChange = () => {} }
       const r = sel >= 0 ? rows[sel] : null;
       hintBar(ctx, W, H, { label: 'TRAINING', text: pages[page].title,
         keys: sel < 0 ? [['←→', 'Page'], ['↓', 'Settings'], ['M', 'Back']]
-          : [['↑↓', 'Choose'], ...(r?.values ? [['←→', 'Change']] : []), ...(r?.slot !== undefined || r?.action ? [['L', 'Empty slot']] : []), ['M', 'Back']] });
+          : [['↑↓', 'Choose'], ...(r?.values || r?.move ? [['←→', 'Change']] : []), ...(r?.move ? [['L', 'Baseline']] : r?.action === 'baseline' ? [['L', 'Reset']] : []), ...(r?.slot !== undefined || r?.action === 'clear' ? [['L', 'Empty slot']] : []), ['M', 'Back']] });
     },
   };
 }

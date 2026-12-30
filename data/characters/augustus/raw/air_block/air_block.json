@@ -1,0 +1,84 @@
+{
+ "move": "Augustus air_block",
+ "fps": 60,
+ "canvas": [
+  451,
+  490
+ ],
+ "origin_in_canvas": [
+  219,
+  473
+ ],
+ "total_ticks": 24,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 1,
+   "source_video_frame": 57
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 1,
+   "source_video_frame": 59
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 61
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 3,
+   "source_video_frame": 65
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 3,
+   "source_video_frame": 69
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 3,
+   "source_video_frame": 73
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 3,
+   "source_video_frame": 77
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 2,
+   "source_video_frame": 81
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 2,
+   "source_video_frame": 95
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 2,
+   "source_video_frame": 99
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 2,
+   "source_video_frame": 101
+  }
+ ],
+ "use": "air block",
+ "enter_frames": [
+  1,
+  2
+ ],
+ "hold_loop_frames": [
+  4,
+  7
+ ],
+ "exit_from_frame": 9,
+ "colour_sets": {
+  "frames": "black and gold, already coloured (default and fallback)",
+  "frames_key": "key colours for the live palette swap; same file names"
+ }
+}

@@ -58,7 +58,7 @@ test('push: each air normal adds its forward speed on its first frame, hit or no
 
 test('half gravity during startup and active frames, full in recovery', () => {
   const mv = A.states['j.H'].move;
-  const g0 = A.stats.gravity;
+  const g0 = A.stats.arcs.jump >> 8; // the normal jump's own gravity (movement.json), whole units; the leftover part adds 1 on some frames
   const drops = {};
   run('8 5*4 5+H 5*60', '', 600, (g, i, before) => {
     const p = g.players[0];
@@ -66,7 +66,7 @@ test('half gravity during startup and active frames, full in recovery', () => {
   });
   assert.equal(drops[1], pct(g0, AM.gravity), 'startup');
   assert.equal(drops[mv.startup - 1 + mv.active - 1], pct(g0, AM.gravity), 'the last active frame');
-  assert.equal(drops[mv.startup - 1 + mv.active], g0, 'the first recovery frame');
+  assert.ok([g0, g0 + 1].includes(drops[mv.startup - 1 + mv.active]), 'the first recovery frame');
 });
 
 test('an air-to-air hit lifts him by the move\'s lift; the opponent takes his forward speed and his lift + 1.0', () => {

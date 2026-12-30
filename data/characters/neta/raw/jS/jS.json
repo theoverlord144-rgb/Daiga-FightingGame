@@ -1,0 +1,345 @@
+{
+ "move": "Neta jS",
+ "fps": 60,
+ "canvas": [
+  701,
+  631
+ ],
+ "origin_in_canvas": [
+  353,
+  557
+ ],
+ "total_ticks": 51,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 1,
+   "source_video_frame": 5
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 9
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 11
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 2,
+   "source_video_frame": 13
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 2,
+   "source_video_frame": 17
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 1,
+   "source_video_frame": 21
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 1,
+   "source_video_frame": 23
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 1,
+   "source_video_frame": 25
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 1,
+   "source_video_frame": 27
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 1,
+   "source_video_frame": 29
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 1,
+   "source_video_frame": 31
+  },
+  {
+   "file": "frames/12.png",
+   "hold_ticks": 1,
+   "source_video_frame": 33
+  },
+  {
+   "file": "frames/13.png",
+   "hold_ticks": 1,
+   "source_video_frame": 35
+  },
+  {
+   "file": "frames/14.png",
+   "hold_ticks": 2,
+   "source_video_frame": 37
+  },
+  {
+   "file": "frames/15.png",
+   "hold_ticks": 2,
+   "source_video_frame": 39
+  },
+  {
+   "file": "frames/16.png",
+   "hold_ticks": 2,
+   "source_video_frame": 45
+  },
+  {
+   "file": "frames/17.png",
+   "hold_ticks": 2,
+   "source_video_frame": 49
+  },
+  {
+   "file": "frames/18.png",
+   "hold_ticks": 3,
+   "source_video_frame": 51
+  },
+  {
+   "file": "frames/19.png",
+   "hold_ticks": 3,
+   "source_video_frame": 55
+  },
+  {
+   "file": "frames/20.png",
+   "hold_ticks": 3,
+   "source_video_frame": 59
+  },
+  {
+   "file": "frames/21.png",
+   "hold_ticks": 3,
+   "source_video_frame": 63
+  },
+  {
+   "file": "frames/22.png",
+   "hold_ticks": 2,
+   "source_video_frame": 67
+  },
+  {
+   "file": "frames/23.png",
+   "hold_ticks": 2,
+   "source_video_frame": 69
+  },
+  {
+   "file": "frames/24.png",
+   "hold_ticks": 2,
+   "source_video_frame": 71
+  },
+  {
+   "file": "frames/25.png",
+   "hold_ticks": 2,
+   "source_video_frame": 73
+  },
+  {
+   "file": "frames/26.png",
+   "hold_ticks": 2,
+   "source_video_frame": 75
+  },
+  {
+   "file": "frames/27.png",
+   "hold_ticks": 2,
+   "source_video_frame": 77
+  },
+  {
+   "file": "frames/28.png",
+   "hold_ticks": 2,
+   "source_video_frame": 81
+  }
+ ],
+ "hit_frame": 16,
+ "startup_ticks": 21,
+ "fx": {
+  "name": "Daiga ring and spike",
+  "blend": "normal (alpha)",
+  "start_tick": 9,
+  "cell_size": [
+   1092,
+   761
+  ],
+  "anchor_in_cell": [
+   409,
+   542
+  ],
+  "anchor_is": "his origin; place it there with no offset",
+  "back": {
+   "layer": "behind_body",
+   "what": "the far half of the ring, then the whole spike",
+   "cells": [
+    {
+     "file": "fx/back/01.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/back/02.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/back/03.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/back/04.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/back/05.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/back/06.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/back/07.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/back/08.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/back/09.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/back/10.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/back/11.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/back/12.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/back/13.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/back/14.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/back/15.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/back/16.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/back/17.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/back/18.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/back/19.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/back/20.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/back/21.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/back/22.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/back/23.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/back/24.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/back/25.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/back/26.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/back/27.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/back/28.png",
+     "hold_ticks": 2
+    }
+   ]
+  },
+  "front": {
+   "layer": "in_front_of_body",
+   "what": "the near half of the ring only; same start tick",
+   "cells": [
+    {
+     "file": "fx/front/01.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/front/02.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/front/03.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/front/04.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/front/05.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/front/06.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/front/07.png",
+     "hold_ticks": 2
+    },
+    {
+     "file": "fx/front/08.png",
+     "hold_ticks": 1
+    },
+    {
+     "file": "fx/front/09.png",
+     "hold_ticks": 1
+    }
+   ]
+  },
+  "hit": {
+   "tick_after_start": 12,
+   "ticks": 10,
+   "what": "the spike, a line from his pointing finger down and forward",
+   "from_offset": [
+    340,
+    -51
+   ],
+   "to_offset": [
+    788,
+    284
+   ],
+   "width": 110
+  }
+ }
+}

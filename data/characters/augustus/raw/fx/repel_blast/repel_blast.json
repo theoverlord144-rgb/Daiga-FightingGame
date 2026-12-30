@@ -1,0 +1,60 @@
+{
+ "name": "repel_blast",
+ "blend": "additive",
+ "cell": [
+  586,
+  405
+ ],
+ "anchor_in_cell": [
+  550,
+  247
+ ],
+ "anchor_is": "the point the blast fires from (its right tip); the fan opens to the left",
+ "frames": [
+  {
+   "file": "01.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "02.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "03.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "04.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "05.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "06.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "07.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "08.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "09.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "10.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "11.png",
+   "hold_ticks": 2
+  }
+ ],
+ "total_ticks": 19
+}

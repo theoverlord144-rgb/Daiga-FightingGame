@@ -2,7 +2,7 @@
 // throws and throw techs, hitstop, hitstun/blockstun, pushback (and corner pushback), damage with guts.
 
 import { frameOf } from './character.js';
-import { CONTACT, enterState, isAirborne, inZone, startSlide, applyResources, meets, gainDevotion, fallState, modeOf, refundRite, spawnProjectile } from './fighter.js';
+import { CONTACT, enterState, isAirborne, inZone, startSlide, applyResources, meets, gainDevotion, fallState, modeOf, refundRite, spawnProjectile, overclocked } from './fighter.js';
 import { perPercent } from './devotion.js';
 import { soften } from './systems.js';
 import { BTN, dirOf, frameAt, pressedAt, mirrorDir } from './input.js';
@@ -91,7 +91,8 @@ export function separate(game, world) {
       game.cues.push({ type: 'wallbounce', p: p.id, x: p.x, y: p.y });
       continue;
     }
-    if (d !== 0 && p.slid !== 0 && sign(p.slid) === -sign(d) && !isAirborne(odef, o)) {
+    if (d !== 0 && p.slid !== 0 && sign(p.slid) === -sign(d) && p.slideOwn) { p.slide = 0; p.slideLeft = 0; p.slid = 0; } // a skid that just stops at the wall
+    else if (d !== 0 && p.slid !== 0 && sign(p.slid) === -sign(d) && !isAirborne(odef, o)) {
       // The wall stopped this fighter's slide: the opponent takes the refused part and the rest, the other way.
       const refused = Math.min(Math.abs(d), Math.abs(p.slid)) * sign(p.slid) + p.slide;
       o.slide -= refused;
@@ -105,6 +106,8 @@ export function separate(game, world) {
   // The Forward Rite Cancel: no body collision until he arrives behind them (turned back on as he passed, the
   // overlap would shove both apart in one frame), or until he does something else.
   if (a.vault || b.vault) return;
+  // a `tug` with `through` is pulling one of them past the other
+  if (a.noPush > 0 || b.noPush > 0) { if (a.noPush > 0) a.noPush--; if (b.noPush > 0) b.noPush--; return; }
   const [al, ar, ab] = pushExtent(a, da);
   const [bl, br, bb] = pushExtent(b, db);
   if (!ab || !bb) return;
@@ -387,6 +390,20 @@ function damageMod(world, a) {
   return m;
 }
 
+/**
+ * What a combo keeps after its first hit: the move's own starter proration (or the system's), and where combo.json has
+ * starterBy, no more than its share for an air normal, or for a low / overhead normal that is not a light.
+ */
+export function starterOf(move, C) {
+  let sp = move.starterProration ?? C.starterProration;
+  const by = C.starterBy;
+  if (by && move.strength) {
+    if (move.airNormal) sp = Math.min(sp, by.air ?? 10000);
+    else if (move.strength !== 'L' && (move.guard === 'low' || move.guard === 'high')) sp = Math.min(sp, by.lowHigh ?? 10000);
+  }
+  return sp;
+}
+
 function applyStrike(game, world, r) {
   const { a, d, move, block, away, rect } = r;
   const ddef = world.chars[d.id];
@@ -446,7 +463,14 @@ function applyStrike(game, world, r) {
   if (r.kind === 'block') {
     if (body) a.contact = CONTACT.BLOCK;
     gains(game, world, a, d, move, 'block', 0);
-    applyDamage(d, ddef, move.chip);
+    // Chip: the move's own, or (battle.chipPct) a share of a blocked special's / super's damage, never the last point.
+    let chip = move.chip;
+    if (!chip && battle.chipPct) {
+      const from = r.proj && typeof r.proj === 'object' && r.proj.from ? world.chars[a.id].states[r.proj.from]?.move?.kind : null;
+      const share = battle.chipPct[r.proj ? from ?? 'special' : move.kind];
+      if (share) chip = Math.max(0, Math.min(pct(move.damage, share), d.health - 1));
+    }
+    applyDamage(d, ddef, chip);
     d.hitstop = move.blockHitstop;
     if (body) a.hitstop = move.blockHitstop;
     enterState(d, ddef, r.block === 'air' ? 'blockAir' : r.block === 'crouch' ? 'blockCrouch' : 'blockStand');
@@ -454,15 +478,36 @@ function applyStrike(game, world, r) {
     const bp = pct(move.pushbackBlock, modeOf(d, ddef)?.pushbackPct ?? 10000); // a mode may make him harder to move
     if (body) pushback(world, a, d, away, bp, move.selfPushback);
     else if (!cornered(d, ddef, world, away)) startSlide(d, away * bp, battle.pushbackFrames);
-    if (body) recoil(world, a, away, move);
+    if (body) recoil(world, a, away, move, move.recoilBlock);
     if (body && move.onBlockState) {
       // A branch when blocked (a baited Absolve's long recovery): still the same use of the move.
       enterState(a, world.chars[a.id], move.onBlockState);
       a.contact = CONTACT.BLOCK;
     }
     cue(game, 'block', a, rect, { move: r.moveId, stun: move.blockstun, guard: move.guard, raw: move.damage }); // stun / guard / raw: training's attack data
+    // AWAKENING guard (Live Guard): blocking charges the var; full, the next strike he blocks (never a projectile)
+    // stuns the attacker, shoves them back and empties it.
+    const LG = d.awake ? ddef.awakenings?.[d.awk]?.guard : null;
+    if (LG) {
+      const V = ddef.mechanic.vars[LG.var];
+      if (body && d.vars[LG.var] >= V.max) {
+        const adef = world.chars[a.id];
+        d.vars[LG.var] = 0;
+        enterState(a, adef, isAirborne(adef, a) ? 'hitAir' : 'hitStand');
+        a.stun = LG.discharge.stun;
+        a.contact = CONTACT.NONE;
+        startSlide(a, -away * LG.discharge.push, battle.pushbackFrames);
+        game.cues.push({ type: 'guardDischarge', p: d.id, x: d.x, y: d.y });
+        if (LG.discharge.fx) game.cues.push({ p: d.id, type: 'fx', name: LG.discharge.fx, x: d.x, y: d.y, facing: d.facing });
+      } else {
+        const g = r.proj ? LG.gain.projectile : move.kind === 'special' || move.kind === 'super' ? LG.gain.special : LG.gain[move.strength] ?? LG.gain.special;
+        d.vars[LG.var] = Math.min(V.max, d.vars[LG.var] + (g | 0));
+      }
+    }
     return;
   }
+  // AWAKENING guard: a hit takes a share of the charge away.
+  { const LG = d.awake ? ddef.awakenings?.[d.awk]?.guard : null; if (LG && r.kind !== 'armor' && r.kind !== 'absorb') d.vars[LG.var] = Math.trunc((d.vars[LG.var] * (100 - LG.lossPct)) / 100); }
 
   // Counter hit / Witness counter: only a hit that starts a combo can be one (r.witness: Vow's strike asks for it).
   const starts = !d.combo;
@@ -521,17 +566,19 @@ function applyStrike(game, world, r) {
   const easeBy = combo.witness && combo.hits < world.sys.witness.softHits ? world.sys.witness.softenPct : 0;
   const ease = (p) => (easeBy ? soften(p, easeBy) : p);
   let scale = combo.scale;
-  if (starter) scale = pct(scale, ease(move.starterProration ?? C.starterProration));
-  scale = pct(scale, ease(move.comboProration ?? C.comboProration));
+  if (starter) scale = pct(scale, ease(starterOf(move, C)));
+  scale = pct(scale, ease(move.comboProration ?? C.prorationBy?.[move.strength] ?? C.comboProration)); // prorationBy: by the button of the normal that hit
   combo.scale = Math.max(C.minScale, scale);
   combo.hits++;
   combo.damage += dmg;
   if (r.firstOfUse) combo.used[moveId] = used + 1;
   gains(game, world, a, d, move, 'hit', dmg);
 
-  d.hitstop = move.hitstop + (special ? ch.hitstopAdd : 0);
-  if (body) a.hitstop = d.hitstop;
-  const airborne = isAirborne(ddef, d);
+  const freezeAdd = !special ? 0 : ch.hitstopBy ? ch.hitstopBy[move.strength] ?? ch.hitstopBy.default ?? ch.hitstopAdd : ch.hitstopAdd;
+  d.hitstop = move.hitstop + freezeAdd;
+  if (body) a.hitstop = special && ch.victimOnly ? move.hitstop : d.hitstop;
+  if (move.setsDown && !r.held) { d.y = 0; d.vx = d.vy = 0; } // setsDown: on their feet, whatever state they were in
+  const airborne = isAirborne(ddef, d) && !(move.setsDown && !r.held);
   // Launches. One hard launch per combo: another one acts as a soft launch.
   // The reaction: the move's own, or its counter-hit one. Crumple and slide are limited per combo.
   // A mode that keeps its fighter's footing: a hit on the ground (not a super) never launches or knocks him down.
@@ -564,9 +611,11 @@ function applyStrike(game, world, r) {
   const launches = !!launchType && !out;
   const inAir = launches || airborne || floored;
   // Combo time: the longer the combo has run, the shorter the hitstun and untechable time.
-  let rawStun = floored ? H.otg.untech : (inAir ? move.untech ?? R.untech ?? move.hitstun : move.hitstun) + (r.stagger | 0);
+  let rawStun = floored ? H.otg.untech : (inAir ? move.untech ?? R.untech ?? move.hitstun : move.hitstun) + (r.stagger | 0)
+    + (!inAir && C.crouchHitstun && ddef.states[d.state].stance === 'crouch' ? C.crouchHitstun : 0); // crouchHitstun: longer on a crouching fighter
   if (special) rawStun = pct(rawStun, ch.hitstunPct);
-  if (uses > 0) rawStun = pct(rawStun, move.repeatHitstun ?? C.repeatHitstun);
+  if (move.hitstunByUse && !inAir) rawStun = move.hitstunByUse[Math.min(uses, move.hitstunByUse.length - 1)]; // its own table by use (a rod shock)
+  else if (uses > 0) rawStun = pct(rawStun, move.repeatHitstun ?? C.repeatHitstun);
   const clock = Math.max(0, combo.time - combo.extend); // a Witness combo's decay timer runs late
   const stun = out && (airborne || floored) ? 0 : Math.max(C.minHitstun, pct(rawStun, decayAt(inAir ? C.untechDecay : C.hitstunDecay, clock)));
   // A slide lasts its own time, shortened like untechable time (combo time, a repeated move).
@@ -612,6 +661,7 @@ function applyStrike(game, world, r) {
       for (let i = 0; i < a.airHits; i++) lift = pct(lift, AM.decay);
       a.airHits++;
       a.vy = lift;
+      a.arc = ''; // lifted by the hit: from here he falls at stats.gravity, like the combos were built on
       d.vx = a.vx;
       d.vy = lift + AM.extra;
     }
@@ -642,8 +692,10 @@ function applyStrike(game, world, r) {
     const gap = Math.abs(d.x - a.x) - move.pull.to;
     startSlide(d, gap > 0 || move.pull.push ? -away * gap : 0, move.pull.frames);
   } else if (!airborne && !launches && !skid && !floored) {
-    const hp = pct(move.pushbackHit, dmode?.pushbackPct ?? 10000);
-    if (body) pushback(world, a, d, away, hp, move.selfPushback);
+    // pushbackGrowth (combo.json, off unless `on`): ground hits push further the longer the combo has run.
+    const G = C.pushbackGrowth?.on ? C.pushbackGrowth : null;
+    const hp = pct(pct(move.pushbackHit, dmode?.pushbackPct ?? 10000), 10000 + (G ? Math.min(G.max, Math.floor((combo.time * G.per60) / 60)) : 0));
+    if (body) pushback(world, a, d, away, hp, move.selfPushback, move.pushbackFrames, move.stayAtWall);
     else if (!cornered(d, ddef, world, away)) startSlide(d, away * hp, battle.pushbackFrames);
   }
   if (move.toRelic && !out && !r.held && inAir) relicToss(game, world, a, d, move.toRelic); // thrown at the attacker's set lantern
@@ -702,6 +754,13 @@ export function moveProjectiles(game, world) {
     if (pd.minY !== null && pd.minY !== undefined && pr.y < pd.minY) pr.y = pd.minY;
     pr.age++;
     if (pr.cool > 0) pr.cool--;
+    // charge: it charges, is then overclocked for a while, then starts the countdown below (Jay's Overclock gauge)
+    if (pd.charge && !pr.end && !(pr.hot > 0) && pr.age > 0) {
+      if ((pr.chg | 0) < pd.charge.full) pr.chg = (pr.chg | 0) + 1;
+      else if ((pr.oc | 0) < pd.charge.hold) pr.oc = (pr.oc | 0) + 1;
+      else pr.hot = pd.charge.hot;
+    }
+    if (pr.hot > 0 && --pr.hot === 0 && !pr.end) pr.end = 3; // overheated (a sling's `heat`): it becomes its kind's hotInto (resolveProjectiles)
     // A carrying projectile that has hit: the opponent moves with it while still in hitstun (kept inside the stage).
     if (pd.carry && pr.carrying) {
       const d = game.players[1 - pr.owner], dst = world.chars[d.id].states[d.state];
@@ -718,15 +777,20 @@ export function moveProjectiles(game, world) {
     }
     // A trap: it wakes when the opponent comes near (or when the owner's var runs out), then pulls them in.
     const Wk = pd.wake;
-    if (pd.endsWhenHit && !(Wk && pr.woke >= 0)) { // its owner was hit or thrown: it goes
+    if (pd.endsWhenHit === 'always' || (pd.endsWhenHit === 'waiting' ? pr.age <= 0 : pd.endsWhenHit && !(Wk && pr.woke >= 0))) { // its owner was hit or thrown: it goes
       const o = game.players[pr.owner];
-      if (o.combo || world.chars[o.id].states[o.state].throwVictim) pr.end = 1;
+      const hurt = o.combo || world.chars[o.id].states[o.state].throwVictim;
+      // AWAKENING lives: it outlives that many combos / throws on its owner (counted once each).
+      if (hurt && pr.lives > 0) { if (!pr.saw) { pr.saw = 1; pr.lives--; } }
+      else if (hurt && !pr.saw) pr.end = 1;
+      else if (!hurt && pr.saw) pr.saw = 0;
     }
     // juggle: an opponent in the air in hitstun wakes it before it is armed (the combo goes on).
     const juggled = Wk && ((v) => v.combo && v.stun > 0 && isAirborne(world.chars[v.id], v))(game.players[1 - pr.owner]);
     if (Wk && !pr.end && (pr.age >= Wk.arm || (Wk.juggle && juggled))) {
       const d = game.players[1 - pr.owner];
-      if (pr.woke < 0) {
+      if (Wk.auto) { if (pr.woke < 0 && pr.age >= Wk.auto) pr.woke = pr.age; } // it goes off by itself
+      else if (pr.woke < 0) {
         const dx = d.x - pr.x, dy = d.y + px(90) - pr.y;
         const ended = Wk.endVar && (game.players[pr.owner].vars[Wk.endVar] | 0) <= 0;
         // An opponent lying down or getting up (on the floor, or strike-invincible this frame) does not set it off: it
@@ -784,6 +848,25 @@ function scaledBox(list, size) {
  * Projectiles against each other, then against the opponent, then the stage edge and their lifetime.
  * Two opposing projectiles that touch both vanish. A hit or a block uses the projectile up.
  */
+/** Linked projectiles (projectile field `link`): two of one owner's standing ones fire a projectile across the gap
+ *  between them, once as a pair, and once more when both are overclocked (Augustus's rods, Jay, Dec 28). */
+export function linkProjectiles(game, world) {
+  for (let o = 0; o < 2; o++) {
+    const def = world.chars[o];
+    const out = game.projectiles.filter((q) => q.owner === o && !q.end && q.y === 0 && def.projectiles[q.kind]?.link && q.age >= def.projectiles[q.kind].link.after);
+    if (out.length < 2) continue;
+    const [a, b] = out[0].x <= out[1].x ? [out[0], out[1]] : [out[1], out[0]], L = def.projectiles[a.kind].link, gap = b.x - a.x;
+    const level = overclocked(def, a) && overclocked(def, b) && L.over ? 2 : 1;
+    if (gap <= 0 || gap > L.max || level <= Math.min(a.lk | 0, b.lk | 0)) continue;
+    a.lk = Math.max(a.lk | 0, level); b.lk = Math.max(b.lk | 0, level);
+    // it faces away from its owner, so holding back from him guards it
+    const p = game.players[o], d = game.players[1 - o], facing = d.x >= p.x ? 1 : -1, n = game.projectiles.length;
+    spawnProjectile(game, world, p, def, { name: level === 2 ? L.over : L.into, x: 0, y: 0 }, { x: facing > 0 ? a.x : b.x, y: 0, facing });
+    if (game.projectiles.length > n) game.projectiles[game.projectiles.length - 1].span = gap;
+    game.cues.push({ type: 'link', p: o, x: a.x, y: 0, to: b.x, level });
+  }
+}
+
 export function resolveProjectiles(game, world) {
   const list = game.projectiles;
   if (!list.length) return;
@@ -804,8 +887,9 @@ export function resolveProjectiles(game, world) {
   }
   // A phase with its own hit (phase.move) is out until that phase has hit once (bit i of pr.done).
   const phaseOf = (pr, def) => { const i = def.phases.findIndex((ph) => pr.age >= ph.from && pr.age <= ph.to); return i < 0 || (def.phases[i].move && ((pr.done | 0) >> i) & 1) ? -1 : i; };
-  const boxOf = (pr, def) => pr.sleep > 0 ? null : (def.wake ? (pr.woke < 0 || pr.hit || pr.age < pr.woke + def.wake.delay || pr.age >= pr.woke + def.wake.delay + def.wake.active ? null : def.hitbox) : def.burst ? (pr.hit || pr.age < pr.boom + def.burst.delay || pr.age >= pr.boom + def.burst.delay + def.burst.active ? null : scaledBox(def.hitbox, pr.size)) : def.noHit || pr.hit || pr.cool > 0 ? null : def.phases ? def.phases[phaseOf(pr, def)]?.box ?? null : def.hitbox);
-  list.forEach((pr, i) => { if (pr.end) gone[i] = 'recall'; });
+  const boxOf = (pr, def) => { const b = boxOf0(pr, def); return b && def.span && pr.span > 0 ? b.map(([x, y, , h]) => [x, y, pr.span, h]) : b; }; // span: as wide as the gap it was made across
+  const boxOf0 = (pr, def) => pr.sleep > 0 ? null : (def.wake ? (pr.woke < 0 || pr.hit || pr.age < pr.woke + def.wake.delay || pr.age >= pr.woke + def.wake.delay + def.wake.active ? null : def.hitbox) : def.burst ? (pr.hit || pr.age < pr.boom + def.burst.delay || pr.age >= pr.boom + def.burst.delay + def.burst.active ? null : scaledBox(def.hitbox, pr.size)) : def.noHit || pr.hit || pr.cool > 0 ? null : def.phases ? def.phases[phaseOf(pr, def)]?.box ?? null : def.hitbox);
+  list.forEach((pr, i) => { if (pr.end) gone[i] = pr.end === 2 ? 'taken' : pr.end === 3 ? 'hot' : 'recall'; }); // 2: taken by a timeline `recall` (it became another projectile)
   for (let i = 0; i < list.length; i++) {
     for (let j = i + 1; j < list.length; j++) {
       if (gone[i] || gone[j] || list[i].owner === list[j].owner) continue;
@@ -857,6 +941,10 @@ export function resolveProjectiles(game, world) {
         enterState(a, world.chars[a.id], def.ownerOnHit);
         a.contact = CONTACT.HIT;
       }
+      if (def.ownerOnBlock && kind === 'block' && a.state === pr.from) {
+        enterState(a, world.chars[a.id], def.ownerOnBlock);
+        a.contact = CONTACT.BLOCK;
+      }
       if (def.persist && pr.age >= def.lifetime) gone[i] = 'edge';
     } else if (def.endsOnGround && pr.y <= 0) { pr.y = 0; gone[i] = 'ground'; }
     else if (def.burst) { if (pr.age >= pr.boom + def.burst.delay + def.burst.active + def.burst.linger) gone[i] = 'edge'; }
@@ -890,12 +978,19 @@ export function resolveProjectiles(game, world) {
     const d = world.chars[pr.owner].projectiles[name];
     const q = { owner: pr.owner, kind: name, x, y, facing: pr.facing, age: 0 };
     if (d.persist) q.hit = 0;
+    if (d.limit > 0) { // one more than its limit: the oldest goes (as when a move makes it)
+      const out = list.filter((o, j) => !gone[j] && o.owner === pr.owner && o.kind === name && !o.end).concat(born.filter((o) => o.owner === pr.owner && o.kind === name));
+      if (out.length >= d.limit) out[0].end = 1;
+    }
     born.push(q);
   });
   game.projectiles = list.filter((_, i) => !gone[i]).concat(born);
   list.forEach((pr, i) => { // a ball that fires itself at the opponent (turnsInto)
+    const o = game.players[pr.owner], next = pdef(pr).wake?.then;
+    if (gone[i] === 'burst' && next) spawnProjectile(game, world, o, world.chars[pr.owner], { name: next, x: 0, y: 0 }, pr); // a trap that comes up again (wake.then)
+    if (gone[i] === 'hot' && pdef(pr).hotInto) spawnProjectile(game, world, o, world.chars[pr.owner], { name: pdef(pr).hotInto, x: 0, y: 0 }, pr); // an overheated one blows
     if (gone[i] !== 'turn') return;
-    const T = pdef(pr).turnsInto, o = game.players[pr.owner];
+    const T = pdef(pr).turnsInto;
     spawnProjectile(game, world, o, world.chars[pr.owner], { name: T.name, x: 0, y: 0, aim: T.aim }, pr);
   });
 }
@@ -984,12 +1079,14 @@ export function decayAt(table, t) {
  * Pushback: the defender slides away. If the defender is already in the corner, the attacker slides back instead
  * (by its self pushback, or the full pushback if the move has none). Airborne attackers aren't pushed.
  */
-function pushback(world, a, d, away, amount, self) {
-  const frames = world.battle.pushbackFrames;
+function pushback(world, a, d, away, amount, self, own = 0, stay = false) {
+  const frames = own || world.battle.pushbackFrames; // own: a move's own pushbackFrames (a long skid)
   const adef = world.chars[a.id];
   const ddef = world.chars[d.id];
+  if (stay) { if (!cornered(d, ddef, world, away)) startSlide(d, away * amount, frames, 1); return; } // stayAtWall: nobody is pushed off a cornered defender
   if (cornered(d, ddef, world, away)) {
-    if (!isAirborne(adef, a)) startSlide(a, -away * (self || amount), frames);
+    // cornerPushback 'full': the attacker slides the whole distance, so the gap ends up the same as mid-screen.
+    if (!isAirborne(adef, a)) startSlide(a, -away * (world.battle.cornerPushback === 'full' ? amount : self || amount), frames);
   } else {
     startSlide(d, away * amount, frames);
   }
@@ -999,10 +1096,10 @@ function pushback(world, a, d, away, amount, self) {
  * Recoil: a move with `recoil` slides its user back whenever it touches (hit or block), wherever the defender is
  * and whatever happens to them (launched, cornered). It adds to a corner pushback that has just started.
  */
-function recoil(world, a, away, move) {
-  if (!move.recoil || isAirborne(world.chars[a.id], a)) return;
+function recoil(world, a, away, move, more = 0) {
+  if (!(move.recoil + more) || isAirborne(world.chars[a.id], a)) return;
   const already = a.slideLeft > 0 && sign(a.slide) === -away ? Math.abs(a.slide) : 0;
-  startSlide(a, -away * (already + move.recoil), world.battle.pushbackFrames);
+  startSlide(a, -away * (already + move.recoil + more), world.battle.pushbackFrames);
 }
 
 // ---------- Throws ----------

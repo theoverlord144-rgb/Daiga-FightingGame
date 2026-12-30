@@ -16,7 +16,7 @@ import { editJSON } from '../scripts/json-edit.mjs';
 const DUMMY = 'tests/fixtures/dummy/dummy.toska.json';
 const RULES = { combo: loadJSON('data/system/combo.json'), battle: loadJSON('data/system/battle.json') };
 const clone = (v) => JSON.parse(JSON.stringify(v));
-const makeWorld = (a, b) => createWorld({ match: null, input: loadJSON('data/system/input.json'), battle: RULES.battle, combo: RULES.combo,
+const makeWorld = (a, b) => createWorld({ match: null, input: loadJSON('data/system/input.json'), battle: RULES.battle, movement: SYSTEM.movement, combo: RULES.combo,
   meter: SYSTEM.meter, systems: SYSTEM.systems, burst: SYSTEM.burst, chars: [a, b] });
 const play = (raw, entry, dummy = 'standing', distance = undefined) => {
   const def = compileCharacter(raw, SYSTEM);

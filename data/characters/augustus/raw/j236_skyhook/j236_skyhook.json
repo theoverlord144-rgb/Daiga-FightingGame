@@ -1,0 +1,105 @@
+{
+ "move": "Augustus j236_skyhook",
+ "fps": 60,
+ "canvas": [
+  446,
+  731
+ ],
+ "origin_in_canvas": [
+  219,
+  605
+ ],
+ "total_ticks": 32,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 2,
+   "source_video_frame": 34
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 37
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 40
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 1,
+   "source_video_frame": 42
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 2,
+   "source_video_frame": 56
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 3,
+   "source_video_frame": 58
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 3,
+   "source_video_frame": 61
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 3,
+   "source_video_frame": 64
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 3,
+   "source_video_frame": 70
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 3,
+   "source_video_frame": 76
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 2,
+   "source_video_frame": 82
+  },
+  {
+   "file": "frames/12.png",
+   "hold_ticks": 2,
+   "source_video_frame": 85
+  },
+  {
+   "file": "frames/13.png",
+   "hold_ticks": 2,
+   "source_video_frame": 88
+  },
+  {
+   "file": "frames/14.png",
+   "hold_ticks": 2,
+   "source_video_frame": 91
+  }
+ ],
+ "hit_frame": 4,
+ "startup_ticks": 6,
+ "input": "j.236 + L/M/H",
+ "coil_frames": [
+  1,
+  4
+ ],
+ "grab_frame": 5,
+ "grab_tick": 8,
+ "fist_closes_frame": 7,
+ "fist_closes_tick": 13,
+ "known_flaw": "fingertips are cut off at the top of frames 5 and 6 in the source clip",
+ "grab_point": [
+  136,
+  -568
+ ],
+ "colour_sets": {
+  "frames": "black and gold, already coloured (default and fallback)",
+  "frames_key": "key colours for the live palette swap; same file names"
+ }
+}

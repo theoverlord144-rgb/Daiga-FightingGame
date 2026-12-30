@@ -36,17 +36,20 @@ function lines(keys, { random = () => 0, long = 0, world = W, prep } = {}) {
 
 test('Neta: the command list shows the brief\'s names, the stance attacks in a group of their own', () => {
   const list = commandList(FILE, N), rows = (t) => list.find((g) => g.title === t).rows.map((r) => [r.name, r.input]);
-  assert.deepEqual(rows('Rite'), [['Abide', 'R'], ['Black Sun', '2R']]);
+  assert.deepEqual(rows('Rite').sort(), [['Abide', 'R'], ['Black Sun', '2R'], ['Rite Cashout', 'H+R']]); // the Cashout joined them (Dec 27)
   assert.deepEqual(rows('From Abide'), [['Reclaim', 'L'], ['Verdict', 'M'], ['Burial', 'H']]);
   assert.deepEqual(rows('Specials').sort(), [['Catalyst', '214 L / M / H'], ['Gehenna', '236 L / M / H']]);
   assert.deepEqual(rows('Supers'), [['Forty Days', '236236S']]);
-  assert.equal(rows('Normals').length, 6);
+  assert.equal(rows('Normals').length, 7); // 5S joined them (Dec 26)
+  assert.deepEqual(rows('Throws').map((r) => r[1]).sort(), ['4H', '6H']);
   assert.ok(!reversalChoices(N, FILE).some((c) => /Reclaim|Verdict|Burial/.test(c.label)), 'not reversals: they need the stance');
 });
 
 test('Neta: every voice file named exists, every state named exists, and the unmatched files stay out', () => {
   const used = files([...V.say, ...Object.values(V.round)]);
-  for (const f of used) assert.ok(fs.existsSync('data/characters/neta/' + f.split('#')[0]), f);
+  // `awaiting`: wired before its files exist (the Riteful lines, Dec 26); nothing else may name a missing file.
+  assert.deepEqual(V.say.filter((s) => s.awaiting).map((s) => s.play), [['Voices/Riteful_1.mp3', 'Voices/Riteful_2.mp3']]);
+  for (const f of files([...V.say.filter((s) => !s.awaiting), ...Object.values(V.round)])) assert.ok(fs.existsSync('data/characters/neta/' + f.split('#')[0]), f);
   for (const s of V.say) { assert.ok(RANK[s.rank], s.rank); for (const id of s.in) assert.ok(N.states[id], id); }
   const left = fs.readdirSync('data/characters/neta/Voices').map((f) => base(f)).filter((f) => !used.some((u) => base(u) === f));
   assert.deepEqual(left, ['GettingHit_1', 'GettingHit_2']);

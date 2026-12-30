@@ -1,0 +1,140 @@
+{
+ "name": "awakening_aura_loop",
+ "blend": "additive",
+ "tint": "drawn white; multiply by the character's Awakening colour (Augustus: yellow)",
+ "cell": [
+  648,
+  538
+ ],
+ "draw_scale": 2,
+ "anchor_in_cell": [
+  333,
+  448
+ ],
+ "anchor_is": "on the ground under the middle of his body",
+ "layer": "behind the character",
+ "loop": true,
+ "frames": [
+  {
+   "file": "01.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "02.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "03.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "04.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "05.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "06.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "07.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "08.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "09.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "10.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "11.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "12.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "13.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "14.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "15.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "16.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "17.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "18.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "19.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "20.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "21.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "22.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "23.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "24.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "25.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "26.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "27.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "28.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "29.png",
+   "hold_ticks": 5
+  },
+  {
+   "file": "30.png",
+   "hold_ticks": 5
+  }
+ ],
+ "total_ticks": 150
+}

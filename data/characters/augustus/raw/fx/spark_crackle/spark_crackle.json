@@ -1,0 +1,60 @@
+{
+ "name": "spark_crackle",
+ "blend": "additive",
+ "cell": [
+  307,
+  289
+ ],
+ "anchor_in_cell": [
+  154,
+  144
+ ],
+ "anchor_is": "the centre of the burst",
+ "frames": [
+  {
+   "file": "01.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "02.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "03.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "04.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "05.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "06.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "07.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "08.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "09.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "10.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "11.png",
+   "hold_ticks": 1
+  }
+ ],
+ "total_ticks": 19
+}

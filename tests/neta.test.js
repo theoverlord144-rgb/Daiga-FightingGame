@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { createGame, step } from '../src/core/game.js';
 import { enterState } from '../src/core/fighter.js';
 import { overSheet } from '../src/render/over-sheet.js';
+import { recolorRegions } from '../src/render/palette.js';
 import { loadWorld, loadChar, loadJSON, script } from './helpers.js';
 
 const DIR = 'data/characters/neta/';
@@ -38,8 +39,9 @@ const match = (gap) => {
 };
 
 test('Neta: all four attacks hit a standing fighter, 5L, 5M and 5H a crouching one, and 4H pops up', () => {
-  for (const [keys, state] of [['5+L', '5L'], ['5+M', '5M'], ['5+H', '5H'], ['4+H', 'backHeavy']]) for (const pose of ['5', '2']) {
-    const { p, o, run } = match(80), hp = o.health;
+  // 4H from just outside his throw's reach: up close it is the back throw now (Dec 26), as for the rest of the cast.
+  for (const [keys, state, gap] of [['5+L', '5L', 80], ['5+M', '5M', 80], ['5+H', '5H', 80], ['4+H', 'backHeavy', 120]]) for (const pose of ['5', '2']) {
+    const { p, o, run } = match(gap), hp = o.health;
     run('5*20', pose); run(keys, pose);
     assert.equal(p.state, state);
     run('5*24', pose);
@@ -62,6 +64,27 @@ test('Neta: 5L > 5M > 5H > 4H is one combo', () => {
   }
   assert.deepEqual(seen.filter((s) => s !== 'idle'), ['5L', '5M', '5H', 'backHeavy']);
   assert.equal(most, 4);
+});
+
+test('Neta: his lights chain into each other, twice each at most (Jay, Dec 25)', () => {
+  const play = (keys, gap = 80) => {
+    const { game, world, o } = match(gap), hits = [];
+    let most = 0;
+    for (const key of keys.split(' ')) { // each pressed once, as soon as the one before has hit
+      const n = hits.length, press = script(key[0] + '+' + key[1])[0], hold = script(key[0])[0];
+      for (let i = 0; i < 40 && hits.length === n; i++) {
+        step(game, [i ? hold : press, 0], world);
+        for (const q of game.cues) if (['hit', 'counter', 'witness'].includes(q.type)) hits.push(q.move);
+        most = Math.max(most, o.combo?.hits ?? 0);
+      }
+    }
+    return [hits.join(' '), most];
+  };
+  for (const keys of ['5L 5L', '2L 2L', '5L 2L', '2L 5L', '5L 5L 2L', '5L 2L 5M 5H', '2L 5L 5M 5H', '2L 5L 2M']) {
+    assert.deepEqual(play(keys), [keys, keys.split(' ').length]);
+  }
+  for (const key of ['5L', '2L']) assert.equal(play(`${key} ${key} ${key}`)[1], 2, `a third ${key} never joins`);
+  assert.ok(loadJSON(PATH).gatlings['j.L'].includes('j.L'));
 });
 
 test('Neta: 5R costs a Rite bar, loops the stance, and he cannot walk, jump or block in it', () => {
@@ -187,7 +210,8 @@ test('Neta: 214 plays the brief drawings, and its ball, bolt and spike come on t
   assert.ok(Math.abs(c.projectiles.daigaGroundL.spawn[0] / 100 - strike.L * PX) <= 0.5, 'L where the brief puts it (M and H are further by his word)');
   for (const k of 'LMH') {
     const s = c.states['turningSwipe' + k], pr = c.projectiles['daigaGround' + k];
-    drawnAsBrief(s.frames, SWIPE, k);
+    // The brief's drawings and holds, the last eight a frame longer each: more recovery (Jay, Dec 25: "so he cant just spam it").
+    drawnAsBrief(s.frames, { total_ticks: SWIPE.total_ticks + 8, frames: SWIPE.frames.map((f, i, a) => ({ ...f, hold_ticks: f.hold_ticks + (i >= a.length - 8 ? 1 : 0) })) }, k);
     assert.ok(s.frames.every((f) => !f.hit.length), 'the swipe itself does not hit');
     const at = (name) => s.onEnter.findIndex((list) => JSON.stringify(list ?? null).includes(name));
     assert.equal(at('daigaBall'), ball.start_tick);
@@ -222,8 +246,40 @@ test('Neta: 214: the bolt hits on its way down and holds them on the spot, so th
     const r = swipe(k, gap, how);
     assert.equal(r.names, 'Bolt Ground', `${k} from ${gap} ${JSON.stringify(how)}`);
     assert.equal(r.most, 2);
-    assert.equal(r.lead, 2, 'he is free two frames before the spike hits');
+    assert.equal(r.lead, -6, 'he is free six frames after the spike hits'); // was two before it, until Jay asked for more recovery
   }
+});
+
+test('Neta: 214 cannot be spammed: only 3 frames ahead when it is blocked (Jay: the longer recovery was far too much), two in a combo and never a third (Jay, Dec 25)', () => {
+  const free = (f) => ['idle', 'walkF', 'walkB', 'crouch'].includes(f.state);
+  for (const [k, gap] of [['L', 100], ['M', 150], ['H', 220]]) {
+    const { p, o, run } = match(gap);
+    run('5*20 2 1 4+' + k);
+    let mine = 0, theirs = 0, spike = false;
+    for (let i = 1; i < 130; i++) {
+      run('5', '6'); // blocking all along
+      if (p.state === 'turningSwipeGuarded') spike = true;
+      if (!spike) continue;
+      if (!mine && free(p)) mine = i;
+      if (!theirs && o.state !== 'blockStand') theirs = i;
+    }
+    assert.ok(spike && theirs > 0, 'the spike was blocked');
+    assert.equal(theirs - mine, 3, `${k}: how much sooner he is free`);
+  }
+  let twos = 0;
+  for (const [k, gap] of [['L', 100], ['M', 150], ['H', 220]]) for (let a = 0; a < 10; a++) for (const k3 of 'LMH') for (let b = 0; b < 8; b++) {
+    const { p, o, run } = match(gap);
+    let most = 0;
+    const go = (keys) => { for (const raw of keys.split(' ')) { run(raw); most = Math.max(most, Object.entries(o.combo?.used ?? {}).reduce((n, [m, v]) => n + (m.startsWith('daigaGround') ? v : 0), 0)); } };
+    const wait = (n) => Array(n).fill('5').join(' ');
+    const back = () => { for (let i = 0; i < 80 && !free(p); i++) go('5'); };
+    go(wait(20) + ' 2 1 4+' + k); go('5'); back(); if (a) go(wait(a));
+    go('2 1 4+' + k); go('5'); back(); if (b) go(wait(b));
+    go('2 1 4+' + k3); go(wait(60));
+    if (most === 2) twos++;
+    assert.ok(most <= 2, `${k} ${a} ${k3} ${b}: ${most} in one combo`);
+  }
+  assert.ok(twos > 0, 'a second one still links');
 });
 
 test('Neta: 214 reaches further with M, and further again with H', () => {
@@ -583,7 +639,7 @@ test('Neta: the air normals play the brief drawings on their holds, and hit when
 });
 
 test('Neta: j.H sets off a blast that stays where it is while he is thrown up and back', () => {
-  const { game, p, run } = match(700);
+  const { game, p, run } = match(560);
   run('5*4 9 5*14 5+H 5*11');
   assert.equal(p.state, 'j.H');
   const pr = game.projectiles[0], at = [pr.x, pr.y];
@@ -681,7 +737,8 @@ test('Neta: a stance attack comes out from frame 16 of the stance entry, not soo
   for (const [k, id] of Object.entries(CRACKS)) {
     const { game, world, p, run } = match(600), left = [];
     run('5*4 5+R');
-    for (let i = 0; i < 60; i++) { const was = [p.state, p.frame]; step(game, [i % 2 ? script('5+' + k)[0] : 0, 0], world); if (was[0] === 'stanceEnter' && p.state !== 'stanceEnter') left.push(was[1], p.state); }
+    // the button starts 4 frames after R: with every Rite bar full, R and H within 3 frames of each other is his Cashout (Dec 27)
+    for (let i = 0; i < 60; i++) { const was = [p.state, p.frame]; step(game, [i % 2 && i >= 4 ? script('5+' + k)[0] : 0, 0], world); if (was[0] === 'stanceEnter' && p.state !== 'stanceEnter') left.push(was[1], p.state); }
     assert.ok(left[0] >= 15 && left[0] <= 17, 'left at ' + left[0]);
     assert.equal(left[1], id);
   }
@@ -693,7 +750,7 @@ test('Neta: stance H catches juggled opponents: out of 214 and 236, L, M and H, 
     let caught = false;
     run('5*4 ' + keys);
     for (let i = 0; i < 200; i++) {
-      const key = p.state.startsWith(from) && p.frame >= 20 ? '5+R' : p.state === 'stanceEnter' ? '5+H' : null, up = o.y > 0;
+      const key = p.state.startsWith(from) && p.frame >= 20 ? '5+R' : p.state === 'stanceEnter' && p.frame >= 4 ? '5+H' : null, up = o.y > 0; // H 4 frames after R: sooner, with full Rite bars, is his Cashout (Dec 27)
       step(game, [key && i % 2 ? script(key)[0] : 0, 0], world);
       if (up && o.combo?.hits > 1 && game.cues.some((q) => q.type === 'hit' && q.move === 'stanceH')) caught = true;
     }
@@ -771,4 +828,225 @@ test('Neta: the storm holds up an opponent in the air, can be blocked, and stops
   }
   assert.ok(seen);
   assert.equal(left, 0, 'the rain is gone');
+});
+
+test('Neta: j.S is his combo ender: three wheel hits, then the spike into a hard knockdown, once a jump (Jay, Dec 26)', () => {
+  const { world, game, p, o, run } = match(80), route = { '5L': '5+M', '5M': '5+H', '5H': '4+H', 'j.L': '5+M', 'j.M': '5+S' };
+  run('5*4 5+L');
+  let most = 0, jabbed = false, down = false, uses = 0, was = '';
+  const reacts = [];
+  for (let i = 0; i < 330; i++) {
+    let raw = 0;
+    if (p.state === 'backHeavy' && p.contact) raw = script('9')[0];
+    else if (p.state === 'jump' && !jabbed) { raw = script('5+L')[0]; jabbed = true; }
+    else if (route[p.state] && p.contact && i % 2) raw = script(route[p.state])[0];
+    else if (p.state === 'j.S' || p.state === 'fall') raw = i % 2 ? script('5+S')[0] : 0; // mashing S: no second one this jump
+    step(game, [raw, 0], world);
+    if (p.state === 'j.S' && was !== 'j.S') uses++;
+    was = p.state;
+    for (const c of game.cues) if (c.type === 'hit' && c.move === 'j.S') reacts.push(c.react);
+    most = Math.max(most, o.combo?.hits ?? 0);
+    down ||= o.state === 'knockdown';
+  }
+  assert.equal(most, 10, '5L > 5M > 5H > 4H > j.L > j.M > j.S (4 hits)');
+  assert.deepEqual(reacts, ['normal', 'normal', 'normal', 'hardKD']);
+  assert.ok(down, 'a hard knockdown');
+  assert.equal(uses, 1);
+  // It always knocks down, past the juggle limit too, and nothing cancels out of it.
+  const c = loadChar(PATH);
+  assert.equal(c.states['j.S'].move.noFallOut, true);
+  assert.deepEqual((c.states['j.S'].cancels ?? []).flatMap((w) => [...w.into]), ['#super'], 'only a super could ever follow');
+});
+
+// ---- Dec 26: 5S, the drawn j.S, the throw (raw/5S, raw/jS, raw/throw_*) ----
+
+test('Neta: 5S and j.S play the brief drawings on their holds, with their effects on the brief ticks', () => {
+  const c = loadChar(PATH), file = loadJSON(PATH);
+  for (const [id, n] of [['5S', '5S'], ['j.S', 'jS']]) {
+    const b = low(n), f = c.states[id].frames;
+    assert.deepEqual(f.map((x) => x.sprite.index), b.frames.flatMap((x, i) => Array(x.hold_ticks).fill(i)), id);
+  }
+  const s5 = low('5S'), js = low('jS');
+  assert.deepEqual(file.effects.daigaColumn.holds, s5.fx.cells.map((x) => x.hold_ticks));
+  assert.equal(file.moves.find((m) => m.id === '5S').timeline.find((e) => e.fx === 'daigaColumn').at, s5.fx.start_tick);
+  // the column hits from 2 ticks after it starts, for 8
+  const hit5 = c.states['5S'].frames.map((x, i) => (x.hit.length ? i : -1)).filter((i) => i >= 0);
+  assert.deepEqual([hit5[0], hit5.length], [s5.fx.start_tick + s5.fx.hit.tick_after_start, s5.fx.hit.ticks]);
+  assert.deepEqual(file.effects.ringBackJS.holds, js.fx.back.cells.map((x) => x.hold_ticks));
+  assert.deepEqual(file.effects.ringFrontJS.holds, js.fx.front.cells.map((x) => x.hold_ticks));
+  assert.equal(file.effects.ringBackJS.behind, true);
+  const tl = file.moves.find((m) => m.id === 'j.S').timeline;
+  assert.equal(tl.find((e) => e.fx === 'ringBackJS').at, js.fx.start_tick);
+  const spike = tl.find((e) => e.hitProps?.hitReaction === 'hardKD');
+  assert.deepEqual([spike.from, spike.to - spike.from + 1], [js.fx.start_tick + js.fx.hit.tick_after_start, js.fx.hit.ticks]);
+});
+
+test('Neta: 5S is his launcher: the column sends them up, he can follow with a jump, and normals chain into it', () => {
+  const c = loadChar(PATH);
+  assert.equal(c.states['5S'].move.launchType, 'hard');
+  const { world, game, p, o, run } = match(90);
+  run('5*4 5+M');
+  let most = 0, up = 0, air = false;
+  for (let i = 0; i < 150; i++) {
+    let raw = 0;
+    if (p.state === '5M' && p.contact && i % 2) raw = script('5+S')[0];
+    else if (p.state === '5S' && p.contact) raw = script('8')[0];
+    step(game, [raw, 0], world);
+    most = Math.max(most, o.combo?.hits ?? 0); up = Math.max(up, o.y); air ||= p.state === 'superJump';
+  }
+  assert.equal(most, 2, '5M > 5S');
+  assert.ok(up > 150 * 100, 'launched high');
+  assert.ok(air, 'up on hit follows them');
+});
+
+test('Neta: the throw grabs up close (6H, 4H behind him), blasts for 400 and slams for 600 into a hard knockdown; far away 6H is 5H', () => {
+  for (const [keys, side] of [['6+H', 1], ['4+H', -1]]) {
+    const { game, p, o, run } = match(60), hits = [];
+    run('5*4 ' + keys);
+    let down = false;
+    for (let i = 0; i < 90; i++) { run('5'); for (const cu of game.cues) if (cu.type === 'hit') hits.push(cu.damage); down ||= o.state === 'knockdown'; }
+    assert.deepEqual(hits, [400, 600], keys);
+    assert.ok(down, 'hard knockdown');
+    assert.equal(Math.sign(o.x - p.x), side, keys + ': which side they end on');
+    assert.equal(p.state, 'idle');
+  }
+  const far = match(220);
+  far.run('5*4 6+H 5*3');
+  assert.equal(far.p.state, '5H');
+  // H in the first frames of the hold breaks it: both play the throw break.
+  const { p, o, run } = match(60);
+  run('5*4 6+H 5*8');
+  assert.equal(o.state, 'thrown');
+  run('5', '5+H');
+  assert.deepEqual([p.state, o.state], ['throwTech', 'throwTech']);
+});
+
+test('Neta: the throw is drawn from the brief: hold and finish drawings on its ticks, the wrap from tick 4, the hits on ticks 21 and 41', () => {
+  const file = loadJSON(PATH), b = low('throw_hit'), T = file.art.throws['6H'], m = file.moves.find((x) => x.id === '6H');
+  const holds = b.frames.map((x) => x.hold_ticks);
+  assert.deepEqual([...T.throwHold.holds, ...T.throwFinish.holds], holds);
+  const hold = T.throwHold.holds.reduce((a, x) => a + x, 0);
+  assert.equal(hold, file.character.stats.throwHold);
+  assert.equal(hold + file.states.throwFinish.duration, b.total_ticks);
+  assert.equal(hold + m.throwHits[0].at, b.hits[0].tick);
+  assert.equal(hold + m.throwHit, b.hits[1].tick);
+  assert.deepEqual(T.fx, [{ play: 'throwWrap', at: b.fx.start_tick }]);
+  assert.deepEqual(file.effects.throwWrap.holds, b.fx.cells.map((x) => x.hold_ticks));
+  assert.equal(T.victim.path[1][0], b.hold_point.from_tick);
+  // the break: 39 ticks in all, the stun's 20 in the state and the rest as its exit
+  const brk = low('throw_break'), tech = file.moves.find((x) => x.id === 'throwTech'), ex = file.art.exit.find((r) => r.from === 'throwTech');
+  assert.equal(tech.sprite.holds.reduce((a, x) => a + x, 0), 20);
+  assert.equal(tech.sprite.holds.reduce((a, x) => a + x, 0) + ex.holds.reduce((a, x) => a + x, 0), brk.total_ticks);
+});
+
+// ---- Dec 26: air dashes and the sonic rings (raw/air_dash, raw/air_backdash, raw/hitfx3) ----
+
+test('Neta: the air dashes are drawn: wind-up then dash drawings inside the shared dash length, the brake finishing after it; the dash itself is unchanged', () => {
+  const c = loadChar(PATH), a = loadChar('data/characters/avner/avner.toska.json'), file = loadJSON(PATH);
+  for (const [id, n] of [['airdashF', 'air_dash'], ['airdashB', 'air_backdash']]) {
+    const j = low(n), f = c.states[id].frames.map((x) => x.sprite.index);
+    assert.equal(c.states[id].duration, a.states[id].duration, id + ': the shared length');
+    assert.equal(f[0], 0, 'opens on the wind-up');
+    assert.equal(f.at(-1), j.dash_frames[1] - 1, 'ends on the last dash drawing');
+    assert.ok(f.every((x, i) => i === 0 || x >= f[i - 1]), 'in order');
+    const ex = file.art.exit.find((r) => r.from === id);
+    assert.deepEqual(ex.into, ['airdashEnd']);
+    assert.deepEqual(ex.frames, j.frames.map((_, i) => i).slice(j.end_from_frame - 1));
+    assert.deepEqual(ex.holds, j.frames.slice(j.end_from_frame - 1).map((x) => x.hold_ticks));
+  }
+});
+
+test('Neta: sonic rings on his physical hits (light, medium, heavy = medium at 1.3x), over the pulse and the lightning, at half opacity', () => {
+  const file = loadJSON(PATH), HP = file.art.hitPulse, sonic = loadJSON('data/characters/neta/raw/hitfx3/hitfx/neta_hitfx_sonic.json');
+  assert.deepEqual(Object.keys(HP.overBy).sort(), ['5H', '5L', '5M', 'backHeavy', 'j.L', 'j.M']);
+  assert.deepEqual(file.art.hitPulse.not, ['2L', '2M', '2H']); // his crouching normals show the universal sparks (Jay, Dec 27)
+  assert.deepEqual(file.effects.sonicLight.holds, sonic.sonic_light.cells.map((x) => x.hold_ticks));
+  assert.deepEqual(file.effects.sonicMedium.holds, sonic.sonic_medium.cells.map((x) => x.hold_ticks));
+  assert.equal(file.effects.sonicHeavy.sprite.image, file.effects.sonicMedium.sprite.image);
+  assert.equal(file.effects.sonicHeavy.sprite.scale / file.effects.sonicMedium.sprite.scale, 1.3);
+  for (const m of ['stanceL', '5S', 'j.S', 'daigaRain']) assert.equal(HP.overBy[m], undefined, m + ': no rings');
+  for (const k of ['sonicLight', 'sonicMedium', 'sonicHeavy']) assert.deepEqual([file.effects[k].opacity, file.art.opacity[k]], [0.5, 0.5]);
+  assert.equal(file.effects.sonicLight.sprite.scale, 1, 'double the cut size (Jay, Dec 26)');
+  assert.ok(Object.values(HP.over).every((n) => file.effects[n]), 'the lightning still plays under them');
+});
+
+// Rite Cashout, the Daiga dome (Jay, Dec 27; raw/rite_cashout, brief at raw/rite_cashout/Neta_Brief.md). Input R+H like
+// Avner's; invincible until the dome appears, blows them away, very punishable when blocked (the brief's stand-ins).
+const dome = (keys, { gap = 100, rite = 3, guard = 0 } = {}) => {
+  const world = loadWorld(PATH, AVNER), g = createGame(world);
+  g.players[0].x = -5000; g.players[1].x = -5000 + gap * 100;
+  if (gap < 0) { g.players[0].facing = -1; g.players[1].facing = 1; }
+  g.players[0].rite = rite;
+  const a = script(keys + ' 5*140'), states = new Set(), cues = [];
+  let start = -1, free = -1, oFree = -1;
+  for (let i = 0; i < a.length; i++) {
+    step(g, [a[i], guard], world);
+    const p = g.players[0], o = g.players[1];
+    states.add(p.state);
+    if (p.state === 'daigaDome' && start < 0) start = i;
+    for (const c of g.cues) if (c.p === 0 && ['hit', 'counter', 'witness', 'block'].includes(c.type)) cues.push([c.type, i - start]);
+    if (start >= 0 && free < 0 && p.state !== 'daigaDome') free = i;
+    if (cues.length && oFree < 0 && !o.stun && !o.hitstop && ['idle', 'walkB', 'walkF', 'crouch'].includes(o.state)) oFree = i;
+  }
+  return { g, p: g.players[0], o: g.players[1], states, cues, start, free, oFree };
+};
+
+test('Neta: Rite Cashout plays the brief drawings for the brief holds, 52 frames, the dome hitting from tick 13 for 8', () => {
+  const c = loadChar(PATH), b = loadJSON(DIR + 'raw/rite_cashout/rite_cashout.json'), frames = c.states.daigaDome.frames;
+  assert.equal(frames.length, b.total_ticks);
+  assert.deepEqual(frames.map((f) => f.sprite.index), b.frames.flatMap((f, i) => Array(f.hold_ticks).fill(i)));
+  assert.deepEqual(frames.map((f, i) => (f.hit.length ? i : -1)).filter((i) => i >= 0), Array.from({ length: b.fx.hit.ticks }, (_, i) => b.fx.hit.tick + i));
+  assert.equal(frames[b.startup_ticks].sprite.index, b.hit_frame - 1, 'arms thrown wide on tick 11');
+  const file = loadJSON(PATH);
+  assert.deepEqual(file.effects.domeGather.holds, b.fx.gather.cells.map((x) => x.hold_ticks));
+  assert.deepEqual(file.effects.domeBurst.holds, b.fx.dome.cells.map((x) => x.hold_ticks));
+  assert.equal(file.effects.domeGather.behind, true);
+  const tl = file.moves.find((m) => m.id === 'daigaDome').timeline;
+  assert.equal(tl.find((e) => e.fx === 'domeGather').at, b.fx.gather.start_tick);
+  assert.equal(tl.find((e) => e.fx === 'domeBurst').at, b.fx.dome.start_tick);
+  for (let i = 0; i < 11; i++) assert.ok(frames[i].invStrike && frames[i].invThrow, 'invincible on ' + i);
+  assert.ok(!frames[11].invStrike, 'not once the dome is out');
+});
+
+test('Neta: R+H is the Cashout only with every Rite bar full; it costs 3 bars and lowers the max by 1', () => {
+  const r = dome('5+HR');
+  assert.ok(r.states.has('daigaDome'));
+  assert.deepEqual([r.p.rite, r.p.riteMax], [0, 2]);
+  assert.ok(!dome('5+HR', { rite: 2 }).states.has('daigaDome'), 'one bar short: no Cashout');
+  assert.ok(dome('5+R 5+HR').states.has('daigaDome'), 'R a frame early still gives it');
+});
+
+test('Neta: the dome hits once on either side of him and blows them away into a knockdown', () => {
+  for (const gap of [100, -100, 150]) {
+    const r = dome('5+HR', { gap });
+    assert.equal(r.cues.length, 1, 'one hit at ' + gap);
+    assert.equal(r.cues[0][0], 'hit');
+    assert.ok(Math.abs(r.o.x - r.p.x) > 25000, `blown away from ${gap}: ${(r.o.x - r.p.x) / 100}`);
+    assert.equal(Math.sign(r.o.x - r.p.x), Math.sign(gap), 'away from him');
+    assert.ok(r.states.has('daigaDome') && r.g.players[1].health < 10000);
+  }
+  assert.equal(dome('5+HR', { gap: 200 }).cues.length, 0, 'out of the dome at 200 px');
+});
+
+test('Neta: a blocked Cashout leaves him wide open', () => {
+  const r = dome('5+HR', { guard: 2 }); // Avner holds away
+  assert.equal(r.cues[0][0], 'block');
+  assert.ok(r.free - r.oFree >= 15, `he is free ${r.free - r.oFree} frames after them`);
+});
+
+// Colour 2, white and red (Jay, Dec 27, a try): his painted sheets are recoloured by colour range. The purple tunic turns
+// red, the grey coat white (greys picked by low saturation, brightness stretched); trousers, hair and skin stay.
+test('Neta: colour 2 turns the tunic red and the coat white, and leaves trousers, skin and his Daiga alone', () => {
+  const c = loadChar(PATH), file = loadJSON(PATH), P = c.palettes;
+  assert.deepEqual(P.colors.map((s) => s.name), ['Original', 'White and Red']);
+  const px1 = (r, g, b) => { const d = new Uint8ClampedArray([r, g, b, 255]); recolorRegions(d, P.regions, P.colors[1].shift); return [...d.slice(0, 3)]; };
+  const coat = px1(84, 80, 89), tunic = px1(64, 32, 58);
+  assert.ok(Math.min(...coat) > 180 && Math.max(...coat) - Math.min(...coat) < 30, 'coat is near white: ' + coat);
+  assert.ok(tunic[0] > 120 && tunic[1] < 50 && tunic[2] < 60, 'tunic is red: ' + tunic);
+  assert.deepEqual(px1(26, 24, 28), [26, 24, 28], 'black trousers stay');
+  assert.deepEqual(px1(128, 80, 64), [128, 80, 64], 'skin stays');
+  const fx = new Set(); const walk = (o) => { if (o && typeof o === 'object') { if (typeof o.image === 'string') fx.add(o.image); Object.values(o).forEach(walk); } };
+  walk(file.effects); walk(file.projectiles);
+  for (const s of P.regionSheets) assert.ok(!fx.has(s), s + ' is an effect: not recoloured');
+  for (const m of file.moves) if (m.sprite?.image && !fx.has(m.sprite.image)) assert.ok(P.regionSheets.includes(m.sprite.image), m.id + ' body sheet is recoloured');
 });
