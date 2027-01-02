@@ -1,0 +1,227 @@
+{
+ "blend": "additive",
+ "ticks_per_second": 60,
+ "ticks_per_frame": 2,
+ "effects": {
+  "arm_crackle": {
+   "cell": [
+    130,
+    242
+   ],
+   "anchor_in_cell": [
+    62,
+    239
+   ],
+   "size_game_px": [
+    124,
+    236
+   ],
+   "segments": {
+    "start": {
+     "path": "arm_crackle/start",
+     "frames": 6,
+     "ticks": 12,
+     "source_frames": [
+      14,
+      16,
+      18,
+      20,
+      22,
+      25
+     ]
+    },
+    "loop": {
+     "path": "arm_crackle/loop",
+     "frames": 10,
+     "ticks": 20,
+     "source_frames": [
+      30,
+      32,
+      34,
+      36,
+      38,
+      40,
+      42,
+      44,
+      46,
+      48
+     ]
+    },
+    "end": {
+     "path": "arm_crackle/end",
+     "frames": 5,
+     "ticks": 10,
+     "source_frames": [
+      62,
+      64,
+      66,
+      68,
+      70
+     ]
+    }
+   }
+  },
+  "fist_burst": {
+   "cell": [
+    846,
+    346
+   ],
+   "anchor_in_cell": [
+    423,
+    266
+   ],
+   "size_game_px": [
+    838,
+    338
+   ],
+   "segments": {
+    "start": {
+     "path": "fist_burst/start",
+     "frames": 6,
+     "ticks": 12,
+     "source_frames": [
+      94,
+      95,
+      96,
+      98,
+      100,
+      103
+     ]
+    },
+    "loop": {
+     "path": "fist_burst/loop",
+     "frames": 10,
+     "ticks": 20,
+     "source_frames": [
+      106,
+      108,
+      110,
+      112,
+      114,
+      116,
+      118,
+      120,
+      122,
+      124
+     ]
+    },
+    "end": {
+     "path": "fist_burst/end",
+     "frames": 6,
+     "ticks": 12,
+     "source_frames": [
+      142,
+      144,
+      146,
+      148,
+      150,
+      152
+     ]
+    }
+   }
+  },
+  "rod_column": {
+   "cell": [
+    1087,
+    940
+   ],
+   "anchor_in_cell": [
+    540,
+    841
+   ],
+   "size_game_px": [
+    1072,
+    924
+   ],
+   "segments": {
+    "start": {
+     "path": "rod_column/start",
+     "frames": 6,
+     "ticks": 12,
+     "source_frames": [
+      16,
+      17,
+      18,
+      20,
+      23,
+      27
+     ]
+    },
+    "loop": {
+     "path": "rod_column/loop",
+     "frames": 10,
+     "ticks": 20,
+     "source_frames": [
+      30,
+      32,
+      34,
+      36,
+      38,
+      40,
+      42,
+      44,
+      46,
+      48
+     ]
+    },
+    "end": {
+     "path": "rod_column/end",
+     "frames": 7,
+     "ticks": 14,
+     "source_frames": [
+      62,
+      64,
+      66,
+      68,
+      70,
+      72,
+      74
+     ]
+    }
+   }
+  },
+  "floor_surge": {
+   "cell": [
+    1055,
+    175
+   ],
+   "anchor_in_cell": [
+    5,
+    134
+   ],
+   "size_game_px": [
+    1045,
+    165
+   ],
+   "segments": {
+    "travel": {
+     "path": "floor_surge/travel",
+     "frames": 7,
+     "ticks": 14,
+     "source_frames": [
+      102,
+      104,
+      107,
+      110,
+      112,
+      114,
+      116
+     ]
+    },
+    "fade": {
+     "path": "floor_surge/fade",
+     "frames": 6,
+     "ticks": 12,
+     "source_frames": [
+      119,
+      122,
+      126,
+      130,
+      136,
+      142
+     ]
+    }
+   }
+  }
+ }
+}

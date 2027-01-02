@@ -195,7 +195,7 @@ test('Absolve: from a combo with the gauge full, R+S breaks out and knocks the a
   assert.equal(d.state, 'absolve');
   assert.equal(d.burst, 0, 'the gauge is spent');
   assert.equal(d.combo, null, 'the combo is over');
-  run(g, '5*20');
+  run(g, '5*37'); // (Jan 1: Absolve opens with a 17-frame freeze, so its hit lands that much later)
   assert.equal(a.state, 'hitStand', 'the attacker was knocked away');
   assert.ok(x - a.x > px(300), 'far back');
 });
@@ -208,7 +208,7 @@ test('Absolve is invincible: it beats the attacker\'s next hit', () => {
   run(g, '5*10');
   assert.equal(d.state, 'absolve');
   const hp = d.health;
-  run(g, '5*20');
+  run(g, '5*37'); // (the 17-frame freeze, as above)
   assert.equal(d.health, hp, 'the Absolve took no damage');
   assert.equal(a.state, 'hitStand');
 });

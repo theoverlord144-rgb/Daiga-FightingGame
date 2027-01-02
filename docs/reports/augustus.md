@@ -496,3 +496,116 @@ window) until the card art comes; the window looks a little left for Overclock s
 demonstrations running, the chosen name after. The page turn itself was not caught mid-turn in a picture.
 
 **Tests**: one new test (each card has a demonstration, it shows its change, and it loops).
+
+## Impact sparks on top of his hits (Jay, Dec 31, a sample)
+
+"I added an Augustus hit effect that goes on top of what he has, sampling it to add some more flare."
+
+- The three yellow sparks from `Augustus_Hit_FX.zip` now burst from the point of impact when his strikes land:
+  the light one on 5L / 2L / j.L, the medium on 5M / 2M / j.M, the heavy on 5H / 2H / 5S / j.H / j.S and the three
+  Repel hits. They fan away from him whichever way he faces, two frames a drawing, played once (28 / 36 / 44 frames).
+- Nothing was taken away: the usual hit sparks, his big heavy-hit flash and his strike lightning still play under them.
+- Throws, Ground Wire, Skyhook, the rods and their shocks get none (the brief says "strikes").
+- Decisions: drawn 10% bigger than the brief's 1:1, because he himself is shown 10% bigger than cut; they start at
+  80% strength like all his other lightning (an existing test of his asks that of every lightning effect). Both are
+  one number each on the editor's FX page.
+- Checked: stills of 5L and 5H landing (spark on the contact point, fanning forward); all tests, the build and the
+  drawing smoke test pass. Not seen in motion or on the real screen.
+- To judge: the heavy on top of the heavy-hit flash and lightning is a lot of yellow at once; say if it should be
+  smaller, fainter, or replace the flash.
+
+Later the same day (Jay): the sparks face the other way (they fan back toward Augustus) and play at 100% strength, to test. The test that asked 80% of every lightning effect now leaves these three out, by his word.
+
+Then (Jay): the heavy spark is drawn about 30% smaller, and every spark is turned to the way its blow travels, spraying out opposite it: j.L (rising knee) down and back, j.M (two-hand smash) up and back, 2H (upward elbow) straight down, as he said; 5H, j.H, j.S down-going blows so up and back, Repel M and H rising so downward, by my guess; the rest straight back. The angles are data (`art.hitPulse.angles`).
+
+
+## Full Circuit, his level 1 super (Jay, Jan 1)
+
+Jay's pack `Augustas/Augustus_Full_Circuit.zip` is unpacked in `augustus/raw/full_circuit/` (three briefs inside).
+
+**What it does.** 236236 + S on the ground, one bar of Devotion. He raises both fists, the screen cuts to a full-screen
+film of him, then he slams both fists into the floor.
+- The slam is a burst round his fists: 1,500 damage, knocks them away into a hard knockdown. With no rod out, that
+  is the whole move.
+- On the slam a bolt of lightning runs along the floor from his fists to every rod. When it arrives (14 frames
+  later), every rod fires a tall column: 1,500 damage to anyone within about 150 px of it, same knockdown. Two rods
+  within 500 px of each other also fire the line between them. An overclocked rod goes off as its explosion instead.
+- Every rod that fired is used up.
+- He can't be hit or thrown from the start until just after the slam. It can be guarded, and he is wide open after.
+
+**Damage measured** (on Avner, nothing else in the combo): no rod, up close 1,500; standing on one rod far away
+1,500; up close with a rod under them 2,880; between two rods 2,633.
+
+**Timing.** The 34 drawings play on the brief's holds (71 frames). The fists hit on frame 16, the columns fire on
+frame 30. The freeze for the film starts on the raised pose (drawing 5).
+
+**The film.** The brief gives a long cut (2.9 s) and a short one (2.2 s). I used the short one: a freeze of almost
+three seconds on every level 1 super felt too long for a fight. It is one word to change. The film is played from
+the brief's own mp4 (light on memory; the brief's 70 full-size pictures would take about 400 MB unpacked). Three
+frames of white before and after, and FULL CIRCUIT in the brush font over it, as the brief asks. The film only shows
+in a real fight, not in the small demo windows (command list, Awakening card).
+
+**Decisions that are mine, all first guesses:** damage, stun, knock-away speeds, the size of the hit areas (fists:
+125 px each side; column: 150 px each side, 250 px tall), how long he is invincible (frames 0 to 19), blockable.
+The arm lightning was only placed for one drawing in the brief, so it plays briefly on the raised pose only.
+
+**Engine, general (docs/toska-format.md):** timeline events `fire` (every listed projectile of his becomes another)
+and `trace` (a spanning projectile from him to each one); sprite `line.once` (a bolt that travels instead of
+cycling); `art.cutins` and `src/render/cutin.js` (a super's full-screen film during its freeze; drawing only).
+
+**Checked.** All 1,082 tests and the build pass (five new tests for this move). Still pictures of the whole move
+(`node scripts/shots.mjs <folder> aug-circuit`). The film was seen playing on the real screen in Edge with its
+title. Not seen: the move at full speed by eye, the crimson colour, two rods with the line between them, the
+overclocked explosion under the super.
+
+## Charged Crouching Heavy (Jay, Jan 1)
+
+Jay asked for a charge on Augustus's heavy, as Avner has, and said he is adding a new tumble hit state for it, a bit
+floatier than the soft launch. I first built it on 5H; he meant 2H. The 5H version is taken out whole (5H is as it
+was) and the charge is on 2H.
+
+- **How it works.** Tap 2H: the launcher as it was, unchanged. Keep H held until he is fully coiled (8 frames in):
+  he stays coiled for 12 more frames with lightning crackling, then springs up. Letting go before that gives the
+  plain 2H.
+- **The charged fist.** The same drawings, box and recovery as 2H from the rising fist on. 1,150 damage (850
+  plain), a longer hit pause, and it sends them up in the backflip tumble: higher and in the air longer than the plain 2H. Up on hit still jump-cancels.
+- **Speed.** 22 frames to the hit instead of 10, so it does not combo from his lights or 5M.
+- **The new tumble.** It now sends them up in Jay's backflip tumble (next section), the floaty one.
+- **Known.** The game looks at H only on that one frame, so mashing H can come out charged by chance. Avner's works
+  the same way. A rule that H must be held the whole time is a small core change if Jay wants it.
+- **Test.** One new test (tap, hold, early release, the higher tumble, the drawings, 5H unchanged). Damage, hit
+  pause and the hold length are first guesses.
+
+## Backflip tumble, air spin and the 6M knee (Jay, Jan 1)
+
+Jay added `Backflip_Tumble_and_6M.zip` (the same file in Augustus's and Neta's folders). Its folders are split into
+each fighter's own `raw/` folder, with the brief in both.
+
+**Two new hit states, for every character**
+
+- **Backflip tumble.** Knocked off their feet, flipping backward end over end. It is the floaty one: up 17, falling
+  at 70% of normal gravity while it lasts, 60 frames before they can tech. Any move can ask for it (the editor's
+  Reaction choice now lists `backflip`).
+- **Air spin.** Laid out flat and rolling, thrown further back and lower (6 back, 12 up, 85% gravity, 45 frames).
+  The editor lists it as `airSpin`. **No move uses it yet**: say which moves should.
+- Both work like the spin and tumble everywhere else: they keep the combo going, end in the normal fall and
+  knockdown, and Absolve works in them.
+- Augustus and Neta play Jay's drawings (enter once, then the loop, on the brief's holds; Augustus in both colours).
+  Every other character shows their tumble drawings for the backflip and their spin drawings for the air spin.
+- The numbers are first guesses; they are in one table and easy to change.
+
+**Augustus's charged 2H** uses the backflip tumble.
+
+**Augustus 6M, the forward knee**
+
+- Forward + M. 37 frames on the brief's holds, hits on frame 13 (the brief's hit drawing), active 3 frames.
+- He steps in about 36 px and keeps it (the brief's 120 px on his 700 px canvas).
+- 650 damage, hits mid. Lightning crackle at the knee, his medium yellow hit spark.
+- Chains: 5L or 2L into it, and from it into 5H, 2H or 5S, like 5M.
+- After a jab, forward has to still be held when the hit pause ends or 5M comes out instead. That is how every
+  command normal in the game reads its direction.
+- Damage, stun, box and chains are first guesses.
+
+**Tests.** New: the two hit states (own state, launch, gravity, combo, Absolve), the knee (holds, hit drawing, step,
+5L > 6M), both fighters' drawings. Two older tests were brought in line with the new rules: the list of reactions
+and Augustus's chain table.

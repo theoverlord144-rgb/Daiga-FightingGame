@@ -10,7 +10,8 @@ const DIR = 'data/UniversalEffects/', S = (2 * 190) / 700, N = 4;
 for (const [name, key, folder, json, image] of [
   ['lightTest', 'hit_light', 'Daiga_HitFX/', 'hit_fx.json', 'hit-light-burst.png'],
   ['mediumTest', 'hit_medium', 'Daiga_HitFX/', 'hit_fx.json', 'hit-medium-burst.png'],
-  ['block', 'block', 'Daiga_BlockFX/', 'block_fx.json', 'block-disc.png'],
+  // The Dec 24 block disc is no longer shown (Jay's Dec 31 block effects, scripts/block-fx-prep.mjs, replaced it). To cut it again:
+  // ['block', 'block', 'Daiga_BlockFX/', 'block_fx.json', 'block-disc.png'],
 ]) {
   const SRC = DIR + folder, { effects } = JSON.parse(readFileSync(SRC + json, 'utf8'));
   const { cells, cell_size: [size] } = effects[key], w = Math.round(size * S), W = w * cells.length;

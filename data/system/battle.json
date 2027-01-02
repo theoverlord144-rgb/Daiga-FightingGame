@@ -1,5 +1,5 @@
 {
-  "notes": "Engine-wide battle rules (counter hits moved to systems.json). Pixels, frames, and percentages out of 10000 (10000 = 100%). The stage's width, the start positions and the largest gap are in movement.json.",
+  "notes": "Engine-wide battle rules (counter hits moved to systems.json). Pixels, frames, and percentages out of 10000 (10000 = 100%). The stage's width, the start positions and the largest gap are in movement.json. blockPushbackPct (Jay, Dec 31): every blocked attack's own pushbackBlock times this share (10000 = as the move says), ground = the blocker is standing or crouching, air = the blocker is in the air. 14000 is the most at which every character's blocked 5L > 5M > 5H > 5S still reaches (measured Dec 31; at 15000 Neta's 5S falls short).",
   "cornerZone": 4,
   "pushbackFrames": 8,
   "clash": { "hitstop": 10 },
@@ -8,5 +8,5 @@
   "airHit": { "x": 3, "y": 8 },
   "airBlock": true,
   "armorDamagePct": 10000,
-  "throwTech": { "stun": 20, "push": 60 }
+  "throwTech": { "stun": 20, "push": 60 }, "blockPushbackPct": { "ground": 14000, "air": 15000 }
 }

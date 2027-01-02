@@ -1,0 +1,94 @@
+{
+ "blend": "additive",
+ "ticks_per_second": 60,
+ "ticks_per_frame": 2,
+ "effects": {
+  "parry_shield": {
+   "cell": [
+    524,
+    624
+   ],
+   "anchor_in_cell": [
+    438,
+    312
+   ],
+   "segments": {
+    "start": {
+     "path": "parry_shield/start",
+     "frames": 4,
+     "ticks": 8,
+     "source_frames": [
+      19,
+      20,
+      21,
+      23
+     ]
+    },
+    "loop": {
+     "path": "parry_shield/loop",
+     "frames": 6,
+     "ticks": 12,
+     "source_frames": [
+      27,
+      31,
+      35,
+      39,
+      43,
+      47
+     ]
+    },
+    "end": {
+     "path": "parry_shield/end",
+     "frames": 6,
+     "ticks": 12,
+     "source_frames": [
+      53,
+      55,
+      57,
+      59,
+      61,
+      63
+     ]
+    }
+   }
+  },
+  "parry_success": {
+   "cell": [
+    1002,
+    636
+   ],
+   "anchor_in_cell": [
+    530,
+    318
+   ],
+   "segments": {
+    "play": {
+     "path": "parry_success/play",
+     "frames": 19,
+     "ticks": 38,
+     "source_frames": [
+      80,
+      81,
+      82,
+      83,
+      84,
+      86,
+      88,
+      90,
+      92,
+      95,
+      98,
+      101,
+      104,
+      107,
+      110,
+      113,
+      116,
+      119,
+      122
+     ]
+    }
+   }
+  }
+ }
+}

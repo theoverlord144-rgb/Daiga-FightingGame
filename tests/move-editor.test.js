@@ -201,7 +201,7 @@ test('preview: the move plays against a dummy and is measured; changing a settin
   // A blocking dummy.
   const blocked = play(raw, '5L', 'blocking');
   assert.equal(blocked.result, 'block');
-  assert.equal(blocked.pushed, 30);
+  assert.equal(blocked.pushed, (30 * RULES.battle.blockPushbackPct.ground) / 10000, 'the move\'s 30 px times the game-wide block pushback share: the preview shows what the game really does');
   assert.equal(blocked.damage, 0);
   // Soft launch: up and forward; stronger numbers go higher and farther.
   writeSetting(raw, t, 'launch.type', 'soft', RULES);

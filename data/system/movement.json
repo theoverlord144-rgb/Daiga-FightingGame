@@ -6,7 +6,7 @@
       "id": "distance",
       "title": "DISTANCE AND CAMERA",
       "settings": [
-        { "key": "camera_zoom_rest", "label": "CAMERA ZOOM AT REST", "value": 0.85, "min": 0.6, "max": 1.4, "step": 0.05, "unit": "x", "help": "Normal zoom. 1 shows 1920 px of the stage." },
+        { "key": "camera_zoom_rest", "label": "CAMERA ZOOM AT REST", "value": 0.8486, "min": 0.6, "max": 1.4, "step": 0.05, "unit": "x", "help": "Normal zoom. 1 shows 1920 px of the stage." },
         { "key": "camera_zoom_out_start", "label": "ZOOM OUT STARTS AT", "value": 1300, "min": 300, "max": 3000, "step": 50, "unit": "px", "help": "Farther apart than this, the camera starts to widen." },
         { "key": "camera_zoom_min", "label": "WIDEST ZOOM", "value": 0.65, "min": 0.4, "max": 1.4, "step": 0.05, "unit": "x", "help": "The camera never zooms out past this. 0.65 shows about 2950 px of the stage." },
         { "key": "max_separation", "label": "MAX SEPARATION", "value": 2650, "min": 600, "max": 4000, "step": 50, "unit": "px", "help": "The farthest apart two characters can be. Keep it about 200 px under what the widest zoom shows, or they reach the edge of the screen." },

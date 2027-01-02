@@ -6,7 +6,7 @@ import { CONTACT, enterState } from '../src/core/fighter.js';
 import { worldBox, gutsDamage, cornered } from '../src/core/combat.js';
 import { RAW } from '../src/core/input.js';
 import { px, pct } from '../src/core/fixed.js';
-import { loadWorld, SYSTEM } from './helpers.js';
+import { loadWorld, loadJSON, SYSTEM } from './helpers.js';
 
 // A test character with one move per rule. Hurtboxes are the defaults: standing [-30, 0, 60, 160].
 const base = { startup: 3, active: 3, recovery: 6, damage: 500, hitstun: 12, blockstun: 8, hitstop: 8,
@@ -133,7 +133,8 @@ test('blocking: blockstun, no damage without chip, contact = block, block pushba
   assert.equal(d.stun, 8);
   assert.equal(d.health, 10000);
   assert.equal(a.contact, CONTACT.BLOCK);
-  assert.equal(d.slide, px(40));
+  // The move's own 40 px, times the game-wide share for a block on the ground (battle.json blockPushbackPct, Dec 31).
+  assert.equal(d.slide, (px(40) * loadJSON('data/system/battle.json').blockPushbackPct.ground) / 10000);
 });
 
 test('air blocking: allowed by default, refused when the move says so', () => {

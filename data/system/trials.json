@@ -1,0 +1,145 @@
+{
+  "_about": "Combo trials, per character, easiest first. A trial: name, text (a tip), gap (px between the fighters when it starts; left out = the round's start distance), res (resource locks, training.json resource rows), steps, extra (hits that never count against it). A step: show (what the card prints, number notation), name (optional move name), and one of moves (a hit by one of these moves or projectiles, the names hit cues carry) / states (entering one of these states: a move that does not hit by itself) / note true (only shown: a jump). All steps must land in one combo. Checked by src/ui/trials.js; every trial is played through in tests/trials.test.js.",
+  "clearFrames": 100,
+  "resetFrames": 40,
+  "characters": {
+    "augustus": [
+      {
+        "name": "Light chain",
+        "text": "His light chains into itself three times. Press each one a beat after the last lands, then go up through medium into the shoulder rush.",
+        "gap": 70,
+        "steps": [
+          { "show": "5L", "moves": ["5L"] },
+          { "show": "5L", "moves": ["5L"] },
+          { "show": "5L", "moves": ["5L"] },
+          { "show": "5M", "moves": ["5M"] },
+          { "show": "5S", "moves": ["5S"] }
+        ]
+      },
+      {
+        "name": "Launch and air combo",
+        "text": "Crouching heavy pops them up. Hold up-forward as it hits to jump after them.",
+        "gap": 90,
+        "steps": [
+          { "show": "5M", "moves": ["5M"] },
+          { "show": "2H", "moves": ["2H"] },
+          { "show": "jump ↗", "note": true },
+          { "show": "j.M", "moves": ["j.M"] },
+          { "show": "j.H", "moves": ["j.H"] }
+        ]
+      },
+      {
+        "name": "Ground Wire",
+        "text": "His command grab: forward, down, down-forward + L, up close. It cannot be blocked.",
+        "gap": 70,
+        "steps": [
+          { "show": "623L", "name": "Ground Wire", "moves": ["groundWireL"] },
+          { "show": "the throw", "moves": ["groundWireThrow"] }
+        ]
+      },
+      {
+        "name": "Rod and pull",
+        "text": "The shoulder rush cancels into Plant (R) on hit. Attract (236M) drags them into the rod, and the shock holds them for another medium.",
+        "gap": 100,
+        "res": { "rite1": "full" },
+        "steps": [
+          { "show": "5M", "moves": ["5M"] },
+          { "show": "5S", "moves": ["5S"] },
+          { "show": "5R", "name": "Plant", "states": ["plant"] },
+          { "show": "236M", "name": "Attract", "states": ["attractM"] },
+          { "show": "the shock", "moves": ["rodShock", "rodShockOver"] },
+          { "show": "5M", "moves": ["5M"] }
+        ]
+      },
+      {
+        "name": "The core combo",
+        "text": "Rod and pull, then launch, jump after them and end the air combo with Drop (R in the air).",
+        "gap": 100,
+        "res": { "rite1": "full" },
+        "extra": ["rodLine", "rodLineOver"],
+        "steps": [
+          { "show": "5M", "moves": ["5M"] },
+          { "show": "5S", "moves": ["5S"] },
+          { "show": "5R", "name": "Plant", "states": ["plant"] },
+          { "show": "236M", "name": "Attract", "states": ["attractM"] },
+          { "show": "the shock", "moves": ["rodShock", "rodShockOver"] },
+          { "show": "5M", "moves": ["5M"] },
+          { "show": "2H", "moves": ["2H"] },
+          { "show": "jump ↗", "note": true },
+          { "show": "j.M", "moves": ["j.M"] },
+          { "show": "j.H", "moves": ["j.H"] },
+          { "show": "j.R", "name": "Drop", "moves": ["rodDrop"] }
+        ]
+      }
+    ],
+    "neta": [
+      {
+        "name": "Chain into the launcher",
+        "text": "Light, medium, heavy, then S: the Daiga column throws them into the air.",
+        "gap": 80,
+        "steps": [
+          { "show": "5L", "moves": ["5L"] },
+          { "show": "5M", "moves": ["5M"] },
+          { "show": "5H", "moves": ["5H"] },
+          { "show": "5S", "moves": ["5S"] }
+        ]
+      },
+      {
+        "name": "Launcher air combo",
+        "text": "Hold up-forward as the column hits to fly after them. Air medium, then S: the wheel hits three times and spikes them down.",
+        "gap": 80,
+        "steps": [
+          { "show": "5L", "moves": ["5L"] },
+          { "show": "5M", "moves": ["5M"] },
+          { "show": "5H", "moves": ["5H"] },
+          { "show": "5S", "moves": ["5S"] },
+          { "show": "hold ↗", "note": true },
+          { "show": "j.M", "moves": ["j.M"] },
+          { "show": "j.S", "moves": ["j.S"] }
+        ]
+      },
+      {
+        "name": "Catalyst into Burial",
+        "text": "From a step away: 214L. As the bolt lands press R for his stance, then H: the floor wave catches them out of the spike.",
+        "gap": 110,
+        "res": { "rite1": "full" },
+        "extra": ["daigaGroundL"],
+        "steps": [
+          { "show": "214L", "name": "Catalyst", "moves": ["daigaBoltL"] },
+          { "show": "5R", "name": "Abide", "states": ["stanceEnter"] },
+          { "show": "H", "name": "Burial", "moves": ["stanceH"] }
+        ]
+      },
+      {
+        "name": "Back Heavy air combo",
+        "text": "Back + H pops them up: hold up-forward and jab the moment you leave the ground, then medium and heavy.",
+        "gap": 80,
+        "steps": [
+          { "show": "5L", "moves": ["5L"] },
+          { "show": "5M", "moves": ["5M"] },
+          { "show": "5H", "moves": ["5H"] },
+          { "show": "4H", "moves": ["backHeavy"] },
+          { "show": "jump ↗", "note": true },
+          { "show": "j.L", "moves": ["j.L"] },
+          { "show": "j.M", "moves": ["j.M"] },
+          { "show": "j.H", "moves": ["daigaBlast"] }
+        ]
+      },
+      {
+        "name": "The full route",
+        "text": "The same start, ended with air S for the hard knockdown.",
+        "gap": 80,
+        "steps": [
+          { "show": "5L", "moves": ["5L"] },
+          { "show": "5M", "moves": ["5M"] },
+          { "show": "5H", "moves": ["5H"] },
+          { "show": "4H", "moves": ["backHeavy"] },
+          { "show": "jump ↗", "note": true },
+          { "show": "j.L", "moves": ["j.L"] },
+          { "show": "j.M", "moves": ["j.M"] },
+          { "show": "j.S", "moves": ["j.S"] }
+        ]
+      }
+    ]
+  }
+}

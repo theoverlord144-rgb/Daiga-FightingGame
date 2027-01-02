@@ -119,7 +119,7 @@ globalThis.Image = class {
 globalThis.document = { createElement: () => ({ width: 1, height: 1, getContext: () => canvas(1, 1).ctx }) };
 globalThis.localStorage = { getItem: () => null, setItem() {} };
 
-const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
+const server = await createServer({ server: { middlewareMode: true, watch: null }, optimizeDeps: { noDiscovery: true }, appType: 'custom', logLevel: 'error' }) // (no file watching, no dependency scan: with thousands of raw drawings in the folder they took minutes);
 try {
   const boot = await server.ssrLoadModule('/src/ui/boot.js');
   const { createFightRenderer } = await server.ssrLoadModule('/src/render/fight-renderer.js');
@@ -702,6 +702,13 @@ try {
   // Launched, falling, knockdown, getting up (Dec 27): Avner's 5S on him, every 4th frame until he is standing.
   scene('ne-launched', 'neta', 'avner', 90, (s) => { s.go('', 'S', 1); for (let k = 0; k < 44; k++) { s.go('', '', 4); s.shot('k' + String(k + 1).padStart(2, '0')); } });
   // Parry (Dec 27): Neta parries Avner's 5L (the catch, every 2nd frame), then a missed parry (every 4th); ne-tech = a broken throw.
+  // Jan 1: the parry shield and its burst (effects.json parryFx): Augustus catches Avner's 5L, then parries at nothing.
+  scene('parry-fx', 'augustus', 'avner', 110, (s) => {
+    s.go('', 'L', 1); s.go('MH', '', 1);
+    for (let n = 1; n <= 12; n++) { s.shot(s.game.players[0].state + '-' + String(n).padStart(2, '0')); s.go('', '', 3); }
+    s.go('', '', 50); s.go('MH', '', 1);
+    for (let n = 1; n <= 8; n++) { s.shot('miss-' + n); s.go('', '', 3); }
+  });
   scene('ne-parry', 'neta', 'avner', 110, (s) => {
     s.go('', 'L', 1); s.go('MH', '', 1);
     for (let n = 1; n <= 14; n++) { s.shot(s.game.players[0].state + '-' + n); s.go('', '', 2); }
@@ -728,6 +735,11 @@ try {
   scene('dashfx-air', 'avner', 'neta', 600, (s) => { s.go('U', '', 1); s.go('', '', 14); s.go('F', '', 1); s.go('', '', 1); s.go('F', '', 1); for (let k = 1; k <= 9; k++) { s.go('', '', 2); s.shot('a' + k); } });
   // Augustus (Dec 27): his standing normals against Avner, every 2nd / 3rd frame, boxes on. AUG_PAL=1 films crimson.
   for (const [k, n, every] of [['L', 14, 2], ['M', 14, 3], ['H', 17, 3]]) scene('aug-5' + k, 'augustus', 'avner', 80, (s) => { s.opts = { boxes: true }; s.go('', '', 4); s.go(k, '', 1); for (let i = 0; i < n; i++) { s.go('', '', every); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  // Charged 2H (Jay, Jan 1): H held through the wind-up: he stays coiled, then the harder rising fist.
+  scene('aug-2HC', 'augustus', 'avner', 75, (s) => { s.opts = { boxes: true }; s.go('D', '', 16); s.go('DH', '', 14); for (let i = 0; i < 18; i++) { s.go('', '', 3); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  // Jan 1: the charged 2H's backflip tumble on Neta (his drawings) and on Augustus himself; the 6M knee.
+  for (const v of ['neta', 'augustus']) scene('aug-flip-' + v, 'augustus', v, 75, (s) => { s.go('D', '', 16); s.go('DH', '', 14); s.go('', '', 8); for (let i = 0; i < 18; i++) { s.go('', '', 4); s.shot('f' + String(i + 1).padStart(2, '0')); } });
+  scene('aug-6M', 'augustus', 'avner', 110, (s) => { s.opts = { boxes: true }; s.go('', '', 4); s.go('FM', '', 1); for (let i = 0; i < 13; i++) { s.go('', '', 3); s.shot('f' + String(i + 1).padStart(2, '0')); } });
   scene('aug-5S', 'augustus', 'avner', 150, (s) => { s.opts = { boxes: true }; s.go('', '', 4); s.go('S', '', 1); for (let i = 0; i < 12; i++) { s.go('', '', 3); s.shot('f' + String(i + 1).padStart(2, '0')); } });
   for (const [k, n, gap] of [['L', 10, 100], ['M', 14, 120], ['H', 14, 75]]) scene('aug-2' + k, 'augustus', 'avner', gap, (s) => { s.opts = { boxes: true }; s.go('D', '', 16); s.go('D' + k, '', 1); for (let i = 0; i < n; i++) { s.go('D', '', 3); s.shot('f' + String(i + 1).padStart(2, '0')); } });
   scene('aug-plant', 'augustus', 'avner', 300, (s) => { s.go('', '', 4); s.go('R', '', 1); for (let i = 0; i < 12; i++) { s.go('', '', 4); s.shot('f' + String(i + 1).padStart(2, '0')); } });
@@ -738,6 +750,14 @@ try {
   // Dec 29: Repel L beside a rod (the shoulder charge) and the remade Repel M (the rising knee, aug6-repel-M)
   scene('aug7-repel-rod', 'augustus', 'avner', 450, (s) => { s.go('', '', 4); s.go('R', '', 1); s.go('', '', 52); s.go('D', '', 1); s.go('DK', '', 1); s.go('KL', '', 1); for (let i = 0; i < 14; i++) { s.go('', '', 3); s.shot('f' + String(i + 1).padStart(2, '0')); } });
   // Dec 29: an overclocked rod: the warning smoke, then the explosion (Repel L beside it overclocks it at once; it blows 330 frames later)
+  // Full Circuit (Jay, Jan 1): the super with two rods out, one under Avner and one behind Augustus (the film is not in these pictures)
+  scene('aug-circuit', 'augustus', 'avner', 330, (s) => {
+    s.go('', '', 4);
+    for (const x of [30000, -33000]) s.game.projectiles.push({ owner: 0, kind: 'rod', x: s.game.players[0].x + x, y: 0, facing: 1, age: 30, vx: 0, vy: 0, hit: 0 });
+    for (const k of ['D', 'DF', 'F', 'D', 'DF', 'F']) s.go(k, '', 2); s.go('FS', '', 1);
+    s.go('', '', 6); s.shot('a-gather'); s.go('', '', 142); // (the freeze)
+    for (let k = 0; k < 22; k++) { s.go('', '', 3); s.shot('f' + String(k + 1).padStart(2, '0')); }
+  });
   scene('aug7-overclock', 'augustus', 'avner', 600, (s) => { s.go('', '', 4); s.go('R', '', 1); s.go('', '', 52); s.go('D', '', 1); s.go('DK', '', 1); s.go('KL', '', 1); s.go('', '', 60); s.shot('warn1'); s.go('', '', 150); s.shot('warn2'); s.go('', '', 117); for (let i = 0; i < 8; i++) { s.go('', '', 3); s.shot('boom' + (i + 1)); } });
   scene('aug6-drop', 'augustus', 'avner', 300, (s) => { s.go('', '', 4); s.go('U', '', 3); s.go('', '', 14); s.go('R', '', 1); for (let i = 0; i < 12; i++) { s.go('', '', 3); s.shot('f' + String(i + 1).padStart(2, '0')); } });
   scene('aug6-skyhook', 'augustus', 'avner', 120, (s) => { s.opts = { boxes: true }; s.go('', '', 5); s.go('UF', 'U', 10); s.go('D', 'K', 1); s.go('DF', 'K', 1); s.go('FL', 'K', 1); for (let i = 0; i < 12; i++) { s.go('', 'K', 3); s.shot('f' + String(i + 1).padStart(2, '0')); } });

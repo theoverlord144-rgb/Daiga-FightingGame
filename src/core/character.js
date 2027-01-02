@@ -117,7 +117,7 @@ function ref(v, stats, kind) {
 }
 
 const LASTING = ['sprite', 'hit', 'hitProps', 'hurt', 'push', 'throw', 'throwHurt', 'invuln', 'armor', 'counter', 'gravity', 'catch', 'hold', 'tip'];
-const ONE_SHOT = ['vel', 'addVel', 'velScale', 'sound', 'fx', 'jump', 'superFlash', 'meter', 'gauge', 'addVar', 'setVar', 'toOpponent', 'tug', 'sling', 'steer', 'aim', 'recall', 'spawn', 'endProjectile', 'warp', 'detonate', 'relic', 'moon', 'wakeTraps', 'puppet'];
+const ONE_SHOT = ['vel', 'addVel', 'velScale', 'sound', 'fx', 'jump', 'superFlash', 'freeze', 'meter', 'gauge', 'addVar', 'setVar', 'toOpponent', 'tug', 'sling', 'steer', 'aim', 'recall', 'fire', 'trace', 'spawn', 'endProjectile', 'warp', 'detonate', 'relic', 'moon', 'wakeTraps', 'puppet'];
 
 const STANCE_BOX = { stand: ['standHurt', 'standPush'], crouch: ['crouchHurt', 'crouchPush'], air: ['airHurt', 'airPush'] };
 
@@ -160,7 +160,7 @@ function compileMoveData(m, ctx = {}) {
   for (const r of [vsrc?.hitReaction, vsrc?.airReaction]) if (r != null && !HIT_REACTIONS.includes(r)) throw new Error(`whileVar reactions must be one of ${HIT_REACTIONS.join(', ')} (got ${JSON.stringify(r)})`);
   for (const e of [m.slideEnds, vsrc?.slideEnds]) if (e != null && e !== 'hardKD' && e !== 'softKD') throw new Error(`slideEnds must be "hardKD" or "softKD" (got ${JSON.stringify(e)})`);
   // spin and tumble are air states: a move that names one and no launch pops a grounded fighter up (a soft launch).
-  const launchType = typeof lsrc === 'string' ? lsrc : lsrc ? lsrc.type ?? (m.launcher ? 'hard' : 'soft') : hitReaction === 'spin' || hitReaction === 'tumble' ? 'soft' : null;
+  const launchType = typeof lsrc === 'string' ? lsrc : lsrc ? lsrc.type ?? (m.launcher ? 'hard' : 'soft') : ['spin', 'tumble', 'backflip', 'airSpin'].includes(hitReaction) ? 'soft' : null;
   if (launchType && launchType !== 'hard' && launchType !== 'soft') throw new Error(`launch must be "hard", "soft" or { type, x, y } (got ${JSON.stringify(lsrc)})`);
   const launchVel = lsrc && typeof lsrc === 'object' && (lsrc.x !== undefined || lsrc.y !== undefined) ? { x: px(lsrc.x ?? 0), y: px(lsrc.y ?? 0) } : null;
   return {
@@ -914,6 +914,10 @@ function normalizeEvent(e, stats, sheetName) {
       shock: v.shock ? { name: v.shock.name, wait: v.shock.wait ?? 0, over: v.shock.over ?? null } : null }; // shock: a projectile of his made at the rod when the pull will bring them to it
     // recall: one of the fighter's own projectiles flies back to him: { kinds, into, to: [forward, up] px, frames, count }. See fighter.js.
     else if (k === 'recall') out[k] = { kinds: v.kinds ?? [], into: v.into, to: [px(v.to?.[0] ?? 0), px(v.to?.[1] ?? 0)], frames: Math.max(1, v.frames ?? 12), count: v.count ?? null };
+    // fire: every one of the fighter's own listed projectiles is used up and becomes another: { kinds, into, hot, link, linkMax }. See fighter.js.
+    else if (k === 'fire') out[k] = { kinds: v.kinds ?? [], into: v.into, hot: !!v.hot, link: v.link ?? null, linkMax: px(v.linkMax ?? 0) };
+    // trace: a spanning projectile of his from him to each of his own listed projectiles: { kinds, with, x } (x px ahead of him). See fighter.js.
+    else if (k === 'trace') out[k] = { kinds: v.kinds ?? [], with: v.with, x: px(v.x ?? 0) };
     // spawn: a projectile name, or { name, x, y, under: "opponent" } to put this one somewhere else than its own spawn point.
     else if (k === 'spawn' && typeof v === 'object') out[k] = { name: v.name, x: v.x === undefined ? null : px(v.x), y: v.y === undefined ? null : px(v.y), under: v.under ?? null, fuse: v.fuse ?? null, collapse: v.collapse ?? null,
       reach: v.reach ? px(v.reach) : 0, // it strikes this far ahead of where it is made: that spot is kept inside the stage, and it moves back with it
@@ -1026,7 +1030,9 @@ export function compileCharacter(file, system) {
   if (rg && rg.fastWhile && !mechanic.vars[rg.fastWhile.var]) throw new Error(`${ch.id}: rite gauge names unknown var ${rg.fastWhile.var}`);
   const rite = riteSrc || rg ? { moves: [...riteIds],
     gauge: rg ? { charges: rg.charges ?? RS?.bars ?? 1, rechargeFrames: rg.rechargeFrames ?? RS?.barFrames ?? 60, unlimitedWhile: rg.unlimitedWhile ?? null, fastWhile: rg.fastWhile ? { var: rg.fastWhile.var, rechargeFrames: Math.max(1, rg.fastWhile.rechargeFrames | 0) } : null } : null } : null;
-  const own = t.moves.map((m) => (content.moves[m.id] ? { ...content.moves[m.id], ...m } : m))
+  // A character's own entry over a universal move (its drawings, boxes, numbers): the universal move's timeline stays and the
+  // character's is added after it (Jan 1: Augustus's Absolve drawings had replaced its invincibility).
+  const own = t.moves.map((m) => (content.moves[m.id] ? { ...content.moves[m.id], ...m, ...(content.moves[m.id].timeline && m.timeline ? { timeline: [...content.moves[m.id].timeline, ...m.timeline] } : {}) } : m))
     .map((m) => (riteIds.has(m.id) && !m.kind ? { ...m, kind: 'special' } : m));
 
   // Moves.
@@ -1146,7 +1152,7 @@ export function compileCharacter(file, system) {
   const meterMax = stats.units.meterBars * (system.meter?.barSize ?? 10000);
   const meterStart = stats.units.meterStart * (system.meter?.unit ?? 1);
   return { id: ch.id, name: ch.name ?? ch.id, version: t.version, upgradedFrom: t.upgradedFrom ?? null, stats: stats.units, states, commands,
-    sheets, mechanic, meterMax, meterStart, rite, upgrades, awakenings: compileAwakenings(ch.id, awSrc, mechanic, projectiles), sOnly, attackOnly, projectiles, relic, puppet, moon, airMomentum, palettes: compilePalettes(ch.id, t.palettes),
+    sheets, mechanic, meterMax, meterStart, rite, upgrades, awakenings: compileAwakenings(ch.id, awSrc, mechanic, projectiles), sOnly, attackOnly, projectiles, relic, puppet, moon, airMomentum, chainUses: t.chainUses ?? file.chainUses ?? null, palettes: compilePalettes(ch.id, t.palettes),
     effects: t.effects ?? file.effects ?? {},
     art: t.art ?? file.art ?? {} }; // drawing only: carried-over drawings, the guard pose, the lantern's moon phase // drawing only: named sheet effects for `fx` cues
 }

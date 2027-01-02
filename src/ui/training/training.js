@@ -62,13 +62,13 @@ export const fromRelative = toRelative; // the same swap both ways
 export const packSlot = (inputs) => inputs.reduce((out, v) => { const l = out[out.length - 1]; if (l && l[0] === v) l[1]++; else out.push([v, 1]); return out; }, []);
 export const unpackSlot = (runs) => (runs ?? []).flatMap(([v, n]) => Array(n).fill(v));
 
-export function createTraining(world, settings = defaultSettings(), { seed = 12345, files = [null, null] } = {}) {
+export function createTraining(world, settings = defaultSettings(), { seed = 12345, files = [null, null], cpuLevel = 'normal' } = {}) {
   let rng = seed >>> 0;
   const rand = () => { rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0; return rng >>> 16; };
   settings.res ??= {};
   const ddef = world.chars[1];
   const choices = reversalChoices(ddef, files[1]);
-  const cpu = createCpu(world, 1, { level: 'normal', seed: seed & 0xffff });
+  const cpu = createCpu(world, 1, { level: cpuLevel, seed: seed & 0xffff }); // the dummy's "CPU" stance (training uses the game's CPU level)
 
   const t = {
     settings,

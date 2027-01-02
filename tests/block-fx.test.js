@@ -50,30 +50,42 @@ test('see-through effects: every effect and projectile of each character has an 
 
 // (Jay, Dec 4, replacing the Nov 27 two-layer shield and glow: "dont layer the block effect just use the one i added".
 // Dec 24: that one sheet is now his Daiga_BlockFX disc, which plays once at the contact point with the brief's timing.)
-test('block effect: one layer (his disc alone, drawn as light), played once with the brief\'s timing at the contact point', () => {
+test('block effect: a set each for light, medium and heavy blocks, the brief\'s cells and timing, at the contact point, in front', () => {
   const B = FX.blockFx;
   assert.equal(B.on, true);
-  assert.equal(B.holdInHitstop, false, 'it plays through hitstop (owner, Nov 25)');
-  assert.deepEqual(Object.keys(B.sets), ['block'], 'one set');
-  const S = B.sets.block;
-  assert.deepEqual(Object.keys(S).sort(), ['in', 'loop', 'out', 'sprite'], 'one sprite: no body, no separate light layer');
-  assert.equal(S.sprite.image, 'block-disc.png');
-  assert.ok(S.sprite.additive, 'drawn as light (it is light on black)');
-  const brief = JSON.parse(fs.readFileSync('data/UniversalEffects/Daiga_BlockFX/block_fx.json', 'utf8')).effects.block;
-  assert.equal(S.sprite.count, 18);
-  assert.deepEqual([...S.in, ...S.loop, ...S.out], brief.cells.map((c) => c.hold_ticks), 'the brief\'s holds, 22 frames');
+  assert.equal(B.holdInHitstop, false, 'it starts on the first frame of the block freeze and plays through it');
+  assert.deepEqual(Object.keys(B.sets), ['light', 'medium', 'heavy']);
+  for (const k of ['light', 'medium', 'heavy']) {
+    const S = B.sets[k], brief = JSON.parse(fs.readFileSync(`data/UniversalEffects/Block_FX/block_${k}/block_${k}.json`, 'utf8'));
+    assert.deepEqual(Object.keys(S).sort(), ['in', 'loop', 'out', 'sprite'], 'one sprite');
+    assert.equal(S.sprite.image, `block-${k}.png`);
+    assert.ok(fs.existsSync(`data/effects/${S.sprite.image}`), S.sprite.image);
+    assert.ok(S.sprite.additive, 'drawn as light');
+    assert.equal(S.sprite.count, brief.cells.length);
+    assert.ok(S.sprite.columns * S.sprite.rows >= S.sprite.count, 'the sheet holds every drawing');
+    assert.deepEqual([...S.in, ...S.loop, ...S.out], brief.cells.map((c) => c.hold_ticks), 'the brief\'s holds');
+    assert.equal([...S.in, ...S.out].reduce((a, b) => a + b, 0), brief.total_ticks);
+    assert.equal(S.loop.length, 0, 'no drawing is held: it plays straight through');
+    // Stored at twice game size (scale 0.5): a 700 px character is 190 game px.
+    assert.equal(S.sprite.frameW, Math.round((brief.cell_size[0] * 380) / 700));
+    assert.equal(S.sprite.originX, Math.round((brief.anchor_in_cell[0] * 380) / 700), 'centred on the shield disc');
+    assert.equal(S.sprite.originY, Math.round((brief.anchor_in_cell[1] * 380) / 700));
+    assert.deepEqual([B.strengths[k].set, B.strengths[k].size], [k, 1], `${k} blocks play their own set at the brief's size`);
+  }
+  assert.equal((B.charHeight * B.height) / B.sets.light.sprite.bodyH, 0.5, 'size 1 draws the sheets at half = game size');
+  // Jay, Jan 1 (feel study): the sets keep the brief's holds but play at twice the speed, so a block disc is gone in 15 to 18 frames.
+  assert.equal(B.speed, 2);
+  for (const k of ['light', 'medium', 'heavy']) { const n = [...B.sets[k].in, ...B.sets[k].out].reduce((x, y) => x + y, 0) / B.speed; assert.ok(n >= 14 && n <= 18, k + ' lasts ' + n + ' frames'); }
   assert.equal(B.at, 'contact');
-  assert.ok(S.sprite.bodyH > 0, 'its size reference');
-  assert.equal(S.loop.length, 0, 'no drawing is held: it plays straight through');
-  assert.equal(S.in.length + S.loop.length + S.out.length, S.sprite.count, 'every drawing is used once');
-  for (const k of ['light', 'medium', 'heavy']) assert.equal(B.strengths[k].set, 'block', `${k} blocks use the one sheet`);
-  assert.ok(B.strengths.light.size < B.strengths.medium.size && B.strengths.medium.size < B.strengths.heavy.size, 'stronger blocks draw it bigger');
-  assert.deepEqual(B.strengthOf.buttons, { L: 'light', M: 'medium' }, 'only L and M normals are light blocks; heavies, specials and supers are heavy');
+  assert.equal(B.faces, -1, 'drawn struck from the left: turned to face the attacker');
+  assert.equal(B.front, true, 'in front of both fighters');
+  assert.ok(B.strengths.heavy.punch && !B.strengths.light.punch && !B.strengths.medium.punch, 'only a heavy block pushes the camera in');
+  assert.equal(JSON.parse(fs.readFileSync('data/system/camera.json', 'utf8')).punch.block, 0.06);
+  assert.deepEqual(B.strengthOf.buttons, { L: 'light', M: 'medium' }, 'only L and M normals are light / medium blocks; heavies, specials and supers are heavy');
   for (const st of ['stand', 'crouch', 'air']) assert.equal(B.guard[st].length, 2, `a guard point for ${st}`);
   assert.ok(B.guard.crouch[1] < B.guard.stand[1], 'lower when crouching');
   assert.equal(B.repel, undefined, 'the Repel version went with Repel (Dec 4)');
-  assert.ok(fs.existsSync(`data/effects/${S.sprite.image}`), S.sprite.image);
-  assert.deepEqual(fs.readdirSync('data/effects').filter((f) => f.startsWith('block-')).sort(), ['block-disc.png'], 'no old shield or glow strips');
+  assert.deepEqual(fs.readdirSync('data/effects').filter((f) => f.startsWith('block-')).sort(), ['block-heavy.png', 'block-light.png', 'block-medium.png'], 'no old disc, shield or glow strips');
 });
 
 // (Jay, Dec 4: redrawn hit effects. Light and medium share one sheet, cut at two sizes; heavy has its own.)

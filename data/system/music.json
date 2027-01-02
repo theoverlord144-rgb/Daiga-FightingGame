@@ -33,7 +33,8 @@
     "select": "character-select",
     "stage": "character-select",
     "settings": "omnes-viae-daigam",
-    "mission": "mission-mode"
+    "mission": "mission-mode",
+    "trial": "mission-mode"
   },
   "battle": ["omnes-viae-daigam", "midnight-riffs"]
 }

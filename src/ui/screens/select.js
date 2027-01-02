@@ -7,7 +7,7 @@ import { drawPortrait, hintBar, FONT, DISPLAY, UI } from './common.js';
 import { uiData, uiFont, uiPicture } from './ui-art.js';
 import { createAwakeningDemo } from '../awakening-demo.js';
 
-const MODE_NAMES = { versus: 'VERSUS', cpu: 'VERSUS CPU', training: 'TRAINING', mission: 'MISSIONS' };
+const MODE_NAMES = { versus: 'VERSUS', cpu: 'VERSUS CPU', training: 'TRAINING', mission: 'MISSIONS', trial: 'TRIALS' };
 const SIDE = [
   { color: UI.coral, glow: 'rgba(238,133,129,0.9)', tint: 'rgba(238,133,129,' },
   { color: UI.periwinkle, glow: 'rgba(167,180,244,0.9)', tint: 'rgba(167,180,244,' },
@@ -525,7 +525,7 @@ export function createSelectScreen(app, { mode = 'versus', last = null, stageId 
       if (wait >= 0) {
         if (++wait >= 30) {
           const picks = sides.map((s) => ({ id: cast[s.cursor].id, pal: s.pal, ...(s.awk >= 0 ? { awk: s.awk } : {}) })); // awk: only for a fighter with Awakenings
-          if (mode === 'mission') app.go('mission', { picks }); // missions use the default stage
+          if (mode === 'mission' || mode === 'trial') app.go(mode, { picks }); // missions and trials use the default stage
           else app.go('stage', { mode, picks, stageId }); // then the stage (stage-select.js)
         }
         return;
@@ -539,7 +539,7 @@ export function createSelectScreen(app, { mode = 'versus', last = null, stageId 
           else if (sides[1].pick) sides[1].pick = false;
           else if (sides[0].done) sides[0].done = false;
           else if (sides[0].pick) sides[0].pick = false;
-          else { app.go('title', { index: { versus: 0, cpu: 1, training: 2, mission: 3 }[mode] }); return; }
+          else { app.go('title', { index: { versus: 0, cpu: 1, training: 2, mission: 3, trial: 4 }[mode] }); return; }
           menu[0].back = false;
         } else if (sides[i].done) sides[i].done = false;
         else if (sides[i].pick) { sides[i].pick = false; sides[i].demo = null; }

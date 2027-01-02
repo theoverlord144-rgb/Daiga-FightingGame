@@ -146,13 +146,14 @@ test('cancel windows open and close on time (an explicit window: frames 3-9, on 
   assert.equal(early[3], '5M@0');
   // Pressed on the last open frame (9): cancels.
   assert.equal(run(9, CONTACT.BLOCK)[9], '5M@0');
-  // Pressed after the window (frame 10): no cancel. 5L plays out in full; the press is still in the 4-frame
+  // Pressed after the window (frame 10): no cancel. 5L plays out in full; the press is still in the press
   // buffer when 5L ends, so 5M starts as a fresh move on the first free frame.
   const late = run(10, CONTACT.HIT);
   assert.equal(late.indexOf('5L@11'), 11, late.join(' '));
   assert.equal(late[12], '5M@0', late.join(' '));
   // On whiff, this window stays shut.
-  assert.ok(run(5, CONTACT.NONE).every((s) => !s.startsWith('5M')));
+  // (pressed on frame 3, so the press has left the 8-frame buffer before 5L ends and nothing of it starts a fresh 5M)
+  assert.ok(run(3, CONTACT.NONE).every((s) => !s.startsWith('5M')));
 });
 
 test('cancels obey their list: 5H cannot cancel into 5L', () => {

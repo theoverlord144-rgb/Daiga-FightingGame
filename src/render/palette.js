@@ -63,8 +63,17 @@ const weightOf = (r, h, s, v) => (1 - smooth(hueDist(h, r.hue) / (r.feather ?? 1
 /** Recolour RGBA pixel data in place by region (first region a pixel belongs to wins). Returns pixels changed. */
 export function recolorRegions(data, regions, shift) {
   let changed = 0;
+  // A painted sheet repeats its colours many times over: each colour is worked out once (-1 = it stays as it is).
+  const done = new Map();
   for (let i = 0; i < data.length; i += 4) {
     if (!data[i + 3]) continue;
+    const packed = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
+    const known = done.get(packed);
+    if (known !== undefined) {
+      if (known >= 0) { data[i] = known >> 16; data[i + 1] = (known >> 8) & 255; data[i + 2] = known & 255; changed++; }
+      continue;
+    }
+    let out = -1;
     const [h, s, v] = rgb2hsv(data[i] / 255, data[i + 1] / 255, data[i + 2] / 255);
     for (const r of regions) {
       const want = shift[r.name];
@@ -77,11 +86,26 @@ export function recolorRegions(data, regions, shift) {
       data[i] = Math.round(data[i] * (1 - w) + R * 255 * w);
       data[i + 1] = Math.round(data[i + 1] * (1 - w) + G * 255 * w);
       data[i + 2] = Math.round(data[i + 2] * (1 - w) + B * 255 * w);
+      out = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
       changed++;
       break;
     }
+    done.set(packed, out);
   }
   return changed;
+}
+
+/**
+ * What a palette does to a sheet's pixels: a function that recolours RGBA data in place, or null when that colour
+ * leaves this sheet as it is (colour 0, a colour with its own painted sheets, a sheet outside regionSheets).
+ * The same rules as paletteSheet below, for callers that recolour one drawing at a time.
+ */
+export function paletteWork(palettes, index, image) {
+  if (!index) return null;
+  const set = palettes.colors[index % palettes.colors.length];
+  if (set.sheetSuffix) return null;
+  if (set.shift && palettes.regionSheets && !palettes.regionSheets.includes(image)) return null;
+  return set.shift ? (data) => recolorRegions(data, palettes.regions ?? [], set.shift) : (data) => recolorPixels(data, palettes.base, set.colors);
 }
 
 const cache = new WeakMap(); // image -> Map(paletteKey -> canvas)

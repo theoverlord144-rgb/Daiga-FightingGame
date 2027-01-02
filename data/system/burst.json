@@ -1,12 +1,12 @@
 {
-  "notes": "Absolve (the combo breaker; docs/specs/universal-systems.md section 7), the same for every character. While in one of 'states' (being comboed) with the gauge full and enough Devotion (systems.json 'absolve': cost, or witnessCost against a combo that began with a Witness counter), pressing 'buttons' together (within input.json chordWindow frames) Absolves: the Devotion is paid, the gauge empties, the attacker loses the Devotion that combo gave them, and the absolve move starts (absolve_air when airborne). ONCE PER ROUND is the gauge: it starts full ('start'), does not refill by itself (perFrame 0, hurtPct 0) and is refilled at the start of each round (match.json burstRefillsEachRound). The two moves use the normal move format; what the spec asks of them is in their data: invincible for 20 frames (the timeline's invuln), knocks the attacker back half a screen (pushbackHit 480 of a 960 screen), and if the attacker BLOCKS it the burster goes to 'onBlockState', one of 'recovery' below: 40 frames of recovery that can be punished (in the air: a helpless fall, then the 40 frames on landing).",
+  "notes": "Absolve (the combo breaker; docs/specs/universal-systems.md section 7), the same for every character. While in one of 'states' (being comboed) with the gauge full and enough Devotion (systems.json 'absolve': cost, or witnessCost against a combo that began with a Witness counter), pressing 'buttons' together (within input.json chordWindow frames) Absolves: the Devotion is paid, the gauge empties, the attacker loses the Devotion that combo gave them, and the absolve move starts (absolve_air when airborne). ONCE PER ROUND is the gauge: it starts full ('start'), does not refill by itself (perFrame 0, hurtPct 0) and is refilled at the start of each round (match.json burstRefillsEachRound). The two moves use the normal move format; what the spec asks of them is in their data: invincible for 20 frames (the timeline's invuln), knocks the attacker back half a screen (pushbackHit 480 of a 960 screen), and if the attacker BLOCKS it the burster goes to 'onBlockState', one of 'recovery' below: 40 frames of recovery that can be punished (in the air: a helpless fall, then the 40 frames on landing). freeze (Jay's Absolve effect brief, Jan 1): on its first frame the whole game freezes for 17 frames (timeline freeze; the bubble plays, the stage dims), then the move runs as before, so the burst hits 24 frames after the press. The effect itself is effects.json absolveFx.",
   "enabled": true,
   "buttons": "RS",
   "gaugeMax": 10000,
   "start": 10000,
   "perFrame": 0,
   "hurtPct": 0,
-  "states": ["hitStand", "hitCrouch", "hitAir", "hitLaunch", "hitBounce", "hitSpin", "hitTumble", "slide", "tumble", "crumple"],
+  "states": ["hitStand", "hitCrouch", "hitAir", "hitLaunch", "hitBounce", "hitSpin", "hitTumble", "hitBackflip", "hitAirSpin", "slide", "tumble", "crumple"],
   "recovery": {
     "absolve_recovery": { "stance": "stand", "duration": 40, "next": "idle" },
     "absolve_recovery_air": { "stance": "air", "loop": true, "duration": 40, "landTo": "absolve_recovery" }
@@ -17,18 +17,14 @@
       "damage": 0, "hitstun": 30, "untech": 40, "blockstun": 12, "hitstop": 6, "pushbackHit": 480, "pushbackBlock": 60, "selfPushback": 0,
       "guard": "mid", "counterHit": "none", "specialCancel": false, "onBlockState": "absolve_recovery",
       "hitboxes": [[-110, 0, 220, 220]],
-      "timeline": [{ "from": 0, "to": 19, "invuln": { "strike": true, "throw": true } }, { "at": 0, "fx": "burst" }]
+      "timeline": [{ "at": 0, "freeze": 17 }, { "from": 0, "to": 19, "invuln": { "strike": true, "throw": true } }, { "at": 0, "fx": "burst" }]
     },
     "absolve_air": {
       "stance": "air", "startup": 8, "active": 4, "recovery": 12,
       "damage": 0, "hitstun": 30, "untech": 40, "blockstun": 12, "hitstop": 6, "pushbackHit": 480, "pushbackBlock": 60, "selfPushback": 0,
       "guard": "mid", "counterHit": "none", "specialCancel": false, "onBlockState": "absolve_recovery_air",
       "hitboxes": [[-110, -60, 220, 260]],
-      "timeline": [
-        { "at": 0, "vel": { "x": 0, "y": 0 } },
-        { "from": 0, "to": 19, "gravity": false, "invuln": { "strike": true, "throw": true } },
-        { "at": 0, "fx": "burst" }
-      ]
+      "timeline": [{ "at": 0, "freeze": 17 }, { "at": 0, "vel": { "x": 0, "y": 0 } }, { "from": 0, "to": 19, "gravity": false, "invuln": { "strike": true, "throw": true } }, { "at": 0, "fx": "burst" }]
     }
   }
 }

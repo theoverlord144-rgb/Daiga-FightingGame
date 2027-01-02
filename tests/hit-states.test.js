@@ -63,7 +63,7 @@ test('a move names its reaction in data; the older knockdown and crumple flags s
   assert.equal(m('oldKD').hitReaction, 'hardKD');
   assert.equal(CHAR.states.vow_strike.move.hitReaction, 'crumple', "Vow's strike, written with the older flag");
   assert.equal(m('mSpin').launchType, 'soft', 'an air state on a move with no launch is a soft launch');
-  assert.deepEqual(HIT_REACTIONS, ['normal', 'slide', 'spin', 'tumble', 'crumple', 'softKD', 'hardKD']);
+  assert.deepEqual(HIT_REACTIONS, ['normal', 'slide', 'spin', 'tumble', 'backflip', 'airSpin', 'crumple', 'softKD', 'hardKD']); // (backflip, airSpin: Jay, Jan 1)
   assert.throws(() => compileCharacter(file([{ ...base, id: 'x', input: '5L', hitReaction: 'stagger' }]), SYSTEM), /hitReaction must be one of/);
   assert.throws(() => compileCharacter(file([{ ...base, id: 'x', input: '5L', airReaction: 'floaty' }]), SYSTEM), /hitReaction must be one of/);
   for (const s of ['hitSpin', 'hitTumble', 'slide', 'knockdownSoft']) {
@@ -750,4 +750,36 @@ test('heavy hits: a standing fighter with a hitStandHeavy state plays it; light 
   assert.equal(avner.states.hitStandHeavy.frames[0].sprite.sheet, 'hitStandHeavy');
   assert.equal(avner.sheets.hitStandHeavy.image, 'sheets/hit-heavy-new.png');
   assert.ok(!loadJSON('tests/fixtures/dummy/dummy.toska.json').states?.hitStandHeavy);
+});
+
+// Jay, Jan 1: two more air reactions, each with its own state and drawings: the backflip tumble (floaty) and the air spin.
+test('backflip and airSpin: their own states, launches and gravity from the table; they keep the combo, fall into tumble, and Absolve works in them', () => {
+  const REAL = loadJSON('data/system/combo.json').hitStates;
+  const C = compileCharacter(file([{ ...base, id: 'mFlip', input: '5L', hitReaction: 'backflip', untech: undefined }, { ...base, id: 'mRoll', input: '5M', hitReaction: 'airSpin', untech: undefined },
+    { ...base, id: 'mTumble', input: '5H', hitReaction: 'tumble', untech: undefined }]), SYSTEM);
+  const w = createWorld({ match: null, input: loadJSON('data/system/input.json'), battle: loadJSON('data/system/battle.json'), movement: SYSTEM.movement,
+    combo: loadJSON('data/system/combo.json'), meter: SYSTEM.meter, systems: SYSTEM.systems, burst: SYSTEM.burst, chars: [C, C] });
+  const run = (move, state, name) => {
+    const g = setup(w), d = g.players[1];
+    hit(g, move, [0, 0], w);
+    assert.equal(d.state, state);
+    assert.equal(d.vy, px(REAL.reactions[name].launch.y), name + ': its launch');
+    assert.equal(d.stun, REAL.reactions[name].untech, name + ': its untechable time');
+    assert.ok(d.combo, 'a combo');
+    const vy = d.vy; step(g, [0, 0], w); const grav = vy - d.vy;
+    let top = 0; const seen = new Set();
+    for (let i = 0; i < 200; i++) { step(g, [0, 0], w); top = Math.max(top, d.y); seen.add(d.state); }
+    return { grav, top, seen };
+  };
+  const flip = run('mFlip', 'hitBackflip', 'backflip'), roll = run('mRoll', 'hitAirSpin', 'airSpin'), tum = run('mTumble', 'hitTumble', 'tumble');
+  assert.ok(flip.grav < tum.grav, 'the backflip falls slower than a tumble: the floaty one');
+  assert.ok(REAL.reactions.backflip.gravityPct < 10000);
+  assert.ok(flip.seen.has('knockdownSoft') || flip.seen.has('knockdown') || flip.seen.has('tumble'), 'it ends like a tumble: ' + [...flip.seen].join(','));
+  assert.ok(roll.seen.has('knockdownSoft') || roll.seen.has('knockdown') || roll.seen.has('tumble'));
+  for (const s of ['hitBackflip', 'hitAirSpin']) {
+    assert.ok(COMBO_STATES.has(s), s + ' keeps the combo alive');
+    assert.ok(loadJSON('data/system/burst.json').states.includes(s), 'Absolve works in ' + s);
+    assert.equal(C.states[s].stance, 'air');
+  }
+  assert.equal(C.states.mFlip.move.launchType, 'soft', 'on a grounded fighter it is a soft launch');
 });

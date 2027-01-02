@@ -27,7 +27,12 @@ export function stingerFrame(cfg, f) {
 }
 
 /** The select screen's portrait slot for a character id: { url, focus } or null. */
+const portraits = new Map();
 export function portraitOf(id) {
+  if (!portraits.has(id)) portraits.set(id, findPortrait(id));
+  return portraits.get(id);
+}
+function findPortrait(id) {
   const slot = SELECT?.slots?.find((s) => s.id === id);
   if (!slot?.portrait) return null;
   const url = Object.entries(URLS).find(([k]) => k.endsWith('/ui/' + slot.portrait))?.[1];

@@ -1,0 +1,84 @@
+{
+ "name": "block_medium",
+ "blend": "additive",
+ "cell_size": [
+  916,
+  562
+ ],
+ "anchor_in_cell": [
+  458,
+  281
+ ],
+ "anchor_is": "centre of the shield disc = the point where the attack meets the guard",
+ "disc_height_px": 340,
+ "faces": "left (struck from the left); mirror when the attacker is on the right",
+ "total_ticks": 30,
+ "cells": [
+  {
+   "file": "01.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "02.png",
+   "hold_ticks": 1
+  },
+  {
+   "file": "03.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "04.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "05.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "06.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "07.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "08.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "09.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "10.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "11.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "12.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "13.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "14.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "15.png",
+   "hold_ticks": 2
+  },
+  {
+   "file": "16.png",
+   "hold_ticks": 2
+  }
+ ],
+ "layer": "in front of both characters",
+ "start": "first tick of block freeze"
+}

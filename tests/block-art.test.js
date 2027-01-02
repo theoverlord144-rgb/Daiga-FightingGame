@@ -135,7 +135,27 @@ test('the universal parry, throw tech and recovery tech effects are on the brief
     assert.ok(sheet.additive && sheet.fixed, n);
     assert.ok(existsSync('data/effects/' + sheet.sprite.image), n);
   }
-  assert.deepEqual(E.slots.cues.parry.map((r) => [r.play, r.on]), [['parry_burst', 'point']]);
+  // (Jan 1: Jay's parry shield replaced the parry burst on the parry cue; its sheet stays, unused. The tech effects are unchanged.)
+  assert.equal(E.slots.cues.parry, undefined, 'the old parry effect no longer plays');
+  const P = E.parryFx, J = JSON.parse(readFileSync('data/UniversalEffects/Parry_FX/parry_fx/parry_fx.json', 'utf8')), K = 190 / 700;
+  assert.ok(P.on);
+  assert.deepEqual(P.states, ['parry_start']);
+  assert.deepEqual(P.at, [Math.round(240 * K), Math.round(400 * K)], 'the brief\'s anchor: 240 px in front, 400 up, on its 700 px fighter');
+  const seg = J.effects.parry_shield.segments;
+  assert.deepEqual(P.shield.parts, { start: [0, seg.start.frames], loop: [seg.start.frames, seg.loop.frames], end: [seg.start.frames + seg.loop.frames, seg.end.frames] });
+  assert.equal(P.shield.sprite.count, seg.start.frames + seg.loop.frames + seg.end.frames);
+  assert.equal(P.success.sprite.count, J.effects.parry_success.segments.play.frames);
+  for (const [s, n] of [[P.shield, 'parry_shield'], [P.success, 'parry_success']]) {
+    assert.equal(s.hold, J.ticks_per_frame, n);
+    assert.ok(s.sprite.additive, n);
+    assert.deepEqual([s.sprite.originX, s.sprite.originY], J.effects[n].anchor_in_cell.map((v) => Math.round(v / 2)), n + ': cut on the brief\'s anchor');
+    assert.ok(Math.abs(s.sprite.scale - 2 * K) < 0.001, n + ': at the brief\'s size');
+    assert.ok(existsSync('data/effects/' + s.sprite.image), n);
+  }
+  // a short window skips the loop: start + end = 20 frames, inside the parry's own length
+  const R = JSON.parse(readFileSync('data/system/systems.json', 'utf8')).parry;
+  assert.ok(R.startup + R.window <= seg.start.ticks, 'the catch window closes before the start drawings end, so the loop is skipped');
+  assert.ok(seg.start.ticks + seg.end.ticks <= R.startup + R.window + R.recovery);
   assert.deepEqual(E.slots.cues.tech.map((r) => [r.play, r.on, r.at]), [['throw_tech', 'between', 'body']]);
   for (const s of ['airTech', 'groundTech']) assert.equal(E.motion.enter[s].trail, 'techRing', s + ': the ring follows the fighter');
   assert.equal(E.motion.sheets.techRing.once, true);

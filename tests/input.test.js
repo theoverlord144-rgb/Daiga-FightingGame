@@ -127,8 +127,7 @@ test('holding a button is one press, not a press every frame', () => {
 test('a special input done during recovery comes out from the buffer', () => {
   const inp = fed('5*5 2 3 6+L 6 5');
   assert.equal(readMotion(inp, RULES, '236', BTN.L, 1, strict), 2, 'press was 2 frames ago');
-  pushInput(inp, 0, RULES);
-  pushInput(inp, 0, RULES);
+  for (let i = 2; i < RULES.pressBuffer; i++) pushInput(inp, 0, RULES); // the press is now pressBuffer frames old
   assert.equal(readMotion(inp, RULES, '236', BTN.L, 1, strict), -1, 'gone after the press buffer');
 });
 

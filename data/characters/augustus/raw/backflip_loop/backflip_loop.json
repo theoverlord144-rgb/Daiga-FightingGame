@@ -1,0 +1,76 @@
+{
+ "move": "Augustus backflip_loop",
+ "fps": 60,
+ "canvas": [
+  481,
+  711
+ ],
+ "origin_in_canvas": [
+  235,
+  706
+ ],
+ "total_ticks": 48,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 4,
+   "source_video_frame": 25
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 4,
+   "source_video_frame": 27
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 4,
+   "source_video_frame": 29
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 4,
+   "source_video_frame": 31
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 4,
+   "source_video_frame": 33
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 4,
+   "source_video_frame": 35
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 4,
+   "source_video_frame": 37
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 4,
+   "source_video_frame": 39
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 4,
+   "source_video_frame": 41
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 4,
+   "source_video_frame": 43
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 4,
+   "source_video_frame": 45
+  },
+  {
+   "file": "frames/12.png",
+   "hold_ticks": 4,
+   "source_video_frame": 47
+  }
+ ],
+ "loop": true
+}

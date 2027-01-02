@@ -1,0 +1,115 @@
+{
+ "blend": "additive",
+ "cell_size": [
+  400,
+  470
+ ],
+ "anchor_in_cell": [
+  200,
+  430
+ ],
+ "anchor_is": "base of the flame",
+ "full_flame_height_px": 250,
+ "segments": {
+  "full_loop": {
+   "path": "absolve_flame/full_loop",
+   "frames": 24,
+   "ticks_per_frame": 5,
+   "loop": true,
+   "source_frames": [
+    48,
+    94
+   ]
+  },
+  "burst": {
+   "path": "absolve_flame/burst",
+   "frames": 11,
+   "ticks_per_frame": 5,
+   "loop": false,
+   "source_frames": [
+    111,
+    131
+   ]
+  },
+  "level1_loop": {
+   "path": "absolve_flame/level1_loop",
+   "frames": 10,
+   "ticks_per_frame": 5,
+   "loop": true,
+   "source_frames": [
+    142,
+    160
+   ]
+  },
+  "surge_1_to_2": {
+   "path": "absolve_flame/surge_1_to_2",
+   "frames": 10,
+   "ticks_per_frame": 5,
+   "loop": false,
+   "source_frames": [
+    173,
+    191
+   ]
+  },
+  "level2_loop": {
+   "path": "absolve_flame/level2_loop",
+   "frames": 12,
+   "ticks_per_frame": 5,
+   "loop": true,
+   "source_frames": [
+    202,
+    224
+   ]
+  },
+  "surge_2_to_3": {
+   "path": "absolve_flame/surge_2_to_3",
+   "frames": 12,
+   "ticks_per_frame": 5,
+   "loop": false,
+   "source_frames": [
+    236,
+    258
+   ]
+  },
+  "level3_loop": {
+   "path": "absolve_flame/level3_loop",
+   "frames": 16,
+   "ticks_per_frame": 5,
+   "loop": true,
+   "source_frames": [
+    262,
+    292
+   ]
+  },
+  "surge_3_to_4": {
+   "path": "absolve_flame/surge_3_to_4",
+   "frames": 8,
+   "ticks_per_frame": 5,
+   "loop": false,
+   "source_frames": [
+    303,
+    317
+   ]
+  },
+  "level4_loop": {
+   "path": "absolve_flame/level4_loop",
+   "frames": 16,
+   "ticks_per_frame": 5,
+   "loop": true,
+   "source_frames": [
+    324,
+    354
+   ]
+  },
+  "surge_4_to_5_flare": {
+   "path": "absolve_flame/surge_4_to_5_flare",
+   "frames": 15,
+   "ticks_per_frame": 5,
+   "loop": false,
+   "source_frames": [
+    363,
+    391
+   ]
+  }
+ }
+}

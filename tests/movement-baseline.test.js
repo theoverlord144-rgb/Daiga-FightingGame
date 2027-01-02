@@ -36,10 +36,11 @@ function jump(s, w = W, g = at(-U(700), U(700), w)) {
   return { air, top, dist: g.players[0].x - x0 };
 }
 
-// The brief's values, with the framing (zooms, max separation, start distance) as Jay's two screenshots of Dec 25 show it.
+// The brief's values, with the framing (max separation, start distance, widest zoom) as Jay's two screenshots of Dec 25 show
+// it, and the rest zoom from his camera scale brief of Dec 31 (55%: 594 / 700 = 0.8486; he chose 55% over the brief's 60% the same day).
 test('the settings are the brief\'s, each named once, in three groups', () => {
   assert.deepEqual(V, {
-    camera_zoom_rest: 0.85, camera_zoom_out_start: 1300, camera_zoom_min: 0.65, max_separation: 2650, stage_width: 4000, round_start_distance: 900, camera_pan_up_start: 600,
+    camera_zoom_rest: 0.8486, camera_zoom_out_start: 1300, camera_zoom_min: 0.65, max_separation: 2650, stage_width: 4000, round_start_distance: 900, camera_pan_up_start: 600,
     prejump_ticks: 4, jump_height: 560, jump_air_ticks: 38, jump_forward_distance: 500, super_jump_height: 1050, super_jump_air_ticks: 54, double_jump_height: 420, double_jump_air_ticks: 32,
     airdash_min_height: 180, airdash_min_ticks_after_jump: 6, airdash_forward_distance: 520, airdash_forward_ticks: 13, airdash_back_distance: 400, airdash_back_ticks: 12,
   });
@@ -52,7 +53,7 @@ test('the settings are the brief\'s, each named once, in three groups', () => {
 test('walking apart stops exactly at max_separation, and the zoom never goes below camera_zoom_min', () => {
   const g = at(-U(350), U(350));
   const rest = zoomOf(g).z;
-  near(960 / rest, (1920 / 0.85) * K, 0.01, 'at rest');
+  near(960 / rest, (1920 / 0.8486) * K, 0.01, 'at rest');
   let least = rest, last = rest, step1 = 0;
   for (let i = 0; i < 300; i++) {
     step(g, [script('4')[0], script('6')[0]], W);
@@ -62,7 +63,7 @@ test('walking apart stops exactly at max_separation, and the zoom never goes bel
   }
   assert.equal(gap(g), px(2650 * K));
   near(960 / least, (1920 / 0.65) * K, 0.5, 'the widest');
-  assert.ok(least >= rest * (0.65 / 0.85) - 1e-9);
+  assert.ok(least >= rest * (0.65 / 0.8486) - 1e-9);
   assert.ok(step1 < 0.04, 'no snap');
   // Both on screen with room to spare.
   const c = zoomOf(g);

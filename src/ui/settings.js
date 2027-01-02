@@ -10,7 +10,7 @@ export const VOLUME_KEYS = ['masterVolume', 'musicVolume', 'effectsVolume', 'voi
 export const SETTING_OPTIONS = {
   roundsToWin: [1, 2, 3, 5],
   timerSeconds: [30, 60, 99, 0], // 0 = no timer
-  cpuLevel: ['easy', 'normal', 'hard'],
+  cpuLevel: ['easy', 'normal', 'hard', 'expert', 'master'],
   showPerformance: [false, true],
   effectsOpacity: [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1], // FXOPACITY
   masterVolume: VOLUME,

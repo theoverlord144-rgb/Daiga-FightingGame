@@ -27,6 +27,7 @@ const SCREENS = {
   versus: createFightScreen,
   training: createTrainingScreen,
   mission: createMissionScreen,
+  trial: (app, params) => createMissionScreen(app, { ...params, trials: true }), // combo trials: the same screen, the character's trials as its lessons
   settings: createSettingsScreen,
   editor: createBoxEditorScreen,
 };

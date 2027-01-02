@@ -239,7 +239,7 @@ export function holdVictims(game, world) {
 }
 
 /** The air hit states a carried fighter is kept in (see `carry` in character.js). */
-const CARRIED = new Set(['hitAir', 'hitLaunch', 'hitBounce', 'hitSpin', 'hitTumble', 'tumble']);
+const CARRIED = new Set(['hitAir', 'hitLaunch', 'hitBounce', 'hitSpin', 'hitTumble', 'hitBackflip', 'hitAirSpin', 'tumble']);
 
 /**
  * A fighter hit by a `carry` move rides along with the attacker: kept where the attacker's current frame says
@@ -475,7 +475,9 @@ function applyStrike(game, world, r) {
     if (body) a.hitstop = move.blockHitstop;
     enterState(d, ddef, r.block === 'air' ? 'blockAir' : r.block === 'crouch' ? 'blockCrouch' : 'blockStand');
     d.stun = move.blockstun;
-    const bp = pct(move.pushbackBlock, modeOf(d, ddef)?.pushbackPct ?? 10000); // a mode may make him harder to move
+    // battle.blockPushbackPct { ground, air }: every blocked attack's pushback times this share, by where the blocker is.
+    const share = battle.blockPushbackPct?.[r.block === 'air' ? 'air' : 'ground'] ?? 10000;
+    const bp = pct(pct(move.pushbackBlock, modeOf(d, ddef)?.pushbackPct ?? 10000), share); // a mode may make him harder to move
     if (body) pushback(world, a, d, away, bp, move.selfPushback);
     else if (!cornered(d, ddef, world, away)) startSlide(d, away * bp, battle.pushbackFrames);
     if (body) recoil(world, a, away, move, move.recoilBlock);
@@ -593,7 +595,7 @@ function applyStrike(game, world, r) {
     if (n >= move.slideLimit.perCombo) react = move.slideLimit.then;
     else combo.own[k] = n + 1;
   } else if ((react === 'crumple' || react === 'slide') && combo[react] >= H[react].perCombo) react = 'normal';
-  const whirlOf = (x) => x === 'spin' || x === 'tumble';
+  const whirlOf = (x) => x === 'spin' || x === 'tumble' || x === 'backflip' || x === 'airSpin'; // (backflip, airSpin: Jay, Jan 1)
   // spin and tumble are air states: on a grounded fighter they are a soft launch, even if the move names no launch.
   const launchType = footed || floored || zoneHit?.noLaunch ? null : move.launchType ?? (whirlOf(react) && !airborne ? 'soft' : null);
   const skid = react === 'slide' && !airborne; // a grounded fighter starts skidding at once
@@ -647,8 +649,8 @@ function applyStrike(game, world, r) {
     // An S normal's launch on a fighter on the ground plays their own launched drawings when their file has a
     // hitLaunch state (it acts as hitAir; move field launchPose).
     const launchPose = launches && !airborne && move.launchPose && ddef.states.hitLaunch;
-    // (It takes over from a tumble reaction, whose rules still apply; a spin keeps its own drawings.)
-    enterState(d, ddef, react === 'spin' ? 'hitSpin' : launchPose ? 'hitLaunch' : react === 'tumble' ? 'hitTumble' : 'hitAir');
+    // (It takes over from a tumble reaction, whose rules still apply; a spin, backflip or air spin keeps its own drawings.)
+    enterState(d, ddef, react === 'spin' ? 'hitSpin' : react === 'backflip' ? 'hitBackflip' : react === 'airSpin' ? 'hitAirSpin' : launchPose ? 'hitLaunch' : react === 'tumble' ? 'hitTumble' : 'hitAir');
     if (react === 'slide') { d.slideV = (move.slideTo === 'relic' ? relicSide(a, d) || away : away) * R.speed; d.slideT = skidFor; combo.slide++; } // slammed down: the skid starts on landing (slideTo: toward the attacker's set lantern)
     d.vx = v.x * away; // x is authored as "away from the attacker"
     d.vy = vy;

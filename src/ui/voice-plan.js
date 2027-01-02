@@ -35,7 +35,7 @@ export const RANK = { normal: 1, throw: 2, stance: 3, special: 4, super: 5, hurt
 const RANKED_MOMENTS = new Set(['super', 'round']); // these play in vo_moment and dip the music
 const HURT_HEAVY = 800; // base damage from which a hit is a heavy one, and below which (LIGHT) a light one: as the hit sparks
 const HURT_LIGHT = 500;
-const AIR_HIT = new Set(['hitAir', 'hitLaunch', 'hitBounce', 'hitSpin', 'hitTumble', 'tumble']);
+const AIR_HIT = new Set(['hitAir', 'hitLaunch', 'hitBounce', 'hitSpin', 'hitTumble', 'hitBackflip', 'hitAirSpin', 'tumble']);
 
 const STRENGTH = { L: 'light', M: 'medium', H: 'heavy' };
 

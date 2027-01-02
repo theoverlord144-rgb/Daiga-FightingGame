@@ -122,3 +122,58 @@ Your brief: one universal block effect, two layers on one timeline. Built as giv
 ![The two layers, drawing by drawing](block-fx/two-layer-sheet.jpg)
 
 ![Stand, crouch, heavy and air blocks](block-fx/two-layer-blocks.jpg)
+
+
+## Dec 31: three block effects (light, medium, heavy)
+
+Jay's `Block_FX.zip`, unpacked to `data/UniversalEffects/Block_FX/` (brief inside). This replaces the Dec 24 blue disc.
+
+**What changed**
+
+- A blocked attack now plays a shield flash, ripple and shards, in one of three sizes: light for a blocked L normal,
+  medium for an M normal, heavy for everything else (H, S, specials, supers). A weak projectile counts as light, as
+  before.
+- Each plays once with the brief's timing (light and medium 30 frames, heavy 36), starting on the first frame of the
+  block freeze, at the brief's size.
+- It is drawn in front of both fighters and turned to face the attacker.
+- On a heavy block the camera pushes in 6% toward the middle of the two fighters through the freeze (the brief's
+  optional camera punch). `camera.json` `punch.block`: 0 turns it off.
+
+**What I decided**
+
+- **It replaces the disc** (the brief allowed either replacing it or playing on top). The disc's sheet is deleted; it
+  is in git history and one commented line in `hit-spark-prep.mjs` cuts it again.
+- **It stays at the contact point**, where the disc was, not a fixed forearm's length in front of the defender. On a
+  deep hit that puts it on the defender's body.
+- The camera push uses the same ease in and out as the other pushes, not the brief's exact 3 frames in / 10 out.
+
+**Tests**: `npm test` passes (the block effect test now checks the three sets against the brief's files).
+`npm run build` passes. Seen in place with `shots.mjs block-fx` (standing, crouching, heavy): in front, facing the
+attacker. Not seen: the real screen (the computer was short of memory), an air block, the camera push, a blocked
+light.
+
+**To play-test**: block an L, an M and an H and compare the three sizes; is the heavy one too big over the fighters?
+Does the camera push on heavy blocks help or annoy during blockstrings? Is the effect in the right spot, or should it
+sit further out in front of the defender?
+
+## The parry shield (Jay, Jan 1)
+
+Jay added `data/UniversalEffects/Parry_FX.zip`: a shield that shows on every parry press and a burst when an attack
+hits it, replacing the earlier parry effect. It is unpacked beside the zip and built as its brief says. Drawing only;
+the parry's rules are unchanged.
+
+- **On every parry press:** the shield snaps on in front of the fighter (65 px ahead, 109 px up: the brief's 240 /
+  400 on its 700 px fighter), turned the way they face, then thins and vanishes: 20 frames in all. The brief's hold
+  drawings only play while the catch window is still open after the snap; the window closes on frame 8, so today
+  they are skipped, as the brief says for a short window. If the fighter is hit out of the parry the shield goes at
+  once.
+- **On a catch:** the shield stops and the burst plays once from the same spot, over both fighters, its rings and
+  sparks travelling toward the attacker (38 frames).
+- **Removed:** the Dec 27 parry burst at the contact point no longer plays. Throw tech and recovery tech are as they
+  were.
+- **Not done:** the brief suggests freezing both fighters 8 to 10 frames on the flare. The rule today freezes only
+  the attacker, for 12 frames. Changing that is a rules change, left for Jay to say.
+- **Tests:** the effect's data is checked against the brief's file (anchor, drawing counts, holds, size, the short
+  window). The line that pinned the old burst on the parry cue now checks it is gone.
+- **Seen:** stills from the picture tool (Augustus catching Avner's 5L, then parrying at nothing): shield in front
+  of him, burst toward Avner, the shield thinning out on a miss. Not seen on the real screen or facing left.

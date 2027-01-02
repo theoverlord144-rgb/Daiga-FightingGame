@@ -1,0 +1,33 @@
+{
+ "blend": "normal (alpha). The lantern body is solid; the gold halo around it is soft alpha",
+ "cell_size": [
+  226,
+  235
+ ],
+ "lantern_height_px": 200,
+ "anchor_in_cell": [
+  113,
+  117
+ ],
+ "anchor_is": "centre of the lantern",
+ "segments": {
+  "unlit": {
+   "path": "vigil_lantern/unlit",
+   "frames": 1,
+   "ticks_per_frame": 5,
+   "loop": false
+  },
+  "lighting": {
+   "path": "vigil_lantern/lighting",
+   "frames": 25,
+   "ticks_per_frame": 5,
+   "loop": false
+  },
+  "lit_loop": {
+   "path": "vigil_lantern/lit_loop",
+   "frames": 8,
+   "ticks_per_frame": 5,
+   "loop": true
+  }
+ }
+}

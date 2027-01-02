@@ -254,7 +254,9 @@ const MOVES = {
       const json = (f) => JSON.parse(fs.readFileSync('data/characters/augustus/raw/' + f, 'utf8'));
       const body = ['idle', 'walk_forward', 'walk_back', 'crouch_enter', 'crouch_loop', 'crouch_exit', '5L', '5M', '5H', '5S', '2L', '2M', '2H', '5R_plant', '236_attract', '214_repel', '2R_recall', '623_groundwire', 'jump_start', 'jump_air', 'jump_land', 'jL', 'jM', 'jH', 'jS', '623_groundwire_throw', 'dash_forward', 'dash_back', 'air_dash', 'air_backdash', '214M_repel', '214H_repel', '214L_repel_rod', 'jR', 'j236_skyhook', 'j236_skyhook_throw',
         // Dec 30: hit reactions, knockdown, get-up, parry, Absolve (whole clips)
-        'throw_attempt', 'absolve', 'air_hit', 'crouch_hit', 'getup', 'hit_stand_high', 'hit_stand_low', 'knockdown', 'launch', 'parry', 'tumble'].flatMap((n) => {
+        'throw_attempt', 'absolve', 'air_hit', 'crouch_hit', 'getup', 'hit_stand_high', 'hit_stand_low', 'knockdown', 'launch', 'parry', 'tumble',
+        // Jan 1: the forward knee, and two new hit states (backflip tumble, air spin: raw/Backflip_Tumble_and_6M_Brief.md)
+        '6M', 'backflip_enter', 'backflip_loop', 'air_spin_enter', 'air_spin_loop'].flatMap((n) => {
         const j = json(`${n}/${n}.json`), files = j.frames.map((f) => f.file.replace(/^frames\/|\.png$/g, ''));
         return [['frames', '', null], ['frames_key', '-crimson', 'crimson']].map(([set, tag, recolour]) => ({
           out: `${n.replaceAll('_', '-')}${tag}.png`, anchor: j.origin_in_canvas, at: [0, 0], recolour, frames: files.map((f) => `${n}/${set}/${f}`),
@@ -294,10 +296,27 @@ const MOVES = {
     dir: 'data/characters/augustus/', src: 'raw/', flat: true,
     get bodies() { return MOVES.augustus.bodies.filter((b) => ['rod-ground-burst.png', 'rod-crackle.png', 'rod-shock-burst.png', 'attract-pull.png', 'launch-blast.png', 'recall-catch.png', 'dust-stomp.png', 'dust-impact.png', 'dust-skid.png', 'grab-clamp.png', 'skyhook-sweep.png', 'heavy-hit.png', 'repel-pushoff-l.png', 'repel-pushoff-m.png', 'repel-pushoff-h.png'].includes(b.out) || b.out.startsWith('rod-overclock-')); },
   },
+  // augustus-hitfx (Jay, Dec 31): three yellow impact sparks drawn on top of his strikes' hits (raw/hit_fx, brief and
+  // augustus_hit_fx.json there; anchors = anchor_in_cell, the point of impact; they fan to the right).
+  'augustus-hitfx': {
+    dir: 'data/characters/augustus/', src: 'raw/hit_fx/', flat: true,
+    bodies: [['light', 14, [73, 218]], ['medium', 18, [118, 298]], ['heavy', 22, [262, 296]]].map(([k, n, anchor]) => ({ out: `hit-spark-${k}.png`, anchor, at: [0, 0], frames: numbered(n).map((f) => `${k}/${f}`) })),
+  },
+  // augustus-circuit (Jay, Jan 1): his super Full Circuit (raw/full_circuit, briefs there): the body in both colours and
+  // four lightning effects, each one sheet of its segments in order (start, loop, end / travel, fade), in rows.
+  'augustus-circuit': {
+    dir: 'data/characters/augustus/', src: 'raw/', flat: true,
+    bodies: [
+      ...[['frames', '', null], ['frames_key', '-crimson', 'crimson']].map(([set, tag, recolour]) => ({ out: `full-circuit${tag}.png`, anchor: [265, 724], at: [0, 0], recolour, columns: 9, frames: numbered(34).map((f) => `full_circuit/motion/super_full_circuit/${set}/${f}`) })),
+      ...[['arm_crackle', 'circuit-arm', [62, 239], [['start', 6], ['loop', 10], ['end', 5]], 21], ['fist_burst', 'circuit-fist', [423, 266], [['start', 6], ['loop', 10], ['end', 6]], 6],
+        ['rod_column', 'circuit-column', [540, 841], [['start', 6], ['loop', 10], ['end', 7]], 6], ['floor_surge', 'circuit-surge', [5, 134], [['travel', 7], ['fade', 6]], 1]]
+        .map(([n, out, anchor, segs, columns]) => ({ out: out + '.png', anchor, at: [0, 0], columns, frames: segs.flatMap(([s, c]) => numbered(c).map((f) => `full_circuit/effects/${n}/${s}/${f}`)) })),
+    ],
+  },
   // augustus-new: only the newest body sheet(s), so one new move can be cut without re-cutting them all.
   'augustus-new': {
     dir: 'data/characters/augustus/', src: 'raw/', flat: true,
-    get bodies() { return MOVES.augustus.bodies.filter((b) => ['throw-attempt', 'throw-a', 'throw-b'].includes(b.out.replace(/(-crimson)?\.png$/, '')) || b.out.startsWith('guard-')); },
+    get bodies() { return MOVES.augustus.bodies.filter((b) => ['6M', 'backflip-enter', 'backflip-loop', 'air-spin-enter', 'air-spin-loop'].includes(b.out.replace(/(-crimson)?\.png$/, ''))); }, // (Jan 1; before: the throw sheets and guard-*)
   },
   // neta-cashout (Dec 27): his Rite Cashout, the Daiga dome (raw/rite_cashout; body anchor = origin_in_canvas, both effect
   // layers share one cell and one anchor = his origin).
@@ -337,6 +356,13 @@ const MOVES = {
   'neta-react': {
     dir: 'data/characters/neta/', src: 'raw/', flat: true,
     bodies: [['launch', 8, [274, 713]], ['launch_fall', 7, [270, 730]], ['air_recover', 9, [311, 706]], ['knockdown', 11, [335, 706]], ['getup_back', 13, [295, 706]], ['crumple', 17, [304, 706]], ['spin_start', 3, [336, 706]], ['spin_loop', 8, [290, 722]]]
+      .map(([n, count, anchor]) => ({ out: `${n.replaceAll('_', '-')}.png`, anchor, at: [0, 0], frames: numbered(count).map((f) => `${n}/frames/${f}`) })),
+  },
+  // neta-whirl (Jan 1): two new hit states, the backflip tumble and the air spin (raw/<name>; anchors = origin_in_canvas;
+  // brief raw/Backflip_Tumble_and_6M_Brief.md).
+  'neta-whirl': {
+    dir: 'data/characters/neta/', src: 'raw/', flat: true,
+    bodies: [['backflip_enter', 7, [285, 706]], ['backflip_loop', 9, [297, 706]], ['air_spin_enter', 6, [376, 509]], ['air_spin_loop', 11, [378, 480]]]
       .map(([n, count, anchor]) => ({ out: `${n.replaceAll('_', '-')}.png`, anchor, at: [0, 0], frames: numbered(count).map((f) => `${n}/frames/${f}`) })),
   },
   // neta-parry (Dec 27): the parry attempt and the successful parry (raw/parry, raw/parry_success; anchors = origin_in_canvas).

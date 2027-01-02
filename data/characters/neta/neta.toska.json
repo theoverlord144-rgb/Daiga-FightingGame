@@ -4434,6 +4434,8 @@
         ]
       }
     },
+    {"id":"hitBackflip","name":"Backflip tumble (art.hit.backflip: enter, then the loop)","sprite":{"image":"sheets/backflip-loop.png","columns":9,"rows":1,"count":9,"frameW":303,"frameH":307,"originX":161,"originY":382,"scale":0.5,"holds":[3,3,2,3,3,2,3,3,2]}},
+    {"id":"hitAirSpin","name":"Air spin (art.hit.airSpin: enter, then the loop)","sprite":{"image":"sheets/air-spin-loop.png","columns":11,"rows":1,"count":11,"frameW":409,"frameH":163,"originX":205,"originY":211,"scale":0.5,"holds":[2,2,2,2,2,3,2,2,2,2,3]}},
     {
       "id": "grabbed",
       "name": "Held in an air grab: the launched pose",
@@ -9772,7 +9774,7 @@
             2
           ]
         }
-      }
+      }, "backflip": { "states": ["hitBackflip"], "start": { "sprite": { "image": "sheets/backflip-enter.png", "columns": 7, "rows": 1, "count": 7, "frameW": 296, "frameH": 384, "originX": 154, "originY": 382, "scale": 0.5 }, "holds": [2, 2, 2, 2, 2, 2, 2] }, "loop": { "sprite": { "image": "sheets/backflip-loop.png", "columns": 9, "rows": 1, "count": 9, "frameW": 303, "frameH": 307, "originX": 161, "originY": 382, "scale": 0.5 }, "holds": [3, 3, 2, 3, 3, 2, 3, 3, 2] } }, "airSpin": { "states": ["hitAirSpin"], "start": { "sprite": { "image": "sheets/air-spin-enter.png", "columns": 6, "rows": 1, "count": 6, "frameW": 404, "frameH": 269, "originX": 204, "originY": 276, "scale": 0.5 }, "holds": [2, 2, 2, 2, 2, 2] }, "loop": { "sprite": { "image": "sheets/air-spin-loop.png", "columns": 11, "rows": 1, "count": 11, "frameW": 409, "frameH": 163, "originX": 205, "originY": 211, "scale": 0.5 }, "holds": [2, 2, 2, 2, 2, 3, 2, 2, 2, 2, 3] } }
     }
   },
   "tuning": {
@@ -10169,69 +10171,7 @@
         "minVal": 0.2
       }
     ],
-    "regionSheets": [
-      "sheets/214.png",
-      "sheets/236.png",
-      "sheets/2H.png",
-      "sheets/2L.png",
-      "sheets/2M.png",
-      "sheets/2R.png",
-      "sheets/4H.png",
-      "sheets/5H.png",
-      "sheets/5L.png",
-      "sheets/5M.png",
-      "sheets/5S.png",
-      "sheets/air-backdash.png",
-      "sheets/air-block-enter.png",
-      "sheets/air-block-hit.png",
-      "sheets/air-block-loop.png",
-      "sheets/air-dash.png",
-      "sheets/air-recover.png",
-      "sheets/backdash.png",
-      "sheets/block-enter.png",
-      "sheets/block-hit.png",
-      "sheets/block-loop.png",
-      "sheets/crouch-block-enter.png",
-      "sheets/crouch-block-hit.png",
-      "sheets/crouch-block-loop.png",
-      "sheets/crouch-enter.png",
-      "sheets/crouch-hit.png",
-      "sheets/crouch-idle.png",
-      "sheets/crumple.png",
-      "sheets/dash-forward.png",
-      "sheets/getup-back.png",
-      "sheets/hit-high.png",
-      "sheets/hit-low.png",
-      "sheets/idle.png",
-      "sheets/jH.png",
-      "sheets/jL.png",
-      "sheets/jM.png",
-      "sheets/jS.png",
-      "sheets/jump-air.png",
-      "sheets/jump-land.png",
-      "sheets/jump-start.png",
-      "sheets/knockdown.png",
-      "sheets/launch-fall.png",
-      "sheets/launch.png",
-      "sheets/parry-success.png",
-      "sheets/parry.png",
-      "sheets/rite-cashout.png",
-      "sheets/spin-loop.png",
-      "sheets/spin-start.png",
-      "sheets/stance-H.png",
-      "sheets/stance-L.png",
-      "sheets/stance-M.png",
-      "sheets/stance-enter.png",
-      "sheets/stance-exit.png",
-      "sheets/stance.png",
-      "sheets/super.png",
-      "sheets/throw-break.png",
-      "sheets/throw-hit-a.png",
-      "sheets/throw-hit-b.png",
-      "sheets/throw-whiff.png",
-      "sheets/walk-back.png",
-      "sheets/walk-forward.png"
-    ],
+    "regionSheets": ["sheets/214.png", "sheets/236.png", "sheets/2H.png", "sheets/2L.png", "sheets/2M.png", "sheets/2R.png", "sheets/4H.png", "sheets/5H.png", "sheets/5L.png", "sheets/5M.png", "sheets/5S.png", "sheets/air-backdash.png", "sheets/air-block-enter.png", "sheets/air-block-hit.png", "sheets/air-block-loop.png", "sheets/air-dash.png", "sheets/air-recover.png", "sheets/backdash.png", "sheets/block-enter.png", "sheets/block-hit.png", "sheets/block-loop.png", "sheets/crouch-block-enter.png", "sheets/crouch-block-hit.png", "sheets/crouch-block-loop.png", "sheets/crouch-enter.png", "sheets/crouch-hit.png", "sheets/crouch-idle.png", "sheets/crumple.png", "sheets/dash-forward.png", "sheets/getup-back.png", "sheets/hit-high.png", "sheets/hit-low.png", "sheets/idle.png", "sheets/jH.png", "sheets/jL.png", "sheets/jM.png", "sheets/jS.png", "sheets/jump-air.png", "sheets/jump-land.png", "sheets/jump-start.png", "sheets/knockdown.png", "sheets/launch-fall.png", "sheets/launch.png", "sheets/parry-success.png", "sheets/parry.png", "sheets/rite-cashout.png", "sheets/spin-loop.png", "sheets/spin-start.png", "sheets/stance-H.png", "sheets/stance-L.png", "sheets/stance-M.png", "sheets/stance-enter.png", "sheets/stance-exit.png", "sheets/stance.png", "sheets/super.png", "sheets/throw-break.png", "sheets/throw-hit-a.png", "sheets/throw-hit-b.png", "sheets/throw-whiff.png", "sheets/walk-back.png", "sheets/walk-forward.png", "sheets/backflip-enter.png", "sheets/backflip-loop.png", "sheets/air-spin-enter.png", "sheets/air-spin-loop.png"],
     "colors": [
       {
         "name": "Original",

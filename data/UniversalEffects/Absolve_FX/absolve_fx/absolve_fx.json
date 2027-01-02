@@ -1,0 +1,124 @@
+{
+ "blend": "additive",
+ "ticks_per_second": 60,
+ "ticks_per_frame": 2,
+ "anchor_note": "every effect is anchored at its centre; place the anchor on the bursting fighter chest (about 55% of their height above the floor)",
+ "effects": {
+  "bubble": {
+   "path": "bubble",
+   "frames": 8,
+   "ticks": 16,
+   "start_tick": 0,
+   "cell": [
+    1440,
+    810
+   ],
+   "anchor_in_cell": [
+    720,
+    405
+   ],
+   "layer": "screen",
+   "source_frames": [
+    16,
+    19,
+    22,
+    25,
+    31,
+    40,
+    52,
+    55
+   ],
+   "draw": "scale so the cell is 1.3x the screen height; its blades are meant to run off screen"
+  },
+  "pop": {
+   "path": "pop",
+   "frames": 4,
+   "ticks": 8,
+   "start_tick": 18,
+   "cell": [
+    493,
+    493
+   ],
+   "anchor_in_cell": [
+    247,
+    247
+   ],
+   "layer": "fighter",
+   "source_frames": [
+    73,
+    79,
+    85,
+    88
+   ],
+   "draw": "game pixels, scale 1.0 (disc about 400 px across)"
+  },
+  "rings": {
+   "path": "rings",
+   "frames": 11,
+   "ticks": 22,
+   "start_tick": 28,
+   "cell": [
+    1118,
+    1080
+   ],
+   "anchor_in_cell": [
+    559,
+    540
+   ],
+   "layer": "fighter",
+   "source_frames": [
+    105,
+    107,
+    109,
+    112,
+    115,
+    118,
+    121,
+    124,
+    128,
+    132,
+    136
+   ],
+   "draw": "game pixels, scale 1.0 (outer ring about 1080 px across)"
+  },
+  "burst": {
+   "path": "burst",
+   "frames": 13,
+   "ticks": 26,
+   "start_tick": 24,
+   "cell": [
+    1440,
+    810
+   ],
+   "anchor_in_cell": [
+    720,
+    405
+   ],
+   "layer": "fighter",
+   "source_frames": [
+    80,
+    82,
+    85,
+    88,
+    91,
+    94,
+    98,
+    103,
+    108,
+    112,
+    115,
+    118,
+    121
+   ],
+   "draw": "game pixels, scale 1.0 (ring and X together, about 1300 px wide, 700 px tall); scales with the camera, never fills the screen"
+  }
+ },
+ "sequence_ticks": {
+  "0": "Absolve pressed: fight freezes, stage dims to 40%, bubble",
+  "16": "bubble gone, 2 dark ticks",
+  "18": "pop",
+  "24": "burst (ring and X) = the hit; attacker is flung; stage back to full brightness",
+  "28": "rings",
+  "50": "end"
+ }
+}

@@ -164,7 +164,7 @@ test('Augustus: every arm strike plays its lightning on the hit drawing, hit or 
     }
   }
   assert.ok(file.effects.arc2H.sprite.image.endsWith('spark-arc-rise.png'), 'the 2H arc is the upside-down one');
-  for (const name of Object.keys(file.effects)) if (file.effects[name].sprite.additive && name !== 'rodCrackle') // (the rod's standing crackle: the brief says about half strength)
+  for (const name of Object.keys(file.effects)) if (file.effects[name].sprite.additive && name !== 'rodCrackle' && !name.startsWith('hitSpark')) // (the rod's standing crackle: the brief says about half strength; the impact sparks: Jay set them to 100%, Dec 31)
     assert.equal(file.art.opacity[name], 0.8, name + ' starts at 80%'); // (every lightning effect; the sinking rod is not one)
 });
 
@@ -498,9 +498,9 @@ const now = () => true, onHit = (g) => g.cues.some((c) => c.type === 'hit'), onT
 const inState = (s, fr = 0) => (g) => g.players[0].state === s && g.players[0].frame >= fr, idle = inState('idle');
 const LOOP = [[onHit, '5*2 5+S 5'], [onHit, '5*2 5+R 5'], [inState('plant', 9), '2 3 6+M 5']];
 
-test('Augustus: the chains go light, medium, heavy, S and never back; Plant is not one of the "specials" a normal cancels into', () => {
+test('Augustus: the chains go light, medium, heavy, S and never back (lights also chain into lights, by their own later window: Jay, Dec 31); Plant is not one of the "specials" a normal cancels into', () => {
   const file = loadJSON(PATH), c = loadChar(PATH);
-  assert.deepEqual(file.gatlings, { '5L': ['5M', '2M', '5H', '2H', '5S'], '2L': ['5M', '2M', '5H', '2H', '5S'], '5M': ['5H', '2H', '5S'], '5H': ['5S'], 'j.L': ['j.M', 'j.H'], 'j.M': ['j.H'] });
+  assert.deepEqual(file.gatlings, { '5L': ['6M', '5M', '2M', '5H', '2H', '5S'], '2L': ['6M', '5M', '2M', '5H', '2H', '5S'], '5M': ['6M', '5H', '5S', '2H'] /* Jay added 5M > 6M on the CANCELS page, Jan 1 */, '5H': ['5S'], '6M': ['5H', '2H', '5S'], 'j.L': ['j.M', 'j.H'], 'j.M': ['j.H'] });
   const into = (id, on) => c.states[id].cancels.filter((w) => w[on]).flatMap((w) => [...w.into]);
   for (const id of ['5S', '2M', '5H']) { assert.ok(into(id, 'hit').includes('plant'), id + ' > Plant on hit'); assert.ok(!into(id, 'block').includes('plant'), id + ' > Plant never on block'); }
   assert.deepEqual(into('5S', 'hit'), ['plantBack', 'plant'], '5S cancels into nothing else (the two Plants: in front, or behind him with back held)');
@@ -1251,4 +1251,236 @@ test('Augustus: each Awakening card has a demonstration that shows its change an
   assert.ok(grip.foe.has('grabbed') && grip.foe.has('hitStand'), 'Iron Grip: grabbed, then set down standing');
   assert.ok(grip.hits >= 5, 'Iron Grip: the follow-up combos (' + grip.hits + ' hits)');
   assert.ok(run(2).cues.has('guardDischarge'), 'Live Guard: the full charge goes off on a blocked strike');
+});
+
+// ---------- Lights chain into lights, three times (Jay, Dec 31) ----------
+
+test('Augustus: a light chains into itself and the other light, three times in a string, on hit and on block', async () => {
+  const { RAW } = await import('../src/core/input.js');
+  const file = loadJSON('data/characters/augustus/augustus.toska.json');
+  assert.deepEqual(file.chainUses, { L: 3 }, 'his own limit; the game\'s is two');
+  // Not in the chain table: a window of their own that opens 6 frames after the light touches, so they don't machine-gun
+  // (Jay: "maybe not that fast"), and the light keeps its full hitstun when repeated so the three still combo.
+  for (const [id, hit] of [['5L', 4], ['2L', 5]]) {
+    const m = file.moves.find((x) => x.id === id);
+    assert.deepEqual(m.cancels.map((w) => [w.from, w.into, w.on]), [[hit + 6, ['5L', '2L'], ['hit', 'block']]], `${id}'s light window`);
+    assert.equal(m.repeatHitstun, 10000);
+    assert.ok(!file.gatlings[id].includes('5L') && !file.gatlings[id].includes('2L'));
+  }
+  /** Press light (standing or crouching) five times, each right after the one before touches. */
+  const mash = (low, guard) => {
+    const W = loadWorld('data/characters/augustus/augustus.toska.json', 'data/characters/avner/avner.toska.json');
+    const g = createGame(W), [a, d] = g.players;
+    a.x = -3000; d.x = 3000; d.holdGround = 1;
+    let touched = 0, best = 0, first = -1, second = -1;
+    for (let f = 0; f < 60; f++) {
+      step(g, [f >= 6 && f % 2 === 0 ? RAW.L | low : low, guard], W); // mashing
+      if (g.cues.some((c) => (c.type === 'hit' || c.type === 'block') && c.p === 0)) { touched++; if (first < 0) first = f; else if (second < 0) second = f; }
+      best = Math.max(best, d.combo?.hits ?? 0);
+    }
+    assert.ok(second - first >= 18, `mashed lights land ${second - first} frames apart (8 of them the hit pause): not a machine gun`);
+    return { touched, best };
+  };
+  assert.deepEqual(mash(0, 0), { touched: 3, best: 3 }, '5L three times is a three-hit combo; a fourth does not come out');
+  assert.deepEqual(mash(RAW.DOWN, 0), { touched: 3, best: 3 }, '2L the same');
+  assert.equal(mash(0, RAW.RIGHT).touched, 3, 'three blocked 5Ls');
+  assert.equal(mash(RAW.DOWN, RAW.RIGHT | RAW.DOWN).touched, 3, 'three blocked 2Ls');
+  // Everyone else keeps the game's limit of two.
+  assert.equal(loadChar('data/characters/neta/neta.toska.json').chainUses, null);
+});
+
+test('Augustus: his yellow impact sparks sit on top of his strikes\' hits, at the brief\'s sizes and timing (Jay, Dec 31)', () => {
+  const file = loadJSON(`${DIR}augustus.toska.json`), B = loadJSON(`${DIR}raw/hit_fx/augustus_hit_fx.json`);
+  const HP = file.art.hitPulse;
+  assert.ok(!HP.only && !HP.other, 'on top of what he has: the usual sparks and his lightning stay, and only the listed strikes get it');
+  for (const [k, name] of [['light', 'hitSparkLight'], ['medium', 'hitSparkMedium'], ['heavy', 'hitSparkHeavy']]) {
+    const fx = file.effects[name], b = B.effects[k];
+    assert.ok(fs.existsSync(new URL(`../${DIR}${fx.sprite.image}`, import.meta.url)), fx.sprite.image);
+    assert.equal(fx.sprite.count, b.frames);
+    assert.deepEqual(fx.holds, Array(b.frames).fill(b.ticks_per_frame), 'two ticks a drawing');
+    assert.equal(fx.sprite.additive, true);
+    assert.equal(fx.faces, 1, 'fans out the way the attack travels, whichever way he faces (Jay, Dec 31, second word: reversed again)');
+    assert.equal(file.art.opacity[name], 0.7, 'Jay, Dec 31: lowered from full strength');
+  }
+  // Light, medium and heavy strikes each get their own size; throws, rods and shocks get none.
+  const size = (id) => HP.moves[id]?.replace('hitSpark', '');
+  assert.deepEqual(['5L', '2L', 'j.L'].map(size), ['Light', 'Light', 'Light']);
+  assert.deepEqual(['5M', '2M', 'j.M', '5S'].map(size), Array(4).fill('Medium')); // 5S: the medium one (Jay, Dec 31)
+  assert.deepEqual(['5H', '2H', 'j.H', 'j.S'].map(size), Array(4).fill('Heavy'));
+  for (const id of Object.keys(HP.moves)) assert.ok(file.moves.some((m) => m.id === id), id);
+  // Turned to the way each blow travels (Jay, Dec 31): the rising knee sprays down and back, the two-hand smash up
+  // and back, the upward elbow straight down. Only moves that get a spark carry an angle.
+  assert.ok(HP.angles['j.L'] > 0 && HP.angles['j.L'] < 90, 'j.L: a rising blow');
+  assert.ok(HP.angles['j.M'] < 0 && HP.angles['j.M'] > -90, 'j.M: a falling blow');
+  assert.equal(HP.angles['2H'], 90, '2H: straight up');
+  for (const id of Object.keys(HP.angles)) assert.ok(HP.moves[id], id);
+  assert.ok(file.effects.hitSparkHeavy.sprite.scale < file.effects.hitSparkLight.sprite.scale, 'the heavy one is drawn smaller than cut (Jay: "too much")');
+  for (const id of ['6H', '4H', 'groundWireThrow', 'skyhookThrow', 'rodShock', 'rodBlast', 'rodFly']) assert.equal(HP.moves[id], undefined);
+});
+
+// ---- Jan 1 (Jay: "added full circuit"): the level 1 super, raw/full_circuit (briefs there) ----
+import { cutinFrame } from '../src/render/cutin.js';
+const FC = DIR + 'raw/full_circuit/';
+/** Augustus at x with a bar of Devotion and rods standing at the given places ([x, overclocked]); Avner `gap` px in front. */
+const circuit = (keys, { x = -300, gap = 100, rods = [], bars = 1, p2 = () => 0 } = {}) => {
+  const world = loadWorld(PATH, 'data/characters/avner/avner.toska.json'), g = createGame(world);
+  world.battle.maxGapUnits = 0;
+  const full = loadJSON(PATH).projectiles.rod.charge.full;
+  g.players[0].x = x * 100; g.players[1].x = (x + gap) * 100; g.players[0].meter = bars * 10000;
+  for (const [r, over] of rods) g.projectiles.push({ owner: 0, kind: 'rod', x: r * 100, y: 0, facing: 1, age: 30, vx: 0, vy: 0, hit: 0, ...(over ? { chg: full } : {}) });
+  const ins = script(keys), ev = [], mine = new Set(), theirs = new Set(), hp0 = g.players[1].health;
+  let flashAt = -1, flash = 0, spans = [];
+  for (let f = 0; f < ins.length; f++) {
+    step(g, [ins[f], p2(g, f)], world);
+    mine.add(g.players[0].state); theirs.add(g.players[1].state);
+    for (const c of g.cues) {
+      if (c.type === 'superflash') { flashAt = g.players[0].frame; flash = c.frames; }
+      if (['hit', 'block', 'spawn', 'projectileEnd', 'fire'].includes(c.type)) ev.push(c.type + ':' + (c.move ?? c.name ?? c.count ?? '') + (c.why ? ':' + c.why : ''));
+    }
+    for (const q of g.projectiles) if (q.kind === 'circuitSurge' && q.age === 0) spans.push([q.x / 100, q.facing, q.span / 100]);
+  }
+  return { g, world, ev, mine, theirs, flashAt, flash, spans, dmg: hp0 - g.players[1].health, meter: g.players[0].meter, rodsLeft: g.projectiles.filter((q) => q.kind === 'rod').length };
+};
+const SUPER = '5*5 2 3 6 2 3 6+S 5*260';
+
+test('Full Circuit: the brief\'s 34 drawings on the brief\'s holds, the freeze on drawing 5, the hit on drawing 9, one bar', () => {
+  const c = loadChar(PATH), b = loadJSON(FC + 'motion/super_full_circuit/super_full_circuit.json'), file = loadJSON(PATH);
+  const frames = c.states.fullCircuit.frames;
+  assert.equal(frames.length, b.total_ticks);
+  assert.deepEqual(frames.map((f) => f.sprite.index), b.frames.flatMap((f, i) => Array(f.hold_ticks).fill(i)));
+  const firstHit = frames.findIndex((f) => f.hit?.length);
+  assert.equal(firstHit, b.startup_ticks, 'the fists hit on the slam tick');
+  assert.equal(frames[firstHit].sprite.index, b.hit_frame - 1);
+  for (let i = 0; i <= firstHit; i++) assert.ok(frames[i].invStrike && frames[i].invThrow, 'invincible through the slam, frame ' + i);
+  const move = file.moves.find((m) => m.id === 'fullCircuit'), flash = move.timeline.find((e) => e.superFlash);
+  assert.equal(frames[flash.at].sprite.index, 4, 'the freeze holds the raised pose');
+  assert.equal(move.kind, 'super'); assert.equal(move.level, 1);
+  const none = circuit(SUPER, { bars: 0 }), one = circuit(SUPER, { gap: 700 }); // (out of reach: a hit would pay Devotion back)
+  assert.ok(!none.mine.has('fullCircuit'), 'no bar, no super');
+  assert.ok(one.mine.has('fullCircuit')); assert.equal(one.meter, 0, 'it costs the bar');
+  assert.equal(one.flashAt, flash.at);
+  // the film: its freeze is the short cut's length at 60 a second plus the two white flashes, and the file is there
+  const cut = loadJSON(FC + 'cinematic/full_circuit_cinematic.json'), C = file.art.cutins.fullCircuit;
+  assert.equal(one.flash, Math.round(cut.cuts.short.frames.length / cut.frames_per_second * 60) + 2 * C.flash);
+  assert.ok(fs.existsSync(DIR + 'cinematic/' + C.video));
+  // every effect sheet holds the brief's cells, two frames each
+  const fx = loadJSON(FC + 'effects/full_circuit_fx.json').effects, cells = (n) => Object.values(fx[n].segments).reduce((s, g) => s + g.frames, 0);
+  assert.equal(file.effects.circuitFist.sprite.count, cells('fist_burst')); assert.deepEqual(file.effects.circuitFist.holds, Array(cells('fist_burst')).fill(2));
+  assert.equal(file.projectiles.circuitColumn.sprite.count, cells('rod_column')); assert.equal(file.projectiles.circuitColumn.lifetime, 2 * cells('rod_column'));
+  assert.equal(file.projectiles.circuitSurge.sprite.count, cells('floor_surge')); assert.equal(file.projectiles.circuitSurge.lifetime, 2 * cells('floor_surge'));
+  const G = (190 / 700) * (0.55 / 0.5);
+  assert.ok(Math.abs(file.effects.circuitFist.at[0] - b.fists_on_ground.centre.x * G) <= 1, 'the burst sits between his fists');
+});
+
+test('Full Circuit: with no rod out it is one burst round his fists: a hard knockdown up close, nothing far away, and it can be guarded', () => {
+  const near = circuit(SUPER, { gap: 100 });
+  assert.deepEqual(near.ev.filter((e) => /^(hit|block)/.test(e)), ['hit:fullCircuit']);
+  assert.equal(near.dmg, 1500);
+  assert.ok(near.theirs.has('knockdown'), [...near.theirs].join(' '));
+  const far = circuit(SUPER, { gap: 400 });
+  assert.equal(far.dmg, 0); assert.ok(!far.ev.some((e) => e.startsWith('spawn')), 'nothing is made without a rod');
+  const held = circuit(SUPER, { gap: 100, p2: () => 2 }); // Avner holds away from him
+  assert.deepEqual(held.ev.filter((e) => /^(hit|block)/.test(e)), ['block:fullCircuit']);
+});
+
+test('Full Circuit: a bolt runs from his fists to every rod on the slam, then each rod fires a column and is used up', () => {
+  const r = circuit(SUPER, { gap: 400, rods: [[100, 0]] }); // he is at -300, Avner at 100, standing on the rod
+  const at = r.g.players[0].x / 100 + 18; // between his fists (he stands where the motion's forward steps left him)
+  assert.deepEqual(r.spans, [[at, 1, 100 - at]], 'one bolt, from between his fists to the rod');
+  assert.ok(r.ev.includes('projectileEnd:rod:recall') && r.ev.includes('spawn:circuitColumn') && r.ev.includes('fire:1'), r.ev.join(' '));
+  assert.deepEqual(r.ev.filter((e) => e.startsWith('hit')), ['hit:circuitColumn']);
+  assert.equal(r.dmg, 1500); assert.equal(r.rodsLeft, 0);
+  assert.ok(r.theirs.has('knockdown'));
+  const behind = circuit(SUPER, { gap: 400, rods: [[-500, 0]] }); // a rod behind him: its bolt runs the other way
+  assert.deepEqual(behind.spans, [[at, -1, at + 500]]);
+  assert.equal(behind.dmg, 0);
+});
+
+test('Full Circuit: caught between two rods they take both columns and the line between them; an overclocked rod blows instead', () => {
+  const two = circuit(SUPER, { gap: 400, rods: [[0, 0], [200, 0]] }); // Avner at 100, a rod 100 px to each side
+  const hits = two.ev.filter((e) => e.startsWith('hit'));
+  assert.ok(hits.includes('hit:circuitColumn') && two.ev.includes('spawn:rodLine') && two.ev.includes('fire:2'), two.ev.join(' '));
+  assert.ok(two.dmg > 1500, 'more than one burst: ' + two.dmg);
+  assert.equal(two.rodsLeft, 0);
+  const hot = circuit(SUPER, { gap: 400, rods: [[100, 1]] });
+  assert.ok(hot.ev.includes('projectileEnd:rod:hot') && hot.ev.includes('hit:rodBlast') && !hot.ev.includes('spawn:circuitColumn'), hot.ev.join(' '));
+});
+
+test('Full Circuit: the film covers the freeze: white in, the film with its name, white out (drawing only)', () => {
+  const C = { flash: 3 }, T = 139;
+  assert.deepEqual(cutinFrame(0, T, C), { white: 1, film: false, time: 0, title: 0 });
+  const mid = cutinFrame(60, T, C);
+  assert.ok(mid.film && mid.white === 0 && mid.title === 1); assert.equal(mid.time, 57 / 60);
+  assert.equal(cutinFrame(T - 1, T, C).white, 1); assert.equal(cutinFrame(T - 3, T, C).white, 1);
+  assert.ok(cutinFrame(T - 4, T, C).white === 0 && cutinFrame(T - 4, T, C).film);
+  assert.deepEqual(cutinFrame(T, T, C), { white: 0, film: false, time: 0, title: 0 });
+});
+
+// Jay, Jan 1: his 2H charges, like Avner's 5H. Still holding H on the last wind-up frame branches (branchIf) into 2HHold
+// (he stays coiled) and then 2HC: the same rising fist from its hit drawing on, harder, sending them higher in a tumble.
+test('Augustus 2H: a tap is the plain 2H; H held through the wind-up is the charged one, which sends them up in the backflip tumble; 5H does not charge', () => {
+  const A = loadChar(PATH), W = loadWorld(A, loadChar(AVNER));
+  const play = (keys) => {
+    const g = createGame(W); g.players[0].x = -3700; g.players[1].x = 3700;
+    const ins = script(keys), states = [], cues = [], victim = []; let top = 0;
+    for (let f = 0; f < ins.length; f++) { step(g, [ins[f], 0], W); states.push(g.players[0].state); victim.push(g.players[1].state); top = Math.max(top, g.players[1].y); for (const c of g.cues) cues.push(c); }
+    return { states, cues, victim, top, air: victim.filter((s) => s !== 'idle' && !s.startsWith('knockdown') && s !== 'wakeup').length };
+  };
+  const tap = play('2*16 2+H 2 5*100');
+  assert.ok(!tap.states.includes('2HHold') && !tap.states.includes('2HC'), 'a tap never charges');
+  assert.equal(tap.cues.filter((c) => c.type === 'hit' && c.move === '2H').length, 1);
+  const held = play('2*16 2+H*16 5*110');
+  const start = held.states.indexOf('2H'), at = A.states['2H'].move.startup - 2;
+  assert.equal(held.states.indexOf('2HHold') - start, at, 'branches on the last wind-up frame');
+  assert.equal(held.states.indexOf('2HC') - held.states.indexOf('2HHold'), A.states['2HHold'].frames.length, 'then the charged fist');
+  assert.equal(held.cues.filter((c) => c.type === 'hit' && c.move === '2H').length, 0, 'the plain one never comes out');
+  assert.equal(held.cues.filter((c) => c.type === 'hit' && c.move === '2HC').length, 1);
+  assert.ok(held.victim.includes('hitBackflip'), 'they go up in the backflip tumble: ' + [...new Set(held.victim)].join(','));
+  assert.ok(!tap.victim.includes('hitBackflip'), 'the plain 2H keeps its tumble');
+  assert.ok(held.top > tap.top, 'sent higher than the plain 2H');
+  assert.ok(held.air > tap.air, 'and in the air longer: floatier');
+  const C = A.states['2HC'].move, H = A.states['2H'].move;
+  assert.ok(C.damage > H.damage);
+  assert.deepEqual([C.active, C.recovery, C.guard], [H.active, H.recovery, H.guard], 'the fist itself is 2H from its hit drawing on');
+  assert.equal(A.states['2HC'].frames[0].sprite.index, A.states['2H'].frames[H.startup - 1].sprite.index, 'it opens on the hit drawing');
+  assert.equal(A.states['2HHold'].frames[0].sprite.index, A.states['2H'].frames[at].sprite.index, 'the hold shows the coiled drawing');
+  assert.ok(A.states['2HC'].cancels.some((w) => w.hit && [...w.into].includes('#jump')), 'up on hit still follows');
+  const early = play('2*16 2+H*5 5*100');
+  assert.ok(!early.states.includes('2HHold'), 'let go early: the plain 2H');
+  assert.equal((A.states['5H'].branchIf ?? []).length, 0, '5H is as it was');
+  assert.ok(!A.states['5HC'] && !A.states['5HHold']);
+});
+
+// Jay, Jan 1 (raw/Backflip_Tumble_and_6M_Brief.md): the forward knee, and drawings for the two new hit states.
+test('Augustus 6M: the forward knee on the brief\'s holds and hit drawing, steps in, chains from lights and into heavies; he and Neta have drawings for the backflip tumble and the air spin', () => {
+  const file = loadJSON(PATH), A = loadChar(PATH), W = loadWorld(A, loadChar(AVNER));
+  const j = brief('6M'), m = file.moves.find((x) => x.id === '6M');
+  assert.deepEqual(m.sprite.holds, j.frames.map((f) => f.hold_ticks));
+  assert.equal(m.startup - 1, j.startup_ticks, 'hits on tick 13');
+  assert.equal(m.startup - 1 + m.active + m.recovery, j.total_ticks);
+  assert.equal(A.states['6M'].frames[m.startup - 1].sprite.index, j.hit_frame - 1, 'the hit drawing on the first active frame');
+  assert.ok(file.moves.findIndex((x) => x.id === '6M') < file.moves.findIndex((x) => x.id === '5M'), 'listed before 5M so forward + M is the knee');
+  const g = createGame(W); g.players[0].x = -5000; g.players[1].x = 5000;
+  const seen = []; let moved = 0; const x0 = g.players[0].x;
+  for (const raw of script('5*4 6+M 6 5*60')) { step(g, [raw, 0], W); for (const c of g.cues) if (c.type === 'hit') seen.push(c.move); if (g.players[0].state === '6M') moved = g.players[0].x - x0; }
+  assert.deepEqual(seen, ['6M'], 'it hits from 100 px');
+  assert.ok(moved >= 3000 && moved <= 4200, 'about 36 px forward (the brief\'s 120 canvas px): ' + moved / 100);
+  const g2 = createGame(W); g2.players[0].x = -4000; g2.players[1].x = 4000; let best = 0; const hits = [];
+  for (const raw of script('5*4 5+L 5*6 6+M 6*8 5*12 5+H 5*70')) { step(g2, [raw, 0], W); best = Math.max(best, g2.players[1].combo?.hits ?? 0); for (const c of g2.cues) if (c.type === 'hit') hits.push(c.move); }
+  // (forward is held through the jab's hit pause: the buffered press reads the direction when it comes out)
+  assert.ok(best >= 2 && hits[0] === '5L' && hits[1] === '6M', '5L > 6M combos: ' + hits.join(' '));
+  for (const [id, F] of [['augustus', file], ['neta', loadJSON('data/characters/neta/neta.toska.json')]]) {
+    for (const [k, st, folder] of [['backflip', 'hitBackflip', 'backflip'], ['airSpin', 'hitAirSpin', 'air_spin']]) {
+      const H = F.art.hit[k];
+      assert.deepEqual(H.states, [st]);
+      for (const [part, n] of [['start', folder + '_enter'], ['loop', folder + '_loop']]) {
+        const b = loadJSON(`data/characters/${id}/raw/${n}/${n}.json`);
+        assert.deepEqual(H[part].holds, b.frames.map((f) => f.hold_ticks), id + ' ' + n + ': the brief\'s holds');
+        assert.equal(H[part].sprite.count, b.frames.length);
+        assert.ok(fs.existsSync(`data/characters/${id}/${H[part].sprite.image}`), H[part].sprite.image);
+        if (id === 'augustus') assert.ok(fs.existsSync(DIR + H[part].sprite.image.replace('.png', '-crimson.png')), 'the crimson sheet too');
+      }
+      assert.ok(F.moves.some((x) => x.id === st), id + ' has a ' + st + ' entry for the editor');
+    }
+  }
 });

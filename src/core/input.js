@@ -217,6 +217,22 @@ export function dirMotionNow(inp, rules, name, facing, opts = {}) {
   return motionAt(inp, rules, name, facing, 0, opts);
 }
 
+/**
+ * The same, with a buffer: was the motion completed on any of the last `within` frames? Returns how many frames ago
+ * (0 = this frame; the most recent one wins), or -1. A dash tapped a few frames before the fighter is free still
+ * comes out (input.json dirBuffer).
+ */
+export function dirMotionWithin(inp, rules, name, facing, within = 1, opts = {}) {
+  const def = rules.motions[name];
+  const list = (opts.leniency ?? rules.leniency) && def.lenient ? def.lenient : def.steps;
+  const last = steps([list[list.length - 1]])[0];
+  for (let age = 0; age < within; age++) {
+    if (!(last & (1 << relDirAt(inp, age, facing))) || (last & (1 << relDirAt(inp, age + 1, facing)))) continue;
+    if (motionAt(inp, rules, name, facing, age, opts)) return age;
+  }
+  return -1;
+}
+
 /** Every motion completed by the button event at `endAge`, in the data's priority order. */
 export function motionsAt(inp, rules, facing, endAge = 0, opts = {}) {
   return rules.motionPriority.filter((name) => motionAt(inp, rules, name, facing, endAge, opts));

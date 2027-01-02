@@ -162,7 +162,7 @@ test('Absolve knocks the attacker back half a screen', () => {
   const a = g.players[0];
   const x = a.x;
   assert.ok(until(g, 'burst', RS));
-  assert.ok(until(g, 'hit', 0, 20), 'the Absolve hits the attacker');
+  assert.ok(until(g, 'hit', 0, 30), 'the Absolve hits the attacker'); // (30, was 20: the freeze below)
   assert.equal(a.state, 'hitStand');
   go(g, 30);
   assert.equal(x - a.x, px(480));
@@ -198,7 +198,7 @@ test('the bait: if the attacker blocks it, the burster has 40 frames of recovery
   assert.ok(until(g, 'burst', RS));
   // The attacker stops and holds back.
   enterState(a, T, 'idle');
-  assert.ok(until(g, 'block', 0, 20, RAW.LEFT), 'blocked');
+  assert.ok(until(g, 'block', 0, 30, RAW.LEFT), 'blocked');
   assert.equal(d.state, 'absolve_recovery');
   assert.equal(T.states.absolve_recovery.duration, 40);
   assert.ok(T.states.absolve_recovery.frames.every((f) => !f.invStrike), 'not invincible');
@@ -218,7 +218,7 @@ test('the bait: if the attacker blocks it, the burster has 40 frames of recovery
   // When it hits instead, the burster recovers normally.
   const g2 = comboed(400);
   assert.ok(until(g2, 'burst', RS));
-  assert.ok(until(g2, 'hit', 0, 20));
+  assert.ok(until(g2, 'hit', 0, 30));
   assert.equal(g2.players[1].state, 'absolve');
 });
 
@@ -266,4 +266,32 @@ test('Absolve and the Rite Cancel survive rollback: 4000 frames, rewinding 8 fra
   }, { frames: 4000, distance: 8 });
   assert.ok(r.ok, `desync at frame ${r.failFrame}: ${r.diff}`);
   assert.ok(cancels > 0 && absolves > 0, `Rite Cancels ${cancels}, Absolves ${absolves}`);
+});
+
+// Jay's Absolve effect brief (Jan 1): the fight freezes on the press, the burst hits on tick 24.
+test('Absolve opens with a 17-frame freeze of the whole game, and its burst hits 24 frames after the press', () => {
+  for (const id of ['absolve', 'absolve_air']) assert.deepEqual(BURST.moves[id].timeline[0], { at: 0, freeze: 17 }, id);
+  const g = comboed(400);
+  const [a, d] = g.players;
+  assert.ok(until(g, 'burst', RS));
+  assert.ok(g.cues.some((c) => c.type === 'freeze' && c.frames === 17 && c.p === 1), 'the freeze starts on the press');
+  assert.ok(!g.cues.some((c) => c.type === 'superflash'), 'not a super flash: no super effects, no cut-in');
+  assert.equal(g.flash, 17);
+  const ax = a.x, frame = d.frame;
+  go(g, 17);
+  assert.equal(g.flash, 0);
+  assert.deepEqual([a.x, d.frame], [ax, frame], 'nobody moved');
+  let n = 17, hit = null;
+  while (!hit && n < 40) { step(g, [0, 0], W); n++; hit = g.cues.find((c) => c.type === 'hit'); }
+  assert.equal(n, 24, 'the hit lands on tick 24');
+});
+
+test('a character\'s own drawings on Absolve keep its invincibility and freeze (Augustus)', () => {
+  const A = compileCharacter(loadJSON('data/characters/augustus/augustus.toska.json'), SYSTEM);
+  for (const id of ['absolve', 'absolve_air']) {
+    assert.ok(A.states[id].frames.slice(0, 20).every((f) => f.invStrike && f.invThrow), id + ' is invincible for 20 frames');
+    assert.ok(A.states[id].onEnter[0].some((e) => e.type === 'freeze' && e.value === 17), id + ' freezes');
+    assert.equal(A.states[id].frames[0].sprite.index, 1, 'he holds his curl through the freeze');
+    assert.equal(A.states[id].frames[7].sprite.index, 4, 'his burst drawing on the hit');
+  }
 });

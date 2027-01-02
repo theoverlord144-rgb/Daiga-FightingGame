@@ -4,7 +4,7 @@
 //   land              -> touching the ground ends air states
 // All fighter data lives on the player object in the game state; the character definition is read-only.
 
-import { BTN, readMotion, pressedWithin, relDirAt, dirMotionNow, chordWithin, motionAt, held as isHeld } from './input.js';
+import { BTN, readMotion, pressedWithin, relDirAt, dirMotionWithin, chordWithin, motionAt, held as isHeld } from './input.js';
 import { pct, px } from './fixed.js';
 import { createRelic, relicAction } from './relic.js';
 import { createPuppet, puppetAction } from './puppet.js';
@@ -46,7 +46,7 @@ export function refundRite(p, def, pctOfBar) {
 const hasRite = (p, def, n) => n <= 0 || riteUnlimited(p, def) || p.rite >= n;
 
 /** Hitstun states a fighter can tech out of once the combo has run past combo.json techOutAt. */
-const TECH_OUT_STATES = new Set(['hitStand', 'hitStandHeavy', 'hitCrouch', 'hitAir', 'hitLaunch', 'hitBounce', 'hitSpin', 'hitTumble', 'slide', 'crumple']);
+const TECH_OUT_STATES = new Set(['hitStand', 'hitStandHeavy', 'hitCrouch', 'hitAir', 'hitLaunch', 'hitBounce', 'hitSpin', 'hitTumble', 'hitBackflip', 'hitAirSpin', 'slide', 'crumple']);
 
 /**
  * The knockdown a fall ends in: the hard one (lying still, an OTG move can pick the fighter up) or the soft one
@@ -80,6 +80,7 @@ export function createFighter(def, side, x) {
     holdGround: 0, // training only: 1 = holding back guards on the spot, with no walk or dash back (0 in real play)
     forceCounter: 0, // training only: 1 = every hit on this fighter is a counter hit, 2 = a Witness counter (0 in real play)
     armorUsed: 0,
+    dirUsed: -1000, // game frame of the last dash double tap used, so one double tap = one dash (dashes are buffered: input.json dirBuffer)
     consumed: [-1, -1, -1, -1, -1], // game frame of the last press used per button, so one press = one move
     viaCancel: 0, // 1 = the current move was cancelled into (not started from a free state)
     string: {}, // reverse beat: how many times each normal has come out in the current string of chained normals
@@ -341,6 +342,12 @@ export function fireOnEnter(game, p, def, world) {
         game.flashBy = p.id;
         game.cues.push({ p: p.id, type: 'superflash', frames: v, x: p.x, y: p.y });
         break;
+      case 'freeze':
+        // The whole game freezes for v frames like a super's flash, without being one (Absolve): cue freeze, not superflash.
+        game.flash = v;
+        game.flashBy = p.id;
+        game.cues.push({ p: p.id, type: 'freeze', frames: v, x: p.x, y: p.y });
+        break;
       case 'meter':
         applyResources(p, def, { meter: v });
         break;
@@ -451,6 +458,39 @@ export function fireOnEnter(game, p, def, world) {
         game.projectiles.push(pr);
         game.cues.push({ p: p.id, type: 'spawn', name: v.into, x: old.x, y: old.y, facing: pr.facing });
         if (v.count) applyResources(p, def, { vars: { [v.count]: 1 } });
+        break;
+      }
+      case 'fire': {
+        // Every one of this fighter's listed projectiles still out is used up and becomes his projectile v.into where
+        // it stood (Augustus's Full Circuit: every rod fires). v.hot: one that is overclocked blows as its kind's
+        // hotInto instead. v.link: between each neighbouring pair of them no further apart than v.linkMax his projectile
+        // of that name is made, as wide as the gap. What is made faces away from him, so holding back from him guards it.
+        const out = game.projectiles.filter((q) => q.owner === p.id && !q.end && v.kinds.includes(q.kind)).sort((a, b) => a.x - b.x);
+        const o = game.players[1 - p.id], facing = o.x > p.x ? 1 : o.x < p.x ? -1 : p.facing;
+        for (const q of out) {
+          if (v.hot && overclocked(def, q) && def.projectiles[q.kind].hotInto) { q.end = 3; continue; }
+          q.end = 1;
+          spawnProjectile(game, world, p, def, { name: v.into, x: 0, y: 0 }, { x: q.x, y: 0, facing });
+        }
+        if (v.link) for (let i = 0; i + 1 < out.length; i++) {
+          const gap = out[i + 1].x - out[i].x, n = game.projectiles.length;
+          if (gap <= 0 || gap > v.linkMax) continue;
+          spawnProjectile(game, world, p, def, { name: v.link, x: 0, y: 0 }, { x: facing > 0 ? out[i].x : out[i + 1].x, y: 0, facing });
+          if (game.projectiles.length > n) game.projectiles[game.projectiles.length - 1].span = gap;
+        }
+        game.cues.push({ type: 'fire', p: p.id, x: p.x, y: 0, count: out.length });
+        break;
+      }
+      case 'trace': {
+        // His projectile v.with is made v.x ahead of him once for each of his listed projectiles still out, facing it
+        // and as wide as the gap to it (drawing: the floor surge running from Augustus's fists to every rod).
+        const fx = p.x + p.facing * v.x;
+        for (const q of game.projectiles.filter((r) => r.owner === p.id && !r.end && v.kinds.includes(r.kind))) {
+          const gap = Math.abs(q.x - fx), n = game.projectiles.length;
+          if (!gap) continue;
+          spawnProjectile(game, world, p, def, { name: v.with, x: 0, y: 0 }, { x: fx, y: 0, facing: q.x > fx ? 1 : -1 });
+          if (game.projectiles.length > n) game.projectiles[game.projectiles.length - 1].span = gap;
+        }
         break;
       }
       case 'spawn':
@@ -629,7 +669,11 @@ function pickCommand(game, p, def, world, allowed, reuse = '') {
     const a = pressedWithin(inp, BTN[b], buffer + cw);
     return a >= 0 && game.frame - a > p.consumed[BTN_INDEX[b]] && near(game.frame - a);
   });
+  // The newest press wins among plain normals: with a long press buffer a button pressed a few frames ago that could not
+  // come out (used up in the string, say) must not beat the one pressed now. Anything else keeps the list order.
+  const plain = (cmd) => cmd.kind === 'normal' && cmd.buttons.length === 1 && !cmd.motion && !cmd.throw;
   for (const pass of withAttack ? [0, 1] : [1]) {
+    let best = null;
     for (const cmd of def.commands) {
       if (pass === 0 && cmd.buttons === 'S' && !cmd.motion) continue; // first, everything but the plain S moves
       if (!allowed(cmd) || !stanceOk(cmd, def, p, dir)) continue;
@@ -645,8 +689,10 @@ function pickCommand(game, p, def, world, allowed, reuse = '') {
       if (!presses) continue;
       // An attack button's move takes the S pressed with it along, so that S can't start anything later.
       if (sFree && presses.S === undefined && ATTACK.some((b) => presses[b] !== undefined && near(presses[b]))) presses.S = sFrame;
-      return { cmd, presses };
+      if (!plain(cmd)) return best ?? { cmd, presses };
+      if (!best || presses[cmd.buttons] > best.presses[best.cmd.buttons]) best = { cmd, presses };
     }
+    if (best) return best;
   }
   return null;
 }
@@ -676,7 +722,8 @@ function riteAffords(p, def, world, cmd) {
 function usedUp(p, cmd, world) {
   const rule = world.combo.chainUses;
   if (!rule || cmd.kind !== 'normal') return false;
-  return (p.string[cmd.move] || 0) >= (rule[cmd.buttons] ?? rule.default ?? 1);
+  const own = world.chars[p.id].chainUses; // a character's own limits (by button) come before the game's
+  return (p.string[cmd.move] || 0) >= (own?.[cmd.buttons] ?? rule[cmd.buttons] ?? rule.default ?? 1);
 }
 const overCombo = (o, cmd) => !!o.combo && (cmd.perComboOf ?? [cmd.move]).reduce((n, id) => n + (o.combo.used[id] || 0), 0) >= cmd.perCombo;
 
@@ -982,10 +1029,11 @@ function decide(game, p, opp, def, world) {
     // Vow's guard: no blocking, walking or jumping. Dash out (for Devotion), keep holding, or let go to strike.
     const V = world.sys.vow;
     if (p.meter >= V.dashCost) {
-      const f = dirMotionNow(p.input, world.input, '66', p.facing);
-      if (f || dirMotionNow(p.input, world.input, '44', p.facing)) {
+      const tap = dashTap(game, p, world);
+      if (tap) {
         p.meter -= V.dashCost;
-        enterState(p, def, f ? 'dashF' : 'backdash');
+        p.dirUsed = tap.at;
+        enterState(p, def, tap.fwd ? 'dashF' : 'backdash');
         return;
       }
     }
@@ -1070,10 +1118,11 @@ function decide(game, p, opp, def, world) {
     // Airdash (66 / 44) and double jump (a fresh up), each limited per jump.
     // An air dash also needs height and a moment since leaving the ground (movement.json).
     if (canDash && p.airDashesUsed < stats.airDashes && p.y >= stats.airdashMinHeight && p.airTime >= stats.airdashMinTicks) {
-      const f = dirMotionNow(inp, rules, '66', p.facing);
-      if (f || dirMotionNow(inp, rules, '44', p.facing)) {
+      const tap = dashTap(game, p, world);
+      if (tap) {
         p.airDashesUsed++;
-        enterState(p, def, f ? 'airdashF' : 'airdashB');
+        p.dirUsed = tap.at;
+        enterState(p, def, tap.fwd ? 'airdashF' : 'airdashB');
         return;
       }
     }
@@ -1098,19 +1147,35 @@ function decide(game, p, opp, def, world) {
     p.jumpDir = dir;
     const dashed = p.state === 'dashF' || (p.state === 'dashStop' && p.skid * p.facing > 0); // out of a forward dash, or its glide
     // Down then up quickly (28) is a super jump.
-    enterState(p, def, dirMotionNow(inp, rules, '28', p.facing) ? 'superJumpSquat' : 'jumpSquat');
+    // (buffered like the dashes, from a free state only: down then up during a landing or a recovery is still a super jump on
+    // the first free frame. A jump cancel out of a move keeps the exact rule, so 2H then up in the hit freeze stays a plain jump.)
+    enterState(p, def, dirMotionWithin(inp, rules, '28', p.facing, st.free ? rules.dirBuffer ?? 1 : 1) >= 0 ? 'superJumpSquat' : 'jumpSquat');
     p.dashJump = dashed ? 1 : 0;
     return;
   }
   if (canDash) {
-    if (dirMotionNow(inp, rules, '66', p.facing)) { enterState(p, def, 'dashF'); return; }
-    if (!p.holdGround && dirMotionNow(inp, rules, '44', p.facing)) { enterState(p, def, 'backdash'); return; }
+    const tap = dashTap(game, p, world);
+    if (tap && (tap.fwd || !p.holdGround)) { p.dirUsed = tap.at; enterState(p, def, tap.fwd ? 'dashF' : 'backdash'); return; }
   }
   if (!st.free) return;
   const want = modeState(p, def, dir <= 3 ? 'crouch' : dir === 6 ? 'walkF' : dir === 4 && !p.holdGround && !guardsInPlace(p, opp, world) ? 'walkB' : 'idle');
   // stopAt: let go to idle only as a drawing starts, so the one on screen finishes (Toyle's shuffle walks).
   if (dir === 5 && st.stopAt && !st.stopAt.includes(p.frame)) return;
   if (p.state !== want) enterState(p, def, want);
+}
+
+/**
+ * A dash double tap (66 / 44) waiting to be used: completed within the last input.json dirBuffer frames (plus any hit
+ * freeze) and not used yet, so one tapped during a landing, a recovery or too low for an air dash comes out on the
+ * first frame it can. Returns { fwd, at: the game frame it was completed on } or null; the newer of the two wins.
+ */
+function dashTap(game, p, world) {
+  const n = (world.input.dirBuffer ?? 1) + p.freezeAge;
+  const f = dirMotionWithin(p.input, world.input, '66', p.facing, n), b = dirMotionWithin(p.input, world.input, '44', p.facing, n);
+  const F = f >= 0 && game.frame - f > p.dirUsed, B = b >= 0 && game.frame - b > p.dirUsed;
+  if (!F && !B) return null;
+  const fwd = F && (!B || f <= b);
+  return { fwd, at: game.frame - (fwd ? f : b) };
 }
 
 /** Stage A: advance the timeline, then decide. Returns false if the fighter is frozen in hitstop. */

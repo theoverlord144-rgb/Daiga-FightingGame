@@ -138,7 +138,7 @@ export function universalContent(system) {
 }
 
 /** The reactions a move's `hitReaction` may name (data/system/combo.json "hitStates"). */
-export const HIT_REACTIONS = ['normal', 'slide', 'spin', 'tumble', 'crumple', 'softKD', 'hardKD'];
+export const HIT_REACTIONS = ['normal', 'slide', 'spin', 'tumble', 'backflip', 'airSpin', 'crumple', 'softKD', 'hardKD'];
 
 /**
  * Hit states (combo.json "hitStates"), in game units. raw = that section, or nothing: then every knockdown is the
@@ -153,11 +153,17 @@ export function compileHitStates(raw) {
   const o = r.otg || {};
   const spin = air(R.spin, 5, 15);
   const tumble = air(R.tumble, 2, 19);
+  // Jay, Jan 1: two more air reactions with their own drawings. backflip = knocked off their feet, flipping backward
+  // end over end, floatier than a soft launch; airSpin = laid out flat, rolling, thrown further back.
+  const backflip = air(R.backflip, 2, 17);
+  const airSpin = air(R.airSpin, 6, 12);
   return {
     landing: r.landing === 'softKD' ? 'softKD' : 'hardKD', // what a fall ends in when the last hit names no knockdown
     normal: {}, softKD: {}, hardKD: {},
     spin,
     tumble,
+    backflip,
+    airSpin,
     slide: {
       speed: px(sl.speed ?? 13), // how fast the skid starts (px a frame, away from the attacker)
       frames: sl.frames ?? 34, // how long it lasts before the knockdown (shortened by combo time, like untechable time)
@@ -177,6 +183,6 @@ export function compileHitStates(raw) {
       perCombo: raw ? o.perCombo ?? 1 : 0,
       afterThrow: !!o.afterThrow,
     },
-    gravity: { hitSpin: spin.gravityPct, hitTumble: tumble.gravityPct }, // by state: share of the fighter's gravity
+    gravity: { hitSpin: spin.gravityPct, hitTumble: tumble.gravityPct, hitBackflip: backflip.gravityPct, hitAirSpin: airSpin.gravityPct }, // by state: share of the fighter's gravity
   };
 }

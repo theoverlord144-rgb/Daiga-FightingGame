@@ -1,0 +1,126 @@
+{
+ "stage": "Desert Market (parallax)",
+ "coordinate_space": "game pixels (the same pixels fighters are measured in; a standard idle is 700 tall)",
+ "stage_size": [
+  4049,
+  1500
+ ],
+ "floor_line_y": 1290,
+ "camera": {
+  "world_scale": 0.9257,
+  "view_size_game_px": [
+   2074.07,
+   1166.67
+  ],
+  "camera_x_range": [
+   0,
+   1974.93
+  ],
+  "camera_x_mid": 987.46,
+  "view_top_y": 263.77,
+  "floor_line_on_screen_y_at_1080p": 950
+ },
+ "parallax_rule": "layer_x_drawn = layer_x + (1 - factor) * (camera_x - camera_x_mid). Factor 1.0 moves with the fighters; smaller is further away. Layers line up exactly as painted when the camera is in the middle.",
+ "layers": [
+  {
+   "order": 1,
+   "name": "sky",
+   "file": "01_sky.jpg",
+   "size": [
+    2720,
+    1536
+   ],
+   "draw_scale": 1.28,
+   "position_top_left": [
+    283.7,
+    -263.29
+   ],
+   "parallax_factor": 0.45,
+   "blend": "opaque"
+  },
+  {
+   "order": 2,
+   "name": "buildings",
+   "file": "02_buildings.png",
+   "size": [
+    4384,
+    1046
+   ],
+   "draw_scale": 1.0,
+   "position_top_left": [
+    -167.5,
+    45.0
+   ],
+   "parallax_factor": 0.65,
+   "blend": "alpha"
+  },
+  {
+   "order": 3,
+   "name": "floor",
+   "file": "03_floor.jpg",
+   "size": [
+    4384,
+    1149
+   ],
+   "draw_scale_x": 0.9734,
+   "draw_scale_y": 0.3612,
+   "position_top_left": [
+    -109.12,
+    1085
+   ],
+   "blend": "opaque",
+   "parallax": {
+    "type": "sheared",
+    "factor_at_far_edge": 0.9,
+    "factor_at_floor_line": 1.0,
+    "factor_per_game_px_down": 0.000488,
+    "far_edge_y": 1085,
+    "note": "Each row of the floor has its own factor: 0.9 at the far edge (y 1085), 1.0 at the floor line (y 1290), and it keeps rising below that. Draw it as one quad sheared sideways: top edge shifted by (1-0.9)*(camera_x-camera_x_mid), and every row below by (1-factor_of_that_row)*(camera_x-camera_x_mid). A plain 1.0 layer also works, but the shear is what gives the 3D look."
+   }
+  },
+  {
+   "order": 4,
+   "name": "stalls (static part)",
+   "file": "04_stalls_static.png",
+   "size": [
+    4280,
+    1099
+   ],
+   "draw_scale": 0.9,
+   "position_top_left": [
+    98.5,
+    121.9
+   ],
+   "parallax_factor": 0.9,
+   "blend": "alpha",
+   "note": "The stall row with the moving areas cut out. Always drawn."
+  },
+  {
+   "order": 5,
+   "name": "stalls (moving part)",
+   "frames_folder": "05_stalls_moving/frames",
+   "frames": 97,
+   "cell_size": [
+    3163,
+    795
+   ],
+   "ticks_per_frame": 5,
+   "loop": true,
+   "draw_scale": 1.2,
+   "position_top_left": [
+    98.5,
+    156.7
+   ],
+   "parallax_factor": 0.9,
+   "blend": "alpha",
+   "note": "Drawn straight over the static part, same parallax factor. Holds everything that moves: cloth, flags, lanterns, neon signs and the five townspeople."
+  },
+  {
+   "order": 6,
+   "name": "fighters and effects",
+   "parallax_factor": 1.0,
+   "note": "drawn by the engine, feet on floor_line_y"
+  }
+ ],
+ "fallback": "fallback/04_stalls_still.png is the whole stall row as one still (same position and scale as the static part), for a build without animation."
+}

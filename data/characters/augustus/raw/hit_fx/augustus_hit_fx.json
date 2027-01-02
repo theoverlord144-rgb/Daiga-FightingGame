@@ -1,0 +1,73 @@
+{
+ "blend": "additive",
+ "ticks_per_second": 60,
+ "note": "Colour with alpha = brightness. Draw additively. Each effect fans to the right from its anchor (the point of impact); flip left to right when the hit travels left.",
+ "effects": {
+  "light": {
+   "path": "light",
+   "frames": 14,
+   "ticks_per_frame": 2,
+   "total_ticks": 28,
+   "cell": [
+    374,
+    375
+   ],
+   "anchor_in_cell": [
+    73,
+    218
+   ],
+   "size_game_px": [
+    365,
+    365
+   ],
+   "source_frames": [
+    25,
+    38
+   ]
+  },
+  "medium": {
+   "path": "medium",
+   "frames": 18,
+   "ticks_per_frame": 2,
+   "total_ticks": 36,
+   "cell": [
+    525,
+    547
+   ],
+   "anchor_in_cell": [
+    118,
+    298
+   ],
+   "size_game_px": [
+    515,
+    538
+   ],
+   "source_frames": [
+    59,
+    76
+   ]
+  },
+  "heavy": {
+   "path": "heavy",
+   "frames": 22,
+   "ticks_per_frame": 2,
+   "total_ticks": 44,
+   "cell": [
+    941,
+    594
+   ],
+   "anchor_in_cell": [
+    262,
+    296
+   ],
+   "size_game_px": [
+    931,
+    585
+   ],
+   "source_frames": [
+    95,
+    116
+   ]
+  }
+ }
+}

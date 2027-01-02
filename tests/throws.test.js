@@ -158,6 +158,10 @@ test('impact feel is drawing-only data: shake sizes, flash, and dust under the m
   const fx = loadJSON('data/system/effects.json');
   for (const size of fx.hit) assert.ok(size.name in fx.impact.shake, `a shake size for ${size.name} hits`);
   assert.ok(fx.impact.shake.frames > 0 && fx.impact.flash.frames >= 0);
+  // Jay, Jan 1 (feel study): ordinary hits don't shake the screen; knockdowns and bounces do. A counter hit paints the fighter who was hit.
+  assert.deepEqual([fx.impact.shake.light, fx.impact.shake.medium, fx.impact.shake.heavy], [0, 0, 0]);
+  assert.ok(fx.impact.shake.knockdown > 0 && fx.impact.shake.wallbounce > 0 && fx.impact.shake.groundbounce > 0);
+  assert.ok(fx.impact.counter.on && /^#[0-9a-f]{6}$/.test(fx.impact.counter.color) && /^#[0-9a-f]{6}$/.test(fx.impact.counter.witness) && fx.impact.counter.alpha > 0 && fx.impact.counter.alpha <= 1);
   // (Avner's 2H stopped being a slide on Nov 25, owner's call, so it no longer has dust of its own.)
   for (const [id, states] of [['avner', []], ['largos', []]]) {
     const raw = loadJSON(`data/characters/${id}/${id}.toska.json`);

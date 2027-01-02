@@ -1,126 +1,259 @@
-// The fight HUD: health bars (with a red trail showing the damage just taken), names, the timer, round markers,
-// Debt, the Absolve icon, the Devotion meter, the Rite gauge, the character mechanic, the pop-up words (PERFECT,
-// COUNTER, WITNESS) and the round banners (ROUND 1, FIGHT, K.O., TIME, WINS).
-// It only reads the game; the only things it remembers are presentation (how far the red trail has drained, and
+// The fight HUD, drawn from Jay's HUD package (Dec 31; data/ui/hud/: HUD_Brief.md, hud_layout.json, pieces/,
+// absolve_flame/, vigil_lantern/). Top bar: portraits, names, health (with the red trail of the damage just taken, and
+// Debt), the timer, Rite cells, the Absolve flame, a lantern per round won. Bottom corners: the Devotion meter (one
+// bar and a stock number) with the character's own gauge beside it. Also the pop-up words (COUNTER, WITNESS) and the
+// round banners.
+// Every position comes from hud_layout.json, in its 2720-wide HUD space (top group from the top of the screen, bottom
+// group from the bottom), scaled by screen width / 2720.
+// It only reads the game; all it remembers is presentation (the red trail, which flame / lantern drawing is playing,
 // the pop-up words still on screen).
-import FX from '../../data/system/effects.json';
-import CAMERA from '../../data/system/camera.json';
+import LAYOUT from '../../data/ui/hud/hud_layout.json';
+import FLAME from '../../data/ui/hud/absolve_flame/absolve_flame.json';
+import LANTERN from '../../data/ui/hud/vigil_lantern/vigil_lantern.json';
 import { markLive } from './mark-live.js';
 import { lobAges } from '../core/lob.js';
+import { portraitOf } from './riteful-stinger.js';
+import { flameLevel, flameStep } from './hud-flame.js';
 import AWAKENING from '../../data/system/awakening.json'; // AWAKENING
 
 const FONT = 'system-ui, sans-serif';
 
-/** image(name): a loaded picture from data/effects/, or null while it loads. */
-export function createHud(ctx, W, image = () => null) {
+let URLS = {};
+try {
+  URLS = {
+    ...import.meta.glob('../../data/ui/hud/pieces/*.png', { eager: true, query: '?url', import: 'default' }),
+    ...import.meta.glob('../../data/ui/hud/absolve_flame/**/*.png', { eager: true, query: '?url', import: 'default' }),
+    ...import.meta.glob('../../data/ui/hud/vigil_lantern/**/*.png', { eager: true, query: '?url', import: 'default' }),
+  };
+} catch { /* plain Node: no pictures */ }
+const pics = new Map(), found = new Map(); // found: path -> URL, looked up once
+/** A picture of the package by its path inside data/ui/hud/ (or any URL), or null while it loads. */
+function pic(path, url = null) {
+  if (typeof Image === 'undefined') return null;
+  let src = url;
+  if (!src) {
+    src = found.get(path);
+    if (src === undefined) { src = Object.entries(URLS).find(([k]) => k.endsWith('/ui/hud/' + path))?.[1] ?? null; found.set(path, src); }
+  }
+  if (!src) return null;
+  let img = pics.get(src);
+  if (!img) {
+    img = new Image(); img.src = src; pics.set(src, img);
+    // The flame and lantern drawings (107 MB unpacked) are kept as ready copies: the browser lets an unpacked picture
+    // go and unpacked it again as the flame came round to it, a couple of ms each time, all through a fight (measured).
+    if (/absolve_flame|vigil_lantern/.test(src) && typeof createImageBitmap === 'function') img.addEventListener('load', () => { createImageBitmap(img).then((b) => { img.ready = b; }, () => {}); }, { once: true });
+  }
+  return img.complete && img.naturalWidth ? img : null;
+}
+const two = (n) => String(n).padStart(2, '0');
+const rgb = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
+
+/** brush: the Daiga brush writer (brush-font.js), or null = plain lettering. */
+export function createHud(ctx, W, { brush = null } = {}) {
   const trail = [null, null]; // the red damage trail, per player (visual only)
   const popups = []; // { p, text, color, frame }: words shown for a moment (visual only)
+  const flames = [null, null]; // the Absolve flame's place in its animation, per player
+  const lit = [[], []]; // per player, per lantern: the frame it was lit on
   const POPUP_LIFE = 50;
   const POPUP = { perfect: ['PERFECT', '#ffffff'], counter: ['COUNTER', '#ff9a4a'], witness: ['WITNESS', '#c9a2ff'] };
-  // The bar's place and size. With drawn art (effects.json `health`) they come from the frame's window, the frame's
-  // dark inside. The art is layered in the frame's own pixels: the frame (its inside is the empty bar), then the
-  // damage trail, then the health fill, each cut to its length with the slant of the bar's outer end. The art is
-  // drawn for Player 1; Player 2's is its mirror image.
-  const HB = FX.health ?? null;
-  const HBX = HB ? HB.window.map((c) => c[0]) : null, HBY = HB ? HB.window.map((c) => c[1]) : null;
-  const HB0 = HB ? [Math.min(...HBX), Math.min(...HBY)] : null; // the window's left and top, in the frame's pixels
-  const HBX1 = HB ? Math.max(...HBX) : 0, HBY1 = HB ? Math.max(...HBY) : 0; // the window's right and bottom
-  const BAR_W = HB ? Math.round((HBX1 - HB0[0]) * HB.scale) : 360;
-  const BAR_H = HB ? Math.round((HBY1 - HB0[1]) * HB.scale) : 18;
-  const BAR_Y = HB ? HB.top + Math.round(HB0[1] * HB.scale) : 22;
-  const BAR_GAP = HB ? HB.gap : 44;
-  const UNDER = HB ? HB.below - 5 : 13; // from the bar's lower edge to the row of round markers; the name is 5 lower
+  const K = W / LAYOUT.hud_space.width; // screen px per HUD px
+  const P = LAYOUT.pieces, A = LAYOUT.anchors, C = LAYOUT.colours;
+  const INK = { color: '#1b142a', px: 1.6 }; // the dark edge under lettering, so it reads on a bright stage
+  for (const k of Object.keys(URLS)) pic(null, URLS[k]); // start loading everything now, so nothing pops in later
 
-  /** The bar from the owner's art (effects.json `health`). x = the window's left on screen. */
-  function drawnBar(p, left, x, max) {
-    const s = HB.scale, [wx0, wy0] = HB0, ww = HBX1 - wx0, wh = HBY1 - wy0;
-    const [[ax, ay], [rx]] = HB.window, [bx, by] = HB.window[HB.window.length - 1];
-    const k = (bx - ax) / (by - ay); // the outer end's slant: x per row
-    const cut = (v) => ax + (rx - ax) * (1 - Math.max(0, v) / max); // where v health ends, on the window's top edge
-    const yA = wy0 - 20, yB = HBY1 + 20;
-    const inside = () => { ctx.beginPath(); HB.window.forEach(([vx, vy], i) => ctx[i ? 'lineTo' : 'moveTo'](vx, vy)); ctx.closePath(); };
-    // band(a, b): the part of the bar between the cuts for a and b health (a > b), as a path.
-    const band = (a, b) => {
-      const ca = cut(a), cb = b === null ? HBX1 + 400 : cut(b);
-      ctx.beginPath();
-      ctx.moveTo(ca + k * (yA - ay), yA); ctx.lineTo(cb + k * (yA - ay), yA);
-      ctx.lineTo(cb + k * (yB - ay), yB); ctx.lineTo(ca + k * (yB - ay), yB);
-      ctx.closePath();
-    };
-    const layer = (v, draw) => { // draw, inside the window, over the part holding v health
-      if (v <= 0) return;
-      ctx.save(); inside(); ctx.clip(); band(v, null); ctx.clip(); draw(); ctx.restore();
-    };
+  /** A piece at (x, y) in HUD px, mirrored left to right when flip. */
+  function put(img, x, y, w, h, flip = false) {
+    if (!img) return;
+    if (!flip) { ctx.drawImage(img, x, y, w, h); return; }
+    ctx.save(); ctx.translate(x + w, y); ctx.scale(-1, 1); ctx.drawImage(img, 0, 0, w, h); ctx.restore();
+  }
+  /** A white piece in a colour (made once and kept). */
+  const tints = new Map();
+  function tinted(img, colour) {
+    if (!img || typeof document === 'undefined') return null;
+    const key = img.src + colour;
+    let c = tints.get(key);
+    if (!c) {
+      c = document.createElement('canvas');
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const q = c.getContext('2d');
+      q.drawImage(img, 0, 0);
+      q.globalCompositeOperation = 'source-in';
+      q.fillStyle = colour;
+      q.fillRect(0, 0, c.width, c.height);
+      tints.set(key, c);
+    }
+    return c;
+  }
+  /** A line of lettering in screen px: the brush font where it can, else the plain font. baseline = its foot. */
+  function write(text, x, baseline, cap, align, color, opts = {}) {
+    if (brush && brush.write(text, x, baseline, { cap, align, color, outline: INK, ...opts })) return;
     ctx.save();
-    ctx.translate(left ? x - wx0 * s : x + HBX1 * s, BAR_Y - wy0 * s);
-    ctx.scale(left ? s : -s, s); // from here on: the frame's own pixels, mirrored for Player 2
-    const frame = image(HB.frame.image), fillImg = image(HB.fill.image), trailImg = image(HB.trail.image);
-    if (frame) ctx.drawImage(frame, 0, 0, HB.frame.w, HB.frame.h);
-    layer(trail[p.id], () => {
-      if (trailImg) ctx.drawImage(trailImg, wx0, wy0, ww, wh);
-      else { ctx.fillStyle = '#c0392b'; ctx.fillRect(wx0, wy0, ww, wh); }
-    });
-    layer(p.health, () => {
-      if (fillImg) ctx.drawImage(fillImg, wx0, wy0, ww, wh);
-      else { ctx.fillStyle = '#e8e2ff'; ctx.fillRect(wx0, wy0, ww, wh); }
-      if (p.health * 4 < max) { ctx.fillStyle = 'rgba(255, 110, 70, 0.45)'; ctx.fillRect(wx0, wy0, ww, wh); } // low health
-    });
-    // Debt (Vow): the part of the health that is owed, in red at the draining end of the bar.
-    if (p.debt > 0 && p.health > 0) {
-      const owed = Math.max(Math.min(p.debt, p.health), max / 180);
-      ctx.save(); inside(); ctx.clip(); band(p.health, p.health - owed); ctx.clip();
-      ctx.fillStyle = '#ff2f4f'; ctx.fillRect(wx0, wy0, ww, wh);
-      ctx.fillStyle = '#7a0f22';
-      for (let sx = wx0 + 12; sx < HBX1 + wh; sx += 26) {
-        ctx.beginPath(); ctx.moveTo(sx, wy0); ctx.lineTo(sx + 9, wy0); ctx.lineTo(sx + 9 + k * wh, HBY1); ctx.lineTo(sx + k * wh, HBY1); ctx.fill();
-      }
-      ctx.restore();
+    ctx.font = `800 ${Math.round(cap * 1.05)}px ${FONT}`;
+    ctx.textAlign = align;
+    ctx.lineWidth = 3; ctx.strokeStyle = INK.color;
+    ctx.strokeText(text, x, baseline); ctx.fillStyle = color; ctx.fillText(text, x, baseline);
+    ctx.restore();
+  }
+  /** The scaled HUD space: fn draws in HUD px. */
+  function inHud(fn) { ctx.save(); ctx.scale(K, K); fn(); ctx.restore(); }
+
+  /** Portrait (under the frame): a dark backing and the fighter's close-up, inside the window's shape. */
+  function portrait(def, left) {
+    const a = left ? A.portrait_p1 : A.portrait_p2, [bx, by, bw, bh] = a.bbox;
+    ctx.save();
+    ctx.beginPath();
+    a.polygon.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y));
+    ctx.closePath();
+    ctx.clip();
+    ctx.fillStyle = rgb(C.portrait_backing);
+    ctx.fillRect(bx, by, bw, bh);
+    const slot = portraitOf(def.id), img = slot ? pic(null, slot.url) : null;
+    if (img) { // a crop round the face (select.json focus), the window's shape; Player 2 faces the middle too
+      const sw = Math.min(img.naturalWidth, 470), sh = (sw * bh) / bw;
+      const [fx, fy] = slot.focus ?? [img.naturalWidth / 2, img.naturalHeight / 2];
+      const sx = Math.max(0, Math.min(img.naturalWidth - sw, fx - sw / 2)), sy = Math.max(0, Math.min(img.naturalHeight - sh, fy - sh * 0.45));
+      if (left) ctx.drawImage(img, sx, sy, sw, sh, bx, by, bw, bh);
+      else { ctx.translate(bx + bw, by); ctx.scale(-1, 1); ctx.drawImage(img, sx, sy, sw, sh, 0, 0, bw, bh); }
     }
     ctx.restore();
   }
 
-  function healthBar(p, def, game) {
-    const left = p.id === 0;
-    const max = def.stats.health;
-    const x = left ? W / 2 - BAR_GAP - BAR_W : W / 2 + BAR_GAP;
+  /** Health: anchored at the timer end, draining from the outer end. The red trail first, then the health over it. */
+  function health(p, def, left) {
+    const max = def.stats.health, at = left ? P.hp_fill.p1 : P.hp_fill.p2, w = P.hp_fill.width, h = P.hp_fill.height;
+    const quad = (left ? A.hp_p1 : A.hp_p2).quad, img = pic(P.hp_fill.file);
     // Trail: holds while the player is being comboed, then drains toward the real health.
     if (trail[p.id] === null || trail[p.id] < p.health) trail[p.id] = p.health;
     else if (!p.combo) trail[p.id] = Math.max(p.health, trail[p.id] - Math.ceil(max / 220));
-    if (HB) drawnBar(p, left, x, max);
-    else {
-      ctx.fillStyle = '#0b0910';
-      ctx.fillRect(x - 3, BAR_Y - 3, BAR_W + 6, BAR_H + 6);
-      ctx.fillStyle = '#2a2535';
-      ctx.fillRect(x, BAR_Y, BAR_W, BAR_H);
-      const fill = (v) => Math.round((BAR_W * v) / max);
-      const tw = fill(trail[p.id]);
-      ctx.fillStyle = '#c0392b';
-      ctx.fillRect(left ? x + BAR_W - tw : x, BAR_Y, tw, BAR_H);
-      const hw = fill(p.health);
-      const g = ctx.createLinearGradient(0, BAR_Y, 0, BAR_Y + BAR_H);
-      const low = p.health * 4 < max;
-      g.addColorStop(0, low ? '#ff8a5c' : '#ffe39a');
-      g.addColorStop(1, low ? '#e0482c' : '#e0a93a');
-      ctx.fillStyle = g;
-      ctx.fillRect(left ? x + BAR_W - hw : x, BAR_Y, hw, BAR_H);
-      // Debt (Vow): the part of the health that is owed, in red at the draining end of the bar.
-      if (p.debt > 0) {
-        const dw = Math.min(hw, Math.max(2, fill(Math.min(p.debt, p.health))));
-        const dx = left ? x + BAR_W - hw : x + hw - dw;
-        ctx.fillStyle = '#ff2f4f';
-        ctx.fillRect(dx, BAR_Y, dw, BAR_H);
+    // The part of the bar holding the health between lo and hi, in a colour.
+    const part = (lo, hi, colour, stripes = false) => {
+      if (hi <= lo) return;
+      const x0 = left ? at.x + w * (1 - hi / max) : at.x + (w * lo) / max, x1 = left ? at.x + w * (1 - lo / max) : at.x + (w * hi) / max;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x0, at.y - 4, x1 - x0, h + 8); ctx.clip();
+      const t = tinted(img, colour);
+      if (t) put(t, at.x, at.y, w, h, !left);
+      else { ctx.beginPath(); quad.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y)); ctx.closePath(); ctx.fillStyle = colour; ctx.fill(); }
+      if (stripes) { // Debt: dark slanted stripes over the red
+        ctx.beginPath(); quad.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](x, y)); ctx.closePath(); ctx.clip();
         ctx.fillStyle = '#7a0f22';
-        for (let sx = dx + 3; sx < dx + dw; sx += 6) ctx.fillRect(sx, BAR_Y, 2, BAR_H);
+        for (let sx = at.x; sx < at.x + w + h; sx += 34) { ctx.beginPath(); ctx.moveTo(sx, at.y); ctx.lineTo(sx + 12, at.y); ctx.lineTo(sx + 12 - h * 0.4, at.y + h); ctx.lineTo(sx - h * 0.4, at.y + h); ctx.fill(); }
       }
+      ctx.restore();
+    };
+    part(Math.max(0, p.health), trail[p.id], rgb(C.hp_recent_damage));
+    part(0, p.health, p.health * 4 < max ? '#ffb9a0' : rgb(C.hp_health)); // low health: warm
+    if (p.debt > 0 && p.health > 0) { // Debt (Vow): the health that is owed, at the draining end
+      const owed = Math.max(Math.min(p.debt, p.health), max / 180);
+      part(p.health - owed, p.health, '#ff2f4f', true);
     }
-    // Name.
-    ctx.font = `700 15px ${FONT}`;
-    ctx.fillStyle = '#f2ecdf';
-    ctx.textAlign = left ? 'left' : 'right';
-    ctx.fillText(def.name.toUpperCase(), left ? x : x + BAR_W, BAR_Y + BAR_H + UNDER + 5);
-    flameIcons(p, def, left ? x + ctx.measureText(def.name.toUpperCase()).width + 14 : x + BAR_W - ctx.measureText(def.name.toUpperCase()).width - 14, BAR_Y + BAR_H + UNDER, left);
-    return x;
   }
+
+  /** Rite cells: slot 1 beside the Absolve socket, running outward; as many as the character has. */
+  function rite(p, def, left, frame) {
+    const g = def.rite?.gauge;
+    if (!g) return;
+    const slots = (left ? P.rite_cell_lit.p1_slots : P.rite_cell_lit.p2_slots).slice(0, g.charges);
+    const w = P.rite_cell_lit.width, h = P.rite_cell_lit.height;
+    const on = pic(P.rite_cell_lit.file), off = pic(P.rite_cell_empty.file);
+    const unlimited = !!g.unlimitedWhile && (p.vars[g.unlimitedWhile] | 0) > 0;
+    const need = g.fastWhile && (p.vars[g.fastWhile.var] | 0) > 0 ? g.fastWhile.rechargeFrames : g.rechargeFrames;
+    const max = p.riteMax ?? g.charges, riteful = (p.riteful | 0) > 0;
+    slots.forEach((s, i) => {
+      const lost = i >= max, full = !lost && (unlimited || i < p.rite);
+      if (lost) { // taken by a Cashout until the next round: dark, crossed out
+        ctx.globalAlpha = 0.35; put(off, s.x, s.y, w, h, !left); ctx.globalAlpha = 1;
+        ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(s.x + w * 0.4, s.y + h * 0.25); ctx.lineTo(s.x + w * 0.6, s.y + h * 0.75);
+        ctx.moveTo(s.x + w * 0.6, s.y + h * 0.25); ctx.lineTo(s.x + w * 0.4, s.y + h * 0.75);
+        ctx.stroke();
+        return;
+      }
+      put(off, s.x, s.y, w, h, !left);
+      if (full) put(on, s.x, s.y, w, h, !left);
+      else if (i === p.rite) { // refilling: the lit cell grows from the socket side outward
+        const share = Math.min(1, p.riteTimer / need);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(left ? s.x + w * (1 - share) : s.x, s.y, w * share, h); ctx.clip();
+        ctx.globalAlpha = 0.6;
+        put(on, s.x, s.y, w, h, !left);
+        ctx.restore();
+      }
+      if (full && (unlimited || riteful)) { // free, or Riteful: the lit cells flare
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = unlimited ? 0.35 : 0.25 + 0.3 * (Math.floor(frame / 4) % 2);
+        put(on, s.x, s.y, w, h, !left);
+        ctx.restore();
+      }
+    });
+    return riteful && slots.length ? slots[slots.length - 1] : null;
+  }
+
+  /** The Absolve flame in its socket: full while Absolve is unused, the burst when it is used, then by how far it has
+   *  come back. Dimmer while there is not enough Devotion to pay for it. */
+  function absolve(p, world, left, frame) {
+    const B = world.burst;
+    if (!B || !B.enabled) return;
+    const a = left ? A.absolve_socket_p1 : A.absolve_socket_p2;
+    const st = flames[p.id] = flameStep(FLAME.segments, flames[p.id], flameLevel(p.burst / B.gaugeMax), frame);
+    const img = pic(`${FLAME.segments[st.seg].path}/${two(st.cell + 1)}.png`);
+    if (!img) return;
+    const s = a.flame_scale, [cw, ch] = FLAME.cell_size, [ax, ay] = FLAME.anchor_in_cell;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = st.level === 5 && p.meter < (world.sys?.absolve.cost ?? 0) ? 0.5 : 1;
+    ctx.drawImage(img.ready ?? img, a.flame_anchor[0] - ax * s, a.flame_anchor[1] - ay * s, cw * s, ch * s);
+    ctx.restore();
+  }
+
+  /** A lantern per round to win: unlit, lighting once when the round is won, then burning. */
+  function lanterns(game, world, p, left) {
+    const m = game.match;
+    if (!m) return;
+    const a = left ? A.vigil_lanterns_p1 : A.vigil_lanterns_p2, n = world.match.roundsToWin, s = a.scale;
+    const step = a.centres.length > 1 ? a.centres[1][0] - a.centres[0][0] : left ? -68 : 68;
+    const [cw, ch] = LANTERN.cell_size, [ax, ay] = LANTERN.anchor_in_cell, S = LANTERN.segments;
+    for (let i = 0; i < n; i++) {
+      const [cx, cy] = a.centres[i] ?? [a.centres[0][0] + step * i, a.centres[0][1]];
+      const won = i < m.wins[p.id];
+      if (!won || lit[p.id][i] > game.frame) lit[p.id][i] = undefined;
+      else if (lit[p.id][i] === undefined) lit[p.id][i] = lit[p.id].started ? game.frame : -100000; // already won when the HUD first saw it: burning
+      let path = `${S.unlit.path}/01.png`;
+      if (won) {
+        const t = Math.floor((game.frame - lit[p.id][i]) / S.lighting.ticks_per_frame);
+        path = t < S.lighting.frames ? `${S.lighting.path}/${two(t + 1)}.png` : `${S.lit_loop.path}/${two((Math.floor(game.frame / S.lit_loop.ticks_per_frame) % S.lit_loop.frames) + 1)}.png`;
+      }
+      const img = pic(path);
+      if (img) ctx.drawImage(img.ready ?? img, cx - ax * s, cy - ay * s, cw * s, ch * s);
+    }
+    lit[p.id].started = true;
+  }
+
+  /** The Devotion meter: one bar filling from the screen edge toward the middle. base = the screen's foot in HUD px. */
+  function devotion(p, def, left, base, frame) {
+    const F = left ? P.devotion_frame_p1 : P.devotion_frame_p2, at = left ? P.devotion_fill.p1 : P.devotion_fill.p2;
+    put(pic(F.file), F.x, base - F.y_from_bottom, F.width, F.height);
+    const share = Math.max(0, Math.min(1, p.meter / def.meterMax));
+    if (share <= 0) return;
+    const w = P.devotion_fill.width, h = P.devotion_fill.height, y = base - at.y_from_bottom, img = pic(P.devotion_fill.file);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(left ? at.x : at.x + w * (1 - share), y - 2, w * share, h + 4); ctx.clip();
+    put(img, at.x, y, w, h, !left);
+    if (share >= 1) { // full: it breathes
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.18 + 0.18 * Math.sin((frame / 50) * Math.PI * 2);
+      put(img, at.x, y, w, h, !left);
+    }
+    ctx.restore();
+  }
+
+  /** Where the character's own gauge goes: the free area beside the Devotion meter. start = px from the screen's
+   *  side to its first mark, y = the row's middle (screen px). */
+  const gaugeRow = (H) => ({ start: A.character_gauge_p1.area[0] * K + 8, y: H - (A.character_gauge_p1.y_from_bottom - 92) * K });
+
 
   /**
    * A mechanic var shown as `display: "flames"` (Avner's lantern flames): one small flame per point of its max, beside
@@ -157,129 +290,6 @@ export function createHud(ctx, W, image = () => null) {
     }
   }
 
-  function roundPips(game, world, p, x) {
-    const m = game.match;
-    if (!m) return;
-    const left = p.id === 0;
-    const n = world.match.roundsToWin;
-    for (let i = 0; i < n; i++) {
-      const cx = left ? x + BAR_W - 8 - i * 18 : x + 8 + i * 18;
-      const cy = BAR_Y + BAR_H + UNDER;
-      ctx.beginPath();
-      ctx.arc(cx, cy, 6, 0, Math.PI * 2);
-      ctx.fillStyle = i < m.wins[p.id] ? '#ffd36b' : '#2a2535';
-      ctx.fill();
-      ctx.strokeStyle = '#0b0910';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
-  }
-
-  function timer(game) {
-    const m = game.match;
-    // With drawn art (effects.json `timer`): the frame, placed so its `center` sits mid-screen; the number goes there.
-    // An animated frame is a sheet (columns x rows of w x h cells) played in order, each drawing held `hold` game
-    // frames, looping (drawing only: it follows the game's frame count).
-    const T = FX.timer ?? null, F = T?.frame, frame = T ? image(F.image) : null;
-    let cy = 36, size = 34;
-    if (frame) {
-      const i = F.count ? Math.floor(game.frame / (F.hold ?? 1)) % F.count : 0, cols = F.columns ?? 1;
-      ctx.drawImage(frame, (i % cols) * F.w, Math.floor(i / cols) * F.h, F.w, F.h,
-        W / 2 - T.center[0] * T.scale, T.top, F.w * T.scale, F.h * T.scale);
-      cy = T.top + T.center[1] * T.scale;
-      size = T.size;
-    } else {
-      ctx.fillStyle = '#0b0910';
-      ctx.fillRect(W / 2 - 36, 12, 72, 46);
-    }
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = `800 ${size}px ${FONT}`;
-    const t = m && m.timer > 0 ? Math.ceil(m.timer / 60) : m && m.timer === 0 && m.phase !== 'fight' ? 0 : null;
-    ctx.fillStyle = t !== null && t <= 10 ? '#ff6b4a' : '#f2ecdf';
-    ctx.fillText(t === null ? '∞' : String(t).padStart(2, '0'), W / 2, cy + 1);
-    ctx.textBaseline = 'alphabetic';
-  }
-
-  /** The super meter, drawn as the Devotion meter (layout in data/system/effects.json "devotion"). Returns its top y. */
-  function devotion(p, def, world, H, frame) {
-    const D = FX.devotion;
-    const left = p.id === 0;
-    const s = D.scale;
-    const bar = world.meter?.barSize ?? 10000;
-    const x0 = left ? D.margin : W - D.margin;
-    const y0 = H - D.bottom - D.frame.h * s;
-    const slots = D.windows.slice(0, Math.max(1, Math.min(D.windows.length, Math.round(def.meterMax / bar))));
-    const share = slots.map((_, i) => Math.max(0, Math.min(1, (p.meter - i * bar) / bar)));
-    ctx.save();
-    if (D.layout?.belowFloor) { // the strip under the fighters' feet: nothing of the meter rises over the floor line
-      ctx.beginPath();
-      ctx.rect(0, Math.round(H * CAMERA.groundLine) + 2, W, H);
-      ctx.clip();
-      ctx.beginPath();
-    }
-    ctx.translate(x0, y0);
-    ctx.scale(left ? s : -s, s); // from here on: the frame image's own pixels, mirrored for Player 2
-    const frameImg = image(D.frame.image);
-    if (frameImg) ctx.drawImage(frameImg, 0, 0, D.frame.w, D.frame.h);
-    else { ctx.fillStyle = '#0b0910cc'; ctx.fillRect(0, D.windows[0][1] - 8, D.frame.w, D.windows[0][3] + 16); }
-    slots.forEach(([x, y, w, h], i) => {
-      const f = share[i];
-      if (f <= 0) return;
-      const img = image(f >= 1 ? D.fillFull : D.fill);
-      ctx.save();
-      ctx.beginPath();
-      if (i === D.windows.length - 1 && D.tip) { // the pointed end
-        ctx.moveTo(x, y); ctx.lineTo(D.tip[0], y); ctx.lineTo(D.tip[1], y + h / 2); ctx.lineTo(D.tip[0], y + h); ctx.lineTo(x, y + h);
-        ctx.closePath();
-        ctx.clip();
-        ctx.beginPath();
-      }
-      ctx.rect(x, y, w * f, h);
-      ctx.clip();
-      if (img) ctx.drawImage(img, x, y, w, h);
-      else { ctx.fillStyle = f >= 1 ? '#b8ffd0' : '#19d05a'; ctx.fillRect(x, y, w, h); }
-      ctx.restore();
-    });
-    // The glow, as light over the bars, breathing slowly.
-    const pulse = D.pulse.min + (1 - D.pulse.min) * (0.5 + 0.5 * Math.sin((frame / D.pulse.period) * Math.PI * 2));
-    const [gx, gy, gw, gh] = D.glowBox;
-    slots.forEach(([x, y, w, h], i) => {
-      const f = share[i];
-      const img = f > 0 ? image(f >= 1 ? D.glowFull : D.glow) : null;
-      if (!img) return;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(x + gx * w, y + gy * h, (f >= 1 ? gw : f - gx) * w, gh * h);
-      ctx.clip();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = pulse * (D.layout?.glowAlpha ?? 1);
-      ctx.drawImage(img, x + gx * w, y + gy * h, gw * w, gh * h);
-      ctx.restore();
-    });
-    ctx.restore();
-    // Not mirrored: the bar count in the ring, and the name plate under the frame.
-    const bars = Math.min(4, Math.floor(p.meter / bar));
-    const cx = left ? x0 + D.ring[0] * s : x0 - D.ring[0] * s;
-    const cy = y0 + D.ring[1] * s;
-    const digits = image(D.digits.image);
-    const dh = D.digits.height * s;
-    const dw = (dh * D.digits.cellW) / D.digits.cellH;
-    if (digits) ctx.drawImage(digits, bars * D.digits.cellW, 0, D.digits.cellW, D.digits.cellH, cx - dw / 2, cy - dh / 2, dw, dh);
-    else { ctx.font = `800 24px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = '#19d05a'; ctx.fillText(String(bars), cx, cy + 8); }
-    const plate = image(D.plate.image);
-    if (plate) {
-      const pw = D.plate.w * D.plate.scale, ph = D.plate.h * D.plate.scale;
-      const mid = left ? x0 + (D.frame.w * s) / 2 : x0 - (D.frame.w * s) / 2;
-      ctx.drawImage(plate, mid - pw / 2, y0 + D.frame.h * s + D.plate.gap, pw, ph);
-    }
-    return y0;
-  }
-
-  /**
-   * The Rite meter (Jay, Dec 4): one pip per bar, the next one filling, in a row under the health bar (below the
-   * name), from the bar's outer end. Bars a Cashout took for the round are cracked; while Riteful the label lights up.
-   */
   // AWAKENING (Jay, Dec 30): while a fighter's Awakening is on, its name lit under their Rite row in their colour
   // (bigger and flashing for the first nameFrames), and, for one that charges a var (Live Guard), that charge as a bar.
   const awkSeen = [-1, -1];
@@ -288,7 +298,7 @@ export function createHud(ctx, W, image = () => null) {
     if (!A || !p.awake) { awkSeen[p.id] = -1; return; }
     if (awkSeen[p.id] < 0 || game.frame < awkSeen[p.id]) awkSeen[p.id] = game.frame;
     const age = game.frame - awkSeen[p.id], fresh = age < (AWAKENING.nameFrames ?? 90);
-    const left = p.id === 0, x = W / 2 - BAR_GAP - BAR_W + 6, y = BAR_Y + BAR_H + UNDER + 58;
+    const left = p.id === 0, x = 40, y = 148; // under the top bar's outer end
     const colour = def.art?.awakening?.colour ?? AWAKENING.colour;
     ctx.save();
     ctx.textAlign = left ? 'left' : 'right';
@@ -307,108 +317,13 @@ export function createHud(ctx, W, image = () => null) {
     ctx.restore();
   }
 
-  function riteGauge(p, def, H, frame) {
-    const g = def.rite?.gauge;
-    if (!g) return;
-    const left = p.id === 0;
-    const start = W / 2 - BAR_GAP - BAR_W + 6; // distance from the screen edge to the first pip: under the bar's outer end
-    const y = BAR_Y + BAR_H + UNDER + 20;
-    const unlimited = !!g.unlimitedWhile && (p.vars[g.unlimitedWhile] | 0) > 0;
-    const need = g.fastWhile && (p.vars[g.fastWhile.var] | 0) > 0 ? g.fastWhile.rechargeFrames : g.rechargeFrames;
-    const max = p.riteMax ?? g.charges;
-    const riteful = (p.riteful | 0) > 0;
-    const label = () => {
-      ctx.font = `700 10px ${FONT}`;
-      ctx.fillStyle = riteful ? (Math.floor(frame / 4) % 2 ? '#ffffff' : '#ffe9a8') : '#c9a2ff';
-      ctx.textAlign = left ? 'left' : 'right';
-    };
-    // Jay's drawn bar (effects.json `riteBar`, Dec 5): the frame, then one slot per bar laid across its row.
-    const RB = FX.riteBar;
-    const frameImg = RB ? image(RB.frame.image) : null, fullImg = RB ? image(RB.full) : null, emptyImg = RB ? image(RB.empty) : null;
-    if (frameImg && fullImg && emptyImg) {
-      const s = RB.scale, top = y + RB.drop;
-      ctx.save();
-      ctx.translate(left ? start : W - start, top);
-      if (!left) ctx.scale(-1, 1); // Player 2's bar is the mirror image, filling from the screen edge
-      ctx.scale(s, s);
-      ctx.drawImage(frameImg, 0, 0, RB.frame.w, RB.frame.h);
-      const n = g.charges, [rx0, ry, rx1] = RB.row, sw = RB.slot.w, sh = RB.slot.h, e = RB.ends;
-      const w = (rx1 - rx0 + (n - 1) * RB.overlap) / n; // each slot's width so n of them fill the row
-      // One slot: its two slanted ends as drawn, the middle stretched; `share` (0..1) of it from the outer side.
-      const slot = (img, x, share = 1) => {
-        ctx.save();
-        if (share < 1) { ctx.beginPath(); ctx.rect(x, ry, w * share, sh); ctx.clip(); }
-        ctx.drawImage(img, 0, 0, e, sh, x, ry, e, sh);
-        ctx.drawImage(img, e, 0, sw - 2 * e, sh, x + e, ry, w - 2 * e, sh);
-        ctx.drawImage(img, sw - e, 0, e, sh, x + w - e, ry, e, sh);
-        ctx.restore();
-      };
-      for (let i = 0; i < n; i++) {
-        const x = rx0 + i * (w - RB.overlap);
-        const lost = i >= max;
-        const full = !lost && (unlimited || i < p.rite);
-        if (lost) { // taken by a Cashout until the next round: dark, crossed out
-          ctx.globalAlpha = 0.35; slot(emptyImg, x); ctx.globalAlpha = 1;
-          ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 8;
-          ctx.beginPath();
-          ctx.moveTo(x + w * 0.35, ry + sh * 0.2); ctx.lineTo(x + w * 0.65, ry + sh * 0.8);
-          ctx.moveTo(x + w * 0.65, ry + sh * 0.2); ctx.lineTo(x + w * 0.35, ry + sh * 0.8);
-          ctx.stroke();
-          continue;
-        }
-        slot(full ? fullImg : emptyImg, x);
-        if (!full && i === p.rite) slot(fullImg, x, Math.min(1, p.riteTimer / need) * 0.999); // refilling
-        if (full && unlimited) { // free while unlimited: lit gold
-          ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35;
-          slot(fullImg, x);
-          ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-        }
-      }
-      ctx.restore();
-      label();
-      const end = start + RB.frame.w * s + 4;
-      ctx.fillText(riteful ? 'RITEFUL' : 'RITE', left ? end : W - end, top + (RB.frame.h * s) / 2 + 4);
-      return;
-    }
-    for (let i = 0; i < g.charges; i++) {
-      const cx = left ? start + i * 18 : W - start - i * 18;
-      const lost = i >= max;
-      const full = !lost && (unlimited || i < p.rite);
-      ctx.beginPath();
-      ctx.arc(cx, y, 6, 0, Math.PI * 2);
-      ctx.fillStyle = full ? (unlimited ? '#ffe9a8' : '#8fe3ff') : lost ? '#2a1414' : '#1c1826';
-      ctx.fill();
-      if (!full && !lost && i === p.rite) { // the bar that is refilling
-        ctx.beginPath();
-        ctx.moveTo(cx, y);
-        ctx.arc(cx, y, 6, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * p.riteTimer) / need);
-        ctx.closePath();
-        ctx.fillStyle = '#3f6f80';
-        ctx.fill();
-      }
-      ctx.strokeStyle = lost ? '#7a2a2a' : '#0b0910';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      if (lost) { // cracked: taken by a Cashout until the next round
-        ctx.beginPath();
-        ctx.moveTo(cx - 4, y - 4); ctx.lineTo(cx + 4, y + 4);
-        ctx.moveTo(cx + 4, y - 4); ctx.lineTo(cx - 4, y + 4);
-        ctx.stroke();
-      }
-    }
-    label();
-    ctx.fillText(riteful ? 'RITEFUL' : 'RITE', left ? start + g.charges * 18 : W - start - g.charges * 18, y + 4);
-  }
-
   /** art.chargeGauge { kind, slots, label } (Jay's Overclock gauge, Dec 28): one small upright bar per slot for the
    *  fighter's projectiles of that kind, oldest first: empty with none out, filling as it charges (pr.chg of the kind's
    *  charge.full), bright once overclocked, flashing red while it counts down to its burst (pr.hot). */
   function chargeGauge(p, def, H, game) {
     const G = def.art?.chargeGauge, C = G && def.projectiles?.[G.kind]?.charge;
     if (!C) return;
-    const D = FX.devotion, left = p.id === 0;
-    const start = D.margin + (D.frame.w * D.scale) / 2 + (D.plate.w * D.plate.scale) / 2 + 14;
-    const y = H - D.bottom + D.plate.gap + (D.plate.h * D.plate.scale) / 2;
+    const left = p.id === 0, { start, y } = gaugeRow(H);
     const out = game.projectiles.filter((q) => q.owner === p.id && q.kind === G.kind && !q.end);
     const BW = 8, BH = 26, GAP = 9, n = G.slots ?? 2;
     for (let i = 0; i < n; i++) {
@@ -437,14 +352,11 @@ export function createHud(ctx, W, image = () => null) {
     }
   }
 
-  /** Mechanic vars shown as pips (`display: "pips"`, `per` = what one pip holds): bars beside the Devotion name plate,
+  /** Mechanic vars shown as pips (`display: "pips"`, `per` = what one pip holds): bars in the character's gauge area beside the Devotion meter,
    *  the one in progress part-filled. War'Teun's Resonance. */
   function varPips(p, def, H) {
-    const D = FX.devotion;
     const left = p.id === 0;
-    const mid = D.margin + (D.frame.w * D.scale) / 2;
-    let start = mid + (D.plate.w * D.plate.scale) / 2 + 14; // (the Rite pips moved under the health bar, Dec 4)
-    const y = H - D.bottom + D.plate.gap + (D.plate.h * D.plate.scale) / 2;
+    let { start, y } = gaugeRow(H);
     for (const [k, v] of Object.entries(def.mechanic?.vars || {})) {
       if (v.display !== 'pips' || !v.show) continue;
       const per = v.per || 1, count = Math.ceil(v.max / per), n = p.vars[k] | 0;
@@ -477,9 +389,7 @@ export function createHud(ctx, W, image = () => null) {
   /** A mark with a `live` rule (War'Teun's Wiretap): a small icon after the pips, a tuning fork in a ring. Dark with
    *  no mark, dim while the mark is on the opponent, lit while the move that spends it can come out (markLive). */
   function markIcons(p, def, H, start) {
-    const D = FX.devotion;
-    const left = p.id === 0;
-    const y = H - D.bottom + D.plate.gap + (D.plate.h * D.plate.scale) / 2;
+    const left = p.id === 0, { y } = gaugeRow(H);
     for (const [k, v] of Object.entries(def.mechanic?.vars || {})) {
       if (!v.mark?.live) continue;
       const on = (p.vars[k] | 0) > 0, live = markLive(p, def, k);
@@ -508,8 +418,7 @@ export function createHud(ctx, W, image = () => null) {
   function lobIcon(p, def, H, start, game) {
     const kinds = Object.entries(def.projectiles || {}).filter(([, d]) => d.lob);
     if (!kinds.length) return;
-    const D = FX.devotion;
-    const y = H - D.bottom + D.plate.gap + (D.plate.h * D.plate.scale) / 2;
+    const { y } = gaugeRow(H);
     const cx = p.id === 0 ? start + 9 : W - start - 9;
     const out = game?.projectiles.find((pr) => pr.owner === p.id && def.projectiles[pr.kind]?.lob);
     const total = out ? lobAges(def.projectiles[out.kind].lob)[4] : 1;
@@ -524,65 +433,71 @@ export function createHud(ctx, W, image = () => null) {
     ctx.restore();
   }
 
-  /** The Absolve icon (by the health bar), the Devotion meter (bottom corners), the Rite gauge, the mechanic. */
-  function resources(p, def, world, H, game) {
-    const left = p.id === 0;
-    const B = world.burst;
-    if (B && B.enabled) {
-      // A diamond: bright while Absolve is still unused this round, hollow once it is spent; dimmer while there
-      // is not enough Devotion to pay for it.
-      const cx = left ? W / 2 - 44 - 132 : W / 2 + 44 + 132;
-      const cy = BAR_Y + BAR_H + UNDER;
-      const ready = p.burst >= B.gaugeMax;
-      const canPay = p.meter >= (world.sys?.absolve.cost ?? 0);
+  function timer(game) {
+    const m = game.match, a = A.timer, cap = a.digits_cap_height * K, x = a.centre[0] * K, y = a.centre[1] * K + cap / 2;
+    const t = m && m.timer > 0 ? Math.ceil(m.timer / 60) : m && m.timer === 0 && m.phase !== 'fight' ? 0 : null;
+    if (t === null) { // no clock (training)
       ctx.save();
-      ctx.globalAlpha = ready && !canPay ? 0.55 : 1;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - 8); ctx.lineTo(cx + 7, cy); ctx.lineTo(cx, cy + 8); ctx.lineTo(cx - 7, cy);
-      ctx.closePath();
-      ctx.fillStyle = ready ? '#7fe0ff' : '#1c1826';
-      ctx.fill();
-      ctx.strokeStyle = ready ? '#e9fbff' : '#3f6f80';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.font = `700 10px ${FONT}`;
-      ctx.fillStyle = ready ? '#7fe0ff' : '#3f6f80';
-      ctx.textAlign = left ? 'right' : 'left';
-      ctx.fillText('ABSOLVE', left ? cx - 12 : cx + 12, cy + 4);
+      ctx.font = `800 ${Math.round(cap * 1.3)}px ${FONT}`; ctx.textAlign = 'center'; ctx.fillStyle = '#f2ecdf';
+      ctx.fillText('∞', x, y + 2);
       ctx.restore();
+    } else write(two(Math.min(99, t)), x, y, cap, 'center', t <= 10 ? '#ff6b4a' : '#ffffff', { fixedDigits: true, outline: null });
+  }
+
+  /** One player's side of the bar and their corner. */
+  function side(p, def, world, H, game) {
+    const left = p.id === 0, base = H / K;
+    let ritefulAt = null;
+    inHud(() => {
+      health(p, def, left);
+      ritefulAt = rite(p, def, left, game.frame);
+      absolve(p, world, left, game.frame);
+      lanterns(game, world, p, left);
+      devotion(p, def, left, base, game.frame);
+    });
+    // Lettering, in screen px.
+    const n = left ? A.name_p1 : A.name_p2, name = def.name.toUpperCase(), nx = (left ? n.left : n.right) * K, cap = n.cap_height * K;
+    write(name, nx, n.baseline * K, cap, n.align, '#ffffff');
+    const nameW = brush ? brush.width(name, cap) : name.length * cap * 0.8;
+    flameIcons(p, def, left ? nx + nameW + 16 : nx - nameW - 16, n.baseline * K - cap / 2, left);
+    if (ritefulAt) { // RITEFUL, flashing, past the last cell
+      const x = (left ? ritefulAt.x - 14 : ritefulAt.x + P.rite_cell_lit.width + 14) * K;
+      write('RITEFUL', x, (ritefulAt.y + P.rite_cell_lit.height * 0.72) * K, 9, left ? 'right' : 'left', Math.floor(game.frame / 4) % 2 ? '#ffffff' : '#c9a2ff');
     }
-    const top = devotion(p, def, world, H, game.frame);
-    riteGauge(p, def, H, game.frame);
+    const s = left ? A.devotion_stock_p1 : A.devotion_stock_p2, sc = s.cap_height * K;
+    const bars = Math.floor(p.meter / (world.meter?.barSize ?? 10000));
+    write(String(bars), s.centre[0] * K, H - s.y_from_bottom * K + sc / 2, sc, 'center', '#ffffff', { outline: null });
+    // The character's own gauge, beside the Devotion meter.
     lobIcon(p, def, H, markIcons(p, def, H, varPips(p, def, H)), game);
     chargeGauge(p, def, H, game);
     awakeningRow(p, def, game); // AWAKENING
-    // The mechanic: its gauge as a percentage, its counters as pips.
     const mech = def.mechanic;
     let line = '';
     if (mech?.gauge) line += `${mech.gauge.label ?? mech.name} ${Math.floor((100 * p.gauge) / mech.gauge.max)}%  `;
     for (const [k, v] of Object.entries(mech?.vars || {})) {
       if (!v.show || v.display === 'pips' || v.display === 'flames' || v.display === 'charge') continue; // 'charge': drawn by awakeningRow
-      const n = p.vars[k];
-      if (v.display === 'timer') line += n > 0 ? `${v.label} ${(n / 60).toFixed(1)}s  ` : '';
-      else line += v.max <= 6 ? `${v.label} ${'●'.repeat(n)}${'○'.repeat(Math.max(0, v.max - n))}  ` : `${v.label} ${n}  `;
+      const c = p.vars[k];
+      if (v.display === 'timer') line += c > 0 ? `${v.label} ${(c / 60).toFixed(1)}s  ` : '';
+      else line += v.max <= 6 ? `${v.label} ${'●'.repeat(c)}${'○'.repeat(Math.max(0, v.max - c))}  ` : `${v.label} ${c}  `;
     }
     if (line) {
+      const { start, y } = gaugeRow(H);
+      ctx.save();
       ctx.font = `600 12px ${FONT}`;
-      ctx.fillStyle = '#c9a2ff';
       ctx.textAlign = left ? 'left' : 'right';
-      const D = FX.devotion;
-      if (D.layout?.lineBeside) { // beside the meter, inside the strip under the floor
-        const off = D.margin + D.frame.w * D.scale + 8;
-        ctx.fillText(line.trim(), left ? off : W - off, top + (D.frame.h * D.scale) / 2 + 4);
-      } else ctx.fillText(line.trim(), left ? D.margin + 4 : W - D.margin - 4, top - 6);
+      ctx.lineWidth = 3; ctx.strokeStyle = INK.color; ctx.fillStyle = '#d9c8ff';
+      ctx.strokeText(line.trim(), left ? start : W - start, y - 16);
+      ctx.fillText(line.trim(), left ? start : W - start, y - 16);
+      ctx.restore();
     }
   }
+
 
   function banner(text, sub, t, color = '#ffe9a8') {
     // t: frames since it appeared (a quick scale-in).
     const s = Math.min(1, t / 8);
     ctx.save();
-    ctx.translate(W / 2, 215);
+    ctx.translate(W / 2, 235);
     ctx.scale(0.7 + 0.3 * s, 0.7 + 0.3 * s);
     ctx.globalAlpha = s;
     ctx.fillStyle = '#0b0910aa';
@@ -638,7 +553,7 @@ export function createHud(ctx, W, image = () => null) {
       const s = Math.min(1, age / 5);
       ctx.save();
       ctx.globalAlpha = age > POPUP_LIFE - 12 ? Math.max(0, (POPUP_LIFE - age) / 12) : 1;
-      ctx.translate(left ? W / 2 - 220 : W / 2 + 220, 96 + row[w.p]++ * 26);
+      ctx.translate(left ? W / 2 - 220 : W / 2 + 220, 150 + row[w.p]++ * 26);
       ctx.scale(0.8 + 0.2 * s, 0.8 + 0.2 * s);
       ctx.textAlign = 'center';
       ctx.font = `900 22px ${FONT}`;
@@ -659,17 +574,23 @@ export function createHud(ctx, W, image = () => null) {
         if (w) popups.push({ p: c.p, text: w[0], color: w[1], frame: game.frame });
       }
     },
-    draw(game, world, H) {
-      for (const p of game.players) {
-        const def = world.chars[p.id];
-        const x = healthBar(p, def, game);
-        roundPips(game, world, p, x);
-        resources(p, def, world, H, game);
-      }
+    /** The bars: drawn over the stage and UNDER the fighters (Jay, Dec 31: a jumping fighter passes in front of the
+     *  HUD, never behind it). */
+    drawBack(game, world, H) {
+      // Draw order (the brief's): portraits, the frame, health, Rite, flame, lanterns, Devotion, lettering.
+      inHud(() => {
+        for (const p of game.players) portrait(world.chars[p.id], p.id === 0);
+        const F = P.frame_top;
+        put(pic(F.file), F.x, F.y, F.width, F.height);
+      });
+      for (const p of game.players) side(p, world.chars[p.id], world, H, game);
       timer(game);
+    },
+    /** The words that go over everything: COUNTER / WITNESS and the round banners. */
+    draw(game, world) {
       popupWords(game);
       banners(game, world);
     },
-    reset() { trail[0] = trail[1] = null; popups.length = 0; },
+    reset() { trail[0] = trail[1] = null; popups.length = 0; flames[0] = flames[1] = null; lit[0] = []; lit[1] = []; },
   };
 }

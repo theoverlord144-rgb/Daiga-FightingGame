@@ -1,0 +1,264 @@
+{
+ "move": "Augustus super: Full Circuit (body motion)",
+ "fps": 60,
+ "canvas": [
+  482,
+  724
+ ],
+ "origin_in_canvas": [
+  265,
+  724
+ ],
+ "total_ticks": 71,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 1,
+   "source_video_frame": 11
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 13
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 15
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 2,
+   "source_video_frame": 19
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 3,
+   "source_video_frame": 23
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 2,
+   "source_video_frame": 27
+  },
+  {
+   "file": "frames/07.png",
+   "hold_ticks": 2,
+   "source_video_frame": 29
+  },
+  {
+   "file": "frames/08.png",
+   "hold_ticks": 2,
+   "source_video_frame": 31
+  },
+  {
+   "file": "frames/09.png",
+   "hold_ticks": 3,
+   "source_video_frame": 35
+  },
+  {
+   "file": "frames/10.png",
+   "hold_ticks": 2,
+   "source_video_frame": 37
+  },
+  {
+   "file": "frames/11.png",
+   "hold_ticks": 2,
+   "source_video_frame": 39
+  },
+  {
+   "file": "frames/12.png",
+   "hold_ticks": 2,
+   "source_video_frame": 41
+  },
+  {
+   "file": "frames/13.png",
+   "hold_ticks": 2,
+   "source_video_frame": 43
+  },
+  {
+   "file": "frames/14.png",
+   "hold_ticks": 2,
+   "source_video_frame": 45
+  },
+  {
+   "file": "frames/15.png",
+   "hold_ticks": 2,
+   "source_video_frame": 47
+  },
+  {
+   "file": "frames/16.png",
+   "hold_ticks": 3,
+   "source_video_frame": 51
+  },
+  {
+   "file": "frames/17.png",
+   "hold_ticks": 2,
+   "source_video_frame": 61
+  },
+  {
+   "file": "frames/18.png",
+   "hold_ticks": 2,
+   "source_video_frame": 63
+  },
+  {
+   "file": "frames/19.png",
+   "hold_ticks": 2,
+   "source_video_frame": 65
+  },
+  {
+   "file": "frames/20.png",
+   "hold_ticks": 6,
+   "source_video_frame": 68
+  },
+  {
+   "file": "frames/21.png",
+   "hold_ticks": 2,
+   "source_video_frame": 79
+  },
+  {
+   "file": "frames/22.png",
+   "hold_ticks": 2,
+   "source_video_frame": 82
+  },
+  {
+   "file": "frames/23.png",
+   "hold_ticks": 2,
+   "source_video_frame": 85
+  },
+  {
+   "file": "frames/24.png",
+   "hold_ticks": 2,
+   "source_video_frame": 87
+  },
+  {
+   "file": "frames/25.png",
+   "hold_ticks": 2,
+   "source_video_frame": 89
+  },
+  {
+   "file": "frames/26.png",
+   "hold_ticks": 2,
+   "source_video_frame": 91
+  },
+  {
+   "file": "frames/27.png",
+   "hold_ticks": 2,
+   "source_video_frame": 93
+  },
+  {
+   "file": "frames/28.png",
+   "hold_ticks": 2,
+   "source_video_frame": 96
+  },
+  {
+   "file": "frames/29.png",
+   "hold_ticks": 2,
+   "source_video_frame": 99
+  },
+  {
+   "file": "frames/30.png",
+   "hold_ticks": 2,
+   "source_video_frame": 101
+  },
+  {
+   "file": "frames/31.png",
+   "hold_ticks": 2,
+   "source_video_frame": 103
+  },
+  {
+   "file": "frames/32.png",
+   "hold_ticks": 1,
+   "source_video_frame": 106
+  },
+  {
+   "file": "frames/33.png",
+   "hold_ticks": 1,
+   "source_video_frame": 109
+  },
+  {
+   "file": "frames/34.png",
+   "hold_ticks": 1,
+   "source_video_frame": 112
+  }
+ ],
+ "hit_frame": 9,
+ "startup_ticks": 16,
+ "input": "236236 + S",
+ "beats": {
+  "gather": {
+   "frames": [
+    1,
+    5
+   ],
+   "ticks": [
+    0,
+    9
+   ],
+   "note": "Frame 5 is the held pose. Freeze the super flash on it; the cinematic cut-in starts from it."
+  },
+  "drop": {
+   "frames": [
+    6,
+    8
+   ],
+   "ticks": [
+    10,
+    15
+   ]
+  },
+  "slam": {
+   "frames": [
+    9,
+    15
+   ],
+   "ticks": [
+    16,
+    30
+   ],
+   "note": "Frame 9 is the hit drawing. Every rod fires on its first tick (tick 16)."
+  },
+  "surge": {
+   "frames": [
+    16,
+    20
+   ],
+   "ticks": [
+    31,
+    45
+   ],
+   "note": "Frame 20 (head up, fists planted) can be held longer if the bursts need more time."
+  },
+  "recover": {
+   "frames": [
+    21,
+    34
+   ],
+   "ticks": [
+    46,
+    70
+   ]
+  }
+ },
+ "fists_on_ground": {
+  "on_frame": 9,
+  "mechanical_fist": {
+   "x": 16,
+   "y": -1
+  },
+  "bare_fist": {
+   "x": 105,
+   "y": -4
+  },
+  "centre": {
+   "x": 60,
+   "y": 0
+  },
+  "note": "Pixels from his origin, facing right; y is negative upward. Put the fist burst on centre."
+ },
+ "colour_sets": {
+  "frames": "black and gold, already coloured (default and fallback)",
+  "frames_key": "key colours for the live palette swap; same file names"
+ },
+ "effects": "None in these frames. Arm crackle, fist burst, rod column and floor surge are separate layers still to be made."
+}

@@ -62,24 +62,12 @@
     ]
   },
   "gatlings": {
-    "5L": [
-      "5M",
-      "2M",
-      "5H",
-      "2H",
-      "5S"
-    ],
-    "2L": [
-      "5M",
-      "2M",
-      "5H",
-      "2H",
-      "5S"
-    ],
+    "5L": ["6M", "5M", "2M", "5H", "2H", "5S"],
+    "2L": ["6M", "5M", "2M", "5H", "2H", "5S"],
     "5M": [
+      "6M",
       "5H",
-      "2H",
-      "5S"
+      "5S", "2H"
     ],
     "5H": [
       "5S"
@@ -90,7 +78,7 @@
     ],
     "j.M": [
       "j.H"
-    ]
+    ], "6M": ["5H", "2H", "5S"]
   },
   "states": {
     "idle": {
@@ -425,8 +413,8 @@
       "starterProration": 8000,
       "hitboxes": [
         [
-          -5,
-          99,
+          0,
+          77,
           88,
           116
         ]
@@ -464,8 +452,9 @@
           "at": 4,
           "fx": "crackle5L"
         }
-      ]
+      ], "cancels": [{ "from": 10, "to": 29, "into": ["5L", "2L"], "on": ["hit", "block"] }], "repeatHitstun": 10000
     },
+    {"id":"6M","name":"Forward Medium (forward knee)","input":"6M","startup":13,"active":3,"recovery":22,"damage":650,"hitstun":22,"blockstun":16,"hitstop":11,"pushbackHit":10,"pushbackBlock":20,"guard":"mid","reach":95,"hitboxes":[[27,99,68,85]],"timeline":[{"at":4,"vel":{"x":4.5}},{"at":12,"vel":{"x":0}},{"at":12,"fx":"crackle6M"},{"from":10,"to":24,"hurt":[[-40,0,117,200]]}],"sprite":{"image":"sheets/6M.png","columns":18,"rows":1,"count":18,"frameW":269,"frameH":381,"originX":130,"originY":378,"scale":0.55,"holds":[1,2,2,2,2,2,1,3,3,3,2,2,2,2,2,2,2,2]}, "airHit": { "x": 3, "y": 10 }},
     {
       "id": "5M",
       "name": "Standing Medium (the lunge with the mechanical arm)",
@@ -484,9 +473,9 @@
       "hitboxes": [
         [
           11,
-          116,
+          92,
           90,
-          44
+          68
         ]
       ],
       "timeline": [
@@ -994,8 +983,8 @@
       "starterProration": 8000,
       "hitboxes": [
         [
-          30,
-          0,
+          32,
+          1,
           82,
           42
         ]
@@ -1046,7 +1035,7 @@
           2,
           2
         ]
-      }
+      }, "cancels": [{ "from": 11, "to": 27, "into": ["5L", "2L"], "on": ["hit", "block"] }], "repeatHitstun": 10000
     },
     {
       "id": "2M",
@@ -1065,7 +1054,7 @@
       "reach": 135,
       "hitboxes": [
         [
-          45,
+          48,
           12,
           90,
           38
@@ -1256,8 +1245,10 @@
           2
         ]
       },
-      "hitReaction": "tumble"
+      "hitReaction": "tumble", "branchIf": [{ "at": 8, "when": { "held": "H" }, "to": "2HHold" }]
     },
+    {"id":"2HHold","name":"Crouching Heavy (charging: H held, he stays coiled)","kind":"normal","startup":1,"active":0,"recovery":11,"sprite":{"image":"sheets/2H.png","columns":19,"rows":1,"count":19,"frameW":242,"frameH":379,"originX":104,"originY":376,"scale":0.55,"holds":[12]},"timeline":[{"at":0,"sprite":4},{"at":0,"fx":"crackle2HCharge"},{"from":0,"to":11,"hurt":[[[-42,0,84,116]]]}],"next":"2HC"},
+    {"id":"2HC","name":"Crouching Heavy (charged: a harder rising fist that sends them up in the backflip tumble)","startup":1,"active":4,"recovery":27,"damage":1150,"hitstun":26,"blockstun":22,"hitstop":16,"pushbackHit":0,"pushbackBlock":24,"guard":"mid","reach":70,"hitboxes":[[5,125,65,100]],"timeline":[{"at":0,"sprite":5},{"at":2,"sprite":6},{"at":4,"sprite":7},{"at":6,"sprite":8},{"at":9,"sprite":9},{"at":12,"sprite":10},{"at":15,"sprite":11},{"at":17,"sprite":12},{"at":19,"sprite":13},{"at":21,"sprite":14},{"at":23,"sprite":15},{"at":25,"sprite":16},{"at":27,"sprite":17},{"at":29,"sprite":18},{"at":0,"fx":"arc2H"},{"at":0,"fx":"crackle2H"},{"from":0,"to":20,"hurt":[[-42,0,100,205]]}],"sprite":{"image":"sheets/2H.png","columns":19,"rows":1,"count":19,"frameW":242,"frameH":379,"originX":104,"originY":376,"scale":0.55,"holds":[31]},"specialCancel":false,"superCancel":false,"hitFx":{"sprite":{"image":"sheets/heavy-hit.png","columns":11,"rows":1,"count":11,"frameW":291,"frameH":208,"originX":149,"originY":104,"scale":0.55,"additive":true},"holds":[1,1,1,1,2,2,2,2,2,2,2]},"hitReaction":"backflip","kind":"normal","heavyHit":true},
     {
       "id": "plantBack",
       "name": "Plant (behind him: hold back)",
@@ -5728,6 +5719,23 @@
       }
     },
     {
+      "id": "fullCircuit", "name": "Full Circuit", "input": "236236S", "kind": "super", "level": 1,
+      "startup": 17, "active": 4, "recovery": 51,
+      "damage": 1500, "hitstun": 30, "untech": 50, "blockstun": 20, "hitstop": 16, "pushbackHit": 0, "pushbackBlock": 40, "guard": "mid", "reach": 143,
+      "launch": { "x": 7, "y": 11 }, "airHit": { "x": 7, "y": 11 }, "hitReaction": "hardKD", "airReaction": "hardKD", "noFallOut": true,
+      "hitboxes": [[-107, 0, 250, 100]],
+      "sprite": { "image": "sheets/full-circuit.png", "columns": 9, "rows": 4, "count": 34, "frameW": 261, "frameH": 395, "originX": 143, "originY": 392, "scale": 0.55, "holds": [1, 2, 2, 2, 3, 2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 3, 2, 2, 2, 6, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1] },
+      "timeline": [
+        { "at": 8, "superFlash": 139 },
+        { "from": 0, "to": 19, "invuln": { "strike": true, "throw": true } },
+        { "at": 3, "fx": "circuitArmA" },
+        { "at": 3, "fx": "circuitArmB" },
+        { "at": 16, "fx": "circuitFist" },
+        { "at": 16, "trace": { "kinds": ["rod"], "with": "circuitSurge", "x": 18 } },
+        { "at": 30, "fire": { "kinds": ["rod"], "into": "circuitColumn", "hot": true, "link": "rodLine", "linkMax": 500 } }
+      ]
+    },
+    {
       "id": "dashF",
       "name": "Forward dash (his own: a four-frame crouch, then the flat charge)",
       "sprite": {
@@ -6028,6 +6036,8 @@
         ]
       }
     },
+    {"id":"hitBackflip","name":"Backflip tumble (art.hit.backflip: enter, then the loop)","sprite":{"image":"sheets/backflip-loop.png","columns":12,"rows":1,"count":12,"frameW":261,"frameH":254,"originX":127,"originY":369,"scale":0.55,"holds":[4,4,4,4,4,4,4,4,4,4,4,4]}},
+    {"id":"hitAirSpin","name":"Air spin (art.hit.airSpin: enter, then the loop)","sprite":{"image":"sheets/air-spin-loop.png","columns":8,"rows":1,"count":8,"frameW":355,"frameH":149,"originX":176,"originY":196,"scale":0.55,"holds":[3,3,3,3,3,3,3,3]}},
     {
       "id": "grabbed",
       "name": "Held in an air grab: the air hit drawing until a held pose is drawn",
@@ -6520,7 +6530,7 @@
       "timeline": [
         {
           "at": 0,
-          "sprite": 0
+          "sprite": 1
         },
         {
           "at": 1,
@@ -6584,7 +6594,7 @@
       "timeline": [
         {
           "at": 0,
-          "sprite": 0
+          "sprite": 1
         },
         {
           "at": 1,
@@ -7273,7 +7283,7 @@
       "rodExplosion": 1,
       "rodShockRf": 1,
       "throwShock": 0.8,
-      "guardDischarge": 0.8
+      "guardDischarge": 0.8, "circuitArmA": 0.8, "circuitArmB": 0.8, "circuitFist": 0.8, "hitSparkLight": 0.7, "hitSparkMedium": 0.7, "hitSparkHeavy": 0.7, "crackle2HCharge": 0.8, "crackle6M": 0.8
     },
     "tether": {
       "sprite": {
@@ -7905,7 +7915,7 @@
             2
           ]
         }
-      }
+      }, "backflip": { "states": ["hitBackflip"], "start": { "sprite": { "image": "sheets/backflip-enter.png", "columns": 6, "rows": 1, "count": 6, "frameW": 297, "frameH": 354, "originX": 132, "originY": 357, "scale": 0.55 }, "holds": [2, 2, 2, 2, 2, 2] }, "loop": { "sprite": { "image": "sheets/backflip-loop.png", "columns": 12, "rows": 1, "count": 12, "frameW": 261, "frameH": 254, "originX": 127, "originY": 369, "scale": 0.55 }, "holds": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4] } }, "airSpin": { "states": ["hitAirSpin"], "start": { "sprite": { "image": "sheets/air-spin-enter.png", "columns": 5, "rows": 1, "count": 5, "frameW": 353, "frameH": 210, "originX": 175, "originY": 225, "scale": 0.55 }, "holds": [2, 2, 2, 2, 2] }, "loop": { "sprite": { "image": "sheets/air-spin-loop.png", "columns": 8, "rows": 1, "count": 8, "frameW": 355, "frameH": 149, "originX": 176, "originY": 196, "scale": 0.55 }, "holds": [3, 3, 3, 3, 3, 3, 3, 3] } }
     },
     "throws": {
       "6H": {
@@ -8199,7 +8209,7 @@
           }
         ]
       }
-    }
+    }, "cutins": { "fullCircuit": { "video": "full-circuit.mp4", "flash": 3, "title": "FULL CIRCUIT" } }, "hitPulse": { "moves": { "5L": "hitSparkLight", "2L": "hitSparkLight", "j.L": "hitSparkLight", "5M": "hitSparkMedium", "2M": "hitSparkMedium", "j.M": "hitSparkMedium", "5H": "hitSparkHeavy", "2H": "hitSparkHeavy", "5S": "hitSparkMedium", "j.H": "hitSparkHeavy", "j.S": "hitSparkHeavy", "repelLRod": "hitSparkHeavy", "repelM": "hitSparkHeavy", "repelH": "hitSparkHeavy", "2HC": "hitSparkHeavy", "6M": "hitSparkMedium" }, "angles": { "j.L": 45, "j.M": -45, "2H": 90, "5H": -45, "j.H": -70, "j.S": -60, "repelM": 45, "repelH": 80, "2HC": 90, "6M": 30 } }
   },
   "effects": {
     "crackle5L": {
@@ -8355,13 +8365,7 @@
       ],
       "follow": true,
       "freeze": true,
-      "keep": [
-        "5H",
-        "idle",
-        "walkF",
-        "walkB",
-        "crouch"
-      ]
+      "keep": ["5H", "idle", "walkF", "walkB", "crouch"]
     },
     "arc5H": {
       "sprite": {
@@ -8396,13 +8400,7 @@
       ],
       "follow": true,
       "freeze": true,
-      "keep": [
-        "5H",
-        "idle",
-        "walkF",
-        "walkB",
-        "crouch"
-      ]
+      "keep": ["5H", "idle", "walkF", "walkB", "crouch"]
     },
     "crackle5S": {
       "sprite": {
@@ -8598,13 +8596,7 @@
       ],
       "follow": true,
       "freeze": true,
-      "keep": [
-        "2H",
-        "idle",
-        "walkF",
-        "walkB",
-        "crouch"
-      ]
+      "keep": ["2HC", "2H", "idle", "walkF", "walkB", "crouch"]
     },
     "arc2H": {
       "sprite": {
@@ -8639,13 +8631,7 @@
       ],
       "follow": true,
       "freeze": true,
-      "keep": [
-        "2H",
-        "idle",
-        "walkF",
-        "walkB",
-        "crouch"
-      ]
+      "keep": ["2HC", "2H", "idle", "walkF", "walkB", "crouch"]
     },
     "cracklePlant": {
       "sprite": {
@@ -9807,7 +9793,10 @@
         125
       ],
       "follow": true
-    }
+    }, "circuitArmA": { "sprite": { "image": "sheets/circuit-arm.png", "columns": 21, "rows": 1, "count": 21, "frameW": 75, "frameH": 136, "originX": 35, "originY": 131, "scale": 0.33, "angle": -21, "additive": true }, "holds": [1, 1, 1, 1, 1, 1, 1], "at": [-46, 160], "follow": true, "keep": ["fullCircuit"]
+    }, "circuitArmB": { "sprite": { "image": "sheets/circuit-arm.png", "columns": 21, "rows": 1, "count": 21, "frameW": 75, "frameH": 136, "originX": 35, "originY": 131, "scale": 0.25, "angle": 30, "additive": true }, "holds": [1, 1, 1, 1, 1, 1, 1], "at": [35, 165], "follow": true, "keep": ["fullCircuit"]
+    }, "circuitFist": { "sprite": { "image": "sheets/circuit-fist.png", "columns": 6, "rows": 4, "count": 22, "frameW": 462, "frameH": 192, "originX": 231, "originY": 145, "scale": 0.55, "additive": true }, "holds": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "at": [18, 0]
+    }, "hitSparkLight": { "sprite": { "image": "sheets/hit-spark-light.png", "columns": 14, "rows": 1, "count": 14, "frameW": 206, "frameH": 204, "originX": 42, "originY": 118, "scale": 0.55, "additive": true }, "holds": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "faces": 1 }, "hitSparkMedium": { "sprite": { "image": "sheets/hit-spark-medium.png", "columns": 18, "rows": 1, "count": 18, "frameW": 288, "frameH": 299, "originX": 66, "originY": 163, "scale": 0.55, "additive": true }, "holds": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "faces": 1 }, "hitSparkHeavy": { "sprite": { "image": "sheets/hit-spark-heavy.png", "columns": 22, "rows": 1, "count": 22, "frameW": 511, "frameH": 325, "originX": 142, "originY": 162, "scale": 0.38, "additive": true }, "holds": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "faces": 1 }, "crackle2HCharge": { "sprite": { "image": "sheets/spark-crackle.png", "columns": 11, "rows": 1, "count": 11, "frameW": 169, "frameH": 160, "originX": 84, "originY": 79, "scale": 0.55, "additive": true }, "holds": [2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1], "at": [8, 78], "follow": true, "freeze": true, "keep": ["2HHold"] }, "crackle6M": { "sprite": { "image": "sheets/spark-crackle.png", "columns": 11, "rows": 1, "count": 11, "frameW": 169, "frameH": 160, "originX": 84, "originY": 79, "scale": 0.55, "additive": true }, "holds": [2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1], "at": [67, 144], "follow": true, "freeze": true, "keep": ["6M", "idle", "walkF", "walkB", "crouch"] }
   },
   "rite": {
     "moves": [
@@ -9818,6 +9807,19 @@
     ]
   },
   "projectiles": {
+    "circuitColumn": {
+      "moveName": "Full Circuit", "fromGround": true, "spawn": [0, 0], "speed": 0, "lifetime": 46, "persist": true, "guard": "mid",
+      "hitbox": [-150, 0, 300, 250], "phases": [[1, 8, null]],
+      "damage": 1500, "hitstun": 30, "untech": 50, "blockstun": 20, "hitstop": 14, "pushbackHit": 0, "pushbackBlock": 30,
+      "launch": { "x": 4, "y": 14 }, "airHit": { "x": 4, "y": 14 }, "hitReaction": "hardKD", "airReaction": "hardKD", "noFallOut": true,
+      "sprite": { "image": "sheets/circuit-column.png", "columns": 6, "rows": 4, "count": 23, "frameW": 590, "frameH": 515, "originX": 293, "originY": 459, "scale": 0.55, "additive": true },
+      "anim": { "release": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "loop": [1] }
+    },
+    "circuitSurge": {
+      "moveName": "Full Circuit", "fromGround": true, "spawn": [0, 0], "speed": 0, "lifetime": 26, "noHit": true, "span": true,
+      "sprite": { "image": "sheets/circuit-surge.png", "columns": 1, "rows": 13, "count": 13, "frameW": 575, "frameH": 98, "originX": 3, "originY": 73, "scale": 0.55, "additive": true,
+        "line": { "y": 0, "thick": 1, "from": 0, "to": 12, "hold": 2, "span": 567, "once": true } }
+    },
     "rod": {
       "moveName": "Lightning Rod",
       "fromGround": true,
@@ -11188,5 +11190,5 @@
         ]
       }
     }
-  ]
+  ], "chainUses": { "L": 3 }
 }

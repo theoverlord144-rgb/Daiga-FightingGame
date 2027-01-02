@@ -1,0 +1,45 @@
+{
+ "move": "Neta air_spin_enter",
+ "fps": 60,
+ "canvas": [
+  745,
+  515
+ ],
+ "origin_in_canvas": [
+  376,
+  509
+ ],
+ "total_ticks": 12,
+ "frames": [
+  {
+   "file": "frames/01.png",
+   "hold_ticks": 2,
+   "source_video_frame": 5
+  },
+  {
+   "file": "frames/02.png",
+   "hold_ticks": 2,
+   "source_video_frame": 7
+  },
+  {
+   "file": "frames/03.png",
+   "hold_ticks": 2,
+   "source_video_frame": 9
+  },
+  {
+   "file": "frames/04.png",
+   "hold_ticks": 2,
+   "source_video_frame": 11
+  },
+  {
+   "file": "frames/05.png",
+   "hold_ticks": 2,
+   "source_video_frame": 13
+  },
+  {
+   "file": "frames/06.png",
+   "hold_ticks": 2,
+   "source_video_frame": 15
+  }
+ ]
+}

@@ -1,0 +1,361 @@
+{
+ "cap_height": 400,
+ "space_advance": 168,
+ "note": "for each glyph: draw its image with left edge at (pen_x + x_offset) and top edge at (baseline_y - top_above_baseline), then pen_x += advance. Glyphs lean right and their brush tails overlap neighbours on purpose. Scale everything by wanted_cap_height / 400. Glyphs are white with alpha; tint in engine.",
+ "glyphs": {
+  "0": {
+   "file": "glyphs/0.png",
+   "width": 217,
+   "height": 383,
+   "top_above_baseline": 393,
+   "x_offset": 28,
+   "advance": 226
+  },
+  "1": {
+   "file": "glyphs/1.png",
+   "width": 142,
+   "height": 425,
+   "top_above_baseline": 408,
+   "x_offset": 28,
+   "advance": 124
+  },
+  "2": {
+   "file": "glyphs/2.png",
+   "width": 223,
+   "height": 381,
+   "top_above_baseline": 390,
+   "x_offset": 28,
+   "advance": 228
+  },
+  "3": {
+   "file": "glyphs/3.png",
+   "width": 244,
+   "height": 400,
+   "top_above_baseline": 396,
+   "x_offset": 25,
+   "advance": 253
+  },
+  "4": {
+   "file": "glyphs/4.png",
+   "width": 245,
+   "height": 436,
+   "top_above_baseline": 408,
+   "x_offset": 28,
+   "advance": 219
+  },
+  "5": {
+   "file": "glyphs/5.png",
+   "width": 264,
+   "height": 405,
+   "top_above_baseline": 401,
+   "x_offset": 20,
+   "advance": 237
+  },
+  "6": {
+   "file": "glyphs/6.png",
+   "width": 197,
+   "height": 399,
+   "top_above_baseline": 410,
+   "x_offset": 28,
+   "advance": 213
+  },
+  "7": {
+   "file": "glyphs/7.png",
+   "width": 233,
+   "height": 449,
+   "top_above_baseline": 410,
+   "x_offset": 28,
+   "advance": 172
+  },
+  "8": {
+   "file": "glyphs/8.png",
+   "width": 261,
+   "height": 389,
+   "top_above_baseline": 399,
+   "x_offset": 28,
+   "advance": 228
+  },
+  "9": {
+   "file": "glyphs/9.png",
+   "width": 210,
+   "height": 392,
+   "top_above_baseline": 395,
+   "x_offset": 28,
+   "advance": 185
+  },
+  "A": {
+   "file": "glyphs/A.png",
+   "width": 287,
+   "height": 440,
+   "top_above_baseline": 414,
+   "x_offset": 20,
+   "advance": 287
+  },
+  "B": {
+   "file": "glyphs/B.png",
+   "width": 258,
+   "height": 375,
+   "top_above_baseline": 394,
+   "x_offset": 28,
+   "advance": 270
+  },
+  "C": {
+   "file": "glyphs/C.png",
+   "width": 223,
+   "height": 359,
+   "top_above_baseline": 393,
+   "x_offset": 28,
+   "advance": 219
+  },
+  "D": {
+   "file": "glyphs/D.png",
+   "width": 280,
+   "height": 368,
+   "top_above_baseline": 389,
+   "x_offset": 28,
+   "advance": 273
+  },
+  "E": {
+   "file": "glyphs/E.png",
+   "width": 275,
+   "height": 368,
+   "top_above_baseline": 400,
+   "x_offset": 28,
+   "advance": 227
+  },
+  "F": {
+   "file": "glyphs/F.png",
+   "width": 271,
+   "height": 417,
+   "top_above_baseline": 407,
+   "x_offset": 28,
+   "advance": 194
+  },
+  "G": {
+   "file": "glyphs/G.png",
+   "width": 263,
+   "height": 432,
+   "top_above_baseline": 399,
+   "x_offset": 28,
+   "advance": 240
+  },
+  "H": {
+   "file": "glyphs/H.png",
+   "width": 280,
+   "height": 433,
+   "top_above_baseline": 420,
+   "x_offset": 28,
+   "advance": 237
+  },
+  "I": {
+   "file": "glyphs/I.png",
+   "width": 156,
+   "height": 409,
+   "top_above_baseline": 409,
+   "x_offset": 28,
+   "advance": 112
+  },
+  "J": {
+   "file": "glyphs/J.png",
+   "width": 241,
+   "height": 375,
+   "top_above_baseline": 405,
+   "x_offset": 27,
+   "advance": 183
+  },
+  "K": {
+   "file": "glyphs/K.png",
+   "width": 266,
+   "height": 407,
+   "top_above_baseline": 400,
+   "x_offset": 27,
+   "advance": 249
+  },
+  "L": {
+   "file": "glyphs/L.png",
+   "width": 207,
+   "height": 366,
+   "top_above_baseline": 403,
+   "x_offset": 27,
+   "advance": 208
+  },
+  "M": {
+   "file": "glyphs/M.png",
+   "width": 304,
+   "height": 411,
+   "top_above_baseline": 403,
+   "x_offset": 25,
+   "advance": 295
+  },
+  "N": {
+   "file": "glyphs/N.png",
+   "width": 263,
+   "height": 416,
+   "top_above_baseline": 432,
+   "x_offset": 27,
+   "advance": 245
+  },
+  "O": {
+   "file": "glyphs/O.png",
+   "width": 208,
+   "height": 348,
+   "top_above_baseline": 391,
+   "x_offset": 27,
+   "advance": 208
+  },
+  "P": {
+   "file": "glyphs/P.png",
+   "width": 230,
+   "height": 395,
+   "top_above_baseline": 395,
+   "x_offset": 27,
+   "advance": 205
+  },
+  "Q": {
+   "file": "glyphs/Q.png",
+   "width": 228,
+   "height": 395,
+   "top_above_baseline": 392,
+   "x_offset": 27,
+   "advance": 245
+  },
+  "R": {
+   "file": "glyphs/R.png",
+   "width": 238,
+   "height": 397,
+   "top_above_baseline": 395,
+   "x_offset": 27,
+   "advance": 239
+  },
+  "S": {
+   "file": "glyphs/S.png",
+   "width": 293,
+   "height": 394,
+   "top_above_baseline": 388,
+   "x_offset": 1,
+   "advance": 280
+  },
+  "T": {
+   "file": "glyphs/T.png",
+   "width": 280,
+   "height": 428,
+   "top_above_baseline": 392,
+   "x_offset": 28,
+   "advance": 210
+  },
+  "U": {
+   "file": "glyphs/U.png",
+   "width": 250,
+   "height": 395,
+   "top_above_baseline": 410,
+   "x_offset": 28,
+   "advance": 232
+  },
+  "V": {
+   "file": "glyphs/V.png",
+   "width": 267,
+   "height": 424,
+   "top_above_baseline": 429,
+   "x_offset": 28,
+   "advance": 211
+  },
+  "W": {
+   "file": "glyphs/W.png",
+   "width": 315,
+   "height": 412,
+   "top_above_baseline": 430,
+   "x_offset": 28,
+   "advance": 273
+  },
+  "X": {
+   "file": "glyphs/X.png",
+   "width": 310,
+   "height": 407,
+   "top_above_baseline": 389,
+   "x_offset": 17,
+   "advance": 296
+  },
+  "Y": {
+   "file": "glyphs/Y.png",
+   "width": 267,
+   "height": 444,
+   "top_above_baseline": 408,
+   "x_offset": 28,
+   "advance": 204
+  },
+  "Z": {
+   "file": "glyphs/Z.png",
+   "width": 295,
+   "height": 379,
+   "top_above_baseline": 391,
+   "x_offset": 28,
+   "advance": 291
+  },
+  "!": {
+   "file": "glyphs/excl.png",
+   "width": 136,
+   "height": 402,
+   "top_above_baseline": 412,
+   "x_offset": 28,
+   "advance": 119
+  },
+  "?": {
+   "file": "glyphs/question.png",
+   "width": 211,
+   "height": 387,
+   "top_above_baseline": 400,
+   "x_offset": 28,
+   "advance": 186
+  },
+  "%": {
+   "file": "glyphs/percent.png",
+   "width": 254,
+   "height": 399,
+   "top_above_baseline": 398,
+   "x_offset": 28,
+   "advance": 283
+  },
+  "&": {
+   "file": "glyphs/amp.png",
+   "width": 277,
+   "height": 393,
+   "top_above_baseline": 393,
+   "x_offset": 28,
+   "advance": 281
+  },
+  "+": {
+   "file": "glyphs/plus.png",
+   "width": 255,
+   "height": 265,
+   "top_above_baseline": 320,
+   "x_offset": 28,
+   "advance": 235
+  },
+  "/": {
+   "file": "glyphs/slash.png",
+   "width": 234,
+   "height": 438,
+   "top_above_baseline": 414,
+   "x_offset": -6,
+   "advance": 146
+  },
+  "#": {
+   "file": "glyphs/hash.png",
+   "width": 313,
+   "height": 422,
+   "top_above_baseline": 400,
+   "x_offset": 28,
+   "advance": 284
+  },
+  "x": {
+   "file": "glyphs/times.png",
+   "width": 220,
+   "height": 226,
+   "top_above_baseline": 249,
+   "x_offset": 13,
+   "advance": 216
+  }
+ },
+ "digit_advance": 253,
+ "tracking_note": "add or subtract a few px of tracking per glyph to taste; values are for cap_height 400"
+}

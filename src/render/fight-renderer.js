@@ -6,8 +6,8 @@ import { frameOf } from '../core/character.js';
 import { puppetPose } from '../core/puppet.js'; // PUPPET
 import { relDirAt } from '../core/input.js';
 import { createHud } from './hud.js';
-import { createStageRenderer } from './stage-renderer.js';
-import { paletteSheet, placeholderColors } from './palette.js';
+import { createStageRenderer, setStageMemory } from './stage-renderer.js';
+import { paletteSheet, paletteWork, placeholderColors } from './palette.js';
 import FX from '../../data/system/effects.json';
 import { POLISH } from './polish.js';
 import { overSheet } from './over-sheet.js';
@@ -23,7 +23,10 @@ import { riteFrame, wordPlace, cellAt } from './rite-cancel.js'; // RITECANCEL
 import { braceHolds, drawingAt, guardDrawing, leaveDrawing, stunDrawing, recoverDrawing, cycleDrawing } from './block-art.js'; // BLOCKART, HITART
 import { createStinger } from './riteful-stinger.js'; // RITEFUL STINGER
 import STINGER from '../../data/system/riteful-stinger.json'; // RITEFUL STINGER
+import { createCutin } from './cutin.js'; // CUTIN
 import AWAKENING from '../../data/system/awakening.json'; // AWAKENING
+import { createBrushText } from './brush-font.js'; // BRUSHFONT
+import BRUSH from '../../data/ui/fonts/daiga/font.json'; // BRUSHFONT
 
 // Game-ready sheets only (data/characters/<id>/sheets/): raw art dropped elsewhere in a character's folder is not
 // shipped with the game.
@@ -49,11 +52,18 @@ if (typeof Image !== 'undefined') {
   }
 }
 
+const spriteKeys = new Map(); // "<charId>|<path>" -> its key in the URL tables (looked up once: this runs for every drawing, every frame)
 function spriteImage(charId, path) {
   // charId null: a universal effect sheet.
-  const urls = charId === null ? FX_URLS : SPRITE_URLS;
-  const key = Object.keys(urls).find((k) => k.endsWith(charId === null ? `/effects/${path}` : `/characters/${charId}/${path}`));
+  const name = `${charId}|${path}`;
+  let key = spriteKeys.get(name);
+  if (key === undefined) {
+    const urls = charId === null ? FX_URLS : SPRITE_URLS;
+    key = Object.keys(urls).find((k) => k.endsWith(charId === null ? `/effects/${path}` : `/characters/${charId}/${path}`)) ?? null;
+    spriteKeys.set(name, key);
+  }
   if (!key) return null;
+  const urls = charId === null ? FX_URLS : SPRITE_URLS;
   let img = images.get(key);
   if (!img) {
     img = new Image();
@@ -62,6 +72,165 @@ function spriteImage(charId, path) {
   }
   return img.complete && img.naturalWidth ? img : null;
 }
+
+// WARM BEGIN (Jay's optimisation pass, Dec 31; drawing only). The first time a sheet is drawn the browser has to
+// unpack it, and Player 2's colour has to be made from it: both stalled a frame in the middle of a fight (20 to 200
+// ms each, measured). So when a fight's two fighters are first drawn, every sheet their files name is unpacked off to
+// the side, one after another, P1's and P2's in turn, in file order (stance and movement first), and the colour copy
+// made between frames; then the universal effects. A sheet needed before its turn is still made on the spot, as before.
+// Unpacking alone is not kept: the browser lets an unpacked sheet go again (they are 5 to 50 MB each) and unpacks it
+// anew, in the middle of a fight, the next time one of its drawings is needed: 10 to 60 ms each time (measured). So
+// every DRAWING of a warmed sheet is kept as its own small ready-to-draw copy (`cells`), bodies first, up to
+// camera.json render.sheetMemoryMB in all (past that a sheet is drawn as before). `cellOf` gives the copy to draw
+// from. They are let go when a fight with other fighters or colours begins.
+// (A machine that says it has 4 GB or less gets half the room.)
+const SMALL = typeof navigator !== 'undefined' && navigator.deviceMemory && navigator.deviceMemory <= 4 ? 0.5 : 1;
+setStageMemory((CAMERA.render?.stageMemoryMB ?? 350) * SMALL);
+const cells = new Map(); // picture -> Map(cell place -> ready copy)
+const CELL_ROOM = (CAMERA.render?.sheetMemoryMB ?? 700) * 1e6 * SMALL;
+let cellBytes = 0;
+// A ready copy is trimmed to the drawing itself (a third to a half of every cell is empty space, and memory is what
+// limits how much can be kept ready): { b: the copy, dx, dy: where it sits inside its cell, w, h }; EMPTY = nothing drawn there.
+const EMPTY = { b: null, dx: 0, dy: 0, w: 0, h: 0 };
+// cellOf's answer (one object, reused: this runs for every drawing, every frame): draw `src` from (x, y), w x h,
+// at (dx, dy) inside the cell; src null = an empty cell; `hit` = a ready copy was found.
+const HELD = { src: null, x: 0, y: 0, w: 0, h: 0, dx: 0, dy: 0, hit: false };
+function cellOf(img, sx, sy, fw, fh) {
+  const b = cells.get(img)?.get(sy * 65536 + sx);
+  if (b) { HELD.src = b.b; HELD.x = 0; HELD.y = 0; HELD.w = b.w; HELD.h = b.h; HELD.dx = b.dx; HELD.dy = b.dy; HELD.hit = true; }
+  else { HELD.src = img; HELD.x = sx; HELD.y = sy; HELD.w = fw; HELD.h = fh; HELD.dx = 0; HELD.dy = 0; HELD.hit = false; }
+  return HELD;
+}
+function dropCells(keep) {
+  for (const [img, m] of cells) {
+    if (keep?.has(img)) continue;
+    for (const b of m.values()) { cellBytes -= b.w * b.h * 4; b.b?.close(); }
+    cells.delete(img);
+  }
+}
+/** Every drawing of a sheet as its own ready copy. `alive`: says whether this warm-up is still the current one. */
+// Player 2's colour: its drawings are recoloured one at a time as they are cut (a whole sheet at once took up to
+// 200 ms), and kept under a token standing for "this sheet in that colour".
+const palTokens = new WeakMap(); // sheet picture -> Map(colour number -> token)
+function tokenOf(img, pal) {
+  let m = palTokens.get(img);
+  if (!m) { m = new Map(); palTokens.set(img, m); }
+  let t = m.get(pal);
+  if (!t) { t = { pal }; m.set(pal, t); }
+  return t;
+}
+// The work itself (fetching the file, unpacking it, trimming and recolouring each drawing) is done by helpers on
+// other threads (warm-worker.js), so the game's own thread only receives the finished copies.
+const helpers = [];
+let asked = 0;
+const answers = new Map(); // question number -> what to do with the answer
+function helper(i) {
+  if (helpers[i] !== undefined) return helpers[i];
+  let w = null;
+  try {
+    w = new Worker(new URL('./warm-worker.js', import.meta.url), { type: 'module' });
+    w.onmessage = (e) => { const done = answers.get(e.data.id); answers.delete(e.data.id); done?.(e.data); };
+    w.onerror = () => { helpers[i] = null; for (const [id, done] of answers) if (done.by === i) { answers.delete(id); done({ cells: null }); } };
+  } catch { w = null; }
+  helpers[i] = w;
+  return w;
+}
+/**
+ * Every drawing of a sheet as its own ready copy, kept under `key` (the picture itself, or a colour's token, with
+ * `colour` = { palettes, index, image } for a recoloured one). `alive`: whether this warm-up is still the current one.
+ */
+async function holdSheet(img, sheet, alive, who, key = img, colour = null) {
+  const w = typeof Worker === 'function' ? helper(who) : null;
+  if (!w || !img.src || cells.has(key) || cellBytes >= CELL_ROOM) return;
+  const id = ++asked;
+  const got = await new Promise((r) => { r.by = who; answers.set(id, r); w.postMessage({ id, url: img.src, sheet: { columns: sheet.columns, rows: sheet.rows, count: sheet.count, frameW: sheet.frameW, frameH: sheet.frameH }, room: CELL_ROOM - cellBytes, colour }); });
+  if (!got.cells) return;
+  if (!alive() || cells.has(key) || cellBytes + got.bytes > CELL_ROOM) { for (const c of got.cells) c[1]?.close(); return; }
+  const m = new Map();
+  for (const [place, bmp, dx, dy, cw, ch] of got.cells) m.set(place, bmp ? { b: bmp, dx, dy, w: cw, h: ch } : EMPTY);
+  cells.set(key, m);
+  cellBytes += got.bytes;
+}
+const fxSheets = (() => { // every sheet effects.json describes (the universal effects in use): { image, sheet }
+  const out = new Map();
+  const walk = (v) => {
+    if (!v || typeof v !== 'object') return;
+    if (typeof v.image === 'string' && /\.(png|webp)$/.test(v.image) && (v.columns || v.frameW) && !out.has(v.image)) out.set(v.image, v);
+    for (const k in v) walk(v[k]);
+  };
+  walk(FX);
+  return [...out].map(([image, sheet]) => ({ image, sheet }));
+})();
+const sheetNames = new WeakMap(); // compiled character -> every sheet path its file names
+function sheetPaths(def) {
+  let list = sheetNames.get(def);
+  if (list) return list;
+  const out = new Map(), seen = new Set(); // path -> its sheet block (columns, cell size)
+  const walk = (v) => {
+    if (!v || typeof v !== 'object' || seen.has(v)) return;
+    seen.add(v);
+    if (Array.isArray(v)) { if (typeof v[0] === 'object') for (const x of v) walk(x); return; }
+    if (typeof v.image === 'string' && /\.(png|webp)$/.test(v.image) && !out.has(v.image)) out.set(v.image, v);
+    for (const k in v) if (k !== 'frames' && k !== 'onEnter') walk(v[k]); // (the per-frame tables hold no pictures)
+  };
+  walk(def.sheets); // the body first, and the drawings its art rules play (exits, blocks, hit reactions)
+  walk(def.art);
+  const body = out.size;
+  walk(def);
+  list = [...out].map(([image, sheet]) => ({ image, sheet }));
+  list.body = body;
+  sheetNames.set(def, list);
+  return list;
+}
+const rawSheet = (charId, path) => { spriteImage(charId, path); const k = spriteKeys.get(`${charId}|${path}`); return k ? images.get(k) : null; };
+let warmKey = '', warmJobs = [], warmBusy = 0, warmRound = 0;
+const warmMissed = new Map(); // sheets drawn without ready copies, and how often (tools: renderer.warmMissed())
+const WARMERS = 2, warmOn = []; // helpers at work at once, each on its own thread
+/** A sheet that had to be drawn before its turn goes to the front of the queue (the fight is using it now). */
+let lastBump = null;
+function warmSooner(def, image) {
+  if (!warmJobs.length || lastBump === image) return;
+  lastBump = image;
+  for (let i = 1; i < warmJobs.length; i++) if (warmJobs[i].image === image && warmJobs[i].def === def) { warmJobs.unshift(warmJobs.splice(i, 1)[0]); return; }
+}
+function warmFor(world, palettes) {
+  if (typeof Image === 'undefined') return;
+  const pals = world.chars.map((_, i) => (palettes ? palettes[i] : i));
+  const key = world.chars.map((d, i) => `${d.id}:${pals[i]}`).join('|');
+  if (key === warmKey) return;
+  warmKey = key;
+  const round = ++warmRound, alive = () => round === warmRound;
+  // The last fight's copies go, except the universal effects' (the same every fight).
+  dropCells(new Set(fxSheets.map((n) => rawSheet(null, n.image)).filter(Boolean)));
+  const lists = world.chars.map((def) => sheetPaths(def));
+  warmJobs = [];
+  const turns = (from, to) => { // P1's and P2's in turn
+    for (let i = 0; i < Math.max(...lists.map((l) => l.length)); i++) {
+      lists.forEach((l, c) => { if (i >= from(l) && i < to(l)) warmJobs.push({ def: world.chars[c], image: l[i].image, sheet: l[i].sheet, pal: pals[c], alive }); });
+    }
+  };
+  turns(() => 0, (l) => l.body); // their bodies,
+  for (const n of fxSheets) warmJobs.push({ fx: n.image, sheet: n.sheet, alive }); // the universal effects,
+  turns((l) => l.body, (l) => l.length); // then their own effects and projectiles
+  for (let i = 0; warmBusy < WARMERS && i < WARMERS; i++) if (!warmOn[i]) warmRun(i);
+}
+async function warmRun(who) {
+  warmBusy++; warmOn[who] = true;
+  while (warmJobs.length) {
+    const j = warmJobs.shift();
+    try {
+      if (j.fx) { const im = rawSheet(null, j.fx); if (im) await holdSheet(im, j.sheet, j.alive, who); continue; }
+      const set = j.pal ? j.def.palettes.colors[j.pal % j.def.palettes.colors.length] : null;
+      const img = (set?.sheetSuffix && rawSheet(j.def.id, j.image.replace(/(\.\w+)$/, set.sheetSuffix + '$1'))) || rawSheet(j.def.id, j.image);
+      if (!img) continue;
+      // Player 2's colour made from a sheet is what gets drawn: its drawings are recoloured as they are cut.
+      const work = paletteWork(j.def.palettes, j.pal, j.image);
+      await holdSheet(img, j.sheet, j.alive, who, work ? tokenOf(img, j.pal % j.def.palettes.colors.length) : img, work ? { palettes: j.def.palettes, index: j.pal, image: j.image } : null);
+    } catch { /* a picture that will not load: nothing to get ready */ }
+  }
+  warmBusy--; warmOn[who] = false;
+}
+// WARM END
 
 const SPARK = {
   hit: { color: '#ffd36b', size: 26, life: 14, text: '' },
@@ -85,8 +254,9 @@ export function createFightRenderer(ctx, W, H) {
   const fxOnHit = []; // named effects with `onHit` waiting for their move to hit: { e, p, state, born } (dropped when the move ends)
   let lastFrame = -1;
   let front = 1; // which fighter is drawn in front (presentation only; P2 until someone attacks)
+  const brush = createBrushText(ctx, BRUSH); // BRUSHFONT: Jay's brush lettering (the combo counter)
   const comboShow = [null, null]; // per victim: { combo, hold } - keeps the finished combo on screen a moment
-  const hud = createHud(ctx, W, (name) => spriteImage(null, name));
+  const hud = createHud(ctx, W, { brush }); // Jay's HUD package (data/ui/hud/)
   let stageR = null; // { id, r }: the stage renderer, made when a stage is first drawn
 
   // Where a game position is drawn BEFORE the zoom (everything in the fight is drawn inside the zoom).
@@ -561,7 +731,8 @@ export function createFightRenderer(ctx, W, H) {
     if (sheet.opacity !== undefined) ctx.globalAlpha *= sheet.opacity; // the sheet's own (a burst projectile's sheet, which no effect rule touches)
     if (sheet.additive) ctx.globalCompositeOperation = 'lighter';
     else if (sheet.blend) ctx.globalCompositeOperation = sheet.blend; // e.g. 'screen' (Riteful Waning's smoke: light on black that reads as a cloud)
-    ctx.drawImage(img, (index % cols) * fw, Math.floor(index / cols) * fh, fw, fh, -(sheet.originX ?? fw / 2), -(sheet.originY ?? fh / 2), fw, fh);
+    const cell = cellOf(img, (index % cols) * fw, Math.floor(index / cols) * fh, fw, fh); // WARM
+    if (cell.src) ctx.drawImage(cell.src, cell.x, cell.y, cell.w, cell.h, cell.dx - (sheet.originX ?? fw / 2), cell.dy - (sheet.originY ?? fh / 2), cell.w, cell.h);
     ctx.restore();
     return true;
   }
@@ -841,10 +1012,20 @@ export function createFightRenderer(ctx, W, H) {
   }
   /** The thin rim of light on the side facing the stage's light: the drawing minus itself moved away from the light. */
   const rims = new Map();
-  function drawRim(p, def, fr, light) {
+  /** What a player's drawing is taken from: `raw` = the sheet picture (a painted colour's own sheet when it has one), `tok` = that colour's ready copies when they are held. */
+  const SRC = { raw: null, tok: null };
+  function sourceOf(def, sheet, base, pal) {
+    const n = def.palettes.colors.length, set = pal ? def.palettes.colors[pal % n] : null;
+    // A colour with its own painted sheets (palettes.colors[i].sheetSuffix: Augustus's crimson): the same cells in <sheet><suffix>.png.
+    const raw = (set?.sheetSuffix && spriteImage(def.id, sheet.image.replace(/(\.\w+)$/, set.sheetSuffix + '$1'))) || base;
+    const tok = pal ? palTokens.get(raw)?.get(pal % n) : null;
+    SRC.raw = raw; SRC.tok = tok && cells.has(tok) ? tok : null;
+    return SRC;
+  }
+  function drawRim(p, def, fr, light, pal = 0) {
     const r = canTint && sheetOf(def, fr);
     if (!r) return;
-    const { sheet, raw } = r;
+    const { sheet } = r, from = sourceOf(def, sheet, r.raw, pal), raw = from.raw, tok = from.tok; // (only its shape is used)
     const fw = sheet.frameW ?? raw.naturalWidth / sheet.columns, fh = sheet.frameH ?? raw.naturalHeight / sheet.rows;
     const k = sheet.scale ?? 1;
     const side = (light.side === 'left' ? -1 : 1) * p.facing; // in the drawing's own space
@@ -855,9 +1036,12 @@ export function createFightRenderer(ctx, W, H) {
       c = document.createElement('canvas');
       c.width = fw; c.height = fh;
       const x = c.getContext('2d');
-      x.drawImage(raw, sx, sy, fw, fh, 0, 0, fw, fh);
+      let cell = tok ? cellOf(tok, sx, sy, fw, fh) : null;
+      if (!cell || !cell.hit) cell = cellOf(raw, sx, sy, fw, fh);
+      const cs = cell.src, cx = cell.x, cy = cell.y, cw = cell.w, ch = cell.h, ex = cell.dx, ey = cell.dy; // WARM
+      if (cs) x.drawImage(cs, cx, cy, cw, ch, ex, ey, cw, ch);
       x.globalCompositeOperation = 'destination-out';
-      x.drawImage(raw, sx, sy, fw, fh, -side * w, w * 0.6, fw, fh);
+      if (cs) x.drawImage(cs, cx, cy, cw, ch, ex - side * w, ey + w * 0.6, cw, ch);
       x.globalCompositeOperation = 'source-in';
       x.fillStyle = light.color;
       x.fillRect(0, 0, fw, fh);
@@ -874,36 +1058,60 @@ export function createFightRenderer(ctx, W, H) {
     ctx.restore();
   }
 
+  // A drawing as one flat shape of a colour (cast shadow, afterimages, hit flash, the room's grade). These are drawn
+  // every frame, so each is made once and kept (the 160 used most lately): making one anew per frame, on one shared
+  // canvas resized each time, was the biggest single cost in a fight and stalled frames by 10 to 40 ms (measured).
+  const flats = new Map(); // picture -> Map("x,y,colour" -> canvas)
+  const flatOrder = new Map(); // canvas -> [picture, key], oldest first
+  function flatShape(img, sx, sy, fw, fh, tint) {
+    let per = flats.get(img);
+    if (!per) { per = new Map(); flats.set(img, per); }
+    const key = `${sx},${sy},${tint}`;
+    let c = per.get(key);
+    if (c) { const at = flatOrder.get(c); flatOrder.delete(c); flatOrder.set(c, at); return c; }
+    if (flatOrder.size >= 160) { // the one drawn longest ago is reused (its canvas too, when the size fits)
+      const [old, [oimg, okey]] = flatOrder.entries().next().value;
+      flatOrder.delete(old);
+      flats.get(oimg)?.delete(okey);
+      if (old.width === fw && old.height === fh) c = old;
+    }
+    c ??= document.createElement('canvas');
+    if (c.width !== fw || c.height !== fh) { c.width = fw; c.height = fh; }
+    const x = c.getContext('2d');
+    const cell = cellOf(img, sx, sy, fw, fh); // WARM
+    x.clearRect(0, 0, fw, fh);
+    x.globalCompositeOperation = 'source-over';
+    if (cell.src) x.drawImage(cell.src, cell.x, cell.y, cell.w, cell.h, cell.dx, cell.dy, cell.w, cell.h);
+    x.globalCompositeOperation = 'source-in';
+    x.fillStyle = tint;
+    x.fillRect(0, 0, fw, fh);
+    per.set(key, c);
+    flatOrder.set(c, [img, key]);
+    return c;
+  }
   /** tint: a colour = the drawing as one flat shape of that colour (impact frame, hit flash). */
   function drawSprite(p, def, fr, pal, tint = null) {
     const s = fr.sprite;
     const found = sheetOf(def, fr);
     if (!found) return false;
     const { sheet } = found;
-    // A colour with its own painted sheets (palettes.colors[i].sheetSuffix: Augustus's crimson): the same cells in <sheet><suffix>.png.
-    const sfx = pal ? def.palettes.colors[pal % def.palettes.colors.length].sheetSuffix : null;
-    const raw = (sfx && spriteImage(def.id, sheet.image.replace(/(\.\w+)$/, sfx + '$1'))) || found.raw;
-    const img = paletteSheet(raw, def.palettes, pal, sheet.image);
-    const fw = sheet.frameW ?? img.naturalWidth / sheet.columns;
-    const fh = sheet.frameH ?? img.naturalHeight / sheet.rows;
+    const from = sourceOf(def, sheet, found.raw, pal), raw = from.raw;
+    let img = from.tok; // this colour's ready copies, when they are held
+    const fw = sheet.frameW ?? raw.naturalWidth / sheet.columns;
+    const fh = sheet.frameH ?? raw.naturalHeight / sheet.rows;
     const ox = sheet.originX ?? fw / 2;
     const oy = sheet.originY ?? fh;
     const k = sheet.scale ?? 1; // sheets stored larger than game size (sharper on big screens) are drawn at this scale
     const col = s.index % sheet.columns;
     const row = Math.floor(s.index / sheet.columns);
     const [sx, sy] = toScreen(p.x, p.y);
+    // Not held (not warmed yet, or no room): the whole sheet in this colour, made on the spot as before.
+    if (!img || !cellOf(img, col * fw, row * fh, fw, fh).hit) { img = paletteSheet(raw, def.palettes, pal, sheet.image); if (!cells.has(img)) { warmSooner(def, sheet.image); warmMissed.set(`${def.id}/${sheet.image}`, (warmMissed.get(`${def.id}/${sheet.image}`) ?? 0) + 1); } }
     ctx.save();
     ctx.translate(sx, sy);
     ctx.scale(p.facing * k * stretch[0], k * stretch[1]);
-    if (tint && canTint) {
-      scratch.width = fw; scratch.height = fh;
-      sctx.drawImage(img, col * fw, row * fh, fw, fh, 0, 0, fw, fh);
-      sctx.globalCompositeOperation = 'source-in';
-      sctx.fillStyle = tint;
-      sctx.fillRect(0, 0, fw, fh);
-      sctx.globalCompositeOperation = 'source-over';
-      ctx.drawImage(scratch, 0, 0, fw, fh, -ox, -oy, fw, fh);
-    } else ctx.drawImage(img, col * fw, row * fh, fw, fh, -ox, -oy, fw, fh); // img: the sheet in this palette
+    if (tint && canTint) ctx.drawImage(flatShape(img, col * fw, row * fh, fw, fh, tint), 0, 0, fw, fh, -ox, -oy, fw, fh);
+    else { const cell = cellOf(img, col * fw, row * fh, fw, fh); if (cell.src) ctx.drawImage(cell.src, cell.x, cell.y, cell.w, cell.h, cell.dx - ox, cell.dy - oy, cell.w, cell.h); } // img: the sheet in this palette; WARM: its ready copy
     ctx.restore();
     return true;
   }
@@ -971,10 +1179,14 @@ export function createFightRenderer(ctx, W, H) {
   // `low`, any other `high`.
   // art.hit.air = { states, rise, fall } (each { sprite, holds, loopFrom }): in those states the rise clip while he is going
   // up and the fall clip from the top of the arc, each once and then cycling from loopFrom; a new hit restarts it.
-  // art.hit.spin = { states, start, loop }: the start clip once, then the loop.
+  // art.hit.spin = { states, start, loop }: the start clip once, then the loop. art.hit.backflip and art.hit.airSpin (Jan 1)
+  // are the same shape, for the two newer hit states; a character without them shows its tumble / spin drawings there.
   const airArt = [null, null]; // { kind: 'rise' | 'fall' | 'spin', t }
+  const WHIRLS = ['spin', 'backflip', 'airSpin'];
   function airTrack(p, H, struck) {
-    const kind = H.spin?.states.includes(p.state) ? 'spin' : H.air?.states.includes(p.state) ? (p.vy > 0 ? 'rise' : 'fall') : null;
+    const whirl = WHIRLS.find((k) => H[k]?.states.includes(p.state))
+      ?? (p.state === 'hitAirSpin' && H.spin ? 'spin' : null); // (no air spin drawings: the spin's)
+    const kind = whirl ?? (H.air?.states.includes(p.state) || (p.state === 'hitBackflip' && H.air) ? (p.vy > 0 ? 'rise' : 'fall') : null);
     const a = airArt[p.id];
     if (!kind) airArt[p.id] = null;
     else if (a && a.kind === kind && !struck) { if (!p.hitstop) a.t++; }
@@ -1007,7 +1219,7 @@ export function createFightRenderer(ctx, W, H) {
   function hitShown(p, def) {
     const s = hitArt[p.id], a = airArt[p.id], H = def.art?.hit;
     if (a && H) {
-      if (a.kind === 'spin') { const n = H.spin.start.holds.reduce((x, y) => x + y, 0); return a.t < n ? { block: H.spin.start.sprite, index: drawingAt(H.spin.start.holds, a.t, false) } : { block: H.spin.loop.sprite, index: drawingAt(H.spin.loop.holds, a.t - n, true) }; }
+      if (WHIRLS.includes(a.kind)) { const S = H[a.kind], n = S.start.holds.reduce((x, y) => x + y, 0); return a.t < n ? { block: S.start.sprite, index: drawingAt(S.start.holds, a.t, false) } : { block: S.loop.sprite, index: drawingAt(S.loop.holds, a.t - n, true) }; }
       const clip = H.air[a.kind];
       return { block: clip.sprite, index: cycleDrawing(clip.holds, clip.loopFrom, a.t) };
     }
@@ -1384,7 +1596,7 @@ export function createFightRenderer(ctx, W, H) {
     // it fades in over its first 4 frames, then brightens from 75% as it tightens.
     const S = e.sheet.shrink;
     if (!S) {
-      drawSheetFrame(e.def, e.sheet.sprite, idx, sx, sy, e.facing ?? 1);
+      if (e.angle !== undefined) drawSheetFrame(e.def, e.sheet.sprite, idx, sx, sy, e.facing ?? 1, e.angle); else drawSheetFrame(e.def, e.sheet.sprite, idx, sx, sy, e.facing ?? 1);
       const over = overSheet(e.sheet); // a second sheet on top, in step with the first
       if (over) { fxOp = opNamed(e); drawSheetFrame(e.def, over, idx, sx, sy, e.facing ?? 1); }
       return;
@@ -1541,11 +1753,14 @@ export function createFightRenderer(ctx, W, H) {
           const [ax, ay] = toScreen(pr.x, (Ln.y ?? 100) * UNIT), [bx] = toScreen(pr.x + pr.facing * pr.span, 0);
           const n = (Ln.to ?? S.count - 1) - (Ln.from ?? 0) + 1, idx = (Ln.from ?? 0) + Math.floor(pr.age / (Ln.hold ?? 2)) % n;
           ctx.save();
-          ctx.translate(Math.min(ax, bx), ay);
-          ctx.scale(Math.abs(bx - ax) / (Ln.span ?? S.frameW), (S.scale ?? 1) * (Ln.thick ?? 1));
+          // line.once: the drawings play once and the last one stays (a bolt that travels: it starts where the projectile
+          // is and runs toward the far end, mirrored when that is to the left)
+          const li = Ln.once ? (Ln.from ?? 0) + Math.min(n - 1, Math.floor(pr.age / (Ln.hold ?? 2))) : idx;
+          ctx.translate(Ln.once ? ax : Math.min(ax, bx), ay);
+          ctx.scale((Ln.once ? bx - ax : Math.abs(bx - ax)) / (Ln.span ?? S.frameW), (S.scale ?? 1) * (Ln.thick ?? 1));
           ctx.globalAlpha *= def.art?.opacity?.[pr.kind] ?? 1;
           ctx.globalCompositeOperation = 'lighter';
-          ctx.drawImage(limg, idx * S.frameW, 0, S.frameW, S.frameH, -(S.originX ?? 0), -(S.originY ?? S.frameH / 2), S.frameW, S.frameH);
+          ctx.drawImage(limg, (li % S.columns) * S.frameW, Math.floor(li / S.columns) * S.frameH, S.frameW, S.frameH, -(S.originX ?? 0), -(S.originY ?? S.frameH / 2), S.frameW, S.frameH);
           ctx.restore();
         }
         continue;
@@ -1668,7 +1883,91 @@ export function createFightRenderer(ctx, W, H) {
   // Impact feel (drawing only): the screen jolt and the brightened fighter. data/system/effects.json "impact".
   const shake = { amp: 0, left: 0 };
   const burstShakes = []; // jolts waiting for their frame of a burst projectile's burst (burstArt.shake)
+  // ABSOLVEFX BEGIN (drawing only; data/system/effects.json "absolveFx": Jay's Absolve effect, Jan 1)
+  const ABS = FX.absolveFx && FX.absolveFx.on !== false ? FX.absolveFx : null;
+  const ABS_END = ABS ? Math.max(...ABS.layers.map((l) => l.at + l.hold * l.sprite.count)) : 0;
+  // (loading starts now, so the first Absolve of a fight has its pictures; only in a real browser: the picture tools unpack sheets slowly)
+  if (ABS && typeof createImageBitmap === 'function') for (const l of ABS.layers) spriteImage(null, l.sprite.image);
+  let absolve = null; // { p, start }: who pressed Absolve and on which game frame
+  function absolveTrack(game) {
+    if (!ABS) return;
+    if (absolve && (game.frame < absolve.start || game.frame - absolve.start >= ABS_END)) absolve = null; // over, or the clock went back
+    for (const c of game.cues) if (c.type === 'burst') absolve = { p: c.p, start: game.frame };
+  }
+  /** How dark the stage and the other fighter are drawn now (0 = as usual). */
+  const absolveDark = (game) => (absolve && game.frame - absolve.start < ABS.dim.until ? 1 - ABS.dim.to : 0);
+  /** The layers showing now, on the fighter's chest, over both fighters (called inside the zoom). */
+  function absolveDraw(game) {
+    if (!absolve) return;
+    const p = game.players[absolve.p], age = game.frame - absolve.start;
+    const [x, y] = toScreen(p.x, p.y + ABS.charHeight * ABS.chest * UNIT);
+    for (const l of ABS.layers) {
+      const i = Math.floor((age - l.at) / l.hold);
+      if (age < l.at || i >= l.sprite.count) continue;
+      const S = l.layer === 'screen' ? { ...l.sprite, scale: (ABS.screenHeight * H) / l.sprite.frameH / (cam.z || 1) } : l.sprite;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      drawSheetFrame(null, S, i, x, y, 1);
+      ctx.restore();
+    }
+  }
+  // ABSOLVEFX END
+  // PARRYFX BEGIN (drawing only; data/system/effects.json "parryFx": Jay's parry shield and its burst, Jan 1)
+  const PFX = FX.parryFx && FX.parryFx.on !== false ? FX.parryFx : null;
+  const shields = [null, null]; // per fighter: { start, endAt } in game frames (endAt: when the end drawings began)
+  const parried = [null, null]; // per fighter: { start, x, y, facing }: the burst, where the shield stood
+  const parryAt = (p) => [p.x + p.facing * PFX.at[0] * UNIT, p.y + PFX.at[1] * UNIT];
+  function parryTrack(game, world) {
+    if (!PFX) return;
+    const P = world.sys?.parry, H = PFX.shield.hold, SP = PFX.shield.parts;
+    for (const p of game.players) {
+      const i = p.id, inIt = PFX.states.includes(p.state);
+      let s = shields[i];
+      if (s && (!inIt || game.frame < s.start)) s = null; // hit out of it, caught, or the clock went back
+      if (inIt && (!s || p.frame < s.frame)) s = { start: game.frame - p.frame, endAt: -1 }; // a new press
+      if (s) {
+        s.frame = p.frame;
+        const age = game.frame - s.start, startLen = SP.start[1] * H;
+        const open = P ? p.frame < (P.startup ?? 0) + (P.window ?? 0) : false;
+        if (s.endAt < 0 && age >= startLen && !open) s.endAt = s.start + startLen + Math.ceil((age - startLen) / (SP.loop[1] * H)) * SP.loop[1] * H; // the loop finishes its round
+        if (s.endAt >= 0 && game.frame - s.endAt >= SP.end[1] * H) s = { start: s.start, endAt: s.endAt, frame: p.frame, done: true };
+      }
+      shields[i] = s;
+      const b = parried[i];
+      if (b && (game.frame < b.start || game.frame - b.start >= PFX.success.sprite.count * PFX.success.hold)) parried[i] = null;
+    }
+    for (const c of game.cues) if (c.type === 'parry') {
+      const p = game.players[c.p], [x, y] = parryAt(p);
+      shields[c.p] = null;
+      parried[c.p] = { start: game.frame, x, y, facing: p.facing };
+    }
+  }
+  function parryLit(sheet, index, gx, gy, facing) {
+    const [x, y] = toScreen(gx, gy);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    drawSheetFrame(null, sheet, index, x, y, facing);
+    ctx.restore();
+  }
+  /** The shield of one fighter (drawn right after their body, so it stands in front of them). */
+  function parryShield(game, p) {
+    const s = PFX && shields[p.id];
+    if (!s || s.done) return;
+    const H = PFX.shield.hold, SP = PFX.shield.parts, age = game.frame - s.start, startLen = SP.start[1] * H;
+    const index = age < startLen ? SP.start[0] + Math.floor(age / H)
+      : s.endAt >= 0 && game.frame >= s.endAt ? SP.end[0] + Math.min(SP.end[1] - 1, Math.floor((game.frame - s.endAt) / H))
+        : SP.loop[0] + Math.floor((age - startLen) / H) % SP.loop[1];
+    const [gx, gy] = parryAt(p);
+    parryLit(PFX.shield.sprite, index, gx, gy, p.facing);
+  }
+  /** The bursts of caught attacks, over both fighters. */
+  function parryBursts(game) {
+    if (!PFX) return;
+    for (const b of parried) if (b) parryLit(PFX.success.sprite, Math.min(PFX.success.sprite.count - 1, Math.floor((game.frame - b.start) / PFX.success.hold)), b.x, b.y, b.facing);
+  }
+  // PARRYFX END
   const hitFlash = [0, 0];
+  const counterTint = [null, null]; // COUNTERTINT: the colour a counter-hit fighter is drawn in while their hit pause lasts
   const jolt = (amp) => { if (amp > 0 && amp >= (shake.left > 0 ? shake.amp : 0)) { shake.amp = amp; shake.left = FX.impact.shake.frames; } };
   // MOMENTS BEGIN (drawing only): the camera push-in (camera.json punch) and slow motion (effects.json slowMotion) on
   // supers, counters, Witness counters, big hits and the KO. Slow motion is only how fast the screen asks for frames
@@ -1678,6 +1977,7 @@ export function createFightRenderer(ctx, W, H) {
   const punch = { k: 0, want: 0, hold: 0, x: 0, y: 0 }; // k = extra zoom now, want = where it heads, x / y = focus (units)
   const slowMo = { left: 0, speed: 1, wait: 0, next: null }; // next = { frames, speed } waiting wait frames (the hit freeze)
   let koSeen = false;
+  const crowd = (kind, x) => stageR?.r.react(kind, x === undefined ? undefined : x / UNIT); // x: where it happened (the nearer crowd piece cheers first)
   function punchAt(kind, x, y, hold) {
     const k = PUNCH && PUNCH.on !== false ? PUNCH[kind] ?? 0 : 0;
     if (!(k > 0) || (punch.hold > 0 && k < punch.want)) return;
@@ -1701,14 +2001,18 @@ export function createFightRenderer(ctx, W, H) {
     if (slowMo.next && --slowMo.wait <= 0) startSlow();
     const body = FX.motion.bodyY * UNIT;
     for (const c of game.cues) {
-      if (c.type === 'superflash') punchAt('super', c.x, c.y + body, c.frames);
+      if (c.type === 'superflash') { punchAt('super', c.x, c.y + body, c.frames); crowd('super', c.x); }
       if (c.type !== 'hit' && c.type !== 'counter' && c.type !== 'witness') continue;
       const hold = game.players[1 - c.p]?.hitstop ?? 0;
-      if (c.type === 'witness') { punchAt('witness', c.x, c.y, hold); slowFor(c.slow, SLOW?.witness?.speed, hold); continue; }
-      if (c.type === 'counter') { punchAt('counter', c.x, c.y, hold); continue; }
+      if (c.type === 'witness') { punchAt('witness', c.x, c.y, hold); slowFor(c.slow, SLOW?.witness?.speed, hold); crowd('witness', c.x); continue; }
+      if (c.type === 'counter') { punchAt('counter', c.x, c.y, hold); crowd('counter', c.x); continue; }
       const src = world?.chars[c.p];
       const mv = src?.states[c.move]?.move ?? src?.projectiles[c.move]?.move;
-      if (!c.fellOut && (mv?.crumple || mv?.launchType === 'hard' || mv?.hitReaction === 'hardKD')) punchAt('big', c.x, c.y, hold);
+      if (!c.fellOut && (mv?.crumple || mv?.launchType === 'hard' || mv?.hitReaction === 'hardKD')) { punchAt('big', c.x, c.y, hold); crowd('big', c.x); }
+      // The stage's crowd (a stage file's `crowd.on` says which of these it cheers for).
+      if ((mv?.damage ?? 0) >= (FX.hit.find((h) => h.name === 'medium')?.below ?? 800)) crowd('heavy', c.x);
+      if (!c.fellOut && mv?.launchType) crowd('launch', c.x);
+      if (!c.fellOut && (mv?.knockdown || mv?.hitReaction === 'softKD')) crowd('knockdown', c.x);
     }
     // The KO: push in on the loser through the freeze, then slow motion as they fly.
     const m = game.match;
@@ -1716,6 +2020,7 @@ export function createFightRenderer(ctx, W, H) {
       koSeen = true;
       const loser = game.players[m.ko[1] && !m.ko[0] ? 1 : 0];
       punchAt('ko', loser.x, loser.y + body, loser.hitstop);
+      crowd('ko', game.players[1 - game.players.indexOf(loser)].x);
       slowFor(SLOW?.ko?.frames, SLOW?.ko?.speed, loser.hitstop);
     } else if (m?.phase !== 'ko') koSeen = false;
   }
@@ -1806,7 +2111,7 @@ export function createFightRenderer(ctx, W, H) {
   }
   // SLASHHIT END
 
-  // BLOCKFX BEGIN (drawing only; data/system/effects.json "blockFx": the block effect, one sheet, Jay Dec 24)
+  // BLOCKFX BEGIN (drawing only; data/system/effects.json "blockFx": the block effect, a set per strength, Jay Dec 31)
   const BLK = FX.blockFx;
   const guards = [null, null]; // one per defender
   const btnOf = new WeakMap(); // character → { move: its buttons }
@@ -1827,7 +2132,9 @@ export function createFightRenderer(ctx, W, H) {
   }
   function blockCue(c, game, world) {
     if (!BLK || BLK.on === false) return false;
-    guardHit(game.players[1 - c.p], BLK.strengths[blockStrength(c, world)], BLK.at === 'contact' ? [c.x, c.y] : null);
+    const how = BLK.strengths[blockStrength(c, world)], d = game.players[1 - c.p];
+    guardHit(d, how, BLK.at === 'contact' ? [c.x, c.y] : null);
+    if (how.punch) punchAt('block', (game.players[0].x + game.players[1].x) / 2, c.y, d.hitstop); // a heavy block: the camera pushes in through the freeze
     return true;
   }
   /** One game frame. Drawing 4 (the loop) holds while the blockstun lasts, at least once; then the rest play. */
@@ -1838,13 +2145,13 @@ export function createFightRenderer(ctx, W, H) {
       const S = BLK.sets[g.set];
       if (d.hitstop > 0 && BLK.holdInHitstop !== false && g.phase === 'in' && g.t === 0) continue;
       const stunned = (d.state.startsWith('block') || world.chars[d.id].states[d.state]?.blocking) && d.stun > 0;
-      g.t++;
+      g.t += BLK.speed ?? 1; // blockFx.speed: 2 = twice as fast as the brief's holds
       if (g.phase === 'in' && g.t >= sumOf(S.in)) { g.phase = S.loop.length ? 'loop' : 'out'; g.t = 0; }
       else if (g.phase === 'loop' && !stunned && g.t >= sumOf(S.loop)) { g.phase = 'out'; g.t = 0; }
       else if (g.phase === 'out' && g.t >= sumOf(S.out)) guards[d.id] = null;
     }
   }
-  /** Drawn right after the defender, so it is in front of them and behind an attacker who is drawn after. */
+  /** Drawn after both fighters (blockFx.front), or right after the defender: in front of them, behind an attacker drawn after. */
   function blockDraw(p) {
     const g = guards[p.id];
     if (!g) return;
@@ -1860,7 +2167,7 @@ export function createFightRenderer(ctx, W, H) {
     const at = g.at ? toScreen(g.at[0], g.at[1]) : toScreen(p.x + f * front * UNIT, p.y + up * UNIT);
     const x = at[0], y = at[1];
     const k = (BLK.charHeight * BLK.height * g.size) / S.sprite.bodyH;
-    fxOp = BLK.opacity ?? 1; drawSheetFrame(null, { ...S.sprite, scale: k, additive: true }, frame, x, y, f, 0); // one layer, drawn as light (Jay, Dec 4)
+    fxOp = BLK.opacity ?? 1; drawSheetFrame(null, { ...S.sprite, scale: k, additive: true }, frame, x, y, f * (BLK.faces ?? 1), 0); // one layer, drawn as light; faces -1 = the sheet is drawn struck from the left
   }
   // BLOCKFX END
   // SHOCKWAVE BEGIN (drawing only; data/system/effects.json "shockwave"; remove the three marked blocks to take it out)
@@ -2077,7 +2384,9 @@ export function createFightRenderer(ctx, W, H) {
     const shown = ruleFrame(p, def, artFrame(p, def, timed(p, def, fr).fr), game, world);
     if (!shown.sprite) return;
     const side = stage?.light?.side;
-    const lean = side === 'left' ? 1 : side === 'right' ? -1 : 0; // the shadow falls away from the light
+    // The shadow falls away from the light. `fan` (a stage's shadow block): the light hangs over the middle of the
+    // stage, so the lean grows with the fighter's distance from the middle, full at `fan` px, none in the middle.
+    const lean = C.fan ? Math.max(-1, Math.min(1, p.x / UNIT / C.fan)) * (C.flat < 0 ? -1 : 1) : side === 'left' ? 1 : side === 'right' ? -1 : 0;
     const [gx, gy] = toScreen(p.x, 0);
     const [bx] = scriptedBody(p, def); // SCRIPTED: the body drawing off his position
     const keep = stretch;
@@ -2092,6 +2401,59 @@ export function createFightRenderer(ctx, W, H) {
     stretch = keep;
   }
 
+  // STAGELOOK BEGIN (drawing only; Jay, Dec 30). What a stage file asks for so the fighters sit in its picture:
+  //  - reflection { alpha, squash, fadeHeight, tint, tintAlpha }: a polished floor. Each fighter's drawing upside down
+  //    under their feet, `squash` of its height, faint, only below the floor line; a jump moves it away and fades it.
+  //    `tint` washes it toward the floor's colour.
+  //  - grade { color, alpha }: the stage's light on the fighters: their drawing multiplied by that colour (white = no
+  //    change; a dim violet = darker and violet, like the room).
+  //  - vignette { color, alpha, inner, outer }: the corners of the fight fall off into that colour (HUD not included).
+  function floorReflection(p, def, game, world, stage, pal) {
+    const R = stage?.reflection;
+    if (!R || !canTint || moonStep(p, def, false)) return;
+    const fade = 1 - p.y / UNIT / (R.fadeHeight ?? 260);
+    if (fade <= 0) return;
+    const fr = frameOf(def, p.state, p.frame);
+    const shown = ruleFrame(p, def, artFrame(p, def, timed(p, def, fr).fr), game, world);
+    if (!shown.sprite) return;
+    const [gx, gy] = toScreen(p.x, 0);
+    const [bx] = scriptedBody(p, def);
+    const keep = stretch;
+    stretch = [1, 1];
+    ctx.save();
+    ctx.beginPath(); ctx.rect(gx - 2000, gy, 4000, 2000); ctx.clip(); // the floor in front of the feet only
+    ctx.translate(gx + bx, gy);
+    ctx.transform(1, 0, 0, -(R.squash ?? 0.6), 0, 0); // flipped about the floor line
+    ctx.translate(-gx, -gy);
+    ctx.globalAlpha *= (R.alpha ?? 0.2) * fade;
+    drawSprite(p, def, shown, pal, null);
+    if (R.tint) { ctx.globalAlpha *= R.tintAlpha ?? 0.5; drawSprite(p, def, shown, pal, R.tint); }
+    ctx.restore();
+    stretch = keep;
+  }
+  function gradeFighter(p, def, shown, pal, stage) {
+    const G = stage?.grade;
+    if (!G || !canTint || !shown.sprite) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha *= G.alpha ?? 1;
+    drawSprite(p, def, shown, pal, G.color);
+    ctx.restore();
+  }
+  function stageVignette(stage, width, height) {
+    const V = stage?.vignette;
+    if (!V || !ctx.createRadialGradient) return;
+    const g = ctx.createRadialGradient(width / 2, height * 0.55, height * (V.inner ?? 0.5), width / 2, height * 0.55, width * (V.outer ?? 0.7));
+    g.addColorStop(0, `${V.color}00`);
+    g.addColorStop(1, V.color);
+    ctx.save();
+    ctx.globalAlpha = V.alpha ?? 0.5;
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, width, height);
+    ctx.restore();
+  }
+  // STAGELOOK END
+
   // RITECANCEL BEGIN (drawing only; Jay's brief, Dec 4; numbers in data/system/effects.json "riteCancel", frames
   // worked out by src/render/rite-cancel.js). On a ritecancel cue the effect runs its `length` frames (advanced once
   // per game frame by collect(), freezes included), placed on the cancelling fighter's chest every frame: the ring
@@ -2100,6 +2462,7 @@ export function createFightRenderer(ctx, W, H) {
   // and end dot, a banner pinned to the screen that slides in from the canceller's side like a counter hit (riteBanner).
   const RC = FX.riteCancel;
   const stinger = createStinger(ctx, STINGER); // RITEFUL STINGER (src/render/riteful-stinger.js)
+  const cutin = createCutin(ctx, brush); // CUTIN: a super's full-screen film (src/render/cutin.js)
   const riteFx = []; // { p, f, set }: set = the colour set (a whiff cancel uses whiffColour, Jay Dec 5)
   function riteTrack(game) {
     if (!RC) return;
@@ -2281,6 +2644,7 @@ export function createFightRenderer(ctx, W, H) {
       absorbUntil[d.id] = game.frame + absorbLen[d.id];
     }
     if ((c.type === 'hit' || c.type === 'counter' || c.type === 'witness') && String(c.move).startsWith('vow_strike')) slotPlay(rules.vowhit, p, game, c);
+    if (c.type === 'burst' && ABS) return; // ABSOLVEFX: replaces the older burst sheet
     slotPlay(rules[c.type], p, game, c);
   }
   // RITEFUL AURA BEGIN (drawing only; effects.json slots.ritefulAura). While a fighter is Riteful (p.riteful > 0): a soft
@@ -2517,8 +2881,12 @@ export function createFightRenderer(ctx, W, H) {
     if (world) afterTrack(game, world); // AFTERIMAGES
     riteTrack(game); // RITECANCEL
     stinger.track(game, world); // RITEFUL STINGER
+    absolveTrack(game); // ABSOLVEFX
+    parryTrack(game, world); // PARRYFX
+    cutin.track(game, world); // CUTIN
     if (shake.left > 0) shake.left--;
     for (const i of [0, 1]) if (hitFlash[i] > 0) hitFlash[i]--;
+    for (const i of [0, 1]) if (counterTint[i] && !(game.players[i].hitstop > 0)) counterTint[i] = null; // COUNTERTINT
     if (impactLeft > 0) impactLeft--;
     for (const T of pfx) if (T.flash > 0) T.flash--;
     blockAge(game, world); // BLOCKFX
@@ -2538,6 +2906,8 @@ export function createFightRenderer(ctx, W, H) {
           const size = FX.hit.find((h) => h.below === undefined || base < h.below) ?? FX.hit[FX.hit.length - 1];
           jolt(FX.impact.shake[size.name] ?? 0);
           hitFlash[1 - c.p] = FX.impact.flash.frames;
+          const CT = FX.impact.counter; // COUNTERTINT (effects.json impact.counter): a counter hit paints the fighter who was hit
+          if (CT && CT.on !== false && c.type !== 'hit' && !c.throw) counterTint[1 - c.p] = c.type === 'witness' ? (CT.witness ?? CT.color) : CT.color;
         } else jolt(FX.impact.shake[c.type] ?? 0);
       }
       if (c.type === 'hit' || c.type === 'counter' || c.type === 'witness') polishHit(c, game, world);
@@ -2584,6 +2954,8 @@ export function createFightRenderer(ctx, W, H) {
           effects.push({ proj: d, def: world.chars[c.p], first, x: ex, y: ey, facing: c.facing, age: 0, endAge: c.age ?? 0, life: d.anim.impact.reduce((a, b) => a + b, 0) - 1 });
         }
       }
+      if (c.type === 'burst' && ABS) continue; // ABSOLVEFX: Jay's effect replaces the ABSOLVE spark
+      if (c.type === 'parry' && PFX) continue; // PARRYFX: the shield's burst is the whole effect
       if (!SPARK[c.type] && c.type !== 'witness') continue; // (a Witness counter has art only, no code-drawn spark)
       if (c.type === 'block' && blockCue(c, game, world)) continue; // BLOCKFX
       // A move (or projectile) with its own hit effect (art) shows that instead of the generic spark.
@@ -2595,7 +2967,10 @@ export function createFightRenderer(ctx, W, H) {
       // attacker's at the hit point of every hit, pushed first so the spark is drawn over it.
       const HP = ['hit', 'counter', 'witness'].includes(c.type) ? src?.art?.hitPulse : null;
       const pulse = HP && !HP.not?.includes(c.move) && src.effects?.[HP.moves?.[c.move] ?? HP.other]; // not: moves that keep the universal spark (Neta's crouching normals, Dec 27)
-      if (pulse) effects.push({ sheet: pulse, def: src, x: c.x, y: c.y, age: -1, life: lifeOf(pulse) - 1 }); // -1: its first drawing may last a single frame
+      if (pulse) effects.push({ sheet: pulse, def: src, x: c.x, y: c.y, age: -1, life: lifeOf(pulse) - 1, facing: pulse.faces ? game.players[c.p].facing * pulse.faces : undefined,
+        // angles: { <move>: degrees } = the way that attack travels, written facing right like cutAngle (0 forward, 90 up, -45 down-forward): the pulse is
+        // turned by it, so one with faces 1 sprays out along the blow and one with faces -1 opposite it (Augustus, Dec 31: forward, after trying back).
+        angle: HP.angles?.[c.move] ? (-game.players[c.p].facing * HP.angles[c.move] * Math.PI) / 180 : undefined }); // -1: its first drawing may last a single frame
       // over: { <pulse effect>: effect }, a second layer on top, from the same frame on its own holds; overBy: { <move>: effect }
       // adds one more layer on top for that move (Neta's sonic rings on his physical hits, Dec 26); an effect's `faces` turns it with the attacker.
       for (const name of pulse ? [HP.over?.[HP.moves?.[c.move] ?? HP.other], HP.overBy?.[c.move]] : []) {
@@ -2778,7 +3153,21 @@ export function createFightRenderer(ctx, W, H) {
     /** opts: { boxes: bool, labels: bool } */
     /** Play a shockwave set at a place in the game (for picture and timing tools; the game itself uses the hit cues). */
     shock(name, x, y) { shockStart(name, x, y, -1); }, // SHOCKWAVE
+    /** WARM: how many sheets are still waiting to be got ready (tools). */
+    warmLeft: () => warmJobs.length + warmBusy,
+    /** WARM: the sheets that were drawn without ready copies ("character/sheet" -> times), most first. */
+    warmMissed: () => [...warmMissed.entries()].sort((a, b) => b[1] - a[1]),
+    /** WARM: MB of drawings held ready. */
+    warmHeld: () => Math.round(cellBytes / 1e6),
     draw(game, world, opts = {}) {
+      // WARM: only a real fight (the HUD showing). The small demonstrations (an Awakening card on character select,
+      // the command list, the editors) draw other fighters and colours with other renderers at the same time; warming
+      // for each in turn threw the copies away and began again every frame, which froze character select on Augustus.
+      if (world && opts.hud !== false && opts.warm !== false) warmFor(world, opts.palettes);
+      // The camera's zoom, rise and push-in move once per GAME frame, like the fighters and the sideways follow: eased
+      // per drawing they ran at the screen's speed instead (twice as fast on a 120 Hz screen, and unevenly whenever a
+      // drawing came without a game step), which showed as the picture shivering against the fighters.
+      const fresh = game.frame !== lastFrame;
       if (game.frame !== lastFrame) {
         collect(game, world);
         lastFrame = game.frame;
@@ -2797,7 +3186,8 @@ export function createFightRenderer(ctx, W, H) {
       const [pa, pb] = game.players.map((p) => ({ x: p.x / UNIT, y: p.y / UNIT }));
       const half = world.battle.stage.halfWidth;
       const wantZ = opts.zoom === false ? 1 : cameraTarget(V, pa, pb, half).z;
-      cam.z = cam.z ? cam.z + (wantZ - cam.z) * Z.ease : wantZ;
+      if (!cam.z || opts.zoom === false) cam.z = wantZ;
+      else if (fresh) cam.z += (wantZ - cam.z) * Z.ease;
       if (Math.abs(wantZ - cam.z) < 0.0005) cam.z = wantZ;
       // However fast they part, both stay in the picture (never wider than the widest zoom).
       if (opts.zoom !== false) cam.z = Math.min(cam.z, Math.max(V.min, W / (Math.abs(pa.x - pb.x) + 2 * Z.sideMargin)));
@@ -2809,12 +3199,13 @@ export function createFightRenderer(ctx, W, H) {
       cam.x = cameraX(V, cam.z, mid, half);
       // Rise with the highest fighter so super jumps stay on screen, then settle back.
       const wantY = opts.zoom === false ? 0 : cameraY(V, cam.z, Math.max(pa.y, pb.y), Math.max(0, Math.min(pa.y, pb.y)));
-      cam.y += (wantY - cam.y) * CAMERA.jump.ease;
+      if (opts.zoom === false) cam.y = 0;
+      else if (fresh) cam.y += (wantY - cam.y) * CAMERA.jump.ease;
       // MOMENTS: the push-in, for this drawing only (taken off again at the end of draw): closer, with the zoom's centre
       // moved toward the focus so the focus stays where it was on the screen, kept inside the stage.
       const camKeep = { x: cam.x, y: cam.y, z: cam.z };
       if (PUNCH && opts.zoom !== false) {
-        punch.k += (punch.want - punch.k) * (punch.want > punch.k ? PUNCH.in : PUNCH.out);
+        if (fresh) punch.k += (punch.want - punch.k) * (punch.want > punch.k ? PUNCH.in : PUNCH.out);
         if (punch.want === 0 && punch.k < 0.001) punch.k = 0;
         const k = Math.max(0, Math.min(punch.k, (PUNCH.maxZoom ?? 2) / cam.z - 1));
         if (k > 0) {
@@ -2836,6 +3227,15 @@ export function createFightRenderer(ctx, W, H) {
       ctx.scale(cam.z, cam.z);
       ctx.translate(-W / 2, -GROUND);
       drawStage(world, opts);
+      if (absolveDark(game) > 0) { ctx.save(); ctx.fillStyle = `rgba(0,0,0,${absolveDark(game)})`; ctx.fillRect(-W, -H, 3 * W, 3 * H); ctx.restore(); } // ABSOLVEFX: the stage dims
+      if (opts.hud !== false) { // the HUD's bars: over the stage, under the fighters and their effects; not zoomed
+        ctx.save();
+        ctx.translate(W / 2, GROUND);
+        ctx.scale(1 / cam.z, 1 / cam.z);
+        ctx.translate(-W / 2, -GROUND);
+        hud.drawBack(game, world, H);
+        ctx.restore();
+      }
       const impact = impactLeft > 0 && POLISH.impactFrame.on && canTint;
       if (impact) {
         // The impact frame: the stage inverted and drained of colour (or blacked out); the fighters are flat shapes.
@@ -2847,7 +3247,7 @@ export function createFightRenderer(ctx, W, H) {
         ctx.restore();
       }
       // Super flash: the stage goes dark while the game is frozen; the super's user stays lit.
-      const flashing = game.flash > 0;
+      const flashing = game.flash > 0 && !(absolve && game.flashBy === absolve.p); // (ABSOLVEFX: its freeze has its own dimming, no super look)
       if (flashing) {
         ctx.fillStyle = '#05030acc';
         ctx.fillRect(0, 0, W, H);
@@ -2915,6 +3315,7 @@ export function createFightRenderer(ctx, W, H) {
       }
       const order = [game.players[1 - front], game.players[front]];
       if (POLISH.castShadow?.on && canTint) for (const p of game.players) castShadow(p, world.chars[p.id], game, world, opts.stage, opts.palettes ? opts.palettes[p.id] : p.id); // CASTSHADOW: on the floor, under both
+      for (const p of game.players) floorReflection(p, world.chars[p.id], game, world, opts.stage, opts.palettes ? opts.palettes[p.id] : p.id); // STAGELOOK: on the floor, under both
       for (const p of game.players) drawRelic(p, world.chars[p.id], game.frame); // RELIC: set lanterns hang behind the fighters
       for (const p of game.players) drawPuppet(p, world.chars[p.id], game.frame); // PUPPET: the imp floats behind the fighters
       for (const p of game.players) drawMoon(p, world.chars[p.id], world, game); // MOON: behind the fighters too
@@ -2988,8 +3389,9 @@ export function createFightRenderer(ctx, W, H) {
           drawSprite(p, def, shown, pal, canTint ? RA?.glow?.color : undefined);
           ctx.restore();
         }
+        if (!impact) gradeFighter(p, def, shown, pal, opts.stage); // STAGELOOK: the stage's light on him
         if (!impact) ritefulGlow(p, def, shown, pal, game, false); // RITEFUL AURA: the wash over him
-        if (!impact && POLISH.rimLight.on && opts.stage?.light) drawRim(p, def, shown, opts.stage.light);
+        if (!impact && POLISH.rimLight.on && opts.stage?.light) drawRim(p, def, shown, opts.stage.light, pal);
         if (impact) { /* flat shapes only */ } else if (POLISH.hitFlash.on && canTint) {
           if (T.flash > 0) {
             // Just hit: the fighter pushed toward white, harder on heavy hits.
@@ -3006,6 +3408,18 @@ export function createFightRenderer(ctx, W, H) {
           drawSprite(p, def, shown, pal);
           ctx.restore();
         }
+        if (!impact && canTint && absolve && p.id !== absolve.p && absolveDark(game) > 0) { // ABSOLVEFX: the other fighter dims with the stage
+          ctx.save();
+          ctx.globalAlpha *= absolveDark(game);
+          drawSprite(p, def, shown, pal, '#000000');
+          ctx.restore();
+        }
+        if (!impact && canTint && counterTint[p.id]) { // COUNTERTINT: one flat colour over him for the whole hit pause
+          ctx.save();
+          ctx.globalAlpha *= FX.impact.counter.alpha ?? 0.85;
+          drawSprite(p, def, shown, pal, counterTint[p.id]);
+          ctx.restore();
+        }
         drawRibbons(def, T);
         if (!impact) awkSparks(p, def, game); // AWAKENING: body sparks (Live Guard's charge)
         drawLantern(p, def, shown);
@@ -3019,7 +3433,7 @@ export function createFightRenderer(ctx, W, H) {
         drawWhile(p, false);
         ritefulGlints(p, game, false); // RITEFUL AURA
         auraDraw(p, def, game, false); // STANCE AURA (in front)
-        blockDraw(p); // BLOCKFX
+        if (!BLK?.front) blockDraw(p); // BLOCKFX
         drawChain(p, def, game.players[1 - p.id]);
         ctx.globalAlpha = 1;
         drawOpponentMarks(p, game.players[1 - p.id], world.chars[1 - p.id], game.frame, def);
@@ -3032,6 +3446,10 @@ export function createFightRenderer(ctx, W, H) {
           ctx.fillText(`${p.state} ${p.frame}${p.hitstop ? ` (stop ${p.hitstop})` : ''}${p.stun ? ` stun ${p.stun}` : ''}`, lx, ly);
         }
       }
+      if (BLK?.front) for (const p of order) blockDraw(p); // BLOCKFX: in front of both fighters
+      for (const p of order) parryShield(game, p); // PARRYFX: each shield in front of the fighters
+      parryBursts(game); // PARRYFX: over both fighters
+      absolveDraw(game); // ABSOLVEFX: over both fighters
       drawProjectiles(game, world);
       drawTethers(game, world); // TETHER
       if (opts.boxes) for (const p of game.players) drawMoonDebug(p, world.chars[p.id]); // MOON
@@ -3131,26 +3549,38 @@ export function createFightRenderer(ctx, W, H) {
       cam.x -= joltX;
       cam.y -= joltY;
       if (opts.shockwave !== false) shockDraw(); // SHOCKWAVE
+      stageVignette(opts.stage, W, H); // STAGELOOK
       riteTint(W, H); // RITECANCEL
       riteBanner(W, H); // RITECANCEL: the RITE word and end dot, pinned to the screen
       if (opts.stinger !== false) stinger.draw(W, H); // RITEFUL STINGER: the mover's portrait on their side
       // Combo counter, on the attacker's side: hits, damage, current scaling (opts.combo: false leaves it out).
       for (const v of opts.combo === false ? [] : [0, 1]) {
-        const s = comboShow[v];
+        const s = comboShow[v], N = FX.numbers?.combo;
         if (!s || s.c.hits < 1) continue;
         const left = v === 1; // P2 is the victim: P1 attacking, show on the left
-        const x = left ? 130 : W - 130;
+        const x = left ? (N?.x ?? 130) : W - (N?.x ?? 130);
         ctx.textAlign = left ? 'left' : 'right';
         ctx.globalAlpha = s.live ? 1 : Math.min(1, s.hold / 30);
         ctx.fillStyle = s.live ? '#ffd36b' : '#a99fb8';
-        ctx.font = '800 34px system-ui';
-        ctx.fillText(`${s.c.hits} HIT${s.c.hits > 1 ? 'S' : ''}`, x, 96);
+        // BRUSHFONT: the count in Jay's brush lettering (numbers.combo in effects.json: size, colours, edge); until its
+        // pictures have loaded, or with numbers.combo.on false, the plain font as before.
+        // The number big, the word HITS small after it (the HUD brief's combo anchor).
+        const words = `${s.c.hits} HIT${s.c.hits > 1 ? 'S' : ''}`, word = words.slice(words.indexOf(' ') + 1);
+        const look = N ? { color: s.live ? N.color : N.dropped, outline: N.outline, alpha: ctx.globalAlpha } : null;
+        const numW = N ? brush.width(String(s.c.hits), N.cap) : 0, wordW = N ? brush.width(word, N.label) : 0;
+        if (!(N && N.on !== false
+          && brush.write(String(s.c.hits), left ? x : x - wordW - N.gap, N.y, { ...look, cap: N.cap, align: left ? 'left' : 'right' })
+          && brush.write(word, left ? x + numW + N.gap : x, N.y, { ...look, cap: N.label, align: left ? 'left' : 'right' }))) {
+          ctx.font = '800 34px system-ui';
+          ctx.fillText(words, x, (N?.y ?? 100) - 4);
+        }
         ctx.font = '600 15px system-ui';
         ctx.fillStyle = '#e8e2d4';
-        ctx.fillText(`${s.c.damage} damage  ·  scaling ${Math.round(s.c.scale / 100)}%  ·  ${s.c.time}f`, x, 118);
+        ctx.fillText(`${s.c.damage} damage  ·  scaling ${Math.round(s.c.scale / 100)}%  ·  ${s.c.time}f`, x, (N?.y ?? 100) + 18);
         ctx.globalAlpha = 1;
       }
       if (opts.hud !== false) hud.draw(game, world, H);
+      if (opts.hud !== false && opts.cutin !== false) cutin.draw(game, W, H); // CUTIN: over everything while its super's freeze lasts (a real fight only: not the small demo windows)
       Object.assign(cam, camKeep); // MOMENTS: the push-in was for this drawing only
     },
     /** MOMENTS: how fast the screen should play right now (1 = normal; below 1 = slow motion). Drawing only. */

@@ -44,7 +44,7 @@ export function createTrainingScreen(app, { picks, stage = app.stage }) {
   const { ctx, W, H } = app;
   const world = app.makeWorld(app.chars[picks[0].id], app.chars[picks[1].id], null, picks.map((p) => p.awk ?? -1));
   const files = picks.map((p) => CHAR_SOURCES[p.id]?.file ?? null);
-  const training = createTraining(world, loadTrainingSettings(), { files });
+  const training = createTraining(world, loadTrainingSettings(), { files, cpuLevel: app.settings.cpuLevel });
   loadSlots(training, picks[1].id);
   const meter = createFrameMeter();
   const readout = createSystemsReadout();

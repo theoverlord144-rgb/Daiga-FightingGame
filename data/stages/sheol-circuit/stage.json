@@ -1,0 +1,207 @@
+{
+ "stage": "Sheol Circuit",
+ "coordinate_space": "background painting pixels, 4384 x 1872, origin top-left",
+ "game_scale": {
+  "scale_painting_by": 0.8761,
+  "stage_size_at_game_scale": [
+   3841,
+   1640
+  ],
+  "screen": [
+   1920,
+   1080
+  ],
+  "floor_line_y_at_game_scale": 1530,
+  "floor_line_y_in_painting_px": 1746,
+  "note": "fighters are 700 px tall at game scale; stage is 2 screens wide and 560 px taller than the screen"
+ },
+ "layers": [
+  {
+   "order": 1,
+   "name": "background",
+   "file": "01_background.png",
+   "size": [
+    4384,
+    1872
+   ],
+   "stage_position_top_left": [
+    0,
+    0
+   ],
+   "blend": "normal, opaque",
+   "animated": false
+  },
+  {
+   "order": 2,
+   "name": "live_background",
+   "blend": "normal, opaque",
+   "anim": {
+    "path": "02_live_background/frames",
+    "files": "01.jpg to 60.jpg",
+    "frames": 60,
+    "ticks_per_frame": 5,
+    "total_ticks": 300,
+    "loop": true,
+    "cell_size": [
+     2192,
+     445
+    ],
+    "draw_scale": 2.0,
+    "stage_position_top_left": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "order": 3,
+   "name": "front_row_left",
+   "blend": "normal, alpha",
+   "calm": {
+    "path": "03_front_row_left/calm_frames",
+    "files": "01.png to 30.png",
+    "frames": 30,
+    "ticks_per_frame": 10,
+    "total_ticks": 300,
+    "loop": true,
+    "cell_size": [
+     1470,
+     468
+    ],
+    "draw_scale": 1,
+    "stage_position_top_left": [
+     0,
+     448
+    ]
+   },
+   "cheer": {
+    "path": "03_front_row_left/frames",
+    "files": "01.png to 60.png",
+    "frames": 60,
+    "ticks_per_frame": 5,
+    "total_ticks": 300,
+    "loop": false,
+    "cell_size": [
+     1470,
+     480
+    ],
+    "draw_scale": 1,
+    "stage_position_top_left": [
+     0,
+     437
+    ]
+   }
+  },
+  {
+   "order": 4,
+   "name": "front_row_centre",
+   "blend": "normal, alpha",
+   "calm": {
+    "path": "04_front_row_centre/calm_frames",
+    "files": "01.png to 30.png",
+    "frames": 30,
+    "ticks_per_frame": 10,
+    "total_ticks": 300,
+    "loop": true,
+    "cell_size": [
+     1470,
+     249
+    ],
+    "draw_scale": 1,
+    "stage_position_top_left": [
+     1457,
+     661
+    ]
+   },
+   "cheer": {
+    "path": "04_front_row_centre/frames",
+    "files": "01.png to 60.png",
+    "frames": 60,
+    "ticks_per_frame": 5,
+    "total_ticks": 300,
+    "loop": false,
+    "cell_size": [
+     1470,
+     346
+    ],
+    "draw_scale": 1,
+    "stage_position_top_left": [
+     1457,
+     588
+    ]
+   }
+  },
+  {
+   "order": 5,
+   "name": "front_row_right",
+   "blend": "normal, alpha",
+   "calm": {
+    "path": "05_front_row_right/calm_frames",
+    "files": "01.png to 30.png",
+    "frames": 30,
+    "ticks_per_frame": 10,
+    "total_ticks": 300,
+    "loop": true,
+    "cell_size": [
+     1470,
+     458
+    ],
+    "draw_scale": 1,
+    "stage_position_top_left": [
+     2914,
+     442
+    ]
+   },
+   "cheer": {
+    "path": "05_front_row_right/frames",
+    "files": "01.png to 60.png",
+    "frames": 60,
+    "ticks_per_frame": 5,
+    "total_ticks": 300,
+    "loop": false,
+    "cell_size": [
+     1470,
+     488
+    ],
+    "draw_scale": 1,
+    "stage_position_top_left": [
+     2914,
+     412
+    ]
+   }
+  },
+  {
+   "order": 6,
+   "name": "floor_haze",
+   "blend": "normal, alpha; tint violet, opacity about 0.45",
+   "anim": {
+    "path": "06_floor_haze/frames",
+    "files": "01.png to 24.png",
+    "frames": 24,
+    "ticks_per_frame": 5,
+    "total_ticks": 120,
+    "loop": true,
+    "cell_size": [
+     1102,
+     290
+    ],
+    "draw_scale": 3.9782214156079854,
+    "stage_position_top_left": [
+     0,
+     718
+    ]
+   }
+  },
+  {
+   "order": 7,
+   "name": "fighters and their effects",
+   "note": "drawn by the engine"
+  }
+ ],
+ "not_included": [
+  "no separate wall or floor layers: they are part of 01_background.png",
+  "no foreground layer in front of the fighters",
+  "no art for the three screens: they are blank in the painting, engine draws on them",
+  "no spotlight sweep (cut)"
+ ]
+}

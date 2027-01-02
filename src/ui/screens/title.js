@@ -10,6 +10,7 @@ const ITEMS = [
   { label: 'VERSUS CPU', go: ['select', { mode: 'cpu' }], text: 'Fight the computer.' },
   { label: 'TRAINING', go: ['select', { mode: 'training' }], text: 'Practice combos with frame data, input display and dummy settings.' },
   { label: 'MISSIONS', go: ['select', { mode: 'mission' }], text: 'Learn the basics, one lesson at a time.' },
+  { label: 'TRIALS', go: ['select', { mode: 'trial' }], text: 'Combo trials for each fighter, easiest first.' },
   { label: 'SETTINGS', go: ['settings', {}], text: 'Rounds, round timer, CPU level and button controls.' },
 ];
 // The box editor saves into the character files through the dev server (npm run dev); in the web version its

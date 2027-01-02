@@ -1,0 +1,447 @@
+{
+ "hud_space": {
+  "width": 2720,
+  "height": 1536,
+  "note": "All positions are pixels in this space. Scale = screen_width / 2720. Top group is measured from the top of the screen, bottom group from the bottom (use y_from_bottom)."
+ },
+ "centre_x": 1359.0,
+ "pieces": {
+  "frame_top": {
+   "file": "pieces/frame_top.png",
+   "x": 0,
+   "y": 28,
+   "width": 2720,
+   "height": 334,
+   "blend": "normal",
+   "note": "The whole top bar. The two portrait windows are transparent holes: draw portraits underneath."
+  },
+  "devotion_frame_p1": {
+   "file": "pieces/devotion_frame_p1.png",
+   "x": 61,
+   "y": 1320,
+   "width": 753,
+   "height": 137,
+   "y_from_bottom": 216,
+   "blend": "normal"
+  },
+  "devotion_frame_p2": {
+   "file": "pieces/devotion_frame_p2.png",
+   "x": 1907,
+   "y": 1320,
+   "width": 752,
+   "height": 138,
+   "y_from_bottom": 216,
+   "blend": "normal"
+  },
+  "hp_fill": {
+   "file": "pieces/hp_fill.png",
+   "x": 279,
+   "y": 106,
+   "width": 940,
+   "height": 50,
+   "blend": "normal",
+   "p1": {
+    "x": 279,
+    "y": 106
+   },
+   "p2": {
+    "x": 1500,
+    "y": 106,
+    "flip_x": true
+   },
+   "note": "White. Tint it in the engine. Health is anchored at the end nearest the timer and drains from the outer end."
+  },
+  "rite_cell_lit": {
+   "file": "pieces/rite_cell_lit.png",
+   "x": 881,
+   "y": 181,
+   "width": 170,
+   "height": 77,
+   "blend": "normal",
+   "p1_slots": [
+    {
+     "slot": 1,
+     "x": 881,
+     "y": 181
+    },
+    {
+     "slot": 2,
+     "x": 737,
+     "y": 181
+    },
+    {
+     "slot": 3,
+     "x": 593,
+     "y": 181
+    },
+    {
+     "slot": 4,
+     "x": 450,
+     "y": 181
+    },
+    {
+     "slot": 5,
+     "x": 307,
+     "y": 181
+    }
+   ],
+   "p2_slots": [
+    {
+     "slot": 1,
+     "x": 1668,
+     "y": 181,
+     "flip_x": true
+    },
+    {
+     "slot": 2,
+     "x": 1811,
+     "y": 181,
+     "flip_x": true
+    },
+    {
+     "slot": 3,
+     "x": 1955,
+     "y": 181,
+     "flip_x": true
+    },
+    {
+     "slot": 4,
+     "x": 2099,
+     "y": 181,
+     "flip_x": true
+    },
+    {
+     "slot": 5,
+     "x": 2242,
+     "y": 181,
+     "flip_x": true
+    }
+   ],
+   "note": "Slot 1 is next to the Absolve socket; slots run outward. Draw as many slots as the character has (3 to 5). Flip for player two."
+  },
+  "rite_cell_empty": {
+   "file": "pieces/rite_cell_empty.png",
+   "x": 881,
+   "y": 181,
+   "width": 170,
+   "height": 77,
+   "blend": "normal",
+   "p1_slots": [
+    {
+     "slot": 1,
+     "x": 881,
+     "y": 181
+    },
+    {
+     "slot": 2,
+     "x": 737,
+     "y": 181
+    },
+    {
+     "slot": 3,
+     "x": 593,
+     "y": 181
+    },
+    {
+     "slot": 4,
+     "x": 450,
+     "y": 181
+    },
+    {
+     "slot": 5,
+     "x": 307,
+     "y": 181
+    }
+   ],
+   "p2_slots": [
+    {
+     "slot": 1,
+     "x": 1668,
+     "y": 181,
+     "flip_x": true
+    },
+    {
+     "slot": 2,
+     "x": 1811,
+     "y": 181,
+     "flip_x": true
+    },
+    {
+     "slot": 3,
+     "x": 1955,
+     "y": 181,
+     "flip_x": true
+    },
+    {
+     "slot": 4,
+     "x": 2099,
+     "y": 181,
+     "flip_x": true
+    },
+    {
+     "slot": 5,
+     "x": 2242,
+     "y": 181,
+     "flip_x": true
+    }
+   ],
+   "note": "Slot 1 is next to the Absolve socket; slots run outward. Draw as many slots as the character has (3 to 5). Flip for player two."
+  },
+  "devotion_fill": {
+   "file": "pieces/devotion_fill.png",
+   "x": 198,
+   "y": 1394,
+   "width": 581,
+   "height": 42,
+   "y_from_bottom": 142,
+   "blend": "normal",
+   "p1": {
+    "x": 198,
+    "y": 1394,
+    "y_from_bottom": 142
+   },
+   "p2": {
+    "x": 1940,
+    "y": 1394,
+    "y_from_bottom": 142,
+    "flip_x": true
+   },
+   "note": "One unsegmented bar. It fills from the outer screen edge toward the centre: show the outer fraction of the sprite."
+  }
+ },
+ "anchors": {
+  "timer": {
+   "centre": [
+    1359.0,
+    177
+   ],
+   "inner_radius": 97,
+   "digits_cap_height": 84,
+   "note": "Two digits from the Daiga font, centred."
+  },
+  "absolve_socket_p1": {
+   "centre": [
+    1139.7,
+    269.8
+   ],
+   "inner_radius": 72,
+   "flame_anchor": [
+    1140,
+    330
+   ],
+   "flame_scale": 0.47
+  },
+  "absolve_socket_p2": {
+   "centre": [
+    1578.3,
+    269.8
+   ],
+   "inner_radius": 72,
+   "flame_anchor": [
+    1578,
+    330
+   ],
+   "flame_scale": 0.47
+  },
+  "vigil_lanterns_p1": {
+   "centres": [
+    [
+     997,
+     307
+    ],
+    [
+     929,
+     307
+    ]
+   ],
+   "scale": 0.38,
+   "note": "First vigil won lights the one nearest the centre."
+  },
+  "vigil_lanterns_p2": {
+   "centres": [
+    [
+     1721,
+     307
+    ],
+    [
+     1789,
+     307
+    ]
+   ],
+   "scale": 0.38
+  },
+  "portrait_p1": {
+   "polygon": [
+    [
+     85,
+     60
+    ],
+    [
+     251,
+     60
+    ],
+    [
+     279,
+     173
+    ],
+    [
+     108,
+     173
+    ]
+   ],
+   "bbox": [
+    85,
+    60,
+    194,
+    113
+   ],
+   "note": "Draw a dark backing and the portrait under frame_top."
+  },
+  "portrait_p2": {
+   "polygon": [
+    [
+     2466,
+     62
+    ],
+    [
+     2635,
+     62
+    ],
+    [
+     2613,
+     173
+    ],
+    [
+     2444,
+     173
+    ]
+   ],
+   "bbox": [
+    2444,
+    62,
+    191,
+    111
+   ]
+  },
+  "name_p1": {
+   "left": 317,
+   "baseline": 86,
+   "cap_height": 42,
+   "align": "left"
+  },
+  "name_p2": {
+   "right": 2401,
+   "baseline": 86,
+   "cap_height": 42,
+   "align": "right"
+  },
+  "hp_p1": {
+   "quad": [
+    [
+     1218,
+     113
+    ],
+    [
+     1200,
+     155
+    ],
+    [
+     289,
+     153
+    ],
+    [
+     279,
+     110
+    ]
+   ],
+   "health_anchor": "right"
+  },
+  "hp_p2": {
+   "quad": [
+    [
+     1500,
+     113
+    ],
+    [
+     1518,
+     155
+    ],
+    [
+     2429,
+     153
+    ],
+    [
+     2439,
+     110
+    ]
+   ],
+   "health_anchor": "left"
+  },
+  "devotion_stock_p1": {
+   "centre": [
+    216,
+    1356
+   ],
+   "y_from_bottom": 180,
+   "cap_height": 34
+  },
+  "devotion_stock_p2": {
+   "centre": [
+    2501,
+    1356
+   ],
+   "y_from_bottom": 180,
+   "cap_height": 34
+  },
+  "combo_p1": {
+   "number_left": 135,
+   "number_baseline": 585,
+   "number_cap_height": 118,
+   "label": "HITS",
+   "label_cap_height": 44,
+   "label_gap": 18,
+   "note": "Mirror for player two (right-aligned at x = 2584)."
+  },
+  "character_gauge_p1": {
+   "area": [
+    830,
+    1330,
+    420,
+    130
+   ],
+   "y_from_bottom": 206,
+   "note": "Kept free beside the Devotion meter for the gauge unique to each character."
+  },
+  "character_gauge_p2": {
+   "area": [
+    1470,
+    1330,
+    420,
+    130
+   ],
+   "y_from_bottom": 206
+  }
+ },
+ "colours": {
+  "hp_health": [
+   246,
+   246,
+   250
+  ],
+  "hp_recent_damage": [
+   214,
+   34,
+   44
+  ],
+  "hp_empty": [
+   25,
+   22,
+   36
+  ],
+  "portrait_backing": [
+   72,
+   66,
+   92
+  ]
+ }
+}

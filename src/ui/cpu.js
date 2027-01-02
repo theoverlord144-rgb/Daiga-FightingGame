@@ -14,11 +14,21 @@
 import { RAW } from '../core/input.js';
 import { frameOf } from '../core/character.js';
 import { CONTACT } from '../core/fighter.js';
+import { createBrain } from './cpu-brain.js';
 
 export const CPU_LEVELS = {
   easy: { block: 2500, punish: 2500, poke: 120, backOff: 60 },
   normal: { block: 6500, punish: 6500, poke: 250, backOff: 90 },
   hard: { block: 9500, punish: 9500, poke: 400, backOff: 120 },
+  // The thinking CPU (cpu-brain.js). block / blockString: chance to guard a new attack / the next hit of a string;
+  // react: frames before it notices a new attack; tech: throw breaks; punish / antiAir: taking an opening; combo:
+  // chance each step of a combo comes out; rc / supers: uses Rite Cancels / supers; aggro + pokeEvery: how often it
+  // starts something at a free opponent; pressure + stringMax: carrying on when blocked; zone: projectiles from far;
+  // dash / jump / backOff: how it moves; guardUp: how often it sits on guard inside the opponent's reach.
+  expert: { brain: true, block: 9000, blockString: 9600, react: 4, guardUp: 4000, tech: 5000, punish: 9200, antiAir: 7500, combo: 9500, rc: true, supers: true,
+    aggro: 6500, pokeEvery: 26, pressure: 6000, stringMax: 3, zone: 4000, dash: 3500, jump: 1200, backOff: 900 },
+  master: { brain: true, block: 10000, blockString: 10000, react: 2, guardUp: 2500, tech: 9000, punish: 10000, antiAir: 9500, combo: 10000, rc: true, supers: true,
+    aggro: 8000, pokeEvery: 18, pressure: 7500, stringMax: 4, zone: 5000, dash: 4500, jump: 1500, backOff: 700 },
 };
 const BUTTON_RAW = { L: RAW.L, M: RAW.M, H: RAW.H, S: RAW.S, R: RAW.R };
 const ORDER = ['L', 'M', 'H', 'S'];
@@ -79,6 +89,7 @@ function groundNormals(def) {
 export function createCpu(world, side, { level = 'normal', seed = 1 } = {}) {
   // level: a name from CPU_LEVELS, or the chances themselves ({ block, punish, poke, backOff }).
   const L = typeof level === 'object' ? level : CPU_LEVELS[level] || CPU_LEVELS.normal;
+  if (L.brain) return createBrain(world, side, L, seed);
   const rnd = lcg(seed * 7919 + side + 1);
   const roll = (chance) => rnd() % 10000 < chance;
   const myDef = world.chars[side];
